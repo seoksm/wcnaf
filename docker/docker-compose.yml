@@ -238,6 +238,44 @@ services:
       - net_wcnf
     restart: always
 
+  ############# wini-work (서비스 코드명: w-jira) #############
+  # 이슈·프로젝트 관리 서비스 - smart-asset과 독립 운영 (별도 DB "w-jira", 게이트웨이 경로 /api/v1/w-jira/**)
+  w-jira:
+    build:
+      context: ../services/
+      dockerfile: w-jira/Dockerfile
+    container_name: w-jira
+    ports:
+      # api-gateway를 거치지 않고 직접 접근하면 게이트웨이의 인증/인가/세션차단을 전부 우회할 수
+      # 있으므로 호스트 로컬에서만 접근 가능하도록 제한한다(로컬 디버깅 목적은 유지).
+      - "127.0.0.1:28101:8096"
+    environment:
+      ACTIVE: "docker"
+      # 아래 값들은 이 디렉터리의 .env(git 미추적)에서 전달된다 - 값 자체는 git 추적 파일에 두지 않는다.
+      # 없거나 너무 짧으면 컨테이너가 기동에 실패한다. services/common/src/main/resources/default-application.properties 참고.
+      WINITECH_JWT_SECRET: ${WINITECH_JWT_SECRET}
+      WINITECH_API_GATEWAY_MAGIC_HEADER_SECRET: ${WINITECH_API_GATEWAY_MAGIC_HEADER_SECRET}
+      WINITECH_ENC_PRIVATE_KEY: ${WINITECH_ENC_PRIVATE_KEY}
+      WINITECH_SIGNED_FILE_ID_SECRET: ${WINITECH_SIGNED_FILE_ID_SECRET}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # 첨부파일 저장소(MinIO) 계정 - .env의 MinIO 계정(ID/PW)을 그대로 전달한다(설정 파일에 평문으로 두지 않음).
+      S3_ACCESS_KEY: ${ID}
+      S3_SECRET_KEY: ${PW}
+    volumes:
+      - ../services/common/src:/common/src
+      - ../services/common/build.gradle:/common/build.gradle
+      - ../services/common/kafka-codegen.gradle:/common/kafka-codegen.gradle
+      - ../services/w-jira/src:/app/src
+      - ../services/w-jira/build.gradle:/app/build.gradle
+      - ../services/w-jira/gradle:/app/gradle
+      - ../services/w-jira/gradlew:/app/gradlew
+      - ../services/w-jira/settings.gradle:/app/settings.gradle
+      - ../services/w-jira/docker-gradle-cache:/root/.gradle
+    networks:
+      - net_wcnf
+    restart: always
+
   ############# Minio #############
   minio:
     image: minio/minio:RELEASE.2025-05-24T17-08-30Z
