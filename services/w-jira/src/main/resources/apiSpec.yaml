@@ -1,0 +1,11 @@
+openapi: "3.0.3"
+info:
+  title: wini-work API
+  description: wini-work(이슈·프로젝트 관리) 서비스 API. 내부 서비스 코드명은 w-jira이며 경로는 /api/v1/w-jira 로 시작한다.
+  version: "1.0"
+servers:
+  - url: https://api.server.test/api/v1
+tags:
+  - name: w-jira
+    description: wini-work(이슈·프로젝트 관리) 서비스
+paths: {}

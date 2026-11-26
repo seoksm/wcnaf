@@ -1,0 +1,66 @@
+%% wini-work(w-jira) MVP 도메인 관계 초안 - 구현 전 설계 참고용
+%% 자세한 문법은 https://mermaid.js.org/syntax/classDiagram.html 참조
+classDiagram
+    class Project {
+        +UUID projectId
+        +String projectKey
+        +String name
+        +String status
+    }
+
+    class ProjectMember {
+        +UUID projectId
+        +UUID userId
+        +String role
+    }
+
+    class Workflow {
+        +UUID workflowId
+        +UUID projectId
+    }
+
+    class WorkflowStatus {
+        +String statusCode
+        +String name
+        +int sortSeq
+    }
+
+    class Issue {
+        +UUID issueId
+        +String issueKey
+        +String issueType
+        +String title
+        +String statusCode
+        +String priority
+        +UUID assigneeId
+        +UUID reporterId
+        +UUID parentIssueId
+    }
+
+    class IssueComment {
+        +UUID commentId
+        +UUID issueId
+        +String content
+    }
+
+    class IssueHistory {
+        +UUID historyId
+        +UUID issueId
+        +String field
+        +String beforeValue
+        +String afterValue
+    }
+
+    class Board {
+        +UUID boardId
+        +UUID projectId
+    }
+
+    Project "1" --> "*" ProjectMember
+    Project "1" --> "1" Workflow
+    Workflow "1" --> "*" WorkflowStatus
+    Project "1" --> "*" Issue
+    Project "1" --> "*" Board
+    Issue "1" --> "*" IssueComment
+    Issue "1" --> "*" IssueHistory
+    Issue "0..1" --> "*" Issue : 하위이슈
