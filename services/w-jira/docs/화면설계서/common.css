@@ -64,7 +64,11 @@ code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }   /
 .fr-btns span + span { border-left: 1px solid var(--line); }
 .fr-menu { padding: 8px 10px; }
 .fr-g { font-weight: 700; padding: 6px 6px; display: flex; justify-content: space-between; }
-.fr-i { padding: 4px 6px 4px 14px; border-radius: 3px; display: flex; justify-content: space-between; gap: 4px; color: #333; }
+.fr-tg { cursor: pointer; }
+.fr-tg:hover { background: var(--off); }
+.fr-i { padding: 4px 6px 4px 14px; border-radius: 3px; display: flex; justify-content: space-between; gap: 4px; color: #333; text-decoration: none; }
+a.fr-i:hover { background: var(--primary-weak); }
+a.fr-i.on:hover { background: var(--primary); }
 .fr-i.on { background: var(--primary); color: #fff; font-weight: 600; }
 .fr-i small { color: var(--sub); font-size: 10px; }
 .fr-i.on small { color: #cfe0f3; }

@@ -17,6 +17,7 @@
  *   data-frame-mk  드로어·헤더·본문에 붙일 마커 번호(쉼표 구분, 예: "1,2,3")
  *
  * <body data-scr="SCR-ISS-02"> 이면 문서 상단 이전/다음 탐색을 만든다.
+ * 드로어 메뉴는 MENU_SCREEN에 따라 해당 화면설계서로 연결되고, 그룹 머리글을 누르면 펼치기·접기된다.
  */
 (function () {
   'use strict';
@@ -58,6 +59,38 @@
     { g: '자산관리' },
     { g: '시스템관리' }
   ];
+
+  // 드로어 메뉴 클릭 시 열 화면설계서(탭이 여러 개인 메뉴는 첫 탭 화면)
+  var MENU_SCREEN = {
+    'my-issue': 'SCR-MY-01',
+    'project-list': 'SCR-PRJ-01',
+    'issue-list': 'SCR-ISS-02',
+    'issue-board': 'SCR-AGL-01',
+    'sprint-management': 'SCR-AGL-03',
+    'timeline': 'SCR-VEW-01',
+    'calendar': 'SCR-VEW-02',
+    'release': 'SCR-AGL-05',
+    'report': 'SCR-RPT-01',
+    'filter': 'SCR-SRH-01',
+    'dashboard': 'SCR-DSH-01',
+    'portfolio': 'SCR-DSH-02',
+    'plan': 'SCR-VEW-03',
+    'goal': 'SCR-VEW-04',
+    'project-management': 'SCR-PAD-01',
+    'notification-setting': 'SCR-PRF-01',
+    'project-role': 'SCR-ADM-01',
+    'data-admin': 'SCR-ADM-02',
+    'workflow-admin': 'SCR-ADM-05',
+    'issue-setting': 'SCR-ADM-07',
+    'system-setting': 'SCR-ADM-08',
+    'project-admin': 'SCR-ADM-09',
+    'automation': 'SCR-ADM-12',
+    'audit-log': 'SCR-ADM-14',
+    'permission-admin': 'SCR-ADM-15',
+    'field-admin': 'SCR-ADM-18',
+    'notification-admin': 'SCR-ADM-22',
+    'integration': 'SCR-ADM-24'
+  };
 
   // 문서 탐색 순서. [화면ID, 화면명]
   var SCREENS = [
@@ -147,16 +180,36 @@
     var html = '<div class="fr-logo">WINITECH</div>' +
       '<div class="fr-user">홍길동님 환영합니다.</div>' +
       '<div class="fr-btns"><span>⇥ 로그아웃</span><span>‹ 접기</span></div><div class="fr-menu">';
+    // 현재 화면의 그룹만 펼치고, 다른 그룹은 머리글을 눌러 펼친다. 메뉴는 해당 화면설계서로 이동한다.
     MENU.forEach(function (grp) {
       var open = cur && cur.group === grp.g;
-      html += '<div class="fr-g"><span>' + esc(grp.g) + '</span><span>' + (open ? '︿' : '﹀') + '</span></div>';
-      if (!open) return;
-      grp.items.forEach(function (it) {
-        html += '<div class="fr-i' + (it[0] === menuId ? ' on' : '') + '"><span>' + esc(it[1]) + '</span>' +
-          (it[2] ? '<small>' + it[2] + '</small>' : '') + '</div>';
+      var items = grp.items || [];
+      html += '<div class="fr-g' + (items.length ? ' fr-tg' : '') + '" title="' + (items.length ? '펼치기·접기' : '다른 서비스 메뉴(설계 범위 밖)') + '">' +
+        '<span>' + esc(grp.g) + '</span><span class="fr-ar">' + (open ? '︿' : '﹀') + '</span></div>';
+      if (!items.length) return;
+      html += '<div class="fr-items"' + (open ? '' : ' hidden') + '>';
+      items.forEach(function (it) {
+        var scr = MENU_SCREEN[it[0]];
+        var inner = '<span>' + esc(it[1]) + '</span>' + (it[2] ? '<small>' + it[2] + '</small>' : '');
+        var cls = 'fr-i' + (it[0] === menuId ? ' on' : '');
+        html += scr
+          ? '<a class="' + cls + '" href="' + scr + '.html" title="' + scr + ' 화면설계서">' + inner + '</a>'
+          : '<div class="' + cls + '">' + inner + '</div>';
       });
+      html += '</div>';
     });
     return html + '</div>';
+  }
+
+  function bindDrawer(root) {
+    root.querySelectorAll('.fr-tg').forEach(function (g) {
+      g.addEventListener('click', function () {
+        var box = g.nextElementSibling;
+        if (!box || !box.classList.contains('fr-items')) return;
+        box.hidden = !box.hidden;
+        g.querySelector('.fr-ar').textContent = box.hidden ? '﹀' : '︿';
+      });
+    });
   }
 
   // mk: "4" → 바 전체에 마커 하나, "4,5,6,7,8" → 프로젝트 선택·별표·빠른 검색·알림·이슈 만들기 각각
@@ -199,6 +252,7 @@
       '<div class="fr-drawer">' + (fm[0] ? '<div style="padding:4px 6px 0">' + m(0) + '</div>' : '') + drawer(menuId) + '</div>' +
       '<div class="fr-header"><div class="fr-title">' + m(1) + esc(title) + '</div><div class="fr-bc">' + bc + '</div></div>');
     el.appendChild(main);
+    bindDrawer(el);
   }
 
   function buildNav() {
