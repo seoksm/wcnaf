@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-COM-01 공통 프레임·컨텍스트 바 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-COM-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-COM-01 공통 프레임·컨텍스트 바 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>적용 범위</th><td>wini-work 모든 화면</td><th>화면 유형</th><td>공통 프레임 + 공통 위젯</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">(공통) · <span class="stage s2">2차</span> USR-SRH-003 상단 빠른 검색 · <span class="stage s3">3차</span> USR-COL-002 인앱 알림 진입</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">프레임: app/layouts/AuthenticatedLayout(수정 없음) · 위젯: widgets/work-context-bar(ProjectSwitcher·QuickSearch·NotificationButton·CreateIssueButton) · 상태: entities/project 의 현재 프로젝트 store(Zustand)</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">드로어·페이지 헤더는 시스템서비스 공통 레이아웃을 그대로 쓰고 wini-work는 본문만 그린다. 여러 화면이 같은 "현재 프로젝트"를 공유해야 하므로(Jira의 프로젝트 사이드바 역할) 본문 맨 위에 컨텍스트 바를 둔다. 공통 PageHeader는 바꾸지 않는다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 프레임과 컨텍스트 바 <small>예시: 이슈 보드 화면, 프로젝트 WW 선택 상태</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-board" data-ctx="project" data-ctx-mk="4,5,6,7,8" data-frame-mk="1,2,3">
+    <div class="chart" style="min-height:260px">각 화면 본문 영역 (예: SCR-AGL-01 이슈 보드)</div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>드로어 (시스템서비스)</b>wini-work 메뉴 그룹과 wini-work 관리 그룹이 시스템서비스 메뉴로 내려온다. 권한 없는 메뉴는 공통 로직이 숨긴다. 2·3차 메뉴는 해당 단계에 등록한다(그림의 2차·3차 표시는 설계서 표기).<span class="cp">NavigationDrawer — 수정 없음</span></li>
+      <li data-m="2"><b>페이지 헤더 (시스템서비스)</b>제목 = 메뉴명, 브레드크럼 = HOME › wini-work › 메뉴명. 숨김 페이지(이슈 상세 등)는 이동해 온 메뉴 경로 뒤에 대상(예: WW-110)을 붙인다.<span class="cp">PageHeader — 수정 없음</span></li>
+      <li data-m="3"><b>본문</b>WiniFormNormal 안에 컨텍스트 바 → 화면별 영역 순서로 배치.<span class="cp">WiniFormNormal</span></li>
+      <li data-m="4"><b>프로젝트 선택</b>프로젝트 화면(보드·백로그·타임라인·캘린더·릴리스·보고서·프로젝트 관리·요약)에서만 표시. 선택값은 화면 사이에 유지(전역 store + URL <code>?project=WW</code>). 펼치면 화면 B.<span class="cp">WiniSelect + WiniPopover</span></li>
+      <li data-m="5"><b>별표</b>현재 프로젝트 즐겨찾기 켜기·끄기. 별표 프로젝트는 선택 목록·프로젝트 목록 위쪽에 나온다.<span class="cp">WiniIconButton</span><span class="fn">USR-PRJ-001</span></li>
+      <li data-m="6"><b>빠른 검색 (2차)</b>이슈 키·요약을 입력하면 최대 8건 바로 보기(화면 C). Enter → 이슈 목록에서 키워드 검색.<span class="cp">WiniText + WiniPopover</span><span class="fn">USR-SRH-003 (2차)</span></li>
+      <li data-m="7"><b>알림 (3차)</b>안 읽은 알림 수 배지. 누르면 알림 센터 패널(<a href="SCR-COL-01.html">SCR-COL-01</a>).<span class="cp">WiniBadge · WiniIconButton</span><span class="fn">USR-COL-002 (3차)</span></li>
+      <li data-m="8"><b>이슈 만들기</b><a href="SCR-ISS-01.html">SCR-ISS-01</a> 다이얼로그. 본인이 관리자·멤버인 프로젝트가 하나도 없으면 숨긴다.<span class="cp">WiniButton</span><span class="fn">USR-ISS-001</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 프로젝트 선택 펼침</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line" style="max-width:420px">
+      <span class="sel"><b>WW · wini-work 구축</b></span>
+      <div class="pop" style="margin-top:4px">
+        <div class="muted"><i class="mk">1</i>별표</div>
+        <div class="on">★ WW · wini-work 구축 <span class="muted">관리자</span></div>
+        <div>★ SA · 스마트자산 고도화 <span class="muted">멤버</span></div>
+        <hr><div class="muted"><i class="mk">2</i>최근</div>
+        <div>MOB · 현장점검 모바일앱 <span class="muted">뷰어</span></div>
+        <hr><div><i class="mk">3</i><a>모든 프로젝트 보기 →</a></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>별표 프로젝트</b>본인 역할 표시. 키·이름 검색 입력 가능.</li>
+      <li data-m="2"><b>최근 프로젝트</b>최근 연 프로젝트 5개(별표 제외).</li>
+      <li data-m="3"><b>모든 프로젝트 보기</b>프로젝트 목록(<a href="SCR-PRJ-01.html">SCR-PRJ-01</a>)으로 이동.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 빠른 검색 결과 <span class="stage s2">2차</span></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line" style="max-width:460px">
+      <span class="ip">🔍 WW-11</span>
+      <div class="pop" style="margin-top:4px">
+        <div class="muted"><i class="mk">1</i>이슈</div>
+        <div><span class="ty story">스토리</span> <span class="key">WW-110</span> 이슈 생성 화면 구현</div>
+        <div><span class="ty sub">하위 작업</span> <span class="key">WW-111</span> 생성 API 연동</div>
+        <div><span class="ty sub">하위 작업</span> <span class="key">WW-112</span> 필수값 검증</div>
+        <div><span class="ty sub">하위 작업</span> <span class="key">WW-113</span> 연속 생성 옵션</div>
+        <div><span class="ty story">스토리</span> <span class="key">WW-115</span> 이슈 상세 활동 탭</div>
+        <div><span class="ty bug">버그</span> <span class="key">WW-118</span> 댓글 줄바꿈이 저장되지 않음</div>
+        <hr><div><i class="mk">2</i><a>이슈 목록에서 "WW-11" 검색 →</a></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>결과</b>2자 이상 입력 후 300ms 대기 뒤 조회. 키 앞부분 일치 → 요약 포함 순. 조회 권한이 있는 이슈만. 입력 전에는 최근 본 이슈 5건.<span class="fn">USR-SRH-003</span></li>
+      <li data-m="2"><b>전체 결과</b>이슈 목록(<a href="SCR-ISS-02.html">SCR-ISS-02</a>)을 키워드 조건으로 연다.</li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>현재 프로젝트가 없거나 접근 권한이 사라지면 별표 첫 프로젝트 → 최근 프로젝트 → 선택 안내 순으로 대체한다.</li>
+  <li>선택한 프로젝트에서 꺼진 기능(2차 <a href="SCR-PAD-07.html">SCR-PAD-07</a>)의 화면이면 본문 대신 "이 프로젝트에서 사용하지 않는 기능입니다." 안내를 보인다.</li>
+  <li>컨텍스트 바는 FE 규칙상 여러 페이지가 반복해 쓰는 조합 UI이므로 <code>widgets</code> 레이어에 둔다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

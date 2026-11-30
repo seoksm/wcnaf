@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-25 연동 관리 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-25">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-25 연동 관리 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 연동 관리 › [개발 도구]·[협업 도구]·[확장 앱] 탭 (program: integration)</td><th>화면 유형</th><td>탭 3개</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-INT-005 개발 도구 연동, SAD-INT-006 협업 도구 연동, SAD-INT-004 앱 확장 플랫폼, USR-COL-005 메신저 연동 알림(관리자 연결)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/integration · features/admin/dev-tool(ConnectionList·RepoMapping·useDevTool) · features/admin/collab-tool(MessengerList·ChannelMapping·useCollabTool) · features/admin/extension-app(AppList·AppInstallDialog·useExtensionApp)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">외부 도구를 연결한다. 개발 도구 연동 결과는 이슈 상세 "개발" 영역(SCR-ISS-03, USR-AGL-010)에, 메신저 연결은 개인 알림 설정(SCR-PRF-01)의 메신저 채널에 쓰인다. 설치형(온프레미스) 환경이므로 외부 마켓플레이스 대신 사내 앱 패키지를 등록한다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 개발 도구</div>
+<div class="sheet">
+  <div class="screen" data-menu="integration">
+    <div class="tabs"><span class="tab">웹훅</span><span class="tab on">개발 도구</span><span class="tab">협업 도구</span><span class="tab">확장 앱</span></div>
+    <div class="h2"><i class="mk">1</i>연결</div>
+    <table class="grid">
+      <tr><th class="l">도구</th><th class="l">주소</th><th>상태</th><th class="l">수집 항목</th><th class="l">최근 수신</th><th></th></tr>
+      <tr class="on"><td class="l"><b>GitLab (사내)</b></td><td class="l">https://gitlab.winitech.co.kr</td><td><span class="lz done">연결됨</span></td><td class="l">브랜치·커밋·머지 요청·파이프라인</td><td class="l">2026-11-30 11:02</td><td><span class="btn sm gray">설정</span> <span class="btn sm del">연결 해제</span></td></tr>
+      <tr><td class="l">GitHub</td><td class="l muted">-</td><td><span class="lz todo">미연결</span></td><td class="l muted">-</td><td class="l muted">-</td><td><span class="btn sm line">연결</span></td></tr>
+      <tr><td class="l">Bitbucket</td><td class="l muted">-</td><td><span class="lz todo">미연결</span></td><td class="l muted">-</td><td class="l muted">-</td><td><span class="btn sm line">연결</span></td></tr>
+    </table>
+    <div class="between gap-top"><div class="h2"><i class="mk">2</i>프로젝트 ↔ 저장소 매핑 — GitLab (사내)</div><span class="btn sm line">+ 매핑 추가</span></div>
+    <table class="grid">
+      <tr><th>프로젝트</th><th class="l">저장소</th><th>수집 대상 브랜치</th><th class="l">최근 연결 이슈</th><th></th></tr>
+      <tr><td>WW</td><td class="l">platform/wcnaf</td><td>전체</td><td class="l"><span class="key">WW-110</span> 커밋 3 · 머지 요청 1</td><td><span class="btn sm gray">편집</span></td></tr>
+      <tr><td>SA</td><td class="l">platform/smart-asset</td><td>전체</td><td class="l"><span class="key">SA-45</span> 브랜치 1</td><td><span class="btn sm gray">편집</span></td></tr>
+    </table>
+    <div class="box-info gap-top"><i class="mk">3</i>이슈 키 규칙 — 브랜치 이름·커밋 메시지·머지 요청 제목에 이슈 키(예: <span class="key">WW-110</span>)가 있으면 그 이슈에 연결합니다. 예: 브랜치 <code>feature/WW-110-create-dialog</code>, 커밋 <code>WW-110 필수값 검증 추가</code></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>연결 목록</b>사내 GitLab·GitHub·Bitbucket. 연결 시 주소와 접근 토큰(비밀 저장소 보관)을 받고, 도구 쪽에 wini-work 수신 웹훅을 등록하도록 안내(URL·서명 키 표시). 연결 해제 시 수집된 개발 정보는 보존 여부를 묻는다.<span class="cp">WiniAgGridReact · WiniButton · WiniDialog</span><span class="fn">SAD-INT-005</span></li>
+      <li data-m="2"><b>저장소 매핑</b>wini-work 프로젝트와 저장소를 연결. 매핑된 저장소 이벤트만 수집한다. 최근 연결 이슈로 동작을 확인.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="3"><b>이슈 키 규칙</b>키는 대문자 프로젝트 키 + 번호. 이슈 상세 "개발" 영역에 브랜치·커밋·머지 요청·파이프라인(빌드·배포) 상태를 보여준다(<a href="SCR-ISS-03.html">SCR-ISS-03</a>).<span class="cp">WiniBox ui=info</span><span class="fn">USR-AGL-010</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 협업 도구</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="tabs"><span class="tab">웹훅</span><span class="tab">개발 도구</span><span class="tab on">협업 도구</span><span class="tab">확장 앱</span></div>
+      <div class="h2"><i class="mk">1</i>메신저</div>
+      <table class="grid">
+        <tr><th class="l">메신저</th><th>상태</th><th class="l">개인 알림(봇 메시지)</th><th class="l">메신저에서 이슈 처리</th><th></th></tr>
+        <tr class="on"><td class="l"><b>Microsoft Teams</b></td><td><span class="lz done">연결됨</span></td><td class="l">사용 — 개인 설정(SCR-PRF-01)에서 채널 선택</td><td class="l">이슈 만들기·상태 전환 명령 허용</td><td><span class="btn sm gray">설정</span> <span class="btn sm del">연결 해제</span></td></tr>
+        <tr><td class="l">Slack</td><td><span class="lz todo">미연결</span></td><td class="l muted">-</td><td class="l muted">-</td><td><span class="btn sm line">연결</span></td></tr>
+      </table>
+      <div class="between gap-top"><div class="h2"><i class="mk">2</i>채널 매핑 — Microsoft Teams</div><span class="btn sm line">+ 채널 매핑</span></div>
+      <table class="grid">
+        <tr><th>프로젝트</th><th class="l">팀 · 채널</th><th class="l">보낼 이벤트</th><th>사용</th><th></th></tr>
+        <tr><td>WW</td><td class="l">기술본부 · wini-work 개발</td><td class="l">이슈 생성 · 완료 범주 전환 · 스프린트 시작·완료</td><td><span class="tgl on"></span></td><td><span class="btn sm gray">편집</span></td></tr>
+      </table>
+      <div class="h2 gap-top"><i class="mk">3</i>Confluence (사내 위키)</div>
+      <div class="box-form" style="--cols:2">
+        <label class="fld"><span>위키 주소</span><span class="ip">https://wiki.winitech.co.kr</span></label>
+        <label class="fld"><span>상태</span><span class="row" style="min-height:30px"><span class="lz done">연결됨</span> <span class="muted">이슈에 위키 페이지 링크 붙이기 · 미리보기</span></span></label>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>메신저</b>Teams·Slack 연결(앱 등록 정보는 비밀 저장소). 연결되면 사용자가 개인 알림 설정에서 메신저 채널을 켤 수 있고, 메신저 명령으로 이슈 만들기·상태 전환을 할 수 있다(사용자 권한 그대로 적용).<span class="cp">WiniAgGridReact · WiniButton</span><span class="fn">SAD-INT-006 · USR-COL-005</span></li>
+      <li data-m="2"><b>채널 매핑</b>프로젝트 이벤트를 팀 채널로 보낸다. 예: WW → "wini-work 개발" 채널. 채널 메시지는 프로젝트 조회 권한이 없는 채널 구성원에게도 보이므로 요약·키·상태만 보낸다.<span class="cp">WiniAgGridReact · WiniSwitch</span></li>
+      <li data-m="3"><b>Confluence(사내 위키)</b>이슈 상세의 웹 링크 중 위키 주소는 페이지 제목·미리보기로 표시.<span class="cp">WiniText</span><span class="fn">SAD-INT-006</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 확장 앱</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="tabs"><span class="tab">웹훅</span><span class="tab">개발 도구</span><span class="tab">협업 도구</span><span class="tab on">확장 앱</span></div>
+      <div class="between"><div class="h2"><i class="mk">1</i>설치된 앱</div><div class="row"><i class="mk">2</i><span class="btn">앱 패키지 등록</span></div></div>
+      <table class="grid">
+        <tr><th class="l">앱</th><th>버전</th><th class="l">제공 화면</th><th class="l"><i class="mk">3</i>권한 범위</th><th>상태</th><th></th></tr>
+        <tr class="on"><td class="l"><b>테스트 케이스 관리</b><br><span class="muted">사내 품질관리팀 개발 · 서명 확인됨</span></td><td>1.2.0</td><td class="l">이슈 상세 패널 "테스트"</td><td class="l"><span class="tag">read:issue</span> <span class="tag">write:comment</span></td><td><span class="lz done">사용</span></td><td><span class="btn sm gray">설정</span> <span class="btn sm del">제거</span></td></tr>
+        <tr><td class="l">근태 연동</td><td>0.9.1</td><td class="l">작업 로그 가져오기</td><td class="l"><span class="tag">read:issue</span> <span class="tag">write:worklog</span></td><td><span class="lz todo">중지</span></td><td><span class="btn sm gray">설정</span> <span class="btn sm del">제거</span></td></tr>
+      </table>
+      <div class="box-info gap-top"><i class="mk">4</i>설치형 환경: 외부 마켓플레이스에 연결하지 않습니다. 사내에서 서명한 앱 패키지만 등록할 수 있고, 앱은 부여된 권한 범위 안에서 wini-work API만 호출합니다.</div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>설치된 앱</b>이름·제공자·서명 확인 여부·버전·제공 화면(확장 지점)·권한 범위·상태. 중지하면 화면 확장이 사라지고 API 호출이 거부된다.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-INT-004</span></li>
+      <li data-m="2"><b>앱 패키지 등록</b>패키지 파일 업로드 → 서명 검증 → 요청 권한 범위 확인·동의 → 설치. 업데이트는 같은 앱의 새 버전 등록.<span class="cp">WiniButton · WiniDialog · file-upload</span></li>
+      <li data-m="3"><b>권한 범위</b>read:issue·write:comment·write:worklog 같은 범위. 앱 호출에는 호출한 사용자 권한과 앱 범위를 모두 적용한다.<span class="cp">WiniChip</span></li>
+      <li data-m="4"><b>설치형 제약</b>외부 마켓플레이스 없음, 사내 서명 패키지만. 앱이 외부로 호출하는 주소는 웹훅과 같은 허용 호스트 규칙을 따른다.<span class="cp">WiniBox ui=info</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>앱 확장 플랫폼(SAD-INT-004)의 범위 — 화면 확장(패널)까지 열지, API 토큰 기반 외부 연동만 허용할지. 3차 착수 전 결정.</li>
+  <li>메신저 명령으로 이슈를 처리할 때 메신저 계정과 시스템서비스 사용자 매핑 방법(메일 주소 일치 등).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

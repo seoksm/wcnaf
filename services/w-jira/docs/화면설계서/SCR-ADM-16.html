@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-16 이슈 보안 스킴 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-16">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-16 이슈 보안 스킴 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 권한 관리 › [이슈 보안 스킴] 탭 (program: permission-admin)</td><th>화면 유형</th><td>탭 + 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-PRM-004 이슈 보안 스킴, USR-ISS-019 이슈 보안 수준 지정(수준 정의)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/permission-admin · features/admin/issue-security-scheme(SchemeList·LevelTable·LevelMemberDialog·LevelDeleteDialog·useIssueSecurityScheme)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트 조회 권한이 있어도 특정 이슈는 정해진 사람만 보게 하는 "보안 수준"을 정의한다. 스킴은 프로젝트에 연결하고(<a href="SCR-PAD-10.html">SCR-PAD-10</a>), 이슈별 수준 지정은 이슈 상세(<a href="SCR-ISS-03.html">SCR-ISS-03</a>)에서 한다. 예시의 인사 보안 스킴은 HR 프로젝트에만 연결돼 있고 WW에는 이슈 보안 스킴이 없다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 이슈 보안 스킴 <small>예시: 인사 보안 스킴 선택</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="permission-admin">
+    <div class="tabs"><span class="tab">권한 스킴</span><span class="tab on">이슈 보안 스킴</span><span class="tab">권한 도우미</span></div>
+    <div class="cols" style="--tpl:310px minmax(0,1fr)">
+      <div>
+        <div class="between"><div class="h2"><i class="mk">1</i>스킴 목록</div><span class="btn sm line">+ 스킴 만들기</span></div>
+        <table class="grid">
+          <tr><th class="l">이름</th><th>연결 프로젝트</th></tr>
+          <tr class="on"><td class="l"><b>인사 보안 스킴</b></td><td>HR</td></tr>
+        </table>
+        <p class="hint">WW·SA·MOB: 연결된 이슈 보안 스킴 없음</p>
+      </div>
+      <div>
+        <div class="between">
+          <div class="h2"><i class="mk">2</i>인사 보안 스킴</div>
+          <div class="row"><span class="btn sm gray">이름·설명 편집</span><span class="btn sm line">+ 수준 추가</span></div>
+        </div>
+        <div class="row" style="margin-bottom:8px"><i class="mk">3</i><span>기본 보안 수준</span><span class="sel" style="min-width:180px">없음</span><span class="hint">새 이슈에 자동 지정할 수준</span></div>
+        <table class="grid">
+          <tr><th class="l"><i class="mk">4</i>보안 수준</th><th class="l">열람 대상</th><th>사용 이슈</th><th></th></tr>
+          <tr><td class="l"><b>인사 담당만</b><br><span class="muted">평가 결과·개인 정보가 포함된 이슈</span></td><td class="l"><span class="tag">그룹: 인사팀 ✕</span> <span class="tag">역할: 관리자 ✕</span> <span class="btn sm gray">+ 대상</span></td><td>4</td><td><span class="btn sm gray">기본으로</span> <span class="btn sm del">삭제</span></td></tr>
+          <tr><td class="l"><b>프로젝트 관리자만</b></td><td class="l"><span class="tag">역할: 관리자 ✕</span> <span class="btn sm gray">+ 대상</span></td><td>1</td><td><span class="btn sm gray">기본으로</span> <span class="btn sm del">삭제</span></td></tr>
+        </table>
+        <div class="box-info gap-top"><i class="mk">5</i>하위 작업은 상위 이슈의 보안 수준을 그대로 따르며 따로 지정할 수 없습니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>스킴 목록</b>이름·연결 프로젝트. 연결 없는 프로젝트는 목록 아래에 안내. 한 프로젝트에는 스킴 하나만 연결.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-PRM-004</span></li>
+      <li data-m="2"><b>스킴 상세</b>이름·설명 편집, 수준 추가(이름·설명).<span class="cp">WiniButton · WiniDialog</span></li>
+      <li data-m="3"><b>기본 보안 수준</b>"없음" 또는 수준 하나. 지정하면 이 스킴을 쓰는 프로젝트의 새 이슈가 그 수준으로 만들어진다.<span class="cp">WiniSelect</span></li>
+      <li data-m="4"><b>보안 수준 × 열람 대상</b>대상 유형은 권한 스킴과 같다(역할·보고자·담당자·그룹·사용자). 수준이 지정된 이슈는 프로젝트 조회 권한 + 해당 수준 대상 모두를 만족해야 보인다. 사용 이슈 수는 그 수준이 지정된 이슈 건수.<span class="cp">WiniAgGridReact · WiniChip</span><span class="fn">SAD-PRM-004 · USR-ISS-019</span></li>
+      <li data-m="5"><b>하위 작업 상속</b>하위 작업은 상위 수준을 상속. 상위 수준을 바꾸면 하위 작업도 함께 바뀐다.<span class="cp">WiniBox ui=info</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 사용 중인 수준 삭제 <small>다이얼로그 — "프로젝트 관리자만" 삭제 시</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>보안 수준 삭제 — 프로젝트 관리자만</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <p><i class="mk">1</i>이 수준이 지정된 이슈 <b>1건</b>(HR)이 있습니다.</p>
+          <label class="fld req"><span><i class="mk">2</i>이슈를 옮길 수준</span><span class="sel">인사 담당만</span></label>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn del">삭제</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>영향 건수</b>수준이 지정된 이슈 수와 프로젝트.</li>
+      <li data-m="2"><b>옮길 수준</b>다른 수준 또는 "없음". "없음"을 고르면 프로젝트 조회 권한자 모두가 보게 되므로 경고 문구를 함께 표시.<span class="cp">WiniSelect</span></li>
+      <li data-m="3"><b>삭제</b>이슈 수준 변경과 삭제를 한 번에 처리하고 감사 로그(범주 권한)에 남긴다.<span class="cp">WiniButton(삭제) · winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>보안 수준은 이슈 목록·보드·검색(JQL)·대시보드 가젯·필터 구독 메일·알림·웹훅 모두에 적용한다(우회 조회 방지).</li>
+  <li>이슈 상세에서 수준을 지정할 수 있는 사람은 권한 스킴의 "보안 수준 지정" 권한자이며, 본인이 열람 대상이 아닌 수준은 고를 수 없다.</li>
+  <li>스킴을 프로젝트에서 떼면 그 프로젝트 이슈의 수준이 모두 "없음"이 된다 — <a href="SCR-PAD-10.html">SCR-PAD-10</a>에서 경고 후 처리.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

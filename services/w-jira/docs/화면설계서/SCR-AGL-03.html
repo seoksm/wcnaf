@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-AGL-03 백로그 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-AGL-03">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-AGL-03 백로그 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 백로그 (program: sprint-management)</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-AGL-003 백로그 관리, USR-AGL-004 스프린트 계획, USR-AGL-006 추정, USR-AGL-007 에픽 관리, USR-ISS-002 빠른 생성</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/sprint-management · features/sprint/list(SprintSection·BacklogSection·IssueRow·useBacklog) · features/sprint/manage(스프린트 만들기·시작·완료 다이얼로그, <a href="SCR-AGL-04.html">SCR-AGL-04</a>) · features/issue/quick-create · entities/sprint · entities/issue</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">조회는 프로젝트 역할 전원. 순위 변경·스프린트 이동·추정 입력·빠른 생성은 관리자·멤버. 스프린트 만들기·시작·완료는 관리자·멤버(index 4.1).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 백로그. 활성·계획 스프린트와 백로그를 위에서 아래로 쌓고, 이슈를 끌어 순위(Rank)를 정하거나 스프린트 사이를 옮긴다. 왼쪽 에픽 패널로 에픽별 진행을 보고 이슈를 에픽에 넣는다. 프로젝트 기능 설정(<a href="SCR-PAD-07.html">SCR-PAD-07</a>)에서 "백로그·스프린트"를 켠 프로젝트에서만 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 백로그 <small>예시: WW — 스프린트 2(진행 중) 8건·22점 · 스프린트 3(계획됨) 1건·5점 · 백로그 2건·6점</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="sprint-management" data-ctx="project" data-ctx-mk="1">
+    <div class="row" style="margin-bottom:10px">
+      <i class="mk">2</i><span class="ip ph" style="width:200px">🔍 백로그 검색</span>
+      <span class="sel" style="display:inline-flex;min-width:110px">에픽</span>
+      <span class="sel" style="display:inline-flex;min-width:110px">버전</span>
+      <span class="sel" style="display:inline-flex;min-width:110px">레이블</span>
+      <span class="tag">내 이슈</span>
+    </div>
+
+    <div class="cols" style="--tpl:210px 1fr">
+      <div class="box-line" style="padding:8px">
+        <div class="between"><b><i class="mk">3</i>에픽</b><span class="muted">◀ 접기</span></div>
+        <div class="pop" style="box-shadow:none;border:0;padding:4px 0;min-width:0">
+          <div class="on">모든 이슈</div>
+          <div><i class="mk">4</i><span class="key">WW-101</span> 이슈 관리 기능
+            <div class="bar" style="margin:3px 0"><i style="width:20%"></i></div>
+            <div class="muted" style="font-size:11px">이슈 5 · 완료 1 · 13점 중 3점<br>2026-11-09 ~ 2026-12-31</div></div>
+          <div><span class="key">WW-102</span> 보드·워크플로
+            <div class="bar" style="margin:3px 0"><i style="width:0%"></i></div>
+            <div class="muted" style="font-size:11px">이슈 6 · 완료 0 · 20점 중 0점</div></div>
+          <div>에픽 없는 이슈 <span class="muted">2</span></div>
+          <hr><div class="muted">+ 에픽 만들기</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="box-line" style="padding:0">
+          <div class="between" style="background:var(--off);padding:6px 10px">
+            <div class="row"><i class="mk">5</i><b>WW 스프린트 2</b><span class="lz prog">진행 중</span><span class="muted">2026-11-30 ~ 2026-12-11 · 8건</span></div>
+            <div class="row"><i class="mk">6</i><span class="lz todo">3</span><span class="lz prog">19</span><span class="lz done">0</span><i class="mk">7</i><span class="btn line sm">스프린트 완료</span><span class="ico">⋯</span></div>
+          </div>
+          <table class="grid" style="border-top:0">
+            <tr><td style="width:24px"><i class="mk">8</i>⋮⋮</td><td style="width:60px"><span class="ty bug">버그</span></td><td class="key" style="width:60px">WW-118</td><td class="l">댓글 줄바꿈이 저장되지 않음</td><td><span class="tag" style="background:#efeafb">WW-101 이슈 관리 기능</span></td><td><span class="lz todo">할 일</span></td><td><span class="av">홍</span></td><td><span class="tag">1</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty story">스토리</span></td><td class="key">WW-110</td><td class="l">이슈 생성 화면 구현 <span class="muted">· 하위 3</span></td><td><span class="tag" style="background:#efeafb">WW-101 이슈 관리 기능</span></td><td><span class="lz prog">진행 중</span></td><td><span class="av">홍</span></td><td><span class="tag">5</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty story">스토리</span></td><td class="key">WW-115</td><td class="l">이슈 상세 활동 탭</td><td><span class="tag" style="background:#efeafb">WW-101 이슈 관리 기능</span></td><td><span class="lz prog">검토</span></td><td><span class="av">홍</span></td><td><span class="tag">3</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty story">스토리</span></td><td class="key">WW-121</td><td class="l">워크플로 상태 편집</td><td><span class="tag" style="background:#efeafb">WW-102 보드·워크플로</span></td><td><span class="lz prog">진행 중</span></td><td><span class="av">김</span></td><td><span class="tag">5</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty task">작업</span></td><td class="key">WW-120</td><td class="l">칸반 WIP 제한 표시</td><td><span class="tag" style="background:#efeafb">WW-102 보드·워크플로</span></td><td><span class="lz prog">진행 중</span></td><td><span class="av">김</span></td><td><span class="tag">2</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty task">작업</span></td><td class="key">WW-122</td><td class="l">보드 열 매핑 저장</td><td><span class="tag" style="background:#efeafb">WW-102 보드·워크플로</span></td><td><span class="lz prog">검토</span></td><td><span class="av">이</span></td><td><span class="tag">3</span></td></tr>
+            <tr class="on"><td>⋮⋮</td><td><span class="ty bug">버그</span></td><td class="key">WW-124</td><td class="l" style="position:relative">카드 이동 후 순서 초기화
+              <div class="pop" style="position:absolute;left:150px;top:24px;z-index:2"><div class="muted"><i class="mk">12</i>선택 1건</div><div class="on">WW 스프린트 3으로 이동</div><div>백로그로 이동</div><hr><div>맨 위로</div><div>맨 아래로</div></div></td>
+              <td><span class="tag" style="background:#efeafb">WW-102 보드·워크플로</span></td><td><span class="lz todo">할 일</span></td><td><span class="av">이</span></td><td><span class="tag">2</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty task">작업</span></td><td class="key">WW-130</td><td class="l">프로젝트 목록 즐겨찾기</td><td><span class="tag" style="background:#efeafb">WW-101 이슈 관리 기능</span></td><td><span class="lz prog">진행 중</span></td><td><span class="av">이</span></td><td><span class="tag">1</span></td></tr>
+          </table>
+        </div>
+
+        <div class="box-line" style="padding:0;margin-top:10px">
+          <div class="between" style="background:var(--off);padding:6px 10px">
+            <div class="row"><b>WW 스프린트 3</b><span class="lz todo">계획됨</span><span class="muted">2026-12-14 ~ 2026-12-24 · 1건</span></div>
+            <div class="row"><span class="lz todo">5</span><span class="lz prog">0</span><span class="lz done">0</span><span class="btn sm dis" title="진행 중인 스프린트를 먼저 완료하세요">스프린트 시작</span><span class="ico">⋯</span></div>
+          </div>
+          <table class="grid" style="border-top:0">
+            <tr><td style="width:24px">⋮⋮</td><td style="width:60px"><span class="ty story">스토리</span></td><td class="key" style="width:60px">WW-127</td><td class="l">스프린트 보고서</td><td><span class="tag" style="background:#efeafb">WW-102 보드·워크플로</span></td><td><span class="lz todo">할 일</span></td><td><span class="av" style="background:#e5e7eb;color:#888">?</span></td><td><span class="tag">5</span></td></tr>
+          </table>
+        </div>
+
+        <div class="box-line" style="padding:0;margin-top:10px">
+          <div class="between" style="background:var(--off);padding:6px 10px">
+            <div class="row"><i class="mk">10</i><b>백로그</b><span class="muted">2건</span></div>
+            <div class="row"><span class="lz todo">6</span><span class="lz prog">0</span><span class="lz done">0</span><span class="btn gray sm">스프린트 만들기</span></div>
+          </div>
+          <table class="grid" style="border-top:0">
+            <tr><td style="width:24px">⋮⋮</td><td style="width:60px"><span class="ty task">작업</span></td><td class="key" style="width:60px">WW-125</td><td class="l">기준정보 이관 검증 규칙</td><td><span class="muted">에픽 없음</span></td><td><span class="lz todo">할 일</span></td><td><span class="av" style="background:#e5e7eb;color:#888">?</span></td><td><span class="tag">3</span></td></tr>
+            <tr><td>⋮⋮</td><td><span class="ty task">작업</span></td><td class="key">WW-129</td><td class="l">타임라인 막대 드래그</td><td><span class="tag" style="background:#efeafb">WW-102 보드·워크플로</span></td><td><span class="lz todo">할 일</span></td><td><span class="av" style="background:#e5e7eb;color:#888">?</span></td><td><i class="mk">9</i><span class="ip" style="display:inline-flex;width:44px;min-height:24px;border-color:var(--primary)">3</span></td></tr>
+            <tr><td></td><td colspan="7" class="l"><i class="mk">11</i><span class="sel" style="display:inline-flex;min-width:80px">작업</span> <span class="ip ph" style="display:inline-flex;width:320px">+ 요약을 입력하고 Enter</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>컨텍스트 바</b>대상 프로젝트. 스프린트를 끈 프로젝트면 "이 프로젝트에서 사용하지 않는 기능입니다." 안내(<a href="SCR-COM-01.html">SCR-COM-01</a>).</li>
+      <li data-m="2"><b>필터</b>검색(키·요약) · 에픽 · 버전 · 레이블 · 내 이슈. 필터를 켠 동안에는 순위 드래그를 막고 스프린트 간 이동만 허용(숨은 이슈 사이 순서가 꼬이지 않도록).<span class="cp">WiniText · WiniSelect(다중) · WiniToggleButton</span><span class="fn">USR-AGL-003</span></li>
+      <li data-m="3"><b>에픽 패널</b>미완료 에픽 목록. 에픽을 누르면 그 에픽의 이슈만 보이도록 필터. 이슈를 에픽 위로 끌어 놓으면 상위 에픽을 바꾼다. "에픽 없는 이슈"는 상위가 없는 표준 이슈. 접기 상태는 사용자별 기억.<span class="cp">WiniList</span><span class="fn">USR-AGL-007</span></li>
+      <li data-m="4"><b>에픽 진행</b>하위 이슈 수 · 완료 수 · 추정 합계 중 완료 점수 · 시작일~기한. 진행률 막대는 완료 범주 이슈 비율. 에픽 이름 옆 ⋯ 메뉴로 에픽 상세·편집·완료.<span class="fn">USR-AGL-007 · USR-ISS-007</span></li>
+      <li data-m="5"><b>스프린트 머리</b>이름 · 상태(진행 중·계획됨) · 기간 · 건수. 이름·기간을 눌러 편집(<a href="SCR-AGL-04.html">SCR-AGL-04</a> 화면 A와 같은 폼). 위에서부터 진행 중 → 계획됨(시작 예정 순).<span class="cp">features/sprint/list SprintSection</span><span class="fn">USR-AGL-004</span></li>
+      <li data-m="6"><b>상태 범주별 점수</b>할 일 · 진행 중 · 완료 범주별 추정 합계(예: 스프린트 2는 3 · 19 · 0 = 22점). 추정이 없는 이슈 수가 있으면 "추정 없음 n건"을 덧붙인다.<span class="fn">USR-AGL-003 · USR-AGL-006</span></li>
+      <li data-m="7"><b>스프린트 완료·시작</b>진행 중 스프린트에는 "스프린트 완료"(<a href="SCR-AGL-04.html">SCR-AGL-04</a> 화면 C), 계획 스프린트에는 "스프린트 시작"(화면 B). 활성 스프린트는 프로젝트당 1개라 스프린트 2가 진행 중인 동안 스프린트 3의 시작 버튼은 비활성(툴팁으로 사유). ⋯: 편집·삭제(이슈는 백로그로 돌아감).<span class="cp">WiniButton · WiniTooltip</span><span class="fn">USR-AGL-005</span></li>
+      <li data-m="8"><b>이슈 행·드래그</b>유형 · 키 · 요약(하위 작업 수) · 에픽 · 상태 · 담당자 · 추정. ⋮⋮를 끌어 순위를 바꾸거나 다른 스프린트·백로그로 옮긴다. 완료된 이슈는 진행 중 스프린트에만 보이고 백로그 섹션에는 나오지 않는다. 하위 작업은 행으로 나오지 않고 상위를 따라 움직인다. 행 클릭 → 이슈 상세 다이얼로그.<span class="cp">HTML5 Drag and Drop · features/issue/detail</span><span class="fn">USR-AGL-003 · USR-AGL-004</span></li>
+      <li data-m="9"><b>추정 인라인 입력</b>추정 칸을 눌러 스토리 포인트 입력(0 이상, 소수 1자리), Enter 저장. 진행 중 스프린트의 추정을 바꾸면 범위 변경으로 기록된다.<span class="cp">WiniNumber</span><span class="fn">USR-AGL-006</span></li>
+      <li data-m="10"><b>백로그·스프린트 만들기</b>어느 스프린트에도 없는 미완료 이슈. "스프린트 만들기" → 이름이 채워진 새 계획 스프린트를 백로그 위에 추가(<a href="SCR-AGL-04.html">SCR-AGL-04</a> 화면 A).<span class="cp">features/sprint/list BacklogSection</span><span class="fn">USR-AGL-003 · USR-AGL-004</span></li>
+      <li data-m="11"><b>빠른 생성</b>각 스프린트·백로그 맨 아래 한 줄. 만든 이슈는 그 섹션 맨 아래 순위로 들어간다(초기 상태 할 일).<span class="cp">features/issue/quick-create</span><span class="fn">USR-ISS-002</span></li>
+      <li data-m="12"><b>다중 선택·이동 메뉴</b>Ctrl/Shift로 여러 행을 고른 뒤 우클릭(또는 ⋯) → 다른 스프린트로 이동 · 백로그로 이동 · 맨 위로 · 맨 아래로.<span class="cp">WiniPopover</span><span class="fn">USR-AGL-003</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>순위(Rank)는 프로젝트 안에서 하나의 순서다. 스프린트·백로그 섹션은 그 순서를 스프린트 소속으로 나눠 보여줄 뿐이며, 보드 카드 순서(2차)도 이 순위를 따른다.</li>
+  <li>진행 중 스프린트에 이슈를 넣거나 빼면 확인(<code>showConfirm</code> "진행 중인 스프린트의 범위가 바뀝니다.") 후 반영하고, 번다운·스프린트 보고서의 "스프린트 중 추가/제거" 근거로 이력을 남긴다.</li>
+  <li>스프린트 삭제 시 담긴 이슈는 백로그 맨 위로 돌아간다. 진행 중 스프린트는 삭제할 수 없다.</li>
+  <li>여러 사용자가 동시에 순위를 바꾸면 서버의 마지막 순서로 다시 그리고 스낵바로 "다른 사용자가 순서를 바꿔 새로 불러왔습니다." 안내.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

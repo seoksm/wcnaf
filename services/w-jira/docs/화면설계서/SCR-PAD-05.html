@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-05 구성요소 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-05">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-05 구성요소 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 구성요소 탭 (program: project-management)</td><th>화면 유형</th><td>탭 · 다이얼로그(만들기·편집·삭제)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-003 구성요소 관리(구성요소 리드, 기본 담당자 규칙)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/component(ComponentGrid·ComponentDialog·ComponentDeleteDialog·useProjectComponent) · entities/project</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자. 기능 설정(<a href="SCR-PAD-07.html">SCR-PAD-07</a>)에서 구성요소를 끄면 탭을 숨긴다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트 안의 기능 단위(모듈)를 정의하고, 구성요소마다 리드와 기본 담당자 규칙을 둔다. 이슈 생성 시 구성요소를 고르고 담당자를 비우면 이 규칙으로 담당자를 채운다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 구성요소 목록 <small>예시: WW 구성요소 3개</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab">보드</span><span class="tab on">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="between">
+      <div class="row"><i class="mk">1</i><span class="ip ph" style="width:240px">구성요소 이름 검색</span><span class="muted">총 3개</span></div>
+      <div class="row"><span class="btn">+ 구성요소 만들기</span></div>
+    </div>
+    <table class="grid gap-top">
+      <tr><th class="l"><i class="mk">2</i>이름</th><th class="l">설명</th><th>리드</th><th><i class="mk">3</i>기본 담당자</th><th><i class="mk">4</i>이슈</th><th><i class="mk">5</i>관리</th></tr>
+      <tr><td class="l">이슈</td><td class="l">이슈 생성·상세·목록 화면과 API</td><td>홍길동</td><td>구성요소 리드</td><td><a>7</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+      <tr><td class="l">보드</td><td class="l">칸반·스크럼 보드와 보드 설정</td><td>김철수</td><td>구성요소 리드</td><td><a>4</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+      <tr><td class="l">관리</td><td class="l">프로젝트 관리·기준정보 이관</td><td>이영희</td><td>프로젝트 기본</td><td><a>3</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+    </table>
+    <p class="hint">구성요소가 없는 이슈: 4건(에픽 2건 포함).</p>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>검색·만들기</b>이름 포함 검색. 만들기 → 화면 B.<span class="cp">WiniText · WiniButton</span></li>
+      <li data-m="2"><b>구성요소 그리드</b>이름(프로젝트 안 중복 불가)·설명·리드·기본 담당자·이슈 수. 이름순.<span class="cp">WiniAgGridReact</span><span class="fn">PAD-CFG-003</span></li>
+      <li data-m="3"><b>기본 담당자 규칙</b>"구성요소 리드" 또는 "프로젝트 기본"(정보 탭의 기본 담당자 = 프로젝트 리드/미배정). 이슈에 구성요소가 여러 개면 처음 지정한 구성요소 규칙을 쓴다.</li>
+      <li data-m="4"><b>이슈 수</b>그 구성요소가 지정된 이슈 수. 누르면 이슈 목록을 구성요소 조건으로 연다.</li>
+      <li data-m="5"><b>편집·삭제</b>편집은 화면 B와 같은 다이얼로그. 삭제는 화면 C.<span class="cp">WiniButton(lineGray sm)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 구성요소 만들기·편집</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>구성요소 만들기</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <label class="fld req"><span><i class="mk">1</i>이름</span><span class="ip">알림</span><span class="hint">30자, 프로젝트 안에서 중복 불가</span></label>
+            <label class="fld"><span><i class="mk">2</i>설명</span><span class="ip">인앱·메일 알림</span></label>
+            <label class="fld"><span><i class="mk">3</i>구성요소 리드</span><span class="sel">김철수 (플랫폼개발팀)</span></label>
+            <div class="fld req"><span><i class="mk">4</i>기본 담당자</span><span class="row" style="min-height:30px"><span class="rdo on">구성요소 리드</span><span class="rdo">프로젝트 기본 (프로젝트 리드)</span></span></div>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">취소</span><span class="btn">만들기</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>이름</b>필수, 30자. 앞뒤 공백 제거 후 중복 검사.<span class="cp">WiniText</span></li>
+      <li data-m="2"><b>설명</b>선택, 200자.<span class="cp">WiniText</span></li>
+      <li data-m="3"><b>구성요소 리드</b>이 프로젝트의 관리자·멤버 중 선택(비워 둘 수 있음).<span class="cp">WiniSelect(검색형)</span></li>
+      <li data-m="4"><b>기본 담당자</b>리드를 비우면 "구성요소 리드"를 고를 수 없다. "프로젝트 기본" 옆에는 정보 탭의 현재 값을 괄호로 보인다.<span class="cp">WiniRadioGroup</span><span class="fn">PAD-CFG-003</span></li>
+      <li data-m="5"><b>만들기·저장</b>성공 시 스낵바, 목록 갱신. 이미 만든 이슈의 담당자는 바뀌지 않는다.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 구성요소 삭제 <small>예시: 이슈 4건이 쓰는 "보드"</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>구성요소 삭제 — 보드</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <p><i class="mk">1</i>이 구성요소가 지정된 이슈 <b>4건</b>(WW-120, WW-121, WW-122, WW-124)을 어떻게 할까요?</p>
+          <div class="row gap-top"><i class="mk">2</i><span class="rdo on">다른 구성요소로 바꾸기</span><span class="sel" style="min-width:140px">이슈</span><span class="rdo">구성요소 비우기</span></div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn del">삭제</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>영향 이슈</b>지정된 이슈가 0건이면 이 문단 대신 단순 확인 문구만 보인다.</li>
+      <li data-m="2"><b>처리 방법</b>다른 구성요소로 바꾸기(기본) 또는 비우기. 바뀐 이슈마다 이력에 남긴다.<span class="cp">WiniRadioGroup · WiniSelect</span></li>
+      <li data-m="3"><b>삭제</b>성공 시 스낵바. 2차 감사 로그 기록.<span class="cp">WiniButton(삭제)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>예시 데이터 (구성요소 지정)</h2>
+<table class="t">
+  <tr><th>구성요소</th><th>이슈</th></tr>
+  <tr><td>이슈 (7)</td><td>WW-110, WW-111, WW-112, WW-113, WW-115, WW-118, WW-128</td></tr>
+  <tr><td>보드 (4)</td><td>WW-120, WW-121, WW-122, WW-124</td></tr>
+  <tr><td>관리 (3)</td><td>WW-125, WW-126, WW-130</td></tr>
+  <tr><td>없음 (4)</td><td>WW-101, WW-102(에픽), WW-127, WW-129</td></tr>
+</table>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-COL-01 알림 센터 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-COL-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-COL-01 알림 센터 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>호출 위치</th><td>컨텍스트 바 🔔 버튼(<a href="SCR-COM-01.html">SCR-COM-01</a>) — wini-work 모든 화면</td><th>화면 유형</th><td>패널 (WiniPopover)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-COL-002 인앱 알림 센터(읽음·안 읽음, 직접 멘션과 관심 이슈 구분), USR-COL-003 @멘션 알림</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">widgets/work-context-bar(NotificationButton) · features/notification/center(NotificationPanel·NotificationItem·useNotifications) · entities/notification</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">본인 알림만. 알림을 눌러 이동할 때 이슈 조회 권한을 다시 확인한다(그 사이 권한이 없어졌으면 "이슈를 볼 수 없습니다.").</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 알림 패널. 알림은 이슈 변경 이벤트 → 알림 스킴(<a href="SCR-ADM-22.html">SCR-ADM-22</a>)으로 수신자 결정 → 수신자 열람 권한 확인 → 개인 설정(<a href="SCR-PRF-01.html">SCR-PRF-01</a>)의 인앱 채널 순으로 만들어진다. 본인이 한 변경은 알리지 않는다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 알림 패널 — 직접 탭 <small>예시: 홍길동, 안 읽음 3건(직접 2 · 관심 1)</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="my-issue" data-ctx="global" data-ctx-mk=",,,1,">
+    <div style="position:relative;min-height:470px">
+      <div class="chart" style="min-height:440px">현재 화면 본문 (예: 내 이슈)</div>
+      <div class="pop" style="position:absolute;right:60px;top:-8px;width:420px;padding:0;z-index:3">
+        <div class="between" style="padding:10px 12px;border-bottom:1px solid var(--line)"><b>알림</b>
+          <span class="row"><i class="mk">2</i><span class="muted" style="font-size:11px">안 읽음만</span><span class="tgl"></span><a style="font-size:11px">모두 읽음</a><span class="ico">⚙</span></span></div>
+        <div class="tabs" style="margin:0;padding:0 8px"><i class="mk">3</i><span class="tab on">직접 2</span><span class="tab">관심 1</span></div>
+        <div style="padding:10px 12px;border-bottom:1px solid #eceef1;background:#f3f7fc">
+          <div class="between"><span class="row"><i class="mk">4</i><span class="warn">●</span><span class="av">이</span><b>이영희</b>님이 회원님에게 이슈를 할당했습니다.</span></div>
+          <div style="margin:4px 0 0 30px"><span class="ty bug">버그</span> <span class="key">WW-118</span> 댓글 줄바꿈이 저장되지 않음</div>
+          <div class="muted" style="margin-left:30px;font-size:11px">2026-11-30 08:55 · WW wini-work 구축</div>
+        </div>
+        <div style="padding:10px 12px;border-bottom:1px solid #eceef1">
+          <div class="row"><i class="mk">6</i><span class="av">김</span><span><b>김철수</b>님이 담당 이슈에 댓글을 남겼습니다.</span></div>
+          <div style="margin:4px 0 0 30px"><span class="ty story">스토리</span> <span class="key">WW-110</span> 이슈 생성 화면 구현</div>
+          <div class="muted" style="margin-left:30px">"필수값 검증은 서버에서도 한 번 더 하나요?"</div>
+          <div class="muted" style="margin-left:30px;font-size:11px">2026-11-28 16:20</div>
+        </div>
+        <div style="padding:10px 12px;border-bottom:1px solid #eceef1;background:#f3f7fc">
+          <div class="row"><i class="mk">5</i><span class="warn">●</span><span class="av">이</span><span><b>이영희</b>님이 댓글에서 회원님을 언급했습니다.</span></div>
+          <div style="margin:4px 0 0 30px"><span class="ty task">작업</span> <span class="key">WW-122</span> 보드 열 매핑 저장</div>
+          <div class="muted" style="margin-left:30px">"<b>@홍길동</b> 열 매핑 저장 검토 부탁드립니다."</div>
+          <div class="muted" style="margin-left:30px;font-size:11px">2026-11-27 18:20</div>
+        </div>
+        <div style="padding:8px 12px;text-align:center"><i class="mk">7</i><a>이전 알림 더 보기</a> <span class="muted" style="font-size:11px">· 30일 보관</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>알림 버튼</b>안 읽은 알림 수 배지(99 초과는 99+). 화면 진입·창 포커스 복귀 때와 60초마다 개수를 갱신. 누르면 패널을 열고 닫는다.<span class="cp">WiniBadge · WiniIconButton</span><span class="fn">USR-COL-002</span></li>
+      <li data-m="2"><b>패널 머리</b>안 읽음만 보기 토글 · 모두 읽음(현재 탭 전체) · ⚙ 알림 설정(<a href="SCR-PRF-01.html">SCR-PRF-01</a>)으로 이동.<span class="cp">WiniSwitch · WiniIconButton</span><span class="fn">USR-COL-002</span></li>
+      <li data-m="3"><b>탭</b>직접 = 나를 멘션 · 나에게 할당 · 내가 담당·보고한 이슈의 댓글·상태 변경. 관심 = 워치한 이슈의 변경. 탭 숫자는 안 읽은 수.<span class="cp">WiniTabs</span><span class="fn">USR-COL-002</span></li>
+      <li data-m="4"><b>안 읽은 알림</b>● 표시와 연한 배경. 누르면 읽음 처리하고 이슈 상세(<a href="SCR-ISS-03.html">SCR-ISS-03</a>)로 이동(댓글 알림은 해당 댓글 위치로). 항목 오른쪽 메뉴로 읽음/안 읽음 전환.<span class="fn">USR-COL-002</span></li>
+      <li data-m="5"><b>멘션 알림</b>멘션이 들어간 문장을 인용. 이슈를 볼 수 없는 사람을 멘션하면 작성 화면에서 경고하고 그 사람에게는 알림을 만들지 않는다.<span class="fn">USR-COL-003</span></li>
+      <li data-m="6"><b>읽은 알림</b>흰 배경. 같은 이슈에 짧은 시간 안에 여러 변경이 있으면 한 항목으로 묶고 "외 n건 변경"을 붙인다.<span class="fn">USR-COL-002 · USR-COL-004</span></li>
+      <li data-m="7"><b>더 보기</b>20건씩 이어서 조회. 30일이 지난 알림은 자동 삭제.<span class="cp">WiniButton(text)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 관심 탭 <small>예시: 워치 중인 WW-121 상태 변경 1건</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="pop" style="width:420px;padding:0">
+      <div class="tabs" style="margin:0;padding:0 8px"><span class="tab">직접 2</span><span class="tab on">관심 1</span></div>
+      <div style="padding:10px 12px;background:#f3f7fc">
+        <div class="row"><i class="mk">1</i><span class="warn">●</span><span class="av">김</span><span><b>김철수</b>님이 상태를 바꿨습니다: <span class="lz todo">할 일</span> → <span class="lz prog">진행 중</span> (작업 시작)</span></div>
+        <div style="margin:4px 0 0 30px"><span class="ty story">스토리</span> <span class="key">WW-121</span> 워크플로 상태 편집</div>
+        <div class="muted" style="margin-left:30px;font-size:11px"><i class="mk">2</i>워치 중인 이슈 · 2026-11-30 09:30</div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>변경 알림</b>상태 전환은 이전 → 새 상태와 전환 이름, 필드 변경은 필드명과 새 값을 요약.<span class="fn">USR-COL-002</span></li>
+      <li data-m="2"><b>받은 이유</b>워치 중인 이슈 · 구성요소 리드 등 알림 스킴에서 어떤 규칙으로 받았는지 표시. 워치 해제는 이슈 상세에서.<span class="fn">USR-ISS-012</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>알림은 이슈 변경 이벤트(Kafka)를 구독하는 알림 처리기가 만든다. 수신자마다 이슈 조회 권한을 확인한 뒤 저장한다.</li>
+  <li>본인이 한 변경은 알리지 않는다(예: 홍길동이 2026-11-28 17:02 WW-110에 단 답글은 홍길동에게 알림이 없다). "내가 한 변경 제외"를 끄면 받는다(<a href="SCR-PRF-01.html">SCR-PRF-01</a>).</li>
+  <li>예시 알림: 2026-11-30 08:55 이영희 WW-118 담당자를 이영희 → 홍길동으로 변경 · 2026-11-30 09:30 김철수 WW-121 작업 시작(관심) · 2026-11-28 16:20 김철수 WW-110 댓글 · 2026-11-27 18:20 이영희 WW-122 멘션.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

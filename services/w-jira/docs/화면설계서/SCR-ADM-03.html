@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-03 데이터 가져오기 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-03">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-03 데이터 가져오기 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 데이터 관리 › [가져오기] 탭 (program: data-admin)</td><th>화면 유형</th><td>탭 (단계형 마법사)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-DAT-001 CSV 가져오기 · <span class="stage s3">3차</span> SAD-DAT-002 타 도구 가져오기</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/data-admin · features/admin/issue-import(ImportSource·FieldMapping·ValueMapping·ImportPreview·useIssueImport) · shared/ui/blocks/file-upload</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한 + 데이터 관리 메뉴 등록 권한. 가져온 이슈의 보고자·담당자는 대상 프로젝트 역할과 무관하게 지정된다(관리자 작업).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">CSV 파일의 이슈를 한 프로젝트로 일괄 등록하거나, 키 열이 있으면 기존 이슈를 갱신한다. Jira "외부 시스템 가져오기 › CSV" 마법사와 같은 4단계: ① 파일·대상 ② 필드 매핑 ③ 값 매핑 ④ 미리보기·실행. 기준정보 이관(<a href="SCR-ADM-02.html">SCR-ADM-02</a>)과 달리 이슈를 다룬다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 파일·대상 선택과 필드 매핑 <small>예시: SA에 sa_legacy_issues.csv(126행) 가져오기</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="data-admin">
+    <div class="tabs"><span class="tab">기준정보 이관</span><span class="tab on">가져오기</span><span class="tab">백업·복원</span></div>
+    <div class="row"><i class="mk">1</i>
+      <span class="tag" style="border-color:var(--primary);color:var(--primary)">1 파일·대상 ✓</span> →
+      <span class="tag" style="border-color:var(--primary);color:#fff;background:var(--primary)">2 필드 매핑</span> →
+      <span class="tag">3 값 매핑</span> → <span class="tag">4 미리보기·실행</span>
+      <span class="st3" style="margin-left:auto"><span class="row"><span class="muted">다른 도구에서:</span><span class="tag">Trello</span><span class="tag">Asana</span><span class="tag">Redmine</span></span></span><i class="mk">2</i>
+    </div>
+
+    <div class="box-form gap-top" style="--cols:4">
+      <div class="fld req"><span><i class="mk">3</i>대상 프로젝트</span><span class="sel">SA · 스마트자산 고도화</span></div>
+      <div class="fld req span2"><span>CSV 파일</span><span class="ip">📄 sa_legacy_issues.csv · 126행 · UTF-8</span></div>
+      <div class="fld"><span>날짜 형식</span><span class="sel">yyyy-MM-dd</span></div>
+      <div class="fld span-all"><span><i class="mk">4</i>기존 이슈 처리</span><span class="row" style="min-height:30px"><span class="rdo on">키 열이 SA 이슈와 같으면 갱신</span><span class="rdo">모두 새 이슈로 등록</span></span></div>
+    </div>
+
+    <div class="h2 gap-top"><i class="mk">5</i>필드 매핑</div>
+    <table class="grid">
+      <tr><th class="l">CSV 열</th><th class="l">예시 값(첫 행)</th><th class="l">wini-work 필드</th></tr>
+      <tr><td class="l">Issue key</td><td class="l">SA-12</td><td class="l"><span class="sel" style="max-width:260px">이슈 키 (갱신 기준)</span></td></tr>
+      <tr><td class="l">Summary</td><td class="l">QR 출력 템플릿 정리</td><td class="l"><span class="sel" style="max-width:260px">요약 *</span></td></tr>
+      <tr><td class="l">Issue Type</td><td class="l">Task</td><td class="l"><span class="sel" style="max-width:260px">유형 *</span></td></tr>
+      <tr><td class="l">Status</td><td class="l">In Progress</td><td class="l"><span class="sel" style="max-width:260px">상태</span></td></tr>
+      <tr><td class="l">Assignee</td><td class="l">cs.kim</td><td class="l"><span class="sel" style="max-width:260px">담당자</span></td></tr>
+      <tr><td class="l">Reporter</td><td class="l">gd.hong</td><td class="l"><span class="sel" style="max-width:260px">보고자</span></td></tr>
+      <tr><td class="l">Priority</td><td class="l">Medium</td><td class="l"><span class="sel" style="max-width:260px">우선순위</span></td></tr>
+      <tr><td class="l">Due date</td><td class="l">2026-12-20</td><td class="l"><span class="sel" style="max-width:260px">기한</span></td></tr>
+      <tr><td class="l">Parent</td><td class="l"></td><td class="l"><span class="sel" style="max-width:260px">상위 이슈</span></td></tr>
+      <tr><td class="l">Labels</td><td class="l">qr;print</td><td class="l"><span class="sel" style="max-width:260px">레이블 (; 구분)</span></td></tr>
+      <tr class="dim"><td class="l">Created</td><td class="l">2025-11-03</td><td class="l"><span class="sel" style="max-width:260px">가져오지 않음</span></td></tr>
+    </table>
+    <div class="btnbox"><div class="btnitem"><span class="btn gray">이전</span></div><div class="btnitem"><i class="mk">6</i><span class="btn gray">매핑 저장</span><span class="btn">다음</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>단계</b>4단계. 앞 단계로 돌아가도 입력은 유지. 실행 전까지는 저장하지 않는다.<span class="cp">WiniBox + Tailwind(스텝 표시)</span></li>
+      <li data-m="2"><b>다른 도구에서 (3차)</b>Trello·Asana 등 외부 도구 연결 후 프로젝트 단위로 가져오기. 3차 전에는 감춘다.<span class="fn">SAD-DAT-002 (3차)</span></li>
+      <li data-m="3"><b>대상·파일</b>대상은 진행 중 프로젝트 1개(보관 제외). CSV UTF-8(BOM 허용), 20MB·10,000행 이하. 구분자 자동 판별.<span class="cp">WiniSelect · file-upload</span><span class="fn">SAD-DAT-001</span></li>
+      <li data-m="4"><b>기존 이슈 처리</b>"갱신"은 키 열이 대상 프로젝트 키(SA-)로 시작하고 실제 있는 이슈일 때 갱신, 없으면 새로 등록. 다른 프로젝트 키는 오류.<span class="cp">WiniRadioGroup</span><span class="fn">SAD-DAT-001(기존 이슈 갱신)</span></li>
+      <li data-m="5"><b>필드 매핑</b>CSV 머리글 이름으로 자동 추천, 같은 필드에 두 열을 매핑할 수 없음. 필수 필드(요약·유형) 미매핑이면 다음 불가. 상위 이슈 열은 같은 파일의 키 또는 기존 SA 키. 커스텀 필드는 3차 이후 목록에 추가.<span class="cp">WiniAgGridReact + cellEditor(WiniSelect)</span></li>
+      <li data-m="6"><b>매핑 저장</b>현재 매핑을 이름 붙여 저장해 다음 가져오기에서 불러온다(사용자별).<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 값 매핑과 미리보기·실행</div>
+<div class="sheet">
+  <div class="screen" data-menu="data-admin">
+    <div class="tabs"><span class="tab">기준정보 이관</span><span class="tab on">가져오기</span><span class="tab">백업·복원</span></div>
+    <div class="row"><span class="tag" style="border-color:var(--primary);color:var(--primary)">1 파일·대상 ✓</span> → <span class="tag" style="border-color:var(--primary);color:var(--primary)">2 필드 매핑 ✓</span> → <span class="tag" style="border-color:var(--primary);color:#fff;background:var(--primary)">3 값 매핑</span> → <span class="tag">4 미리보기·실행</span></div>
+
+    <div class="cols gap-top" style="--tpl:1fr 1fr">
+      <div>
+        <div class="h2"><i class="mk">1</i>상태 (SA 워크플로)</div>
+        <table class="grid">
+          <tr><th class="l">CSV 값</th><th>건수</th><th class="l">SA 상태</th></tr>
+          <tr><td class="l">Open</td><td>41</td><td class="l"><span class="sel">할 일</span></td></tr>
+          <tr><td class="l">In Progress</td><td>18</td><td class="l"><span class="sel">진행 중</span></td></tr>
+          <tr><td class="l">Done</td><td>52</td><td class="l"><span class="sel">완료</span></td></tr>
+          <tr><td class="l">Closed</td><td>15</td><td class="l"><span class="sel">완료</span></td></tr>
+        </table>
+        <div class="h2 gap-top">유형 · 우선순위</div>
+        <table class="grid">
+          <tr><th class="l">CSV 값</th><th>건수</th><th class="l">값</th></tr>
+          <tr><td class="l">Task</td><td>88</td><td class="l"><span class="sel">작업</span></td></tr>
+          <tr><td class="l">Bug</td><td>30</td><td class="l"><span class="sel">버그</span></td></tr>
+          <tr><td class="l">Sub-task</td><td>8</td><td class="l"><span class="sel">하위 작업</span></td></tr>
+          <tr><td class="l">Highest / High</td><td>9 / 27</td><td class="l"><span class="sel">최상 / 높음</span></td></tr>
+          <tr><td class="l">Medium / Low / Lowest</td><td>70 / 16 / 4</td><td class="l"><span class="sel">보통 / 낮음 / 낮음</span></td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="h2"><i class="mk">2</i>사용자</div>
+        <table class="grid">
+          <tr><th class="l">CSV 값</th><th>건수</th><th class="l">사용자</th></tr>
+          <tr><td class="l">gd.hong</td><td>34</td><td class="l"><span class="sel">홍길동 (플랫폼개발팀)</span></td></tr>
+          <tr><td class="l">cs.kim</td><td>61</td><td class="l"><span class="sel">김철수 (플랫폼개발팀)</span></td></tr>
+          <tr><td class="l">yh.lee</td><td>22</td><td class="l"><span class="sel">이영희 (서비스개발팀)</span></td></tr>
+          <tr><td class="l warn">old.user</td><td>9</td><td class="l"><span class="sel">(미배정)</span></td></tr>
+        </table>
+        <p class="hint">사용자 사본에서 이름·ID로 자동 추천합니다. 찾지 못한 값은 미배정(담당자) 또는 가져오는 사람(보고자)으로 둡니다.</p>
+
+        <div class="h2 gap-top"><i class="mk">3</i>미리보기</div>
+        <div class="box-line">
+          <div class="row"><span>새로 등록 <b>120</b></span><span>갱신 <b>4</b></span><span class="warn">오류 <b>2</b></span></div>
+          <table class="grid gap-top">
+            <tr><th>행</th><th class="l">사유</th></tr>
+            <tr><td>57</td><td class="l warn">요약이 비어 있습니다.</td></tr>
+            <tr><td>98</td><td class="l warn">상위 이슈 SA-9999 를 찾을 수 없습니다.</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="btnbox"><div class="btnitem"><span class="btn gray">이전</span></div><div class="btnitem"><i class="mk">4</i><span class="chk on">오류 행 제외</span><span class="btn">가져오기 실행</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>상태·유형·우선순위 값 매핑</b>CSV의 고유 값과 건수를 모아 대상 값으로 연결. 상태 후보는 대상 프로젝트 워크플로 상태, 유형·우선순위는 공통코드. 완료 범주로 매핑된 이슈는 해결 상태 "완료"로 넣는다. 모든 값이 매핑돼야 다음 진행.<span class="cp">WiniAgGridReact + WiniSelect</span><span class="fn">SAD-DAT-001</span></li>
+      <li data-m="2"><b>사용자 매핑</b>CDC 사용자 사본 기준. 찾지 못한 값은 경고 색으로 표시하고 미배정 처리 기본.<span class="cp">WiniSelect(검색형)</span></li>
+      <li data-m="3"><b>미리보기</b>등록·갱신·오류 건수와 오류 행. 이 단계까지 저장 없음.<span class="cp">WiniBox ui=line · WiniAgGridReact</span></li>
+      <li data-m="4"><b>실행</b>확인 후 백그라운드 작업으로 실행하고 진행률·결과 리포트(행별 결과, 새 키)를 보여준다. 새 키는 SA 시퀀스로 채번. 실행 이력은 기준정보 이관과 같은 형식의 목록으로 남기고 감사 로그에도 기록.<span class="cp">winiMsg.showConfirm · 진행률 표시</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>가져온 이슈의 이력 첫 줄은 "CSV 가져오기로 만들었습니다(sa_legacy_issues.csv 12행)"로 남긴다. 원본 생성일은 가져오지 않는다(현재 시각으로 생성).</li>
+  <li>갱신은 매핑된 필드만 바꾼다. 상태 갱신은 워크플로 전환 규칙을 거치지 않고 직접 설정하며 이력에 "가져오기로 변경"이라고 남긴다.</li>
+  <li>이슈당 상한(<a href="SCR-ADM-08.html">SCR-ADM-08</a> 데이터 한도)을 넘는 행은 오류로 처리한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

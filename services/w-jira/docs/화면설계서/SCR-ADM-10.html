@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-10 프로젝트 보관·휴지통 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-10">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-10 프로젝트 보관·휴지통 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 프로젝트 운영 › [보관·휴지통] 탭 (program: project-admin)</td><th>화면 유형</th><td>탭</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-SYS-006 프로젝트 보관·휴지통</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-admin · features/admin/project-archive(ProjectArchiveGrid·TrashGrid·useProjectArchive)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한. 영구 삭제는 프로젝트 운영 메뉴 삭제 권한(deleteStatus=ALLOW).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">끝난 프로젝트를 읽기 전용으로 보관하거나, 잘못 만든 프로젝트를 휴지통으로 보낸다. 휴지통은 60일 뒤 영구 삭제되며 그 전에는 복원할 수 있다. 프로젝트 삭제는 이 화면에서만 한다(프로젝트 관리자는 할 수 없음).</td></tr>
+</table>
+
+<div class="view-title">화면 A. 프로젝트 보관</div>
+<div class="sheet">
+  <div class="screen" data-menu="project-admin">
+    <div class="tabs"><span class="tab">카테고리</span><span class="tab on">보관·휴지통</span><span class="st3"><span class="tab">공유 항목</span></span></div>
+    <div class="box-search">
+      <div class="fields" style="--cols:3">
+        <label class="fld"><span><i class="mk">1</i>프로젝트</span><span class="ip ph">키 또는 이름</span></label>
+        <label class="fld"><span>상태</span><span class="sel">전체</span></label>
+        <label class="fld"><span>카테고리</span><span class="sel">전체</span></label>
+      </div>
+      <div class="btnitem"><span class="btn gray">초기화</span><span class="btn">조회</span></div>
+    </div>
+    <table class="grid">
+      <tr><th>키</th><th class="l">이름</th><th>카테고리</th><th>리드</th><th><i class="mk">2</i>상태</th><th>이슈</th><th>마지막 활동</th><th><i class="mk">3</i>동작</th></tr>
+      <tr><td class="key">WW</td><td class="l">wini-work 구축</td><td>사내시스템</td><td>홍길동</td><td>진행</td><td>18</td><td>2026-11-30</td><td><span class="btn gray sm">보관</span> <span class="btn del sm">휴지통</span></td></tr>
+      <tr><td class="key">SA</td><td class="l">스마트자산 고도화</td><td>사내시스템</td><td>김철수</td><td>진행</td><td>45</td><td>2026-11-30</td><td><span class="btn gray sm">보관</span> <span class="btn del sm">휴지통</span></td></tr>
+      <tr><td class="key">MOB</td><td class="l">현장점검 모바일앱</td><td>대외사업</td><td>이영희</td><td>진행</td><td>27</td><td>2026-11-27</td><td><span class="btn gray sm">보관</span> <span class="btn del sm">휴지통</span></td></tr>
+      <tr><td class="key">HR</td><td class="l">인사평가 개선</td><td>경영지원</td><td>정수진</td><td>진행</td><td>27</td><td>2026-11-26</td><td><span class="btn gray sm">보관</span> <span class="btn del sm">휴지통</span></td></tr>
+      <tr class="dim"><td class="key">GW</td><td class="l">그룹웨어 개편(2025)</td><td>사내시스템</td><td>김철수</td><td>보관됨<br><small>2026-01-05</small></td><td>214</td><td>2025-12-30</td><td><span class="btn line sm">복원</span> <span class="btn del sm">휴지통</span></td></tr>
+    </table>
+    <div class="pager">‹ <b>1</b> › <span class="muted">총 5건</span></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>검색</b>키·이름, 상태(진행/보관됨/전체), 카테고리. 휴지통 프로젝트는 화면 B에만 나온다.<span class="cp">WiniBox ui=search</span></li>
+      <li data-m="2"><b>상태</b>진행·보관됨(보관일). 보관 행은 흐리게.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="3"><b>보관·복원·휴지통</b>보관: 확인 후 읽기 전용 전환 — 이슈 생성·편집·전환 불가, 프로젝트 선택 목록·이슈 목록·보드에서 제외("보관 포함" 조건으로만 조회). 복원: 진행으로 되돌림. 휴지통: 확인 창에 프로젝트 키 입력을 받아 휴지통으로 이동(이슈·설정 모두 숨김).<span class="cp">WiniButton · winiMsg.showConfirm</span><span class="fn">SAD-SYS-006</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 휴지통</div>
+<div class="sheet">
+  <div class="screen" data-menu="project-admin">
+    <div class="tabs"><span class="tab">카테고리</span><span class="tab on">보관·휴지통</span><span class="st3"><span class="tab">공유 항목</span></span></div>
+    <div class="box-info"><i class="mk">1</i>휴지통의 프로젝트는 삭제일로부터 <b>60일</b> 동안 보관한 뒤 자동으로 영구 삭제합니다. 영구 삭제한 프로젝트와 이슈·첨부는 되돌릴 수 없습니다(백업에서만 복원).</div>
+    <div class="h2 gap-top">휴지통</div>
+    <table class="grid">
+      <tr><th>키</th><th class="l">이름</th><th>이슈</th><th>삭제일</th><th>삭제자</th><th><i class="mk">2</i>영구 삭제 예정</th><th><i class="mk">3</i>동작</th></tr>
+      <tr><td class="key">TEST</td><td class="l">테스트 프로젝트</td><td>7</td><td>2026-11-20</td><td>홍길동</td><td>2027-01-19</td><td><span class="btn line sm">복원</span> <span class="btn del sm">영구 삭제</span></td></tr>
+    </table>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>보관 기간 안내</b>60일 자동 영구 삭제. 영구 삭제 후에는 백업(<a href="SCR-ADM-04.html">SCR-ADM-04</a>)에서만 복원 가능.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="2"><b>영구 삭제 예정일</b>삭제일 + 60일. 7일 이내면 빨간 글씨.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="3"><b>복원·영구 삭제</b>복원은 삭제 전 상태(진행/보관됨)로 되돌린다. 프로젝트 키를 다른 프로젝트가 쓰고 있으면 복원 불가(키는 휴지통에 있는 동안 예약됨 — 새 프로젝트가 같은 키를 쓸 수 없다). 영구 삭제는 키 입력 확인 후 백그라운드 삭제, 감사 로그 기록.<span class="cp">WiniButton · winiMsg.showConfirm</span><span class="fn">SAD-SYS-006</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

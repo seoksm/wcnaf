@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ISS-02 이슈 목록 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ISS-02">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ISS-02 이슈 목록 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 이슈 목록 (program: issue-list)</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-VEW-001 목록 뷰, USR-SRH-001 기본 검색, USR-ISS-002 빠른 생성, USR-ISS-005 상태 전환(인라인) · <span class="stage s2">2차</span> USR-SRH-003 전체 텍스트 검색, USR-SRH-006 내보내기, USR-SRH-007 열 구성, USR-ISS-015 일괄 변경 진입, USR-ISS-018 보관 이슈 포함 · <span class="stage s3">3차</span> USR-SRH-002 JQL, USR-SRH-004 필터 저장, USR-ISS-022 자연어 → JQL</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/issue-list · features/issue/list(Search·Grid·Toolbar·useIssueList) · features/issue/quick-create · entities/issue(상태·유형·우선순위 표시)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">메뉴 조회 권한. 목록에는 본인이 역할을 가진 프로젝트의 이슈만 나온다. 인라인 편집·빠른 생성은 해당 프로젝트 관리자·멤버만(뷰어 프로젝트 행은 읽기 전용).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">여러 프로젝트의 이슈를 조건으로 찾고 스프레드시트처럼 바로 고치는 화면. Jira의 목록 뷰(List)와 이슈 검색을 하나로 합쳤다. MVP 검색은 정해진 조건만 서버 바인딩 쿼리로 처리하고, JQL은 3차에 같은 화면의 고급 모드로 붙인다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 이슈 목록 <small>예시: 프로젝트 WW, 상태 "미해결" 조회 결과 15건</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-list" data-ctx="global" data-ctx-mk="1">
+    <div class="between">
+      <div class="h2">이슈 검색</div>
+      <div class="row"><i class="mk">2</i>
+        <span class="tab on" style="padding:2px 8px;border:1px solid var(--primary);border-radius:3px">기본</span>
+        <span class="st3"><span class="tab" style="padding:2px 8px;border:1px solid var(--line);border-radius:3px">JQL</span></span>
+        <span class="st3"><span class="sel" style="min-width:150px">저장된 필터</span></span>
+      </div>
+    </div>
+    <div class="box-search">
+      <div class="fields" style="--cols:4">
+        <label class="fld"><span><i class="mk">3</i>프로젝트</span><span class="sel"><span class="tag">WW · wini-work 구축 ✕</span></span></label>
+        <label class="fld"><span>유형</span><span class="sel">전체</span></label>
+        <label class="fld"><span>상태</span><span class="sel">미해결 (할 일·진행 중 범주)</span></label>
+        <label class="fld"><span>담당자</span><span class="sel">전체</span></label>
+        <label class="fld"><span>우선순위</span><span class="sel">전체</span></label>
+        <label class="fld"><span>기한</span><span class="ip ph">YYYY-MM-DD ~ YYYY-MM-DD</span></label>
+        <label class="fld"><span><i class="mk">4</i>키워드</span><span class="ip ph">이슈 키 또는 요약</span></label>
+        <label class="fld"><span>&nbsp;</span><span class="row" style="min-height:30px"><span class="st2"><i class="mk">5</i><span class="chk">보관 이슈 포함</span></span></span></label>
+      </div>
+      <div class="btnitem"><span class="btn gray">초기화</span><span class="btn">조회</span></div>
+    </div>
+
+    <div class="between" style="margin:12px 0 6px">
+      <div class="row"><i class="mk">6</i><b>이슈 목록</b><span class="muted">총 15건</span></div>
+      <div class="row">
+        <span class="sel" style="min-width:120px">그룹: 없음</span>
+        <span class="btn gray">열 표시</span>
+        <span class="st2"><span class="btn gray">상세형</span></span>
+        <span class="st2"><span class="btn gray">CSV 내보내기</span></span>
+        <span class="st2"><span class="btn line">일괄 변경</span></span>
+        <span class="st3"><span class="btn line">필터로 저장</span></span>
+      </div>
+    </div>
+    <table class="grid">
+      <tr><th><span class="chk"></span></th><th>유형</th><th><i class="mk">7</i>키 ▼</th><th class="l">요약</th><th>상태</th><th>담당자</th><th>보고자</th><th>우선순위</th><th>기한</th><th>상위</th></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty task">작업</span></td><td class="key">WW-130</td><td class="l">프로젝트 목록 즐겨찾기</td><td><span class="lz prog">진행 중</span></td><td>이영희</td><td>이영희</td><td><span class="pri low">↓ 낮음</span></td><td>2026-12-11</td><td class="key">WW-101</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty task">작업</span></td><td class="key">WW-129</td><td class="l">타임라인 막대 드래그</td><td><span class="lz todo">할 일</span></td><td class="muted">(미배정)</td><td>이영희</td><td><span class="pri low">↓ 낮음</span></td><td>-</td><td class="key">WW-102</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty story">스토리</span></td><td class="key">WW-127</td><td class="l">스프린트 보고서</td><td><span class="lz todo">할 일</span></td><td class="muted">(미배정)</td><td>김철수</td><td><span class="pri mid">＝ 보통</span></td><td>-</td><td class="key">WW-102</td></tr>
+      <tr class="on"><td><span class="chk on"></span></td><td><span class="ty task">작업</span></td><td class="key">WW-125</td><td class="l">기준정보 이관 검증 규칙</td><td><span class="lz todo">할 일</span></td><td><i class="mk">8</i><span class="sel" style="display:inline-flex;min-width:96px">(미배정)</span></td><td>홍길동</td><td><span class="pri mid">＝ 보통</span></td><td>2026-12-15</td><td>-</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty bug">버그</span></td><td class="key">WW-124</td><td class="l">카드 이동 후 순서 초기화</td><td><span class="lz todo">할 일</span></td><td>이영희</td><td>이영희</td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-09</td><td class="key">WW-102</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty task">작업</span></td><td class="key">WW-122</td><td class="l">보드 열 매핑 저장</td><td><span class="lz prog">검토</span></td><td>이영희</td><td>김철수</td><td><span class="pri mid">＝ 보통</span></td><td>2026-12-05</td><td class="key">WW-102</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty story">스토리</span></td><td class="key">WW-121</td><td class="l">워크플로 상태 편집</td><td><span class="lz prog">진행 중</span></td><td>김철수</td><td>김철수</td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-10</td><td class="key">WW-102</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty task">작업</span></td><td class="key">WW-120</td><td class="l">칸반 WIP 제한 표시</td>
+        <td style="position:relative"><i class="mk">9</i><span class="lz prog">진행 중 ▾</span>
+          <div class="pop" style="position:absolute;left:8px;top:28px;z-index:2;text-align:left">
+            <div>작업 중단 → <span class="lz todo">할 일</span></div>
+            <div class="on">검토 요청 → <span class="lz prog">검토</span></div>
+            <hr><div class="muted">상세에서 전환 보기</div>
+          </div></td>
+        <td>김철수</td><td>김철수</td><td><span class="pri mid">＝ 보통</span></td><td>2026-12-08</td><td class="key">WW-102</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty bug">버그</span></td><td class="key">WW-118</td><td class="l">댓글 줄바꿈이 저장되지 않음</td><td><span class="lz todo">할 일</span></td><td>홍길동</td><td>이영희</td><td><span class="pri top">⇈ 최상</span></td><td>2026-12-01</td><td class="key">WW-101</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty story">스토리</span></td><td class="key">WW-115</td><td class="l">이슈 상세 활동 탭</td><td><span class="lz prog">검토</span></td><td>홍길동</td><td>홍길동</td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-03</td><td class="key">WW-101</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty sub">하위 작업</span></td><td class="key">WW-113</td><td class="l">연속 생성 옵션</td><td><span class="lz todo">할 일</span></td><td>이영희</td><td>홍길동</td><td><span class="pri low">↓ 낮음</span></td><td>-</td><td class="key">WW-110</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty sub">하위 작업</span></td><td class="key">WW-112</td><td class="l">필수값 검증</td><td><span class="lz prog">진행 중</span></td><td>홍길동</td><td>홍길동</td><td><span class="pri mid">＝ 보통</span></td><td>-</td><td class="key">WW-110</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty story">스토리</span></td><td class="key">WW-110</td><td class="l">이슈 생성 화면 구현</td><td><span class="lz prog">진행 중</span></td><td>홍길동</td><td>홍길동</td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-04</td><td class="key">WW-101</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty epic">에픽</span></td><td class="key">WW-102</td><td class="l">보드·워크플로</td><td><span class="lz prog">진행 중</span></td><td>김철수</td><td>홍길동</td><td><span class="pri hi">↑ 높음</span></td><td>2027-01-29</td><td>-</td></tr>
+      <tr><td><span class="chk"></span></td><td><span class="ty epic">에픽</span></td><td class="key">WW-101</td><td class="l">이슈 관리 기능</td><td><span class="lz prog">진행 중</span></td><td>홍길동</td><td>홍길동</td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-31</td><td>-</td></tr>
+      <tr><td></td><td colspan="9" class="l"><i class="mk">10</i><span class="sel" style="display:inline-flex;min-width:90px">작업</span> <span class="ip ph" style="display:inline-flex;width:360px">+ 만들 이슈의 요약을 입력하고 Enter</span> <span class="muted">→ WW에 생성</span></td></tr>
+    </table>
+    <div class="pager"><i class="mk">11</i>‹ <b>1</b> › <span class="sel" style="min-width:80px">20건</span></div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>컨텍스트 바</b>이슈 목록은 여러 프로젝트를 함께 보므로 프로젝트 선택 없이 "전체 프로젝트"로 표시한다. 이슈 만들기·빠른 검색·알림은 <a href="SCR-COM-01.html">SCR-COM-01</a>.</li>
+      <li data-m="2"><b>검색 모드·저장된 필터</b>MVP는 "기본"만 노출. 3차에 JQL 모드(화면 B)와 저장된 필터 선택(<a href="SCR-SRH-01.html">SCR-SRH-01</a>)을 붙인다. 필터를 고르면 조건을 채우고 바로 조회.<span class="cp">WiniToggleButton · WiniSelect</span><span class="fn">USR-SRH-002 · USR-SRH-004 (3차)</span></li>
+      <li data-m="3"><b>검색 조건</b>프로젝트(다중, 본인 역할이 있는 프로젝트) · 유형 · 상태 · 담당자 · 우선순위 · 기한(기간) · 키워드. 상태는 "미해결(할 일·진행 중 범주)"·"완료 범주"·개별 상태 다중 선택. 담당자는 전체·나·미배정·사용자. 마지막 조건을 사용자별로 기억해 다시 들어오면 그대로 조회한다.<span class="cp">WiniBox ui=search · WiniSelect(multiple) · WiniDateTimePicker(범위) · WiniText</span><span class="fn">USR-SRH-001 · USR-VEW-001(로컬 필터)</span></li>
+      <li data-m="4"><b>키워드</b>MVP: 이슈 키 정확히 일치 또는 요약 포함. 2차: 설명·댓글까지 전체 텍스트 검색(검색 인덱스)으로 확장.<span class="fn">USR-SRH-001 · USR-SRH-003 (2차)</span></li>
+      <li data-m="5"><b>보관 이슈 포함</b>2차. 보관된 이슈는 기본 제외, 체크하면 흐린 행으로 함께 표시하고 상세에서 복원.<span class="cp">WiniCheckbox</span><span class="fn">USR-ISS-018 (2차)</span></li>
+      <li data-m="6"><b>목록 도구 모음</b>건수 · 그룹(없음·상태·담당자·유형·우선순위·상위) · 열 표시(체크로 보이기·숨기기). 2차: 상세형 전환·열 순서 저장·CSV 내보내기(현재 열/전체 필드)·일괄 변경(선택 행 → <a href="SCR-ISS-07.html">SCR-ISS-07</a>). 3차: 현재 조건을 필터로 저장. 일괄 변경은 선택 체크가 있을 때만 활성.<span class="cp">WiniSelect · WiniButton(lineGray/line) · WiniPopover(열 표시)</span><span class="fn">USR-VEW-001 · USR-SRH-006·007, USR-ISS-015 (2차) · USR-SRH-004 (3차)</span></li>
+      <li data-m="7"><b>이슈 그리드</b>열: 선택 · 유형 · 키 · 요약 · 상태 · 담당자 · 보고자 · 우선순위 · 기한 · 상위. 기본 정렬 키 내림차순(최근 생성 먼저), 열 머리 클릭 정렬. 키·상위 클릭 → 이슈 상세(<a href="SCR-ISS-03.html">SCR-ISS-03</a>). 상태 색은 상태 범주 기준. 기한이 지났고 완료 범주가 아니면 빨간 글씨.<span class="cp">WiniAgGridReact (부모 높이 지정, 서버 페이지네이션)</span><span class="fn">USR-VEW-001</span></li>
+      <li data-m="8"><b>인라인 편집</b>요약·담당자·우선순위·기한 셀을 더블클릭해 바로 수정, 셀을 벗어나면 저장하고 스낵바 안내. 담당자 후보는 그 이슈 프로젝트의 관리자·멤버. 뷰어 프로젝트 행은 편집 불가(자물쇠 아이콘).<span class="cp">AG Grid cellEditor(WiniSelect·WiniText·WiniDateTimePicker) · winiMsg.showSnackbar</span><span class="fn">USR-VEW-001 · USR-ISS-004 · USR-ISS-006</span></li>
+      <li data-m="9"><b>인라인 상태 전환</b>상태 셀을 누르면 현재 상태에서 가능한 <b>전환 이름 → 도착 상태</b>만 나열(예: 진행 중 → 작업 중단·검토 요청). 완료 범주로 가는 전환은 <a href="SCR-ISS-04.html">SCR-ISS-04</a> 다이얼로그를 연다.<span class="cp">WiniPopover</span><span class="fn">USR-ISS-005</span></li>
+      <li data-m="10"><b>빠른 생성</b>목록 맨 아래 한 줄. 유형 선택 + 요약 입력 후 Enter로 즉시 생성하고 행을 맨 위에 추가. 대상 프로젝트는 검색 조건의 프로젝트가 1개일 때 그 프로젝트, 여러 개면 프로젝트 선택이 함께 보인다. 담당자·우선순위 등은 기본값(프로젝트 기본 담당자, 보통).<span class="cp">features/issue/quick-create</span><span class="fn">USR-ISS-002</span></li>
+      <li data-m="11"><b>페이지</b>20·50·100건. 그룹을 켜면 그룹 머리 행에 건수 표시.<span class="cp">WiniPagination</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 검색 영역 — JQL 모드 <span class="stage s3">3차</span></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="between"><div class="h2">이슈 검색</div>
+        <div class="row"><span class="tab" style="padding:2px 8px;border:1px solid var(--line);border-radius:3px">기본</span><span class="tab on" style="padding:2px 8px;border:1px solid var(--primary);border-radius:3px">JQL</span></div></div>
+      <div class="row" style="align-items:flex-start;margin-top:8px">
+        <div style="flex:1;position:relative">
+          <span class="ta"><i class="mk">1</i>project = WW AND statusCategory != 완료 AND assignee = currentUser() ORDER BY priority DESC</span>
+          <div class="pop" style="position:absolute;left:330px;top:40px;z-index:2"><div class="on">currentUser()</div><div>membersOf()</div><div>EMPTY</div></div>
+        </div>
+        <div class="btnitem" style="flex-direction:column"><span class="btn">조회</span><span class="btn gray">문법 도움말</span></div>
+      </div>
+      <div class="row gap-top"><i class="mk">2</i><span class="ip ph" style="flex:1">자연어로 찾기 — 예: 이번 주 마감인 내 버그</span><span class="btn line">JQL로 변환</span></div>
+      <p class="hint err"><i class="mk">3</i>3번째 줄 26번째 글자: 알 수 없는 필드 'asignee' — 'assignee'를 찾으셨나요?</p>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>JQL 입력</b>필드·연산자(=, !=, IN, ~, WAS, CHANGED)·함수(currentUser(), openSprints(), startOfWeek())·ORDER BY. 입력 위치에 맞는 자동 완성. 서버는 파서로 구문 트리를 만든 뒤 바인딩 쿼리로 바꾸고 프로젝트 권한·이슈 보안 수준을 적용한다(문자열 결합 금지).<span class="cp">WiniCodeEditor 또는 WiniText(multiline) + WiniPopover</span><span class="fn">USR-SRH-002</span></li>
+      <li data-m="2"><b>자연어 → JQL</b>문장을 JQL로 바꿔 입력칸에 채운다. 실행 전 사용자가 확인한다.<span class="fn">USR-ISS-022</span></li>
+      <li data-m="3"><b>문법 오류</b>조회하지 않고 위치와 수정 제안을 표시.</li>
+    </ol>
+  </aside>
+</div>
+
+<h2>입력·표시 항목</h2>
+<table class="t">
+  <tr><th>항목</th><th>컴포넌트</th><th>기본값</th><th>규칙</th></tr>
+  <tr><td>프로젝트</td><td>WiniSelect(다중)</td><td>마지막 조건, 없으면 전체</td><td>본인 역할이 있는 프로젝트만. 보관 프로젝트 제외</td></tr>
+  <tr><td>유형</td><td>WiniSelect(다중)</td><td>전체</td><td>공통코드(에픽·스토리·작업·버그·하위 작업)</td></tr>
+  <tr><td>상태</td><td>WiniSelect(다중)</td><td>미해결</td><td>상태 범주 그룹 + 선택한 프로젝트들의 상태 이름 합집합</td></tr>
+  <tr><td>담당자</td><td>WiniSelect</td><td>전체</td><td>전체 · 나 · 미배정 · 사용자(선택 프로젝트 멤버)</td></tr>
+  <tr><td>우선순위</td><td>WiniSelect(다중)</td><td>전체</td><td>공통코드</td></tr>
+  <tr><td>기한</td><td>WiniDateTimePicker 2개</td><td>-</td><td>시작 ≤ 종료</td></tr>
+  <tr><td>키워드</td><td>WiniText</td><td>-</td><td>2자 이상. Enter로 조회. 키 형식(예: WW-110)이면 키 일치 우선</td></tr>
+</table>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>조회·인라인 저장 중에는 그리드 로딩 표시. 결과 0건이면 "조건에 맞는 이슈가 없습니다."와 조건 초기화 버튼.</li>
+  <li>인라인 편집 저장 실패(권한·동시 수정)는 셀 값을 되돌리고 <code>winiMsg.showAlert</code>로 사유 표시.</li>
+  <li>인라인 상태 전환은 서버가 워크플로 전환 가능 여부를 다시 검사한다. 2차 전환 규칙(조건·검증) 실패 시 안내 문구를 그대로 보여준다.</li>
+  <li>CSV 내보내기(2차)는 화면에 보이는 열 기준과 전체 필드 중 선택. 내보내기도 조회 권한을 그대로 적용한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

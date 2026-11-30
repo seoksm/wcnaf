@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-18 이슈 유형 스킴 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-18">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-18 이슈 유형 스킴 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 필드·화면 관리 › [이슈 유형 스킴] 탭 (program: field-admin)</td><th>화면 유형</th><td>탭 + 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-FLD-002 이슈 유형 스킴</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/field-admin(탭 조립) · features/admin/issue-type-scheme(SchemeList·TypeTransfer·TypeRemoveDialog·useIssueTypeScheme) · entities/issue(유형 공통코드)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트가 쓸 이슈 유형 묶음과 기본 유형을 정한다. 이슈 유형 자체(이름·아이콘·계층)는 시스템서비스 공통코드에서 관리하며(SAD-FLD-001), 이 화면은 공통코드 값을 골라 묶기만 한다. MVP·2차는 모든 프로젝트가 공통코드 유형 전체를 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 이슈 유형 스킴 <small>예시: 기본 이슈 유형 스킴 선택</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="field-admin">
+    <div class="tabs"><i class="mk">1</i><span class="tab on">이슈 유형 스킴</span><span class="tab">커스텀 필드</span><span class="tab">화면</span><span class="tab">필드 구성</span></div>
+    <div class="cols" style="--tpl:340px minmax(0,1fr)">
+      <div>
+        <div class="between"><div class="h2"><i class="mk">2</i>스킴 목록</div><span class="btn sm line">+ 스킴 만들기</span></div>
+        <table class="grid">
+          <tr><th class="l">이름</th><th>유형 수</th><th>연결 프로젝트</th></tr>
+          <tr class="on"><td class="l"><b>기본 이슈 유형 스킴</b><br><span class="muted">기본</span></td><td>5</td><td>WW · SA · MOB</td></tr>
+          <tr><td class="l">업무용 이슈 유형 스킴</td><td>2</td><td>HR</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="between"><div class="h2"><i class="mk">3</i>기본 이슈 유형 스킴</div><span class="btn sm gray">이름·설명 편집</span></div>
+        <div class="cols" style="--tpl:1fr 60px 1fr">
+          <div class="box-line">
+            <b><i class="mk">4</i>사용 가능한 유형</b> <span class="hint">시스템서비스 공통코드</span>
+            <p class="muted">모든 공통코드 유형이 이 스킴에 포함되어 있습니다.</p>
+          </div>
+          <div class="row" style="flex-direction:column;justify-content:center;height:100%"><span class="ico">›</span><span class="ico">‹</span></div>
+          <div class="box-line">
+            <b><i class="mk">5</i>스킴에 포함된 유형 (순서)</b>
+            <table class="grid gap-top" style="border-top-width:1px">
+              <tr><td class="l">≡ <span class="ty epic">에픽</span></td><td class="muted">상위 계층</td><td></td></tr>
+              <tr><td class="l">≡ <span class="ty story">스토리</span></td><td class="muted">표준</td><td></td></tr>
+              <tr class="on"><td class="l">≡ <span class="ty task">작업</span></td><td class="muted">표준</td><td><span class="tag">기본</span></td></tr>
+              <tr><td class="l">≡ <span class="ty bug">버그</span></td><td class="muted">표준</td><td></td></tr>
+              <tr><td class="l">≡ <span class="ty sub">하위 작업</span></td><td class="muted">하위</td><td></td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="row gap-top"><i class="mk">6</i><span>기본 유형</span><span class="sel" style="min-width:160px"><span class="ty task">작업</span></span><span class="hint">이슈 만들기 화면의 유형 기본값</span></div>
+        <div class="btnbox"><div class="btnitem"><span class="btn del">스킴 삭제</span></div><div class="btnitem"><i class="mk">7</i><span class="btn gray">되돌리기</span><span class="btn">저장</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>필드·화면 관리 탭</b>이슈 유형 스킴 · 커스텀 필드(<a href="SCR-ADM-19.html">SCR-ADM-19</a>) · 화면(<a href="SCR-ADM-20.html">SCR-ADM-20</a>) · 필드 구성(<a href="SCR-ADM-21.html">SCR-ADM-21</a>).<span class="cp">WiniTabs</span></li>
+      <li data-m="2"><b>스킴 목록</b>이름·유형 수·연결 프로젝트. 기본 스킴은 새 프로젝트에 자동 연결, 삭제 불가. 프로젝트 연결은 <a href="SCR-PAD-10.html">SCR-PAD-10</a>.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-FLD-002</span></li>
+      <li data-m="3"><b>스킴 상세</b>이름·설명 편집.</li>
+      <li data-m="4"><b>사용 가능한 유형</b>공통코드 유형 중 이 스킴에 없는 것. 공통코드에서 사용 중지된 유형은 나오지 않는다.<span class="cp">WiniList</span></li>
+      <li data-m="5"><b>포함된 유형</b>끌어서 순서 변경(이슈 만들기 선택 목록 순서). 계층(상위·표준·하위)은 공통코드 값을 표시만 한다. 하위 작업을 넣으려면 표준 유형이 하나 이상 있어야 한다.<span class="cp">WiniList(드래그)</span></li>
+      <li data-m="6"><b>기본 유형</b>포함된 유형 중 하나(에픽·하위 작업 제외).<span class="cp">WiniSelect</span></li>
+      <li data-m="7"><b>되돌리기·저장</b>사용 중인 유형을 빼면 화면 B로 이관 대상을 받는다. 저장 후 스낵바, 감사 로그(범주 설정).<span class="cp">WiniButton · winiMsg</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 사용 중인 유형 제거 <small>다이얼로그 — 업무용 이슈 유형 스킴에서 "하위 작업"을 뺄 때</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:600px">
+        <div class="dlg-t"><span>유형 제거 — 하위 작업</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <p><i class="mk">1</i>연결 프로젝트 HR에 "하위 작업" 이슈 <b>3건</b>이 있습니다. 바꿀 유형을 고르세요.</p>
+          <label class="fld req"><span><i class="mk">2</i>바꿀 유형</span><span class="sel"><span class="ty task">작업</span></span></label>
+          <p class="hint">하위 작업을 표준 유형으로 바꾸면 상위 이슈 연결이 끊깁니다. 상위 키는 활동 이력에 남습니다.</p>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn">유형 바꾸고 제거</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>영향 건수</b>프로젝트별 해당 유형 이슈 수.</li>
+      <li data-m="2"><b>바꿀 유형</b>스킴에 남는 유형 중 선택. 계층이 바뀌면(하위 → 표준) 상위 연결 처리 안내를 함께 보인다. 이슈 유형별 워크플로가 다르면(3차 워크플로 스킴) 상태 매핑 단계를 추가한다.<span class="cp">WiniSelect</span></li>
+      <li data-m="3"><b>실행</b>이슈 유형 변경은 각 이슈 활동 이력에 남고, 처리 중에는 진행률을 보여준다.<span class="cp">WiniButton · winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

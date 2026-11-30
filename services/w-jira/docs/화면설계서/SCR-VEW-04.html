@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-VEW-04 목표 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-VEW-04">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-VEW-04 목표 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 목표 (program: goal)</td><th>화면 유형</th><td>페이지 (목록 → 상세)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-VEW-005 목표(Goals) 연계 — 이슈(에픽)를 상위 목표에 연결하고 목표 달성 현황 추적</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/goal · features/goal/list(GoalGrid) · features/goal/detail(GoalHeader·LinkedIssueList·StatusUpdateTimeline) · features/goal/manage(목표 만들기·이슈 연결·상태 업데이트 다이얼로그) · entities/goal</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"목표" 메뉴 권한(시스템서비스). 목표는 로그인 사용자 전체 조회. 편집·상태 업데이트는 소유자. 이슈 연결은 소유자 + 그 이슈 편집 권한이 있는 사용자. 연결된 이슈 중 조회 권한이 없는 것은 "볼 수 없는 이슈 n건"으로만 표시.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Atlassian Goals에 해당. 프로젝트를 넘는 사업 목표를 만들고 에픽을 연결해 진행률을 자동 계산하며, 소유자가 주기적으로 상태(정상·주의·위험)와 근황을 남긴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 목표 목록</div>
+<div class="sheet">
+  <div class="screen" data-menu="goal" data-ctx="global">
+    <div class="between" style="margin-bottom:8px">
+      <div class="tabs" style="margin:0;border:0"><i class="mk">1</i><span class="tab on">전체 3</span><span class="tab">내가 소유 2</span><span class="tab">팔로우 1</span></div>
+      <div class="row"><span class="ip ph" style="width:180px">🔍 목표 이름</span><i class="mk">2</i><span class="btn">목표 만들기</span></div>
+    </div>
+    <table class="grid">
+      <tr><th class="l">목표</th><th>소유자</th><th>기한</th><th><i class="mk">3</i>상태</th><th><i class="mk">4</i>진행률</th><th>연결 이슈</th><th>최근 업데이트</th></tr>
+      <tr><td class="l">▾ 2027 상반기 사내시스템 전환</td><td>홍길동</td><td>2027-06-30</td><td style="color:var(--green)">● 정상</td><td><div class="bar" style="width:90px;display:inline-block"><i style="width:24%"></i></div> 24% <span class="muted">(5/21)</span></td><td>2 (+하위 2)</td><td>2026-11-27</td></tr>
+      <tr><td class="l" style="padding-left:24px"><i class="mk">5</i>└ wini-work MVP 오픈</td><td>홍길동</td><td>2026-12-24</td><td style="color:var(--green)">● 정상</td><td><div class="bar" style="width:90px;display:inline-block"><i style="width:9%"></i></div> 9% <span class="muted">(1/11)</span></td><td>2</td><td>2026-11-27</td></tr>
+      <tr><td class="l">현장점검 디지털화</td><td>이영희</td><td>2027-04-30</td><td style="color:#b7791f">▲ 주의</td><td><div class="bar" style="width:90px;display:inline-block"><i style="width:27%"></i></div> 27% <span class="muted">(3/11)</span></td><td>2</td><td>2026-11-20</td></tr>
+    </table>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>탭</b>전체 · 내가 소유 · 팔로우(팔로우한 목표는 상태 업데이트 알림 대상, 3차 알림 센터).<span class="cp">WiniTabs</span><span class="fn">USR-VEW-005</span></li>
+      <li data-m="2"><b>목표 만들기</b>이름 · 설명 · 소유자 · 기한 · 상위 목표 입력 다이얼로그.<span class="cp">WiniDialog · features/goal/manage</span></li>
+      <li data-m="3"><b>상태</b>소유자가 마지막 상태 업데이트에서 고른 값(정상 · 주의 · 위험 · 완료). 색과 기호·글자를 함께 표시. 30일 넘게 업데이트가 없으면 "업데이트 없음" 회색.<span class="fn">USR-VEW-005</span></li>
+      <li data-m="4"><b>진행률</b>연결된 이슈(에픽이면 그 하위 표준 이슈) 중 완료 범주 비율. 상위 목표는 자기 연결 이슈 + 하위 목표 연결 이슈를 중복 없이 합산.<span class="fn">USR-VEW-005</span></li>
+      <li data-m="5"><b>하위 목표</b>상위 목표 아래 들여쓰기. 행 클릭 → 목표 상세(화면 B).</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 목표 상세 <small>예시: 2027 상반기 사내시스템 전환</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="goal" data-ctx="global" data-path="wini-work > 목표 > 2027 상반기 사내시스템 전환">
+    <div class="between">
+      <div><span class="muted">← 목표 목록</span><div class="row" style="margin-top:4px"><i class="mk">1</i><b style="font-size:16px">2027 상반기 사내시스템 전환</b><span style="color:var(--green)">● 정상</span></div>
+        <div class="muted">소유자 홍길동 · 기한 2027-06-30 · 팔로워 3명</div></div>
+      <div class="row"><span class="btn gray">편집</span><span class="btn gray">팔로우</span><i class="mk">2</i><span class="btn">상태 업데이트</span></div>
+    </div>
+    <div class="box-line gap-top">자산·이슈 관리 사내시스템을 2027년 상반기까지 새 체계로 전환한다.</div>
+    <div class="cols gap-top" style="--tpl:1.3fr 1fr">
+      <div>
+        <div class="between"><div class="h2" style="margin:0"><i class="mk">3</i>진행 24% <span class="muted" style="font-weight:400">· 하위 이슈 21건 중 완료 5건</span></div><span class="btn line sm">이슈 연결</span></div>
+        <div class="bar" style="margin:6px 0 10px"><i style="width:24%"></i></div>
+        <table class="grid">
+          <tr><th class="l">연결 이슈</th><th>프로젝트</th><th>상태</th><th>진행</th><th>연결 경로</th></tr>
+          <tr><td class="l"><span class="ty epic">에픽</span> <span class="key">SA-12</span> QR 라벨 관리</td><td>SA</td><td><span class="lz prog">진행 중</span></td><td>4 / 6</td><td>직접</td></tr>
+          <tr><td class="l"><span class="ty epic">에픽</span> <span class="key">SA-20</span> 감가상각 자동화</td><td>SA</td><td><span class="lz todo">할 일</span></td><td>0 / 4</td><td>직접</td></tr>
+          <tr><td class="l"><span class="ty epic">에픽</span> <span class="key">WW-101</span> 이슈 관리 기능</td><td>WW</td><td><span class="lz prog">진행 중</span></td><td>1 / 5</td><td><i class="mk">4</i>하위 목표</td></tr>
+          <tr><td class="l"><span class="ty epic">에픽</span> <span class="key">WW-102</span> 보드·워크플로</td><td>WW</td><td><span class="lz prog">진행 중</span></td><td>0 / 6</td><td>하위 목표</td></tr>
+        </table>
+        <div class="muted" style="margin-top:6px">하위 목표: wini-work MVP 오픈(9%)</div>
+      </div>
+      <div>
+        <div class="h2" style="margin-top:0"><i class="mk">5</i>상태 업데이트</div>
+        <div class="box-line" style="margin-bottom:6px"><div class="between"><b>홍길동</b><span class="muted">2026-11-27</span></div><span style="color:var(--green)">● 정상</span> WW MVP는 이슈 상세·칸반 보드 진행 중, 2026-12-24 v0.1 릴리스 예정.</div>
+        <div class="box-line"><div class="between"><b>홍길동</b><span class="muted">2026-11-20</span></div><span style="color:var(--green)">● 정상</span> SA QR 라벨 관리 마무리 단계(6건 중 4건 완료).</div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>목표 머리</b>이름 · 현재 상태 · 소유자 · 기한 · 팔로워 수. 편집(이름·설명·기한·상위 목표·소유자)과 팔로우.<span class="cp">features/goal/detail GoalHeader</span><span class="fn">USR-VEW-005</span></li>
+      <li data-m="2"><b>상태 업데이트</b>소유자만. 상태(정상·주의·위험·완료) + 근황(1,000자) 입력 다이얼로그. 저장 시 팔로워에게 알림(3차 알림 센터).<span class="cp">WiniDialog</span></li>
+      <li data-m="3"><b>진행·연결 이슈</b>진행률과 연결 이슈 목록(이슈 · 프로젝트 · 상태 · 하위 진행). "이슈 연결"은 키·요약 검색 다이얼로그로 에픽(또는 표준 이슈)을 고른다. 행의 ✕로 연결 해제.<span class="cp">features/goal/detail LinkedIssueList</span><span class="fn">USR-VEW-005</span></li>
+      <li data-m="4"><b>연결 경로</b>직접 연결인지, 하위 목표를 통한 연결인지 표시. 하위 목표 경유 이슈는 여기서 해제할 수 없다.</li>
+      <li data-m="5"><b>상태 업데이트 이력</b>최신순. 수정은 작성 후 24시간 안에 작성자만, 삭제는 없음(이력 보존).<span class="cp">StatusUpdateTimeline</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>진행률 예시: 직접 연결 SA-12(4/6)·SA-20(0/4) + 하위 목표 "wini-work MVP 오픈"의 WW-101(1/5)·WW-102(0/6) → 5/21 = 24%. "현장점검 디지털화"는 MOB-5(3/8)·MOB-9(0/3) → 3/11 = 27%. 에픽 일정·진행은 계획(<a href="SCR-VEW-03.html">SCR-VEW-03</a>)과 같은 값.</li>
+  <li>이슈가 삭제·보관되면 연결은 남기되 진행률 계산에서 제외하고 "보관된 이슈" 표시.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

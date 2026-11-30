@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-08 프로젝트 자동화 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-08">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-08 프로젝트 자동화 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 자동화 탭 (program: project-management)</td><th>화면 유형</th><td>탭(규칙 · 실행 이력)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-011 프로젝트 자동화(프로젝트 범위 규칙 생성·편집, 실행 이력) · 규칙 구조는 SAD-AUT-001~004(<a href="SCR-ADM-13.html">SCR-ADM-13</a>) · <span class="stage s3">3차</span> SAD-AUT-005 규칙 템플릿</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/automation(ProjectRuleGrid·RuleRunGrid·useProjectAutomation) · 규칙 편집은 features/admin/automation 재사용(범위 고정)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자. 이 프로젝트 범위 규칙만 만들고 고칠 수 있다. 여러 프로젝트·전역 규칙은 wini-work 관리자(<a href="SCR-ADM-12.html">SCR-ADM-12</a>).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 프로젝트 설정 › 자동화. 규칙 목록과 실행 이력만 이 탭에서 보고, 규칙 편집기는 관리자 화면과 같은 편집기(<a href="SCR-ADM-13.html">SCR-ADM-13</a>)를 "범위 = WW 고정"으로 연다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 규칙 <small>예시: WW 규칙 2개</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab on">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="between">
+      <div class="row"><i class="mk">1</i><span class="tab on" style="padding:2px 10px;border:1px solid var(--primary);border-radius:3px">규칙</span><span class="tab" style="padding:2px 10px;border:1px solid var(--line);border-radius:3px">실행 이력</span></div>
+      <div class="row"><i class="mk">6</i><span class="st3"><span class="btn line">템플릿에서 만들기</span></span><span class="btn">+ 규칙 만들기</span></div>
+    </div>
+    <table class="grid gap-top">
+      <tr><th><i class="mk">2</i>사용</th><th class="l">규칙 이름</th><th class="l"><i class="mk">3</i>트리거</th><th>소유자</th><th>실행 주체</th><th><i class="mk">4</i>최근 실행</th><th><i class="mk">5</i>관리</th></tr>
+      <tr><td><span class="tgl on"></span></td><td class="l">하위 작업이 모두 완료되면 상위를 검토 요청</td><td class="l">이슈 전환됨 — 하위 작업, 완료 범주로</td><td>홍길동</td><td>wini-work 자동화</td><td>2026-11-27 10:30<br><span class="muted">조건 불충족</span></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">복제</span> <span class="btn gray sm">삭제</span></td></tr>
+      <tr class="dim"><td><span class="tgl"></span></td><td class="l">기한 하루 전 담당자에게 댓글</td><td class="l">예약 — 매일 09:00</td><td>홍길동</td><td>wini-work 자동화</td><td>-</td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">복제</span> <span class="btn gray sm">삭제</span></td></tr>
+    </table>
+    <div class="box-info gap-top"><i class="mk">7</i>이 프로젝트에도 적용되는 전역·다중 프로젝트 규칙은 wini-work 관리자가 관리합니다. (현재 0개) · 이번 달 실행 1회</div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>규칙·실행 이력 전환</b>탭 안의 하위 탭. 실행 이력은 화면 B.<span class="cp">WiniToggleButton</span></li>
+      <li data-m="2"><b>사용</b>켜기·끄기 즉시 저장. 끈 규칙은 흐리게.<span class="cp">WiniSwitch</span></li>
+      <li data-m="3"><b>규칙 그리드</b>규칙 이름·트리거 요약·소유자·실행 주체(규칙 소유자 또는 "wini-work 자동화" 계정)·최근 실행·결과. "하위 작업이 모두 완료되면 상위를 검토 요청"은 하위 작업이 완료 범주로 갈 때 상위 이슈의 하위 작업이 모두 완료면 상위를 "검토 요청" 전환한다.<span class="cp">WiniAgGridReact</span><span class="fn">PAD-CFG-011 · SAD-AUT-003</span></li>
+      <li data-m="4"><b>최근 실행</b>마지막 실행 일시와 결과(성공·조건 불충족·실패). 누르면 실행 이력을 그 규칙으로 걸러 연다.</li>
+      <li data-m="5"><b>관리</b>편집 → <a href="SCR-ADM-13.html">SCR-ADM-13</a>(범위 WW 고정). 복제는 "(복사본)"을 붙여 끈 상태로 만든다. 삭제는 <code>showConfirm</code>, 실행 이력은 보존.<span class="cp">WiniButton(lineGray sm)</span></li>
+      <li data-m="6"><b>규칙 만들기</b>편집기를 빈 규칙·범위 WW로 연다. 3차: 템플릿(예: 하위 작업 완료 시 상위 전환)에서 시작.<span class="fn">PAD-CFG-011 · SAD-AUT-005 (3차)</span></li>
+      <li data-m="7"><b>관리자 규칙 안내·사용량</b>이 프로젝트에 영향을 주는 관리자 규칙 수와 이번 달 실행 횟수(월 한도는 <a href="SCR-ADM-12.html">SCR-ADM-12</a>).<span class="cp">WiniBox ui=info</span><span class="fn">SAD-AUT-004</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 실행 이력</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="box-search">
+        <div class="fields" style="--cols:3">
+          <label class="fld"><span><i class="mk">1</i>기간</span><span class="ip">2026-11-01 ~ 2026-11-30</span></label>
+          <label class="fld"><span>규칙</span><span class="sel">전체</span></label>
+          <label class="fld"><span>결과</span><span class="sel">전체</span></label>
+        </div>
+        <div class="btnitem"><span class="btn">조회</span></div>
+      </div>
+      <table class="grid">
+        <tr><th>일시</th><th class="l">규칙</th><th><i class="mk">2</i>대상</th><th><i class="mk">3</i>결과</th><th>소요</th><th class="l">상세</th></tr>
+        <tr><td>2026-11-27 10:30</td><td class="l">하위 작업이 모두 완료되면 상위를 검토 요청</td><td class="key">WW-111</td><td><span class="tag">조건 불충족</span></td><td>0.2초</td><td class="l">상위 WW-110의 하위 작업 2건(WW-112·113) 미완료 — 동작 없음</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>조회 조건</b>기간(기본 이번 달)·규칙·결과.<span class="cp">WiniBox ui=search</span></li>
+      <li data-m="2"><b>대상</b>트리거를 일으킨 이슈 키(예약 규칙은 대상 이슈 수).<span class="fn">SAD-AUT-004</span></li>
+      <li data-m="3"><b>결과·상세</b>성공(수행한 동작 목록) · 조건 불충족(동작 없음) · 실패(오류 메시지, 예: 전환 조건 실패). 실패가 연속 3회면 규칙 소유자에게 알림(3차 알림).<span class="cp">WiniAgGridReact</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>프로젝트 관리자가 만든 규칙의 범위는 항상 그 프로젝트 하나다. 범위를 넓히려면 wini-work 관리자에게 요청한다.</li>
+  <li>규칙이 일으킨 이벤트로 다른 규칙이 다시 실행되지 않게 기본 차단(무한 루프 방지, 편집기 옵션).</li>
+  <li>자동화 동작도 워크플로 전환 조건을 그대로 적용받는다. 예: 상위 전환 "검토 요청"은 하위 작업 모두 완료 조건을 다시 검사한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

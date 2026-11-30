@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-15 권한 스킴 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-15">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-15 권한 스킴 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 권한 관리 › [권한 스킴] 탭 (program: permission-admin)</td><th>화면 유형</th><td>탭 + 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-PRM-002 권한 스킴</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/permission-admin(탭 조립) · features/admin/permission-scheme(SchemeList·GrantTable·GrantAddDialog·usePermissionScheme)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">MVP에서 코드로 정해 둔 역할별 권한(index 4.1)을 3차에 "권한 스킴" 데이터로 옮겨 관리자가 고칠 수 있게 한다. 여러 프로젝트가 하나의 스킴을 공유하고, 스킴을 고치면 연결된 모든 프로젝트에 즉시 반영된다. 프로젝트 역할(관리자·멤버·뷰어) 3종은 그대로 둔다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 권한 스킴 목록·상세 <small>예시: 기본 권한 스킴 선택</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="permission-admin">
+    <div class="tabs"><i class="mk">1</i><span class="tab on">권한 스킴</span><span class="tab">이슈 보안 스킴</span><span class="tab">권한 도우미</span></div>
+    <div class="cols" style="--tpl:310px minmax(0,1fr)">
+      <div>
+        <div class="between"><div class="h2"><i class="mk">2</i>스킴 목록</div><span class="btn sm line">+ 스킴 만들기</span></div>
+        <table class="grid">
+          <tr><th class="l">이름</th><th>연결 프로젝트</th></tr>
+          <tr class="on"><td class="l"><b>기본 권한 스킴</b><br><span class="muted">기본</span></td><td>WW · SA · MOB · HR</td></tr>
+          <tr><td class="l">외부 협력사 권한 스킴</td><td class="muted">없음</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="between">
+          <div class="h2"><i class="mk">3</i>기본 권한 스킴</div>
+          <div class="row"><span class="btn sm gray">복사</span><span class="btn sm gray">이름·설명 편집</span><span class="btn sm line">+ 권한 부여</span></div>
+        </div>
+        <p class="muted" style="margin:0 0 6px">MVP 역할표에서 옮긴 기본값. 연결 프로젝트 4개 — 변경 즉시 모두 반영됩니다.</p>
+        <table class="grid">
+          <tr><th class="l">구분</th><th class="l"><i class="mk">4</i>권한</th><th class="l">부여 대상</th><th></th></tr>
+          <tr class="grp"><td colspan="4">프로젝트</td></tr>
+          <tr><td></td><td class="l">프로젝트 조회</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span> <span class="tag">역할: 뷰어</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">프로젝트 관리</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">스프린트 관리</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr class="grp"><td colspan="4">이슈</td></tr>
+          <tr><td></td><td class="l">이슈 생성</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">이슈 편집</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">상태 전환</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">담당자 지정</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">담당 가능(할당 대상)</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">보고자 변경</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">이슈 삭제·보관</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">이슈 링크</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">보안 수준 지정</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr class="grp"><td colspan="4">댓글·첨부·작업 로그</td></tr>
+          <tr><td></td><td class="l">댓글 작성, 본인 댓글 수정·삭제</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span> <span class="tag">역할: 뷰어</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">다른 사람 댓글 삭제</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">첨부 추가, 본인 첨부 삭제</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">다른 사람 첨부 삭제</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">작업 로그 기록, 본인 로그 수정·삭제</td><td class="l"><span class="tag">역할: 관리자</span> <span class="tag">역할: 멤버</span></td><td><span class="btn sm gray">편집</span></td></tr>
+          <tr><td></td><td class="l">다른 사람 작업 로그 수정·삭제</td><td class="l"><span class="tag">역할: 관리자</span></td><td><span class="btn sm gray">편집</span></td></tr>
+        </table>
+        <div class="btnbox"><div class="btnitem"><i class="mk">5</i><span class="btn del">스킴 삭제</span></div><div class="btnitem"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>권한 관리 탭</b>권한 스킴 · 이슈 보안 스킴(<a href="SCR-ADM-16.html">SCR-ADM-16</a>) · 권한 도우미(<a href="SCR-ADM-17.html">SCR-ADM-17</a>).<span class="cp">WiniTabs</span></li>
+      <li data-m="2"><b>스킴 목록</b>이름·기본 여부·연결 프로젝트. "기본 권한 스킴"은 새 프로젝트에 자동 연결되며 삭제할 수 없다. 스킴 만들기는 빈 스킴 또는 기존 스킴 복사로 시작. 프로젝트 연결 변경은 <a href="SCR-PAD-10.html">SCR-PAD-10</a>.<span class="cp">WiniAgGridReact · WiniButton</span><span class="fn">SAD-PRM-002</span></li>
+      <li data-m="3"><b>스킴 상세 도구</b>복사(새 이름으로 복제) · 이름·설명 편집 · 권한 부여(화면 B). 연결 프로젝트 수를 함께 보여 변경 영향을 알린다.<span class="cp">WiniButton</span></li>
+      <li data-m="4"><b>권한 × 부여 대상</b>권한을 프로젝트·이슈·댓글·첨부·작업 로그로 묶어 보여준다. 부여 대상 태그: 역할(관리자·멤버·뷰어) · 보고자 · 담당자 · 그룹(시스템서비스 권한그룹) · 사용자. 태그의 ✕로 회수, 편집으로 대상 추가. 기본값은 MVP 역할표(index 4.1)와 같다.<span class="cp">WiniAgGridReact(그룹 행) · WiniChip</span><span class="fn">SAD-PRM-002</span></li>
+      <li data-m="5"><b>스킴 삭제</b>연결 프로젝트가 없고 기본 스킴이 아닐 때만 활성. 확인 후 삭제.<span class="cp">WiniButton(삭제) · winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 권한 부여 <small>다이얼로그 — 예시: 외부 협력사 권한 스킴</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:620px">
+        <div class="dlg-t"><span>권한 부여 — 외부 협력사 권한 스킴</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <label class="fld req"><span><i class="mk">1</i>권한</span><span class="sel"><span class="tag">이슈 편집 ✕</span> <span class="tag">상태 전환 ✕</span></span></label>
+            <div class="fld req"><span><i class="mk">2</i>부여 대상</span>
+              <div class="row"><span class="rdo">프로젝트 역할</span><span class="rdo on">보고자</span><span class="rdo">담당자</span><span class="rdo">그룹</span><span class="rdo">사용자</span></div>
+            </div>
+            <label class="fld"><span><i class="mk">3</i>대상 값</span><span class="sel ro ph">보고자는 값 선택 없음</span></label>
+          </div>
+          <div class="box-info gap-top"><i class="mk">4</i>연결 프로젝트 없음 — 저장해도 현재 사용자 권한은 바뀌지 않습니다.</div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">취소</span><span class="btn">부여</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>권한</b>여러 권한을 한 번에 고른다.<span class="cp">WiniSelect(multiple)</span></li>
+      <li data-m="2"><b>부여 대상 유형</b>프로젝트 역할 · 보고자 · 담당자 · 그룹 · 사용자. 로그인하지 않은 사용자(익명)는 대상에 없다(인증 정책은 시스템서비스).<span class="cp">WiniRadioGroup</span></li>
+      <li data-m="3"><b>대상 값</b>역할이면 관리자·멤버·뷰어, 그룹이면 시스템서비스 권한그룹(CDC 사본), 사용자면 사용자 검색. 보고자·담당자는 값 없음.<span class="cp">WiniSelect(검색형)</span></li>
+      <li data-m="4"><b>영향 안내</b>연결 프로젝트 수와 대상 프로젝트를 보여준다. 기본 권한 스킴처럼 연결이 많으면 저장 전 확인을 한 번 더 받는다.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="5"><b>취소·부여</b>이미 같은 부여가 있으면 "이미 부여된 대상입니다." 안내. 저장 후 스낵바, 감사 로그(범주 권한) 기록.<span class="cp">WiniButton · winiMsg</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>권한 판정은 서버 API 계층에서 "전역(시스템서비스 메뉴 권한) → 권한 스킴 → 이슈 보안 수준" 순으로 한다. 화면의 버튼 숨김은 보조 수단이다.</li>
+  <li>"프로젝트 관리" 권한을 관리자 역할에서 회수해 아무도 프로젝트 관리를 못 하게 되는 변경은 막는다("최소 한 대상에게는 프로젝트 관리 권한이 있어야 합니다.").</li>
+  <li>3차 전환 시 MVP 코드의 역할 권한을 "기본 권한 스킴"으로 생성하고 모든 프로젝트를 연결한다(이관 스크립트). 이후 코드의 역할 판정은 스킴 조회로 대체한다.</li>
+</ul>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>프로젝트 역할을 3종 고정으로 유지할지, 3차에 역할 추가(예: 외부 협력사)를 허용할지.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

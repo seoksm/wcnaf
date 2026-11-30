@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-19 커스텀 필드 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-19">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-19 커스텀 필드 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 필드·화면 관리 › [커스텀 필드] 탭 (program: field-admin)</td><th>화면 유형</th><td>탭 + 다이얼로그(4단계 마법사)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-FLD-003 커스텀 필드</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/field-admin · features/admin/custom-field(FieldList·CreateWizard(TypeStep·NameStep·ContextStep·ScreenStep)·useCustomField)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">전사 공통으로 쓰는 추가 필드를 만든다. 필드는 하나만 두고 "컨텍스트"로 적용 프로젝트·유형·옵션·기본값을 나눠, 프로젝트마다 같은 이름의 필드가 따로 생기는 문제(기능분석서 10.5)를 막는다. MVP·2차에는 커스텀 필드가 없다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 커스텀 필드 목록</div>
+<div class="sheet">
+  <div class="screen" data-menu="field-admin">
+    <div class="tabs"><span class="tab">이슈 유형 스킴</span><span class="tab on">커스텀 필드</span><span class="tab">화면</span><span class="tab">필드 구성</span></div>
+    <div class="box-search">
+      <div class="fields" style="--cols:3">
+        <label class="fld"><span><i class="mk">1</i>이름</span><span class="ip ph">필드 이름</span></label>
+        <label class="fld"><span>필드 유형</span><span class="sel">전체</span></label>
+        <label class="fld"><span>적용 프로젝트</span><span class="sel">전체</span></label>
+      </div>
+      <div class="btnitem"><span class="btn">조회</span></div>
+    </div>
+    <div class="between" style="margin:12px 0 6px"><div class="row"><b>커스텀 필드</b><span class="muted">총 5건</span></div><div class="row"><i class="mk">2</i><span class="btn">+ 필드 만들기</span></div></div>
+    <table class="grid">
+      <tr><th class="l"><i class="mk">3</i>이름</th><th>필드 유형</th><th class="l">컨텍스트(적용 대상)</th><th class="l">화면</th><th>사용 이슈</th><th></th></tr>
+      <tr><td class="l">고객사</td><td>텍스트(한 줄)</td><td class="l">MOB · 모든 유형</td><td class="l">기본 화면</td><td>18</td><td><span class="btn sm gray">편집</span> <span class="btn sm gray">⋯</span></td></tr>
+      <tr><td class="l">사업 구분</td><td>선택(단일)</td><td class="l">전역 · 모든 유형 (옵션: 내부·외부)</td><td class="l">기본 화면</td><td>41</td><td><span class="btn sm gray">편집</span> <span class="btn sm gray">⋯</span></td></tr>
+      <tr><td class="l">영향 범위</td><td>선택(다중)</td><td class="l">MOB · 버그 (옵션: 웹·모바일·API)</td><td class="l">버그 화면</td><td>9</td><td><span class="btn sm gray">편집</span> <span class="btn sm gray">⋯</span></td></tr>
+      <tr><td class="l">검토자</td><td>사용자</td><td class="l">WW · 스토리·작업</td><td class="l">기본 화면</td><td>6</td><td><span class="btn sm gray">편집</span> <span class="btn sm gray">⋯</span></td></tr>
+      <tr><td class="l">결함 원인</td><td>선택(계단식)</td><td class="l">MOB · 버그 (설계 › 요구 누락 등)</td><td class="l">버그 화면</td><td>5</td><td><span class="btn sm gray">편집</span> <span class="btn sm gray">⋯</span></td></tr>
+    </table>
+    <p class="hint"><i class="mk">4</i>⋯ 메뉴: 컨텍스트 추가 · 화면 배치 · 사용 중지 · 삭제(휴지통 30일)</p>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>검색</b>이름 포함 · 필드 유형 · 적용 프로젝트.<span class="cp">WiniBox ui=search</span></li>
+      <li data-m="2"><b>필드 만들기</b>4단계 마법사(화면 B~E).<span class="cp">WiniButton · WiniDialog</span><span class="fn">SAD-FLD-003</span></li>
+      <li data-m="3"><b>필드 목록</b>이름·유형·컨텍스트 요약·배치된 화면·사용 이슈 수(값이 있는 이슈). 이름 클릭 → 편집(이름·설명·컨텍스트·옵션). 필드 유형은 만든 뒤 바꿀 수 없다.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="4"><b>더보기</b>사용 중지는 값을 보존한 채 화면·검색에서 숨김. 삭제는 휴지통에 30일 보관 후 영구 삭제(값 함께 삭제), 확인 필요.<span class="cp">WiniPopover · winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 만들기 1단계 — 필드 유형</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:720px">
+        <div class="dlg-t"><span>커스텀 필드 만들기 <span class="muted">① 유형 › ② 이름 › ③ 컨텍스트 › ④ 화면</span></span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="row" style="margin-bottom:8px"><i class="mk">1</i><b>필드 유형을 고르세요</b></div>
+          <div class="cols" style="--tpl:repeat(4,1fr);gap:8px">
+            <div class="box-line">텍스트(한 줄)</div><div class="box-line">텍스트(여러 줄)</div><div class="box-line">숫자</div><div class="box-line">날짜</div>
+            <div class="box-line">날짜시간</div><div class="box-line" style="border:2px solid var(--primary)"><b>선택(단일)</b></div><div class="box-line">선택(다중)</div><div class="box-line">선택(계단식)</div>
+            <div class="box-line">사용자</div><div class="box-line">레이블</div><div class="box-line">URL</div><div></div>
+          </div>
+          <p class="hint"><i class="mk">2</i>선택(단일): 목록에서 값 하나를 고릅니다. 옵션은 ③ 컨텍스트에서 정합니다.</p>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><span class="btn gray">취소</span><span class="btn">다음</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>필드 유형</b>텍스트(한 줄·여러 줄) · 숫자 · 날짜 · 날짜시간 · 선택(단일·다중·계단식) · 사용자 · 레이블 · URL. 카드 하나를 고른다.<span class="cp">WiniToggleButtonGroup(카드형)</span><span class="fn">SAD-FLD-003</span></li>
+      <li data-m="2"><b>유형 설명</b>고른 유형의 입력 방식과 검색 연산자(예: 선택은 IN, 텍스트는 ~)를 짧게 안내.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 만들기 2단계 — 이름·설명 <small>예시: 이미 있는 이름 "사업 구분" 입력</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:720px">
+        <div class="dlg-t"><span>커스텀 필드 만들기 <span class="muted">① 유형 › <b>② 이름</b> › ③ 컨텍스트 › ④ 화면</span></span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <label class="fld req"><span><i class="mk">1</i>이름</span><span class="ip err">사업 구분</span><span class="hint err">같은 이름의 커스텀 필드가 이미 있습니다(선택(단일), 전역). 기존 필드에 컨텍스트를 추가하거나 다른 이름을 쓰세요.</span></label>
+            <label class="fld"><span><i class="mk">2</i>설명</span><span class="ta ph">이슈 화면에서 필드 아래에 보이는 도움말</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"><span class="btn gray">이전</span></div><div class="btnitem"><i class="mk">3</i><span class="btn line">기존 필드에 컨텍스트 추가</span><span class="btn dis">다음</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>이름</b>필수, 50자. 시스템 필드(요약·담당자 등)·다른 커스텀 필드와 이름이 같으면 저장 불가(공백·대소문자 무시). 입력을 멈추면 바로 중복 확인.<span class="cp">WiniText</span></li>
+      <li data-m="2"><b>설명</b>선택, 200자.<span class="cp">WiniText(multiline)</span></li>
+      <li data-m="3"><b>중복 시 대안</b>"기존 필드에 컨텍스트 추가"로 같은 필드를 다른 프로젝트에 넓혀 쓰도록 유도. 이름 오류가 있는 동안 다음 버튼 비활성.<span class="cp">WiniButton(line)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 D. 만들기 3단계 — 컨텍스트 <small>예시: 이름을 "계약 구분"으로 바꾼 뒤</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:720px">
+        <div class="dlg-t"><span>커스텀 필드 만들기 — 계약 구분 <span class="muted">① › ② › <b>③ 컨텍스트</b> › ④</span></span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req"><span><i class="mk">1</i>적용 프로젝트</span><span class="sel"><span class="tag">SA · 스마트자산 고도화 ✕</span></span><span class="hint">비우면 전역(모든 프로젝트)</span></label>
+            <label class="fld req"><span>적용 유형</span><span class="sel">모든 유형</span></label>
+            <div class="fld span-all"><span><i class="mk">2</i>옵션</span>
+              <table class="grid" style="border-top-width:1px">
+                <tr><td class="l">≡ 유지보수</td><td><span class="btn sm gray">사용 중지</span></td></tr>
+                <tr><td class="l">≡ 구축</td><td><span class="btn sm gray">사용 중지</span></td></tr>
+                <tr><td class="l">≡ 용역</td><td><span class="btn sm gray">사용 중지</span></td></tr>
+                <tr><td class="l" colspan="2"><span class="ip ph">+ 옵션 추가</span></td></tr>
+              </table>
+            </div>
+            <label class="fld"><span><i class="mk">3</i>기본값</span><span class="sel ph">없음</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"><span class="btn gray">이전</span></div><div class="btnitem"><span class="btn gray">취소</span><span class="btn">다음</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>적용 대상</b>프로젝트(다중, 비우면 전역)와 이슈 유형. 한 필드에 컨텍스트를 여러 개 둘 수 있으나 같은 프로젝트·유형 조합이 두 컨텍스트에 겹치면 안 된다.<span class="cp">WiniSelect(multiple)</span></li>
+      <li data-m="2"><b>옵션</b>선택형만. 끌어서 순서 변경. 쓰인 옵션은 삭제 대신 사용 중지(기존 값 보존). 계단식은 상위 옵션을 고르면 하위 옵션 목록이 열린다.<span class="cp">WiniList(드래그) · WiniText</span></li>
+      <li data-m="3"><b>기본값</b>새 이슈를 만들 때 채울 값. 사용자 유형은 "보고자 본인" 같은 동적 기본값은 두지 않는다.<span class="cp">WiniSelect</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 E. 만들기 4단계 — 화면 배치</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:720px">
+        <div class="dlg-t"><span>커스텀 필드 만들기 — 계약 구분 <span class="muted">① › ② › ③ › <b>④ 화면</b></span></span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="row" style="margin-bottom:6px"><i class="mk">1</i><b>이 필드를 넣을 화면</b></div>
+          <table class="grid">
+            <tr><th></th><th class="l">화면</th><th class="l">사용 화면 스킴</th><th class="l">넣을 탭</th></tr>
+            <tr><td><span class="chk on"></span></td><td class="l">기본 화면</td><td class="l">기본 화면 스킴(생성·편집·조회)</td><td class="l"><span class="sel" style="display:inline-flex;min-width:120px">추가 정보</span></td></tr>
+            <tr><td><span class="chk"></span></td><td class="l">버그 화면</td><td class="l">버그 화면 스킴</td><td class="l muted">-</td></tr>
+            <tr><td><span class="chk"></span></td><td class="l">해결 화면</td><td class="l">"완료 처리" 전환 화면</td><td class="l muted">-</td></tr>
+          </table>
+          <div class="box-info gap-top"><i class="mk">2</i>필수 여부는 필드 구성(<a href="SCR-ADM-21.html">SCR-ADM-21</a>)에서 정합니다. 만든 직후에는 선택 입력입니다.</div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"><span class="btn gray">이전</span></div><div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn">만들기</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>화면 선택</b>화면(<a href="SCR-ADM-20.html">SCR-ADM-20</a>)과 넣을 탭. 고르지 않으면 필드는 만들어지지만 어느 화면에도 보이지 않는다(안내 문구 표시).<span class="cp">WiniCheckbox · WiniSelect</span></li>
+      <li data-m="2"><b>필수 여부 안내</b>필수·숨김·설명 렌더러는 필드 구성에서.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="3"><b>만들기</b>성공 시 스낵바 "계약 구분 필드를 만들었습니다.", 목록 갱신, 감사 로그(범주 설정). 이후 이슈 검색 조건(3차 JQL)에서 이름으로 쓸 수 있다.<span class="cp">WiniButton · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-AGL-02 스크럼 보드 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-AGL-02">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-AGL-02 스크럼 보드 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 이슈 보드 (program: issue-board) — 프로젝트 기능 설정에서 "백로그·스프린트"를 켠 프로젝트</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-AGL-001 스크럼 보드, USR-AGL-005 스프린트 완료(진입), USR-AGL-008 빠른 필터·카드 표시, USR-ISS-005 상태 전환(드래그)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/issue-board(프로젝트 기능 설정에 따라 칸반/스크럼 보드 선택) · features/issue/board(ScrumHeader·Swimlane, 칸반 열·카드 재사용) · features/sprint/manage(완료 다이얼로그) · entities/sprint</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">조회는 프로젝트 역할 전원. 카드 이동은 관리자·멤버. 스프린트 완료·편집은 관리자·멤버(index 4.1 "스프린트 만들기·시작·완료").</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">활성 스프린트에 담긴 이슈만 보여주는 Jira 스크럼 보드. 열·상태 매핑·WIP는 칸반과 같은 보드 설정(<a href="SCR-PAD-04.html">SCR-PAD-04</a>)을 재사용하고, 위에 스프린트 정보와 완료 버튼을 더한다. 프로젝트당 활성 스프린트는 1개.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 스크럼 보드 <small>예시: WW 스프린트 2 (2026-11-30 ~ 2026-12-11), 그룹 = 에픽, 11건(하위 작업 포함)</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-board" data-ctx="project" data-ctx-mk="1">
+    <div class="between" style="margin-bottom:8px">
+      <div><div class="row"><i class="mk">2</i><b style="font-size:15px">WW 스프린트 2</b><span class="lz prog">진행 중</span><span class="muted">2026-11-30 ~ 2026-12-11 · 남은 근무일 10일</span></div>
+        <div class="muted" style="margin:2px 0 0 26px">목표: 이슈 생성·상세와 칸반 보드 MVP 완성</div></div>
+      <div class="row"><i class="mk">3</i><span class="btn line">스프린트 완료</span><span class="ico">⋯</span></div>
+    </div>
+    <div class="between" style="margin-bottom:10px">
+      <div class="row"><i class="mk">4</i><span class="ip ph" style="width:180px">🔍 보드에서 검색</span><span class="av">홍</span> <span class="av">김</span> <span class="av">이</span> &nbsp;<span class="tag">내 이슈</span> <span class="tag">최근 업데이트</span> <span class="tag">버그만</span></div>
+      <div class="row"><span class="sel" style="display:inline-flex;min-width:120px">그룹: 에픽</span><span class="btn gray">보드 설정</span></div>
+    </div>
+
+    <div class="kanban" style="--cols:4;font-size:12px;font-weight:700">
+      <div><i class="mk">5</i>할 일 <span class="muted">3 · 3점</span></div>
+      <div class="warn">진행 중 5 / 4 · 13점</div>
+      <div>검토 <span class="muted">2 / 2 · 6점</span></div>
+      <div>완료 <span class="muted">1 · 0점</span></div>
+    </div>
+
+    <div class="lane"><i class="mk">6</i>︿ <span class="ty epic">에픽</span> <span class="key">WW-101</span> 이슈 관리 기능 <span class="muted">· 이 스프린트 7건 · 완료 1</span></div>
+    <div class="kanban" style="--cols:4">
+      <div class="kcol" style="min-height:0">
+        <div class="card"><div>댓글 줄바꿈이 저장되지 않음</div><div class="ft"><span><span class="ty bug">버그</span> <span class="key">WW-118</span></span><span><span class="tag">1</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div class="muted" style="font-size:11px">WW-110 ›</div><div>연속 생성 옵션</div><div class="ft"><span><span class="ty sub">하위 작업</span> <span class="key">WW-113</span></span><span><span class="av">이</span></span></div></div>
+      </div>
+      <div class="kcol over" style="min-height:0">
+        <div class="card"><div>이슈 생성 화면 구현</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-110</span></span><span><i class="mk">7</i><span class="tag">5</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div class="muted" style="font-size:11px"><i class="mk">8</i>WW-110 ›</div><div>필수값 검증</div><div class="ft"><span><span class="ty sub">하위 작업</span> <span class="key">WW-112</span></span><span><span class="av">홍</span></span></div></div>
+        <div class="card"><div>프로젝트 목록 즐겨찾기</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-130</span></span><span><span class="tag">1</span> <span class="av">이</span></span></div></div>
+      </div>
+      <div class="kcol" style="min-height:0">
+        <div class="card"><div>이슈 상세 활동 탭</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-115</span></span><span><span class="tag">3</span> <span class="av">홍</span></span></div></div>
+      </div>
+      <div class="kcol" style="min-height:0">
+        <div class="card"><div class="muted" style="font-size:11px">WW-110 ›</div><div>생성 API 연동</div><div class="ft"><span><span class="ty sub">하위 작업</span> <span class="key">WW-111</span></span><span><span class="av">홍</span></span></div></div>
+      </div>
+    </div>
+
+    <div class="lane">︿ <span class="ty epic">에픽</span> <span class="key">WW-102</span> 보드·워크플로 <span class="muted">· 이 스프린트 4건 · 완료 0</span></div>
+    <div class="kanban" style="--cols:4">
+      <div class="kcol" style="min-height:0">
+        <div class="card"><div>카드 이동 후 순서 초기화</div><div class="ft"><span><span class="ty bug">버그</span> <span class="key">WW-124</span></span><span><span class="tag">2</span> <span class="av">이</span></span></div></div>
+      </div>
+      <div class="kcol over" style="min-height:0">
+        <div class="card"><div>워크플로 상태 편집</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-121</span></span><span><span class="tag">5</span> <span class="av">김</span></span></div></div>
+        <div class="card"><div>칸반 WIP 제한 표시</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-120</span></span><span><span class="tag">2</span> <span class="av">김</span></span></div></div>
+      </div>
+      <div class="kcol" style="min-height:0">
+        <div class="card"><div>보드 열 매핑 저장</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-122</span></span><span><span class="tag">3</span> <span class="av">이</span></span></div></div>
+      </div>
+      <div class="kcol" style="min-height:0"></div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>컨텍스트 바</b>대상 프로젝트. 스프린트를 끈 프로젝트를 고르면 같은 메뉴에서 칸반 보드(<a href="SCR-AGL-01.html">SCR-AGL-01</a>)를 그린다.</li>
+      <li data-m="2"><b>스프린트 정보</b>활성 스프린트 이름 · 상태 · 기간 · 남은 근무일(보드 설정의 근무일·공휴일 기준, 오늘 포함) · 목표. 종료일이 지났는데 완료하지 않았으면 "종료일 지남"을 빨간 글씨로.<span class="cp">features/issue/board ScrumHeader</span><span class="fn">USR-AGL-001</span></li>
+      <li data-m="3"><b>스프린트 완료·메뉴</b>"스프린트 완료" → 완료 다이얼로그(<a href="SCR-AGL-04.html">SCR-AGL-04</a> 화면 C). ⋯ 메뉴: 스프린트 편집(이름·기간·목표), 스프린트 보고서(<a href="SCR-RPT-01.html">SCR-RPT-01</a>). 관리자·멤버만 노출.<span class="cp">WiniButton(line) · WiniIconButton + WiniPopover</span><span class="fn">USR-AGL-005</span></li>
+      <li data-m="4"><b>검색·빠른 필터·그룹</b>칸반 보드와 같음(보드 검색, 담당자 아바타, 빠른 필터, 그룹: 없음·담당자·에픽).<span class="fn">USR-AGL-008</span></li>
+      <li data-m="5"><b>열 머리</b>열 이름 · 카드 수 · 추정 합계(보드 설정의 추정 통계 필드, 기본 스토리 포인트) · WIP. WIP 초과는 색과 글자로 함께 표시.<span class="fn">USR-AGL-001</span></li>
+      <li data-m="6"><b>스윔레인(에픽)</b>에픽 키·요약과 이 스프린트 안의 건수·완료 수. 에픽이 없는 이슈는 맨 아래 "에픽 없음" 레인(이 예시에는 없음).<span class="fn">USR-AGL-001</span></li>
+      <li data-m="7"><b>카드</b>칸반 카드 + 스토리 포인트 배지. 추정이 없으면 배지를 생략한다. 카드 클릭 → 이슈 상세 다이얼로그.<span class="cp">KanbanCard 재사용</span><span class="fn">USR-AGL-006</span></li>
+      <li data-m="8"><b>하위 작업</b>상위 이슈의 스프린트를 따르며 상위 이슈와 같은 레인에 표시. 하위 작업은 추정을 합계에 넣지 않는다(상위 이슈 추정만 집계).<span class="fn">USR-ISS-007</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 활성 스프린트가 없을 때</div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-board" data-ctx="project">
+    <div class="box-info" style="text-align:center;padding:40px 14px">
+      <div><i class="mk">1</i><b>진행 중인 스프린트가 없습니다.</b></div>
+      <div class="muted" style="margin:6px 0 12px">백로그에서 스프린트를 계획하고 시작하면 이 보드에 이슈가 나타납니다.</div>
+      <i class="mk">2</i><span class="btn">백로그로 이동</span>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>빈 상태 안내</b>스프린트를 켠 프로젝트에 활성 스프린트가 없을 때(예: 스프린트 완료 직후). 칸반처럼 전체 이슈를 보여주지 않는다.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="2"><b>백로그로 이동</b>백로그(<a href="SCR-AGL-03.html">SCR-AGL-03</a>)를 같은 프로젝트로 연다. 뷰어에게는 안내 문구만 보인다.<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>보드 대상: 활성 스프린트에 담긴 이슈(에픽 제외) + 그 하위 작업. 열 매핑·WIP·카드 이동 규칙은 칸반 보드(<a href="SCR-AGL-01.html">SCR-AGL-01</a> 화면 B)와 같다.</li>
+  <li>스프린트 중에 이슈를 추가·제거하면(백로그에서) 스프린트 범위 변경으로 기록되어 번다운·스프린트 보고서에 "중간 추가/제거"로 나타난다.</li>
+  <li>완료 열 표시 기간 제한은 스크럼 보드에는 적용하지 않는다(스프린트 안 완료 이슈는 모두 표시).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

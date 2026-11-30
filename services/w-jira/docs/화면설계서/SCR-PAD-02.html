@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-02 멤버·투입인력 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-02">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-02 멤버·투입인력 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 멤버·투입인력 탭 (program: project-management)</td><th>화면 유형</th><td>탭 · 다이얼로그(등록·수정·제거)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-002 구성원·역할 관리, PAD-CFG-015 투입인력 관리, SAD-PRM-003 프로젝트 역할 정의(관리자·멤버·뷰어 3종 고정)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/member(MemberSearch·MemberGrid·MemberDialog·MemberRemoveDialog·useProjectMember) · entities/project(역할·투입 상태 표시)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자. 사용자 후보는 시스템서비스 CDC로 받은 사용자 사본(사용 중 계정)에서 고른다(확인 필요 C-5).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira의 "사용자 및 역할"에 자사 요구인 투입 기간·투입률을 합쳤다. 한 행이 곧 프로젝트 멤버(projectMember)이며, 역할이 권한을, 투입 정보가 인력 현황(3차 전사 현황)을 정한다. 투입률 합계가 100%를 넘으면 경고하고 사유를 받아 저장을 허용한다(C-6).</td></tr>
+</table>
+
+<div class="view-title">화면 A. 멤버 목록 <small>예시: WW 멤버 5명</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab on">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="h2">멤버·투입인력</div>
+    <div class="box-search">
+      <div class="fields" style="--cols:3">
+        <label class="fld"><span><i class="mk">1</i>이름·부서</span><span class="ip ph">이름 또는 부서</span></label>
+        <label class="fld"><span>역할</span><span class="sel">전체</span></label>
+        <label class="fld"><span>투입 상태</span><span class="sel">전체</span></label>
+      </div>
+      <div class="btnitem"><span class="btn gray">초기화</span><span class="btn">조회</span></div>
+    </div>
+    <div class="between" style="margin:12px 0 6px">
+      <div class="row"><i class="mk">2</i><b>멤버</b><span class="muted">총 5명 · 관리자 1 · 멤버 3 · 뷰어 1</span></div>
+      <div class="row"><a>역할별 권한 보기 ›</a></div>
+    </div>
+    <table class="grid">
+      <tr><th><span class="chk"></span></th><th><i class="mk">3</i>이름</th><th>부서</th><th>역할</th><th>투입 기간</th><th>투입률</th><th><i class="mk">4</i>투입 상태</th><th><i class="mk">5</i>전체 투입률 <span class="muted">(겹치는 기간 최대)</span></th></tr>
+      <tr><td><span class="chk"></span></td><td>홍길동</td><td>플랫폼개발팀</td><td><b>관리자</b></td><td>2026-11-02 ~ 2027-03-31</td><td>80%</td><td><span class="tag">투입 중</span></td><td class="l">100% <span class="muted">(WW 80 + SA 20)</span></td></tr>
+      <tr><td><span class="chk"></span></td><td>김철수</td><td>플랫폼개발팀</td><td>멤버</td><td>2026-11-02 ~ 2027-02-26</td><td>50%</td><td><span class="tag">투입 중</span></td><td class="l">100% <span class="muted">(WW 50 + SA 50)</span></td></tr>
+      <tr><td><span class="chk"></span></td><td>이영희</td><td>서비스개발팀</td><td>멤버</td><td>2026-11-16 ~ 2027-03-31</td><td>100%</td><td><span class="tag">투입 중</span></td><td class="l">100%</td></tr>
+      <tr><td><span class="chk"></span></td><td>박민수</td><td>품질관리팀</td><td>멤버</td><td>2026-12-14 ~ 2027-03-31</td><td>30%</td><td><span class="tag">예정</span></td><td class="l">30%</td></tr>
+      <tr class="dim"><td><span class="chk"></span></td><td>정수진</td><td>기획팀</td><td>뷰어</td><td>2026-11-02 ~ 2026-11-27</td><td>20%</td><td><span class="tag">종료</span></td><td class="l">-</td></tr>
+    </table>
+    <div class="btnbox">
+      <div class="btnitem"><i class="mk">6</i><span class="btn del">제거</span></div>
+      <div class="btnitem"><span class="btn line">수정</span><span class="btn">멤버 등록</span></div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>검색</b>이름·부서(포함 검색), 역할(관리자·멤버·뷰어), 투입 상태(예정·투입 중·종료·투입 정보 없음). 멤버 수가 적으므로 화면 안에서 걸러도 된다.<span class="cp">WiniBox ui=search · WiniText · WiniSelect</span></li>
+      <li data-m="2"><b>요약·권한 안내</b>역할별 인원수. "역할별 권한 보기"는 역할 3종의 권한표(<a href="SCR-ADM-01.html">SCR-ADM-01</a>)를 다이얼로그로 보여준다(관리자 메뉴 권한이 없어도 읽기 가능).<span class="fn">SAD-PRM-003</span></li>
+      <li data-m="3"><b>멤버 그리드</b>열: 선택 · 이름 · 부서 · 역할 · 투입 기간 · 투입률 · 투입 상태 · 전체 투입률. 이름순 정렬. 행 더블클릭 → 수정 다이얼로그(화면 C). 부서는 시스템서비스 사용자 사본의 현재 부서.<span class="cp">WiniAgGridReact (부모 높이 지정)</span><span class="fn">PAD-CFG-002 · PAD-CFG-015</span></li>
+      <li data-m="4"><b>투입 상태 (자동 계산)</b>오늘 기준: 시작일 &gt; 오늘 → 예정, 시작일 ≤ 오늘 ≤ 종료일 → 투입 중, 종료일 &lt; 오늘 → 종료, 기간 없음 → "-". 저장하지 않고 조회 시 계산한다. 종료된 멤버는 흐리게 표시하고 역할은 유지한다(C-4).<span class="fn">PAD-CFG-015</span></li>
+      <li data-m="5"><b>전체 투입률</b>같은 사용자의 모든 프로젝트 투입 중 이 프로젝트 기간과 겹치는 구간별 합계의 최댓값. 100% 초과는 빨간 글씨와 ⚠, 마우스를 올리면 프로젝트별 내역. 다른 프로젝트 이름은 그 프로젝트 조회 권한이 없어도 키·투입률만 보인다.<span class="cp">AG Grid cellRenderer · WiniTooltip</span><span class="fn">PAD-CFG-015</span></li>
+      <li data-m="6"><b>버튼</b>제거: 선택한 멤버 제거(화면 D). 수정: 선택 1명의 역할·투입 정보 수정(화면 C). 멤버 등록: 화면 B. 여러 명을 고르면 수정은 비활성.<span class="cp">WiniBox ui=btnbox · WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 멤버 등록 <small>예시: 최민준 등록 시 투입률 합계 120% 경고</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:720px">
+        <div class="dlg-t"><span>멤버 등록 — WW · wini-work 구축</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req span-all"><span><i class="mk">1</i>사용자</span><span class="sel">최민준 (서비스개발팀)</span><span class="hint">이름·부서로 검색. 이미 WW 멤버인 사용자는 목록에 나오지 않습니다.</span></label>
+            <div class="fld req span-all"><span><i class="mk">2</i>역할</span><span class="row" style="min-height:30px"><span class="rdo">관리자</span><span class="rdo on">멤버</span><span class="rdo">뷰어</span><a class="hint">역할별 권한 보기</a></span></div>
+            <label class="fld"><span><i class="mk">3</i>투입 기간</span><span class="ip">2026-12-01 📅 ~ 2027-01-29 📅</span></label>
+            <label class="fld"><span><i class="mk">4</i>투입률 (%)</span><span class="ip">50</span></label>
+          </div>
+          <div class="box-line gap-top" style="border-color:#e7a19a">
+            <div class="warn"><i class="mk">5</i><b>⚠ 겹치는 기간의 투입률 합계가 120%입니다.</b></div>
+            <table class="grid" style="margin-top:6px">
+              <tr><th class="l">프로젝트</th><th>역할</th><th>투입 기간</th><th>투입률</th></tr>
+              <tr><td class="l">MOB · 현장점검 모바일앱</td><td>멤버</td><td>2026-10-05 ~ 2027-01-29</td><td>70%</td></tr>
+              <tr class="on"><td class="l">WW · wini-work 구축 (등록 중)</td><td>멤버</td><td>2026-12-01 ~ 2027-01-29</td><td>50%</td></tr>
+              <tr><td class="l"><b>겹치는 구간 2026-12-01 ~ 2027-01-29</b></td><td></td><td></td><td class="warn"><b>120%</b></td></tr>
+            </table>
+          </div>
+          <label class="fld req gap-top"><span><i class="mk">6</i>초과 사유</span><span class="ta">MOB 1월 말 종료 전 인수인계 기간이 겹침. 12월은 WW 이관 기능 우선 지원.</span><span class="hint">100%를 넘을 때만 필수. 멤버 이력·감사 로그에 남습니다.</span></label>
+        </div>
+        <div class="dlg-a">
+          <div class="btnitem"></div>
+          <div class="btnitem"><i class="mk">7</i><span class="btn gray">취소</span><span class="btn">등록</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>사용자</b>필수. CDC 사용자 사본에서 이름·부서 검색, 사용 중 계정만. 이미 멤버인 사용자는 제외한다. 한 번에 1명 등록.<span class="cp">WiniSelect(검색형)</span><span class="fn">PAD-CFG-002</span></li>
+      <li data-m="2"><b>역할</b>필수. 관리자·멤버·뷰어 3종 고정(MVP는 권한을 코드로 정의). 등록과 동시에 역할 권한이 적용된다.<span class="cp">WiniRadioGroup</span><span class="fn">SAD-PRM-003 · PAD-CFG-015(등록 시 역할 부여)</span></li>
+      <li data-m="3"><b>투입 기간</b>선택 입력. 투입률을 넣으면 기간도 필수(반대도 같음). 시작 ≤ 종료. 프로젝트 기간(2026-11-02 ~ 2027-03-31) 밖이면 노란 안내(저장은 가능).<span class="cp">WiniDateTimePicker 2개</span></li>
+      <li data-m="4"><b>투입률</b>1~100 정수(%). 입력·기간 변경 시 서버에 합계 검사를 요청해 5번 영역을 갱신한다.<span class="cp">WiniNumber</span></li>
+      <li data-m="5"><b>합계 초과 경고</b>같은 사용자의 다른 프로젝트 투입 중 기간이 겹치는 항목과 겹치는 구간 합계. 예: 최민준 MOB 70% + WW 50% = 120%. 100% 이하면 영역을 숨긴다.<span class="cp">WiniBox ui=line · WiniAgGridReact(간이)</span><span class="fn">PAD-CFG-015</span></li>
+      <li data-m="6"><b>초과 사유</b>합계가 100%를 넘을 때만 나오며 필수. 사유를 넣으면 저장을 허용한다(C-6, 차단이 필요하면 바꾼다).<span class="cp">WiniText(multiline)</span></li>
+      <li data-m="7"><b>취소·등록</b>등록 성공 → 스낵바 "최민준님을 멤버로 등록했습니다." 목록 새로 고침. 실패(이미 멤버·사용 중지 계정)는 <code>showAlert</code>.<span class="cp">WiniDialogActions · winiMsg</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 멤버 수정 <small>예시: 박민수 — 역할·투입 정보 수정</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:720px">
+        <div class="dlg-t"><span>멤버 수정 — 박민수 (품질관리팀)</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <div class="fld req span-all"><span><i class="mk">1</i>역할</span><span class="row" style="min-height:30px"><span class="rdo">관리자</span><span class="rdo on">멤버</span><span class="rdo">뷰어</span></span></div>
+            <label class="fld"><span><i class="mk">2</i>투입 기간</span><span class="ip">2026-12-14 📅 ~ 2027-03-31 📅</span></label>
+            <label class="fld"><span>투입률 (%)</span><span class="ip">30</span><span class="hint">전체 투입률 30% · 투입 상태: 예정</span></label>
+          </div>
+          <div class="h2 gap-top"><i class="mk">3</i>변경 이력</div>
+          <table class="grid">
+            <tr><th>일시</th><th>변경자</th><th class="l">내용</th></tr>
+            <tr><td>2026-11-30 09:12</td><td>홍길동</td><td class="l">멤버 등록 · 역할 멤버 · 2026-12-14 ~ 2027-03-31 · 30%</td></tr>
+          </table>
+        </div>
+        <div class="dlg-a">
+          <div class="btnitem"><i class="mk">4</i><span class="btn del">제거</span></div>
+          <div class="btnitem"><span class="btn gray">취소</span><span class="btn">저장</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>역할 변경</b>즉시 권한에 반영. 마지막 관리자를 멤버·뷰어로 바꾸면 저장하지 않고 <code>showAlert</code> "프로젝트에 관리자가 최소 1명 있어야 합니다." 관리자 → 뷰어로 바꾸면 그 사람이 담당한 미해결 이슈 수를 함께 안내(뷰어는 담당자가 될 수 없음).<span class="cp">WiniRadioGroup</span><span class="fn">PAD-CFG-002 · SAD-PRM-003</span></li>
+      <li data-m="2"><b>투입 정보 수정</b>등록과 같은 검증·합계 경고·초과 사유(화면 B 3~6번).<span class="fn">PAD-CFG-015</span></li>
+      <li data-m="3"><b>변경 이력</b>이 멤버의 등록·역할·투입 정보 변경 이력(최근 순). 같은 내용이 감사 로그(2차)에도 남는다.<span class="cp">WiniAgGridReact(간이)</span></li>
+      <li data-m="4"><b>제거·저장</b>제거는 화면 D. 저장 성공 시 스낵바 안내.<span class="cp">WiniDialogActions</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 D. 멤버 제거 확인 <small>예시: 미해결 담당 이슈가 있는 김철수를 제거하려는 경우</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:600px">
+        <div class="dlg-t"><span>멤버 제거</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <p><i class="mk">1</i><b>김철수</b>님을 WW에서 제거합니다. 제거하면 WW 이슈를 볼 수 없고 투입 정보도 함께 삭제됩니다.</p>
+          <div class="box-line gap-top">
+            <div><i class="mk">2</i>담당 중인 미해결 이슈 <b>3건</b>: <span class="key">WW-102</span> 보드·워크플로, <span class="key">WW-120</span> 칸반 WIP 제한 표시, <span class="key">WW-121</span> 워크플로 상태 편집</div>
+            <div class="row gap-top"><span class="rdo on">담당자를 미배정으로 변경</span><span class="rdo">다른 멤버에게 넘기기</span><span class="sel ro" style="min-width:150px">멤버 선택</span></div>
+          </div>
+        </div>
+        <div class="dlg-a">
+          <div class="btnitem"></div>
+          <div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn del">제거</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>제거 안내</b>여러 명을 골랐으면 이름을 나열한다. 마지막 관리자가 포함되면 제거 버튼을 막고 사유를 표시한다. 투입 이력을 남겨야 하면 제거 대신 투입 기간 종료로 처리하도록 안내 문구를 둔다.<span class="cp">WiniDialog</span><span class="fn">PAD-CFG-002</span></li>
+      <li data-m="2"><b>담당 이슈 처리</b>미해결(완료 범주 아님) 담당 이슈가 있을 때만 표시. 미배정으로 변경(기본) 또는 다른 관리자·멤버에게 넘기기. 처리 내용은 각 이슈 이력에 남는다.<span class="cp">WiniRadioGroup · WiniSelect</span></li>
+      <li data-m="3"><b>취소·제거</b>제거 후 스낵바 "김철수님을 제거했습니다." 보고자·댓글 작성자 정보는 그대로 둔다.<span class="cp">WiniButton(삭제)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>입력 항목</h2>
+<table class="t">
+  <tr><th>항목</th><th class="c">필수</th><th>컴포넌트</th><th>검증</th></tr>
+  <tr><td>사용자</td><td class="c">●</td><td>WiniSelect(검색형)</td><td>CDC 사용자 사본의 사용 중 계정, 이 프로젝트 비멤버</td></tr>
+  <tr><td>역할</td><td class="c">●</td><td>WiniRadioGroup</td><td>관리자·멤버·뷰어. 관리자 최소 1명 유지</td></tr>
+  <tr><td>투입 기간</td><td class="c">투입률 입력 시 ●</td><td>WiniDateTimePicker 2개</td><td>시작 ≤ 종료</td></tr>
+  <tr><td>투입률</td><td class="c">투입 기간 입력 시 ●</td><td>WiniNumber</td><td>1~100 정수</td></tr>
+  <tr><td>초과 사유</td><td class="c">합계 &gt; 100% 시 ●</td><td>WiniText(multiline)</td><td>500자</td></tr>
+</table>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>투입률 합계 = 사용자의 모든 프로젝트 멤버 행 중 기간이 겹치는 구간별 투입률 합의 최댓값. 기간이 없는 행은 합계에서 뺀다.</li>
+  <li>역할 판정·합계 검사는 서버 API 계층에서 다시 한다. 화면 경고는 안내일 뿐이다.</li>
+  <li>투입 기간이 끝나도 역할은 자동으로 바뀌지 않는다(C-4). 종료 멤버는 담당자 후보에서 빠지지 않으므로, 필요하면 관리자가 역할을 뷰어로 바꾸거나 제거한다.</li>
+  <li>등록·수정·제거는 멤버 이력과 2차 감사 로그(<a href="SCR-ADM-14.html">SCR-ADM-14</a>)에 남기고 변경 이벤트를 발행한다. 기준정보 이관(<a href="SCR-ADM-02.html">SCR-ADM-02</a>)으로 들어온 멤버도 같은 규칙을 따른다.</li>
+</ul>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>C-4: 투입 종료 멤버(예: 정수진)를 자동으로 뷰어로 바꿀지.</li>
+  <li>C-6: 투입률 100% 초과를 사유 입력 후 허용(현재 설계)할지, 저장을 막을지.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

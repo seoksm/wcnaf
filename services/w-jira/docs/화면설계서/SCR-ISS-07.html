@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ISS-07 일괄 변경 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ISS-07">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ISS-07 일괄 변경 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>호출 위치</th><td>이슈 목록(<a href="SCR-ISS-02.html">SCR-ISS-02</a>)에서 행 선택 후 "일괄 변경"</td><th>화면 유형</th><td>다이얼로그(단계형)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3"><span class="stage s2">2차</span> USR-ISS-015 일괄 변경 · <span class="stage s3">3차</span> 일괄 워치(USR-ISS-012 연계)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">features/issue/bulk(BulkChangeDialog·OperationStep·ValueStep·ResultStep·useBulkChange) · features/issue/move(이동 단계 재사용)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">이슈 목록 메뉴의 <code>custom1Status</code>(일괄 변경) = ALLOW일 때만 버튼 노출. 실행 시 서버가 이슈마다 프로젝트 역할을 다시 검사한다(편집·전환 = 관리자·멤버, 삭제 = 관리자, 이동 = 원본 관리자 + 대상 관리자·멤버).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 일괄 변경처럼 ① 작업 → ② 값 → ③ 확인·결과 3단계. 선택 건수가 많으면 서버 작업으로 돌리고 진행률을 보여 준다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 1단계 — 작업 선택 <small>예시: 선택 3건 WW-125·127·129(모두 미배정)</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:640px">
+        <div class="dlg-t"><span>일괄 변경 — 3건</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="row" style="margin-bottom:10px"><span class="tag" style="border-color:var(--primary);color:var(--primary)"><b>① 작업</b></span>→<span class="tag">② 값</span>→<span class="tag">③ 확인·결과</span></div>
+          <p><i class="mk">1</i>대상: <span class="key">WW-125</span> 기준정보 이관 검증 규칙 · <span class="key">WW-127</span> 스프린트 보고서 · <span class="key">WW-129</span> 타임라인 막대 드래그</p>
+          <div class="box-line">
+            <div><i class="mk">2</i><span class="rdo on"><b>편집</b> — 담당자·우선순위·기한·레이블 등 필드 값 변경</span></div>
+            <div><span class="rdo"><b>상태 전환</b> — 같은 워크플로 전환을 한 번에 실행</span></div>
+            <div><span class="rdo"><b>이동</b> — 다른 프로젝트로 이동(SCR-ISS-06 단계 사용)</span></div>
+            <div><span class="rdo"><b>삭제</b> — 관리자 역할 프로젝트의 이슈만</span></div>
+            <div><span class="st3"><span class="rdo muted"><b>워치 시작·중지</b></span></span></div>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><span class="btn gray">취소</span><span class="btn">다음</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>대상</b>목록에서 선택한 이슈(최대 1,000건). 여러 프로젝트가 섞여도 된다. 이 화면에서 개별 제외 가능(키 옆 ✕).<span class="fn">USR-ISS-015</span></li>
+      <li data-m="2"><b>작업</b>편집 · 상태 전환(선택 이슈가 모두 같은 워크플로일 때만 활성, 공통 전환만 표시) · 이동 · 삭제(관리자) · 워치(3차). 한 번에 한 작업.<span class="cp">WiniRadioGroup</span><span class="fn">USR-ISS-015 · USR-ISS-012 (3차)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 2단계 — 값 입력 (편집)</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:640px">
+        <div class="dlg-t"><span>일괄 변경 — 3건</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="row" style="margin-bottom:10px"><span class="tag">① 작업: 편집</span>→<span class="tag" style="border-color:var(--primary);color:var(--primary)"><b>② 값</b></span>→<span class="tag">③ 확인·결과</span></div>
+          <table class="grid">
+            <tr><th><i class="mk">1</i>변경</th><th class="l">필드</th><th class="l">새 값</th></tr>
+            <tr class="on"><td><span class="chk on"></span></td><td class="l">담당자</td><td class="l"><span class="sel" style="display:inline-flex;min-width:180px">이영희 (서비스개발팀)</span></td></tr>
+            <tr class="on"><td><span class="chk on"></span></td><td class="l">우선순위</td><td class="l"><span class="sel" style="display:inline-flex;min-width:180px"><span class="pri hi">↑ 높음</span></span></td></tr>
+            <tr><td><span class="chk"></span></td><td class="l">기한</td><td class="l muted">-</td></tr>
+            <tr><td><span class="chk"></span></td><td class="l">레이블</td><td class="l muted">추가 · 교체 · 제거</td></tr>
+            <tr><td><span class="chk"></span></td><td class="l">구성요소 · 수정 버전 · 스프린트</td><td class="l muted">선택 이슈가 한 프로젝트일 때만</td></tr>
+          </table>
+          <p><i class="mk">2</i><span class="st3"><span class="chk">변경 알림 보내기</span></span></p>
+        </div>
+        <div class="dlg-a"><div class="btnitem"><span class="btn gray">이전</span></div><div class="btnitem"><span class="btn gray">취소</span><span class="btn">다음</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>필드별 변경</b>체크한 필드만 바꾼다. 담당자 후보는 선택 이슈들의 프로젝트에 <b>모두</b> 관리자·멤버인 사용자(공통 멤버). 프로젝트별 값(구성요소·버전·스프린트)은 선택 이슈가 한 프로젝트일 때만 열린다. 레이블은 추가·교체·제거 중 선택.<span class="cp">WiniCheckbox · WiniSelect</span><span class="fn">USR-ISS-015</span></li>
+      <li data-m="2"><b>변경 알림 (3차)</b>끄면 이번 일괄 변경으로는 알림을 보내지 않는다(이력은 남김).<span class="fn">USR-COL-001 (3차)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 3단계 — 확인·결과</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:640px">
+        <div class="dlg-t"><span>일괄 변경 — 3건</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="row" style="margin-bottom:10px"><span class="tag">① 작업: 편집</span>→<span class="tag">② 값</span>→<span class="tag" style="border-color:var(--primary);color:var(--primary)"><b>③ 확인·결과</b></span></div>
+          <div class="box-info"><i class="mk">1</i>담당자 → <b>이영희</b>, 우선순위 → <b>높음</b> · 3건</div>
+          <div class="row gap-top"><i class="mk">2</i><div class="bar" style="flex:1"><i style="width:100%"></i></div><span>3 / 3 완료 · 성공 3 · 실패 0</span></div>
+          <table class="grid gap-top">
+            <tr><th><i class="mk">3</i>키</th><th class="l">요약</th><th>결과</th><th class="l">사유</th></tr>
+            <tr><td class="key">WW-125</td><td class="l">기준정보 이관 검증 규칙</td><td><span class="lz done">성공</span></td><td class="l"></td></tr>
+            <tr><td class="key">WW-127</td><td class="l">스프린트 보고서</td><td><span class="lz done">성공</span></td><td class="l"></td></tr>
+            <tr><td class="key">WW-129</td><td class="l">타임라인 막대 드래그</td><td><span class="lz done">성공</span></td><td class="l"></td></tr>
+          </table>
+        </div>
+        <div class="dlg-a"><div class="btnitem"><span class="btn gray">결과 CSV</span></div><div class="btnitem"><i class="mk">4</i><span class="btn">닫기</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>변경 요약</b>실행 전에는 이 요약 아래 "실행" 버튼을 보이고, 실행하면 결과 화면으로 바뀐다. 삭제는 <code>showConfirm</code>으로 한 번 더 확인.<span class="cp">WiniBox ui=info · winiMsg.showConfirm</span></li>
+      <li data-m="2"><b>진행률</b>100건 이상은 서버 작업으로 처리하고 진행률을 주기적으로 갱신. 창을 닫아도 작업은 계속되고 끝나면 스낵바로 알린다.<span class="cp">진행 막대</span></li>
+      <li data-m="3"><b>건별 결과</b>성공·실패·건너뜀과 사유. 실패 사유 예: "권한 없음(뷰어 역할)", "다른 사용자가 먼저 수정함", "전환 조건 불충족: 하위 작업 미완료". 실패해도 나머지는 계속 처리한다.<span class="cp">WiniAgGridReact</span><span class="fn">USR-ISS-015</span></li>
+      <li data-m="4"><b>닫기</b>닫으면 이슈 목록을 다시 조회한다. 결과는 CSV로 내려받을 수 있다.</li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

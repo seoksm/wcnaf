@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-AGL-01 이슈 보드(칸반) — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-AGL-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-AGL-01 이슈 보드(칸반) <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 이슈 보드 (program: issue-board)</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-AGL-002 칸반 보드, USR-ISS-002 빠른 생성, USR-ISS-005 상태 전환(드래그) · <span class="stage s2">2차</span> USR-AGL-008 빠른 필터·카드 표시, 스윔레인(PAD-CFG-005 보드 설정 값 사용)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/issue-board · features/issue/board(BoardToolbar·KanbanColumn·KanbanCard·useKanbanBoard) · features/issue/quick-create · features/issue/detail(카드 클릭 다이얼로그 재사용) · entities/issue · 참고: 기존 features/ticket/kanban(HTML5 드래그앤드롭)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택 프로젝트의 관리자·멤버·뷰어 모두 조회. 카드 드래그·빠른 생성은 관리자·멤버만(뷰어는 드래그 불가). "보드 설정"은 관리자만 노출.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 칸반 보드. 열과 열-상태 매핑·WIP는 보드 설정(<a href="SCR-PAD-04.html">SCR-PAD-04</a>) 값을 그대로 쓴다. 에픽은 보드에 올리지 않고, 하위 작업은 독립 카드로 보인다. 프로젝트에서 스프린트를 켜면(2차) 같은 메뉴가 스크럼 보드(<a href="SCR-AGL-02.html">SCR-AGL-02</a>)로 바뀐다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 칸반 보드 <small>예시: WW, 에픽 제외 16건 (할 일 6 · 진행 중 5 · 검토 2 · 완료 3)</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-board" data-ctx="project" data-ctx-mk="1">
+    <div class="between" style="margin-bottom:10px">
+      <div class="row">
+        <i class="mk">2</i><span class="ip ph" style="width:200px">🔍 보드에서 검색</span>
+        <span class="st2" style="padding:2px 4px"><i class="mk">3</i><span class="av">홍</span> <span class="av">김</span> <span class="av">이</span> <span class="av">박</span> &nbsp;<span class="tag">내 이슈</span> <span class="tag">최근 업데이트</span> <span class="tag">버그만</span></span>
+      </div>
+      <div class="row">
+        <span class="st2"><i class="mk">4</i><span class="sel" style="display:inline-flex;min-width:130px">그룹: 없음</span></span>
+        <i class="mk">5</i><span class="btn gray">보드 설정</span>
+      </div>
+    </div>
+
+    <div class="kanban" style="--cols:4">
+      <div class="kcol">
+        <div class="kcol-h"><span><i class="mk">6</i>할 일</span><span class="muted">6</span></div>
+        <div class="card"><div>댓글 줄바꿈이 저장되지 않음</div><div class="ft"><span><span class="ty bug">버그</span> <span class="key">WW-118</span></span><span><i class="mk">9</i><span class="warn" style="font-size:11px">⏰ 12-01</span> <span class="pri top">⇈</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div>카드 이동 후 순서 초기화</div><div class="ft"><span><span class="ty bug">버그</span> <span class="key">WW-124</span></span><span><span class="pri hi">↑</span> <span class="av">이</span></span></div></div>
+        <div class="card"><div>기준정보 이관 검증 규칙</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-125</span></span><span><span class="pri mid">＝</span> <span class="av" style="background:#e5e7eb;color:#888">?</span></span></div></div>
+        <div class="card"><div>스프린트 보고서</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-127</span></span><span><span class="pri mid">＝</span> <span class="av" style="background:#e5e7eb;color:#888">?</span></span></div></div>
+        <div class="card"><div class="muted" style="font-size:11px"><i class="mk">10</i>WW-110 이슈 생성 화면 구현 ›</div><div>연속 생성 옵션</div><div class="ft"><span><span class="ty sub">하위 작업</span> <span class="key">WW-113</span></span><span><span class="pri low">↓</span> <span class="av">이</span></span></div></div>
+        <div class="card"><div>타임라인 막대 드래그</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-129</span></span><span><span class="pri low">↓</span> <span class="av" style="background:#e5e7eb;color:#888">?</span></span></div></div>
+        <div class="row" style="margin-top:4px"><i class="mk">11</i><span class="muted">+ 이슈 만들기</span></div>
+      </div>
+
+      <div class="kcol over">
+        <div class="kcol-h"><span>진행 중</span><span><i class="mk">7</i><b class="warn">5 / 4</b> <span class="warn" style="font-weight:400">최대 초과</span></span></div>
+        <div class="card"><div>이슈 생성 화면 구현</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-110</span></span><span><span class="pri hi">↑</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div>워크플로 상태 편집</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-121</span></span><span><span class="pri hi">↑</span> <span class="av">김</span></span></div></div>
+        <div class="card"><div><i class="mk">8</i>칸반 WIP 제한 표시</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-120</span></span><span><span class="pri mid">＝</span> <span class="av">김</span></span></div></div>
+        <div class="card"><div class="muted" style="font-size:11px">WW-110 이슈 생성 화면 구현 ›</div><div>필수값 검증</div><div class="ft"><span><span class="ty sub">하위 작업</span> <span class="key">WW-112</span></span><span><span class="pri mid">＝</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div>프로젝트 목록 즐겨찾기</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-130</span></span><span><span class="pri low">↓</span> <span class="av">이</span></span></div></div>
+      </div>
+
+      <div class="kcol">
+        <div class="kcol-h"><span>검토</span><span class="muted">2 / 2</span></div>
+        <div class="card"><div>이슈 상세 활동 탭</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-115</span></span><span><span class="warn" style="font-size:11px">⏰ 12-03</span> <span class="pri hi">↑</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div>보드 열 매핑 저장</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-122</span></span><span><span class="pri mid">＝</span> <span class="av">이</span></span></div></div>
+      </div>
+
+      <div class="kcol">
+        <div class="kcol-h"><span><i class="mk">12</i>완료</span><span class="muted">3</span></div>
+        <div class="card"><div>내 이슈 화면</div><div class="ft"><span><span class="ty story">스토리</span> <span class="key">WW-128</span></span><span><span class="pri mid">＝</span> <span class="av">홍</span></span></div></div>
+        <div class="card"><div>투입률 합계 경고</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-126</span></span><span><span class="pri mid">＝</span> <span class="av">김</span></span></div></div>
+        <div class="card"><div class="muted" style="font-size:11px">WW-110 이슈 생성 화면 구현 ›</div><div>생성 API 연동</div><div class="ft"><span><span class="ty sub">하위 작업</span> <span class="key">WW-111</span></span><span><span class="pri mid">＝</span> <span class="av">홍</span></span></div></div>
+        <div class="muted" style="font-size:11px;margin-top:4px">최근 14일 완료만 표시 · <a>이전 완료 이슈 보기</a></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>컨텍스트 바</b>보드 대상 프로젝트 선택. 프로젝트를 바꾸면 그 프로젝트 보드를 다시 조회한다. 이슈 만들기·빠른 검색·알림은 <a href="SCR-COM-01.html">SCR-COM-01</a>.</li>
+      <li data-m="2"><b>보드에서 검색</b>보드에 올라온 카드 중 키·요약이 일치하는 카드만 남긴다(클라이언트 필터, 서버 재조회 없음).<span class="cp">WiniText</span><span class="fn">USR-AGL-002</span></li>
+      <li data-m="3"><b>담당자·빠른 필터 (2차)</b>아바타를 누르면 그 담당자 카드만(여러 명 선택 가능). 빠른 필터는 보드 설정에서 정의한 조건(예: 내 이슈, 최근 1일 업데이트, 버그만)을 켜고 끈다. 켠 필터끼리는 AND.<span class="cp">WiniToggleButton · WiniAvatar</span><span class="fn">USR-AGL-008 (2차)</span></li>
+      <li data-m="4"><b>그룹(스윔레인) (2차)</b>없음 · 담당자 · 에픽. 기본값은 보드 설정 값, 사용자가 바꾼 값은 사용자별로 기억(화면 C).<span class="cp">WiniSelect</span><span class="fn">PAD-CFG-005 (2차)</span></li>
+      <li data-m="5"><b>보드 설정</b>프로젝트 관리자에게만 노출. 프로젝트 관리 › 보드 탭(<a href="SCR-PAD-04.html">SCR-PAD-04</a>)으로 이동.<span class="cp">WiniButton(lineGray)</span></li>
+      <li data-m="6"><b>열 머리</b>열 이름 · 카드 수 · WIP 최대(설정된 열만 "현재 / 최대"). 열 순서와 상태 매핑은 보드 설정을 따른다.<span class="cp">features/issue/board KanbanColumn</span><span class="fn">USR-AGL-002</span></li>
+      <li data-m="7"><b>WIP 초과</b>카드 수가 최대보다 많으면 열 배경을 빨간색으로, 머리에 "5 / 4 최대 초과"를 색과 글자로 함께 표시. 최소보다 적으면 노란색 "최소 미달". 이동을 막지는 않는다.<span class="fn">USR-AGL-002</span></li>
+      <li data-m="8"><b>카드</b>요약 · 유형 · 키 · 우선순위 · 담당자 아바타(미배정은 ?). 클릭하면 이슈 상세를 다이얼로그로 연다(<a href="SCR-ISS-03.html">SCR-ISS-03</a>와 같은 feature). 열 안 정렬은 우선순위 높은 순 → 기한 빠른 순(2차 순위(Rank) 도입 후에는 드래그한 순서 유지).<span class="cp">KanbanCard · WiniDialog</span><span class="fn">USR-AGL-002 · USR-ISS-003</span></li>
+      <li data-m="9"><b>기한 임박</b>완료 범주가 아니고 기한이 3일 이내면 ⏰ 날짜를 빨간 글씨로, 기한이 지났으면 "지남"을 덧붙인다.</li>
+      <li data-m="10"><b>하위 작업 카드</b>독립 카드로 보이며 위에 상위 이슈 키·요약을 작게 표시. 상위 이슈와 상태를 따로 옮긴다.<span class="fn">USR-ISS-007</span></li>
+      <li data-m="11"><b>빠른 생성</b>첫 열(초기 상태 열) 맨 아래에만 둔다. 유형 선택 + 요약 입력 후 Enter → 워크플로 초기 상태(할 일)로 생성하고 열 맨 아래에 카드 추가. 다른 열에는 두지 않는다(생성은 항상 초기 상태, <a href="SCR-ISS-01.html">SCR-ISS-01</a> 규칙과 같음).<span class="cp">features/issue/quick-create</span><span class="fn">USR-ISS-002</span></li>
+      <li data-m="12"><b>완료 열</b>완료 범주 열은 보드 설정의 표시 기간(기본 최근 14일) 안에 완료된 이슈만 보인다. 더 오래된 이슈는 "이전 완료 이슈 보기" → 이슈 목록(상태: 완료 범주)으로 이동.<span class="fn">PAD-CFG-005</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 카드 이동(드래그) 규칙 <small>예시: 진행 중 열의 WW-120을 끄는 중</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="kanban" style="--cols:4">
+        <div class="kcol" style="outline:2px dashed #2f7fd1;outline-offset:-2px;background:#eef4fb">
+          <div class="kcol-h"><span>할 일</span><span class="muted">6</span></div>
+          <div class="card" style="text-align:center;color:#0b4a8b"><i class="mk">1</i>여기에 놓기 · <b>작업 중단</b></div>
+        </div>
+        <div class="kcol over">
+          <div class="kcol-h"><span>진행 중</span><span class="warn">5 / 4</span></div>
+          <div class="card" style="border-style:dashed;color:#9aa1ab"><i class="mk">4</i>WW-120 (원래 위치)</div>
+          <div class="card" style="transform:rotate(-2deg);box-shadow:0 6px 16px rgba(0,0,0,.2)"><div>칸반 WIP 제한 표시</div><div class="ft"><span><span class="ty task">작업</span> <span class="key">WW-120</span></span><span><span class="av">김</span></span></div></div>
+        </div>
+        <div class="kcol" style="outline:2px dashed #b7791f;outline-offset:-2px;background:#fff8e6">
+          <div class="kcol-h"><span>검토</span><span class="muted">2 / 2</span></div>
+          <div class="card" style="text-align:center;color:#8a5a00"><i class="mk">2</i>여기에 놓기 · <b>검토 요청</b><br>놓으면 3 / 2 (WIP 초과)</div>
+        </div>
+        <div class="kcol" style="background:repeating-linear-gradient(45deg,#f1f2f4,#f1f2f4 6px,#e6e8eb 6px,#e6e8eb 12px)">
+          <div class="kcol-h"><span>완료</span><span class="muted">3</span></div>
+          <div class="card" style="text-align:center;color:var(--red)"><i class="mk">3</i>이동할 수 없음<br><span class="muted">진행 중 → 완료 전환이 없습니다</span></div>
+        </div>
+      </div>
+      <div class="box-info gap-top"><i class="mk">5</i>검토 열의 WW-122를 완료 열에 놓으면 → "완료 처리" 전환 화면(<a href="SCR-ISS-04.html">SCR-ISS-04</a>)이 열리고, 해결 상태를 입력해 저장해야 카드가 완료 열로 옮겨진다. 취소하면 원래 열로 돌아간다.</div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>이동 가능한 열</b>드래그를 시작하면 현재 상태에서 갈 수 있는 전환의 도착 상태가 매핑된 열을 파란 점선으로 표시하고 전환 이름을 보여준다. 한 열에 도착 가능한 상태가 둘 이상이면 놓을 때 상태를 고르는 팝오버를 띄운다.<span class="cp">HTML5 Drag and Drop · WiniPopover</span><span class="fn">USR-ISS-005</span></li>
+      <li data-m="2"><b>WIP를 넘게 되는 열</b>이동은 허용하되 노란 점선과 "놓으면 3 / 2 (WIP 초과)" 안내. 놓은 뒤 열이 빨간 초과 표시로 바뀐다.<span class="fn">USR-AGL-002</span></li>
+      <li data-m="3"><b>이동할 수 없는 열</b>전환이 없는 열은 빗금 처리하고 놓아도 원위치. 사유를 카드 위에 표시한다. 2차 전환 규칙(예: "검토 요청"은 하위 작업이 모두 완료 범주여야 함)에 걸리면 놓은 뒤 서버 응답의 안내 문구를 <code>showAlert</code>로 보여주고 원위치.<span class="fn">USR-ISS-005 · SAD-WFL-003 (2차)</span></li>
+      <li data-m="4"><b>드래그 중 카드</b>원래 위치는 점선 자리 표시. 저장이 끝날 때까지 카드를 잠그고 다른 드래그를 막는다. 실패하면 원래 위치로 돌아간다.<span class="cp">useKanbanBoard (isActing)</span></li>
+      <li data-m="5"><b>완료 범주로 이동</b>완료 범주 상태로 가는 전환은 항상 전환 화면 다이얼로그를 거친다(해결 상태 필수). 2차에는 전환 화면에 지정된 필드(예: 수정 버전)도 함께 받는다.<span class="cp">features/issue/transition (SCR-ISS-04)</span><span class="fn">USR-ISS-005 · SAD-WFL-004 (2차)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 스윔레인·카드 표시 <span class="stage s2">2차</span> <small>예시: 그룹 = 담당자</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="row" style="margin-bottom:8px"><i class="mk">1</i><span class="sel" style="display:inline-flex;min-width:130px">그룹: 담당자</span><span class="muted">카드 색상: 우선순위 · 표시 필드: 기한·스토리 포인트</span></div>
+      <div class="kanban" style="--cols:4;font-weight:700;font-size:12px"><div>할 일 6</div><div class="warn">진행 중 5 / 4</div><div>검토 2 / 2</div><div>완료 3</div></div>
+
+      <div class="lane"><i class="mk">2</i>︿ 홍길동 <span class="muted">6건</span></div>
+      <div class="kanban" style="--cols:4">
+        <div><div class="card" style="border-left:3px solid #b3261e"><span class="key">WW-118</span> 댓글 줄바꿈… <span class="muted">· 12-01 · 1점</span></div></div>
+        <div><div class="card" style="border-left:3px solid #d6453d"><i class="mk">4</i><span class="key">WW-110</span> 이슈 생성 화면… <span class="muted">· 12-04 · 5점</span></div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-112</span> 필수값 검증</div></div>
+        <div><div class="card" style="border-left:3px solid #d6453d"><span class="key">WW-115</span> 이슈 상세 활동 탭 <span class="muted">· 12-03 · 3점</span></div></div>
+        <div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-128</span> 내 이슈 화면 <span class="muted">· 3점</span></div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-111</span> 생성 API 연동</div></div>
+      </div>
+      <div class="lane">︿ 김철수 <span class="muted">3건</span></div>
+      <div class="kanban" style="--cols:4">
+        <div></div>
+        <div><div class="card" style="border-left:3px solid #d6453d"><span class="key">WW-121</span> 워크플로 상태 편집 <span class="muted">· 12-10 · 5점</span></div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-120</span> 칸반 WIP 제한 표시 <span class="muted">· 12-08 · 2점</span></div></div>
+        <div></div>
+        <div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-126</span> 투입률 합계 경고 <span class="muted">· 2점</span></div></div>
+      </div>
+      <div class="lane">︿ 이영희 <span class="muted">4건</span></div>
+      <div class="kanban" style="--cols:4">
+        <div><div class="card" style="border-left:3px solid #d6453d"><span class="key">WW-124</span> 카드 이동 후 순서… <span class="muted">· 12-09 · 2점</span></div><div class="card" style="border-left:3px solid #2f7fd1"><span class="key">WW-113</span> 연속 생성 옵션</div></div>
+        <div><div class="card" style="border-left:3px solid #2f7fd1"><i class="mk">5</i><span class="key">WW-130</span> 프로젝트 목록 즐겨찾기 <span class="muted">· 12-11 · 1점</span></div></div>
+        <div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-122</span> 보드 열 매핑 저장 <span class="muted">· 12-05 · 3점</span></div></div>
+        <div></div>
+      </div>
+      <div class="lane"><i class="mk">3</i>︿ 미배정 <span class="muted">3건</span></div>
+      <div class="kanban" style="--cols:4">
+        <div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-125</span> 기준정보 이관 검증… <span class="muted">· 12-15 · 3점</span></div><div class="card" style="border-left:3px solid #b7791f"><span class="key">WW-127</span> 스프린트 보고서 <span class="muted">· 5점</span></div><div class="card" style="border-left:3px solid #2f7fd1"><span class="key">WW-129</span> 타임라인 막대 드래그 <span class="muted">· 3점</span></div></div>
+        <div></div><div></div><div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>그룹 선택</b>담당자·에픽 중 선택. 열 머리는 레인 위에 한 번만 두고 전체 건수·WIP를 표시.<span class="cp">WiniSelect</span><span class="fn">PAD-CFG-005 (2차)</span></li>
+      <li data-m="2"><b>스윔레인 머리</b>담당자 이름(에픽 그룹이면 에픽 키·요약·진행률)과 건수. 눌러서 접기·펼치기, 접힌 상태는 사용자별로 기억. 레인 사이로 카드를 옮기면 담당자(또는 상위 에픽)가 바뀐다.<span class="fn">USR-AGL-008 (2차)</span></li>
+      <li data-m="3"><b>미배정 레인</b>담당자 그룹에서는 맨 아래, 에픽 그룹에서는 "에픽 없음" 레인이 맨 아래.</li>
+      <li data-m="4"><b>카드 색상</b>보드 설정의 색상 기준(우선순위·유형·없음)에 따라 카드 왼쪽 띠 색을 정한다. 예: 최상·높음 빨강, 보통 주황, 낮음 파랑.<span class="fn">USR-AGL-008 (2차)</span></li>
+      <li data-m="5"><b>카드 표시 필드</b>보드 설정에서 고른 필드 최대 3개(예: 기한·스토리 포인트·레이블)를 요약 뒤에 붙인다. 값이 없으면 생략.<span class="fn">USR-AGL-008 (2차)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>보드 조회 대상: 선택 프로젝트에서 에픽을 제외한 이슈 중 보드 열에 매핑된 상태의 이슈. 매핑되지 않은 상태의 이슈는 보드에 나오지 않으며, 보드 설정 화면에 "매핑되지 않은 상태"로 경고된다.</li>
+  <li>카드 이동은 서버에 전환 요청을 보내고 서버가 워크플로·역할을 다시 검사한다. 성공 시 스낵바 없이 위치 확정, 실패 시 원위치 + <code>winiMsg.showAlert</code>로 사유 표시.</li>
+  <li>다른 사용자의 변경은 화면 진입·창 포커스 복귀·수동 새로고침 시 다시 조회해 반영한다(실시간 반영은 3차 이벤트 구독과 함께 검토).</li>
+  <li>뷰어 역할이면 카드 드래그 핸들과 빠른 생성 줄을 숨기고, 카드 클릭으로 상세 조회만 가능하다.</li>
+  <li>조회 중 "불러오는 중…", 카드 0건이면 "보드에 표시할 이슈가 없습니다. [이슈 만들기]", 보드 설정이 없으면 관리자에게 "보드 설정에서 열을 구성하세요." 안내.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

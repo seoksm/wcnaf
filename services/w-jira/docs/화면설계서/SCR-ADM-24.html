@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-24 웹훅 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-24">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-24 웹훅 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 연동 관리 › [웹훅] 탭 (program: integration)</td><th>화면 유형</th><td>탭 + 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-INT-003 웹훅</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/integration(탭 조립) · features/admin/webhook(WebhookList·DeliveryLog·WebhookEditDialog·useWebhook)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">이슈·댓글·스프린트·버전·프로젝트 이벤트가 생기면 외부 URL로 POST를 보낸다. 대상 URL은 https만 허용하고 내부망 주소는 허용 목록에 등록된 호스트만 쓸 수 있다(SSRF 방지). 본문에는 HMAC 서명을 붙이고, 이슈 이벤트는 JQL로 대상을 좁힌다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 웹훅 목록·전송 이력 <small>예시: "배포 파이프라인 알림" 선택</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="integration">
+    <div class="tabs"><i class="mk">1</i><span class="tab on">웹훅</span><span class="tab">개발 도구</span><span class="tab">협업 도구</span><span class="tab">확장 앱</span></div>
+    <div class="between" style="margin-bottom:6px"><div class="row"><i class="mk">2</i><b>웹훅</b><span class="muted">총 2건</span></div><div class="row"><span class="btn gray">내부망 허용 호스트</span><span class="btn">+ 웹훅 만들기</span></div></div>
+    <table class="grid">
+      <tr><th class="l">이름</th><th class="l">URL</th><th class="l">이벤트</th><th class="l">대상 JQL</th><th>상태</th><th class="l">최근 전송</th><th></th></tr>
+      <tr class="on"><td class="l">배포 파이프라인 알림</td><td class="l">https://ci.winitech.co.kr/hooks/wini-work</td><td class="l">이슈 생성, 이슈 상태 전환</td><td class="l">project = WW</td><td><span class="tgl on"></span></td><td class="l">2026-11-26 14:06 · <span class="lz done">200</span></td><td><span class="btn sm gray">편집</span></td></tr>
+      <tr><td class="l">그룹웨어 업무 연동</td><td class="l">https://gw.winitech.co.kr/api/hooks/issue</td><td class="l">이슈 생성</td><td class="l">project = SA</td><td><span class="tgl"></span></td><td class="l">2026-11-20 17:20 · <span class="lz" style="background:#fdecea;color:var(--red)">503</span> <span class="muted">재시도 5회 후 중지</span></td><td><span class="btn sm gray">편집</span></td></tr>
+    </table>
+
+    <div class="h2 gap-top"><i class="mk">3</i>전송 이력 — 배포 파이프라인 알림</div>
+    <table class="grid">
+      <tr><th>일시</th><th>이벤트</th><th>대상</th><th>응답</th><th>소요</th><th>시도</th><th></th></tr>
+      <tr><td>2026-11-26 14:06</td><td>이슈 상태 전환</td><td class="key">WW-110</td><td><span class="lz done">200</span></td><td>205ms</td><td>2</td><td><span class="btn sm gray">본문 보기</span></td></tr>
+      <tr><td>2026-11-26 14:05</td><td>이슈 상태 전환</td><td class="key">WW-110</td><td class="warn">시간 초과</td><td>10s</td><td>1</td><td><span class="btn sm gray">본문 보기</span></td></tr>
+      <tr><td>2026-11-12 10:12</td><td>이슈 생성</td><td class="key">WW-110</td><td><span class="lz done">200</span></td><td>182ms</td><td>1</td><td><span class="btn sm gray">본문 보기</span></td></tr>
+    </table>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">선택 건 다시 보내기</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>연동 관리 탭</b>웹훅 · 개발 도구 · 협업 도구 · 확장 앱(<a href="SCR-ADM-25.html">SCR-ADM-25</a>).<span class="cp">WiniTabs</span></li>
+      <li data-m="2"><b>웹훅 목록</b>이름·URL·이벤트·대상 JQL·사용 여부·최근 전송 결과. 연속 실패로 중지된 웹훅은 빨간 응답 코드와 사유. "내부망 허용 호스트"는 사내 시스템(예: ci.winitech.co.kr)을 대상으로 허용할 호스트 목록을 관리한다.<span class="cp">WiniAgGridReact · WiniSwitch · WiniButton</span><span class="fn">SAD-INT-003</span></li>
+      <li data-m="3"><b>전송 이력</b>선택한 웹훅의 최근 30일 이력. 일시·이벤트·대상(이슈 키 링크)·응답 코드·소요 시간·시도 횟수, 요청 본문·응답 일부 보기. 실패하면 1·2·4·8·16분 간격으로 최대 5회 재시도.<span class="cp">WiniAgGridReact · WiniDialog(본문)</span></li>
+      <li data-m="4"><b>다시 보내기</b>선택한 이력의 같은 본문을 새 서명으로 다시 보낸다.<span class="cp">WiniButton · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 웹훅 만들기·편집 <small>다이얼로그 — 내부망 주소 입력 오류 예시</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:760px">
+        <div class="dlg-t"><span>웹훅 만들기</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req"><span><i class="mk">1</i>이름</span><span class="ip">품질 대시보드 연동</span></label>
+            <label class="fld"><span>사용</span><span class="row" style="min-height:30px"><span class="tgl on"></span> 사용</span></label>
+            <label class="fld req span-all"><span><i class="mk">2</i>URL</span><span class="ip err">https://10.10.30.5/hooks</span><span class="hint err">내부망 주소(10.0.0.0/8)는 허용 호스트 목록에 없어 등록할 수 없습니다.</span></label>
+            <div class="fld span-all"><span><i class="mk">3</i>서명 비밀키</span><div class="row"><span class="ip ro" style="flex:1">저장 후 한 번만 표시됩니다</span><span class="btn gray">새로 만들기</span></div><span class="hint">요청 헤더 X-WiniWork-Signature: sha256=HMAC(본문)</span></div>
+            <div class="fld span-all"><span><i class="mk">4</i>이벤트</span>
+              <div class="cols" style="--tpl:repeat(4,1fr);gap:4px 10px">
+                <span class="chk on">이슈 생성</span><span class="chk on">이슈 수정</span><span class="chk">이슈 삭제</span><span class="chk on">이슈 상태 전환</span>
+                <span class="chk">댓글 추가</span><span class="chk">댓글 수정</span><span class="chk">댓글 삭제</span><span class="chk">작업 로그</span>
+                <span class="chk">스프린트 시작</span><span class="chk">스프린트 완료</span><span class="chk">버전 릴리스</span><span class="chk">프로젝트 생성·수정</span>
+              </div></div>
+            <label class="fld span-all"><span><i class="mk">5</i>대상 이슈 (JQL)</span><span class="ip">project = WW AND type = 버그</span><span class="hint">이슈·댓글 이벤트에만 적용. 비우면 모든 이슈.</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">6</i><span class="btn gray">시험 전송</span><span class="btn gray">취소</span><span class="btn dis">저장</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>이름·사용</b>이름 필수(50자).<span class="cp">WiniText · WiniSwitch</span></li>
+      <li data-m="2"><b>URL</b>https만. 저장·전송 때마다 호스트를 DNS 조회해 사설·루프백·링크 로컬 주소면 차단(허용 호스트 예외). 리다이렉트는 따라가지 않는다.<span class="cp">WiniText</span><span class="fn">SAD-INT-003 · 기능분석서 10.4 외부 호출</span></li>
+      <li data-m="3"><b>서명 비밀키</b>서버가 생성하고 저장 직후 한 번만 보여준다. 새로 만들면 이전 키는 즉시 무효.<span class="cp">WiniText(읽기 전용) · WiniButton</span></li>
+      <li data-m="4"><b>이벤트</b>이슈·댓글·작업 로그·스프린트·버전·프로젝트 이벤트 다중 선택. 하나 이상 필수.<span class="cp">WiniCheckbox</span></li>
+      <li data-m="5"><b>대상 JQL</b>이슈 이벤트를 JQL로 제한. 문법 오류면 저장 불가. 본문에는 웹훅 소유자(관리자)가 아닌 "열람 권한 무관 시스템 전송"임을 감안해 요약·키·상태 등 최소 필드만 넣는다(확인 필요).<span class="cp">WiniText</span></li>
+      <li data-m="6"><b>시험 전송·저장</b>시험 전송은 예시 본문 1건을 보내 응답 코드를 보여준다. 오류가 있으면 저장 비활성. 저장은 감사 로그(범주 설정, 비밀키는 "(변경됨)").<span class="cp">WiniButton · winiMsg</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>웹훅 본문에 이슈 설명·댓글 내용까지 넣을지(이슈 보안 수준이 있는 이슈 포함 여부), 아니면 키·요약·상태만 보내고 수신 측이 API로 조회하게 할지.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

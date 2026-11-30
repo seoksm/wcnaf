@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-05 워크플로 템플릿 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-05">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-05 워크플로 템플릿 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 워크플로 관리 › [워크플로 템플릿] 탭 (program: workflow-admin)</td><th>화면 유형</th><td>탭 · 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-WFL-006 워크플로 복사·템플릿 (프로젝트 만들기 <a href="SCR-PRJ-02.html">SCR-PRJ-02</a>에서 선택)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/workflow-admin(탭 조립) · features/admin/workflow-template(TemplateList·TemplateEditor·SaveFromProjectDialog·useWorkflowTemplate) · entities/workflow(상태 범주·전환 표시)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트를 만들 때 복사할 워크플로(상태·상태 범주·전환)를 관리한다. MVP의 고정 템플릿 3종(칸반=기본 4단계, 업무용=기본 3단계, 버그 추적)을 이 화면에서 볼 수 있게 하고, 사내 표준 템플릿을 추가하거나 잘 정리된 프로젝트 워크플로를 템플릿으로 저장한다. 템플릿은 생성 시점에 <b>복사</b>되므로 고쳐도 기존 프로젝트에는 영향이 없다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 템플릿 목록·편집 <small>예시: "기본 4단계" 선택</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="workflow-admin">
+    <div class="tabs"><span class="tab on">워크플로 템플릿</span><span class="st3"><span class="tab">워크플로 편집기</span></span><span class="st3"><span class="tab">워크플로 스킴</span></span></div>
+
+    <div class="between"><div class="row"><i class="mk">1</i><b>템플릿</b><span class="muted">4개</span></div>
+      <div class="row"><i class="mk">2</i><span class="btn gray">프로젝트 워크플로에서 가져오기</span><span class="btn gray">복사</span><span class="btn">템플릿 추가</span></div></div>
+    <table class="grid gap-top">
+      <tr><th class="l">이름</th><th>구분</th><th>상태 수</th><th>프로젝트 템플릿</th><th>이 템플릿으로 만든 프로젝트</th><th>수정</th></tr>
+      <tr class="on"><td class="l">기본 4단계</td><td>기본</td><td>4</td><td>칸반</td><td>2 (WW, SA)</td><td>-</td></tr>
+      <tr><td class="l">기본 3단계</td><td>기본</td><td>3</td><td>업무용</td><td>2 (HR, GW)</td><td>-</td></tr>
+      <tr><td class="l">버그 추적</td><td>기본</td><td>4</td><td>버그 추적</td><td>1 (MOB)</td><td>-</td></tr>
+      <tr><td class="l">사내 검수형</td><td>사용자 정의</td><td>5</td><td>-</td><td>0</td><td>2026-11-25 홍길동</td></tr>
+    </table>
+
+    <div class="h2 gap-top"><i class="mk">3</i>기본 4단계 — 상태</div>
+    <div class="box-form" style="--cols:2;margin-bottom:8px">
+      <div class="fld req"><span>템플릿 이름</span><span class="ip">기본 4단계</span></div>
+      <div class="fld"><span>설명</span><span class="ip">칸반 템플릿 기본 워크플로. 검토 단계를 둔다.</span></div>
+    </div>
+    <table class="grid">
+      <tr><th>순서</th><th class="l">상태</th><th>상태 범주</th><th>초기 상태</th><th>동작</th></tr>
+      <tr><td>1</td><td class="l">할 일</td><td><span class="lz todo">할 일</span></td><td><span class="rdo on"></span></td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td>2</td><td class="l">진행 중</td><td><span class="lz prog">진행 중</span></td><td><span class="rdo"></span></td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td>3</td><td class="l">검토</td><td><span class="lz prog">진행 중</span></td><td><span class="rdo"></span></td><td><span class="btn gray sm">편집</span> <span class="btn del sm">삭제</span></td></tr>
+      <tr><td>4</td><td class="l">완료</td><td><span class="lz done">완료</span></td><td><span class="rdo"></span></td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td colspan="5" class="l"><a>+ 상태 추가</a></td></tr>
+    </table>
+
+    <div class="h2 gap-top"><i class="mk">4</i>전환</div>
+    <table class="grid">
+      <tr><th class="l">전환 이름</th><th>출발</th><th></th><th>도착</th><th>동작</th></tr>
+      <tr><td class="l">작업 시작</td><td>할 일</td><td>→</td><td>진행 중</td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td class="l">작업 중단</td><td>진행 중</td><td>→</td><td>할 일</td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td class="l">검토 요청</td><td>진행 중</td><td>→</td><td>검토</td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td class="l">반려</td><td>검토</td><td>→</td><td>진행 중</td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td class="l">완료 처리</td><td>검토</td><td>→</td><td>완료</td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td class="l">다시 열기</td><td>완료</td><td>→</td><td>할 일</td><td><span class="btn gray sm">편집</span></td></tr>
+      <tr><td colspan="5" class="l"><a>+ 전환 추가</a></td></tr>
+    </table>
+    <div class="btnbox"><div class="btnitem"><span class="btn del dis">템플릿 삭제</span><i class="mk">5</i></div><div class="btnitem"><span class="btn gray">기본값으로 되돌리기</span><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>템플릿 목록</b>기본 3종은 MVP 프로젝트 템플릿과 1:1(칸반·업무용·버그 추적). 사용자 정의 템플릿은 2차부터 프로젝트 만들기에서 "관리자 템플릿"으로 고를 수 있다. "이 템플릿으로 만든 프로젝트"는 생성 시점 기록(이후 프로젝트에서 워크플로를 고쳐도 그대로 센다).<span class="cp">WiniAgGridReact</span><span class="fn">SAD-WFL-006</span></li>
+      <li data-m="2"><b>추가·복사·가져오기</b>템플릿 추가(빈 템플릿: 할 일·완료 2개 상태로 시작), 선택 템플릿 복사("○○ 복사본"), 프로젝트 워크플로에서 가져오기(화면 B).<span class="cp">WiniButton</span><span class="fn">SAD-WFL-006(복사)</span></li>
+      <li data-m="3"><b>상태</b>이름(템플릿 안에서 유일, 30자)·상태 범주(할 일·진행 중·완료 고정 3종)·초기 상태(1개)·순서(끌어서 변경). 범주는 전사 집계 기준이므로 반드시 지정.<span class="cp">WiniAgGridReact(행 끌기) · WiniDialog(상태 편집)</span><span class="fn">SAD-WFL-001 규칙 준용</span></li>
+      <li data-m="4"><b>전환</b>이름·출발·도착. 같은 출발·도착 쌍은 하나만. 전환 규칙(조건·검증·후처리)은 프로젝트 워크플로에서 붙인다(<a href="SCR-PAD-03.html">SCR-PAD-03</a>) — 템플릿에는 저장하지 않는다(화면 B 예외).<span class="cp">WiniAgGridReact · WiniDialog(전환 편집)</span></li>
+      <li data-m="5"><b>삭제·저장</b>기본 템플릿은 삭제 불가(버튼 비활성), "기본값으로 되돌리기"만 가능. 저장 시 검증: 초기 상태 1개, 완료 범주 상태 1개 이상, 모든 상태에 들어오는 전환 또는 초기 상태, 도달 불가 상태 없음.<span class="cp">WiniButton · winiMsg.showAlert(검증 실패)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 프로젝트 워크플로에서 가져오기</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:600px">
+        <div class="dlg-t"><span>프로젝트 워크플로를 템플릿으로 저장</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <div class="fld req"><span><i class="mk">1</i>프로젝트</span><span class="sel">WW · wini-work 구축</span></div>
+            <div class="fld"><span><i class="mk">2</i>가져올 내용</span>
+              <span class="box-line">상태 4 · 할 일 / 진행 중 / 검토 / 완료<br>전환 6 · 작업 시작 · 작업 중단 · 검토 요청 · 반려 · 완료 처리 · 다시 열기</span>
+              <span class="chk on">전환 규칙 1건도 함께 저장 — 검토 요청: 하위 작업이 모두 완료 범주일 때만</span></div>
+            <div class="fld req"><span><i class="mk">3</i>템플릿 이름</span><span class="ip">WW 개발 워크플로</span></div>
+            <div class="fld"><span>설명</span><span class="ip ph">설명</span></div>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">취소</span><span class="btn">템플릿으로 저장</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>프로젝트</b>진행 중·보관 프로젝트 모두 선택 가능.<span class="cp">WiniSelect</span></li>
+      <li data-m="2"><b>가져올 내용</b>상태·범주·전환 요약. 전환 규칙(2차 SAD-WFL-003)이 있으면 함께 저장할지 고른다. 담당자 지정 같은 사용자 지정 후처리는 템플릿에서 빠진다(프로젝트마다 사람이 다르므로).<span class="cp">WiniBox ui=line · WiniCheckbox</span></li>
+      <li data-m="3"><b>템플릿 이름</b>필수, 템플릿 이름은 유일. 기본값 "&lt;프로젝트 키&gt; 워크플로".<span class="cp">WiniText</span></li>
+      <li data-m="4"><b>저장</b>새 사용자 정의 템플릿으로 목록에 추가하고 선택 상태로 연다.<span class="cp">winiMsg.showSnackbar</span><span class="fn">SAD-WFL-006</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>템플릿 변경은 기존 프로젝트 워크플로에 반영하지 않는다. 여러 프로젝트에 같은 워크플로를 강제하려면 3차 워크플로 스킴(<a href="SCR-ADM-06.html">SCR-ADM-06</a>)을 쓴다.</li>
+  <li>템플릿 추가·수정·삭제는 감사 로그(<a href="SCR-ADM-14.html">SCR-ADM-14</a>) 대상.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

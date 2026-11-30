@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-09 프로젝트 카테고리 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-09">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-09 프로젝트 카테고리 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 프로젝트 운영 › [카테고리] 탭 (program: project-admin)</td><th>화면 유형</th><td>탭</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-SYS-005 프로젝트 카테고리 (사용처: 프로젝트 목록 필터 <a href="SCR-PRJ-01.html">SCR-PRJ-01</a>, 프로젝트 정보 <a href="SCR-PAD-01.html">SCR-PAD-01</a>, 전사 현황 <a href="SCR-DSH-02.html">SCR-DSH-02</a>)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-admin(탭 조립) · features/admin/project-category(CategoryGrid·CategoryEditor·useProjectCategory)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한. 등록·수정·삭제 버튼은 프로젝트 운영 메뉴의 insert/update/delete 권한으로 노출(<code>winiCom.checkMenuAut</code>).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트를 분류하는 카테고리를 관리한다. 공통 프레임 표준 패턴(목록 그리드 + 하단 입력 폼 + 버튼 영역)을 그대로 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 카테고리 목록·편집 <small>예시: "사내시스템" 선택</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-admin">
+    <div class="tabs"><span class="tab on">카테고리</span><span class="tab">보관·휴지통</span><span class="st3"><span class="tab">공유 항목</span></span></div>
+    <div class="h2"><i class="mk">1</i>카테고리 목록</div>
+    <table class="grid">
+      <tr><th>순서</th><th class="l">이름</th><th class="l">설명</th><th>프로젝트 수</th><th class="l">프로젝트</th></tr>
+      <tr class="on"><td>1</td><td class="l">사내시스템</td><td class="l">사내 업무 시스템 구축·운영</td><td>3</td><td class="l">WW, SA, GW(보관됨)</td></tr>
+      <tr><td>2</td><td class="l">대외사업</td><td class="l">고객사 수주 사업</td><td>1</td><td class="l">MOB</td></tr>
+      <tr><td>3</td><td class="l">경영지원</td><td class="l">경영지원본부 개선 과제</td><td>1</td><td class="l">HR</td></tr>
+    </table>
+
+    <div class="h2 gap-top"><i class="mk">2</i>카테고리 정보</div>
+    <div class="box-form" style="--cols:2">
+      <div class="fld req"><span>이름</span><span class="ip">사내시스템</span></div>
+      <div class="fld"><span>순서</span><span class="ip">1</span></div>
+      <div class="fld span-all"><span>설명</span><span class="ip">사내 업무 시스템 구축·운영</span></div>
+    </div>
+    <div class="btnbox">
+      <div class="btnitem"><i class="mk">3</i><span class="btn del">삭제</span></div>
+      <div class="btnitem"><i class="mk">4</i><span class="btn gray">초기화</span><span class="btn line">수정</span><span class="btn">등록</span></div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>카테고리 목록</b>순서·이름·설명·프로젝트 수(보관 포함)·프로젝트 키. 행 클릭 → 아래 폼에 채움. 순서는 프로젝트 목록 필터·전사 현황의 표시 순서.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-SYS-005</span></li>
+      <li data-m="2"><b>카테고리 정보</b>이름 필수(30자, 유일), 순서(정수), 설명(200자).<span class="cp">WiniBox ui=form · WiniText · WiniNumber</span></li>
+      <li data-m="3"><b>삭제</b>사용 중이면 확인 창 "프로젝트 3개(WW, SA, GW)는 '카테고리 없음'으로 바뀝니다. 삭제할까요?" 후 삭제.<span class="cp">WiniButton(삭제) · winiMsg.showConfirm</span></li>
+      <li data-m="4"><b>초기화·수정·등록</b>초기화는 폼을 비우고 선택 해제, 수정은 선택 행 저장, 등록은 새 카테고리 추가. 성공 시 스낵바와 목록 갱신, 감사 로그 기록.<span class="cp">WiniBox ui=btnbox/btnitem · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

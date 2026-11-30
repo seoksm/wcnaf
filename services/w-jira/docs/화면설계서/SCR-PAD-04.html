@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-04 보드 설정 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-04">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-04 보드 설정 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 보드 탭 (program: project-management) · 이슈 보드 화면의 "보드 설정"에서도 진입</td><th>화면 유형</th><td>탭</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-005 보드 설정(MVP: 열-상태 매핑, WIP 제한) · <span class="stage s2">2차</span> 스윔레인, 빠른 필터, 카드 표시·색상, 추정 통계 필드, 근무일 · <span class="stage s3">3차</span> 보드 필터(JQL)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/board-config(ColumnEditor·UnmappedStatus·BoardOptions·useBoardConfig) · 보드 화면은 features/issue/board(<a href="SCR-AGL-01.html">SCR-AGL-01</a>)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">보드 열과 워크플로 상태를 연결하고 열별 WIP 제한을 정한다. 보드(board) 도메인은 열 이름·순서·매핑 상태·WIP 최소·최대를 가진다. MVP는 프로젝트당 보드 1개(칸반)이며, 2차 스프린트 보드도 같은 열 매핑을 그대로 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 열 설정 <small>예시: WW 보드 — 열 4개, 진행 중 WIP 최대 4, 검토 최대 2</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab on">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="box-form" style="--cols:3">
+      <label class="fld req"><span><i class="mk">1</i>보드 이름</span><span class="ip">WW 보드</span></label>
+      <label class="fld"><span>보드 유형</span><span class="ip ro">칸반</span><span class="hint">2차: 기능 설정에서 스프린트를 켜면 스크럼</span></label>
+      <div class="fld"></div>
+    </div>
+
+    <div class="between" style="margin:14px 0 6px">
+      <div class="h2" style="margin:0">열</div>
+      <div class="row"><i class="mk">3</i><span class="btn line sm">+ 열 추가</span></div>
+    </div>
+    <div class="cols" style="--tpl:170px minmax(0,1fr)">
+      <div class="kcol" style="background:#fff;border:1px dashed var(--line-dark);min-height:180px">
+        <div class="kcol-h"><span><i class="mk">2</i>매핑 안 된 상태</span><span class="muted">0</span></div>
+        <p class="muted" style="font-size:12px">없음 — 워크플로에 상태를 추가하면 여기에 나타납니다.</p>
+      </div>
+      <div class="kanban" style="--cols:4">
+        <div class="kcol">
+          <div class="kcol-h"><span class="ip" style="min-height:24px;flex:1">할 일</span><span class="muted">⇅ ✕</span></div>
+          <div class="card"><span class="lz todo">할 일</span> <span class="muted">· 6건</span></div>
+          <div class="row" style="font-size:11px"><span class="muted">WIP 최소</span><span class="ip ph" style="width:44px;min-height:24px">-</span><span class="muted">최대</span><span class="ip ph" style="width:44px;min-height:24px">-</span></div>
+        </div>
+        <div class="kcol">
+          <div class="kcol-h"><span class="ip" style="min-height:24px;flex:1">진행 중</span><span class="muted">⇅ ✕</span></div>
+          <div class="card"><i class="mk">4</i><span class="lz prog">진행 중</span> <span class="muted">· 5건</span></div>
+          <div class="row" style="font-size:11px"><i class="mk">5</i><span class="muted">WIP 최소</span><span class="ip ph" style="width:44px;min-height:24px">-</span><span class="muted">최대</span><span class="ip" style="width:44px;min-height:24px">4</span></div>
+          <p class="hint err">현재 5건 — 최대 초과</p>
+        </div>
+        <div class="kcol">
+          <div class="kcol-h"><span class="ip" style="min-height:24px;flex:1">검토</span><span class="muted">⇅ ✕</span></div>
+          <div class="card"><span class="lz prog">검토</span> <span class="muted">· 2건</span></div>
+          <div class="row" style="font-size:11px"><span class="muted">WIP 최소</span><span class="ip ph" style="width:44px;min-height:24px">-</span><span class="muted">최대</span><span class="ip" style="width:44px;min-height:24px">2</span></div>
+        </div>
+        <div class="kcol">
+          <div class="kcol-h"><span class="ip" style="min-height:24px;flex:1">완료</span><span class="muted">⇅ ✕</span></div>
+          <div class="card"><span class="lz done">완료</span> <span class="muted">· 3건</span></div>
+          <div class="row" style="font-size:11px"><span class="muted">WIP 최소</span><span class="ip ph" style="width:44px;min-height:24px">-</span><span class="muted">최대</span><span class="ip ph" style="width:44px;min-height:24px">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h2 gap-top">표시</div>
+    <div class="box-form" style="--cols:3">
+      <label class="fld"><span><i class="mk">6</i>완료 열 표시 기간</span><span class="sel">최근 14일</span></label>
+      <div class="fld"><span><i class="mk">7</i>하위 작업</span><span class="row" style="min-height:30px"><span class="chk on">하위 작업을 카드로 표시</span></span></div>
+      <div class="fld"><span>에픽</span><span class="ip ro">보드에 표시하지 않음 (고정)</span></div>
+    </div>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">8</i><span class="btn gray">초기화</span><span class="btn">저장</span></div></div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>보드 이름·유형</b>MVP는 프로젝트당 보드 1개(이슈 보드 메뉴 제목에 표시). 유형은 읽기 전용 — 칸반, 2차에 기능 설정(<a href="SCR-PAD-07.html">SCR-PAD-07</a>)에서 백로그·스프린트를 켜면 스크럼 보드로 바뀐다.<span class="cp">WiniText</span><span class="fn">PAD-CFG-005</span></li>
+      <li data-m="2"><b>매핑 안 된 상태</b>어느 열에도 없는 워크플로 상태. 이 상태의 이슈는 보드에 나오지 않으므로 열로 끌어 넣도록 상단에 노란 안내를 띄운다. 워크플로에 상태를 추가하면 자동으로 여기 들어온다. WW는 현재 없음.<span class="cp">드래그 영역(DnD)</span></li>
+      <li data-m="3"><b>열 추가·순서·삭제</b>열 이름은 머리 칸에서 바로 수정. ⇅로 열 순서 변경, ✕로 삭제(매핑된 상태는 "매핑 안 된 상태"로 돌아간다). 열은 최소 1개.<span class="cp">WiniText · WiniIconButton</span></li>
+      <li data-m="4"><b>열-상태 매핑</b>상태 칩을 열 사이로 끌어 옮긴다. 한 상태는 한 열에만, 한 열에는 여러 상태 가능. 칩에 현재 이슈 수 표시. 한 열에 상태가 여러 개면 보드에서 카드를 그 열로 옮길 때 가능한 전환 중 하나를 고르게 한다.<span class="fn">PAD-CFG-005</span></li>
+      <li data-m="5"><b>WIP 최소·최대</b>빈칸 = 제한 없음. 최대 ≥ 최소. 저장해도 이슈 이동을 막지 않고, 보드에서 열 머리 건수를 "5 / 4"로 표시하고 열 배경을 빨갛게 바꾼다(최소 미달은 노란색). 현재 값을 넘는 최대값을 넣으면 바로 아래에 "현재 N건 — 최대 초과" 표시.<span class="cp">WiniNumber</span><span class="fn">PAD-CFG-005 · USR-AGL-002</span></li>
+      <li data-m="6"><b>완료 열 표시 기간</b>완료 범주 열에 최근 7·14·30일 안에 완료된 이슈만 보이게 한다(기본 14일). 보드가 무거워지는 것을 막는다.<span class="cp">WiniSelect</span></li>
+      <li data-m="7"><b>하위 작업 표시</b>켜면 하위 작업도 카드로 그리고 카드에 상위 키를 표시(WW 기본: 켜짐). 에픽은 보드에 그리지 않는다(고정).<span class="cp">WiniCheckbox</span></li>
+      <li data-m="8"><b>저장</b>열·매핑·WIP·표시 설정을 한 번에 저장. 저장 성공 시 스낵바, 보드 화면에 바로 반영.<span class="cp">WiniBox ui=btnbox</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 보드 추가 설정 <span class="stage s2">2차</span> · 보드 필터 <span class="stage s3">3차</span></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="h2"><i class="mk">1</i>스윔레인</div>
+      <div class="row"><span class="rdo on">없음</span><span class="rdo">담당자</span><span class="rdo">에픽</span><span class="st3"><span class="rdo">쿼리(JQL)</span></span></div>
+
+      <div class="h2 gap-top"><i class="mk">2</i>빠른 필터</div>
+      <table class="grid">
+        <tr><th>⇅</th><th class="l">이름</th><th class="l">조건</th><th>관리</th></tr>
+        <tr><td>⇅</td><td class="l">내 이슈</td><td class="l">담당자 = 나</td><td><span class="btn gray sm">편집</span></td></tr>
+        <tr><td>⇅</td><td class="l">최근 업데이트</td><td class="l">최근 1일 안에 수정</td><td><span class="btn gray sm">편집</span></td></tr>
+        <tr><td>⇅</td><td class="l">버그만</td><td class="l">유형 = 버그</td><td><span class="btn gray sm">편집</span></td></tr>
+      </table>
+      <div class="row gap-top"><span class="btn line sm">+ 빠른 필터 추가</span></div>
+
+      <div class="h2 gap-top"><i class="mk">3</i>카드</div>
+      <div class="box-form" style="--cols:2">
+        <label class="fld"><span>카드 표시 필드 (최대 3)</span><span class="sel"><span class="tag">우선순위 ✕</span> <span class="tag">기한 ✕</span> <span class="tag">스토리 포인트 ✕</span></span></label>
+        <label class="fld"><span>카드 색상 기준</span><span class="sel">우선순위</span></label>
+      </div>
+
+      <div class="h2 gap-top"><i class="mk">4</i>추정</div>
+      <div class="box-form" style="--cols:2">
+        <label class="fld"><span>추정 통계 필드</span><span class="sel">스토리 포인트</span><span class="hint">이슈 수 · 스토리 포인트 · 최초 예상 시간</span></label>
+        <div class="fld"></div>
+      </div>
+
+      <div class="h2 gap-top"><i class="mk">5</i>근무일</div>
+      <div class="row"><span class="chk on">월</span><span class="chk on">화</span><span class="chk on">수</span><span class="chk on">목</span><span class="chk on">금</span><span class="chk">토</span><span class="chk">일</span><span class="muted">· 휴일: 2026-12-25 성탄절, 2027-01-01 신정 (+ 추가)</span></div>
+
+      <div class="h2 gap-top"><i class="mk">6</i>보드 필터</div>
+      <div class="st3" style="padding:6px"><span class="ta" style="min-height:40px">project = WW AND issuetype != 에픽 ORDER BY Rank</span></div>
+
+      <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><span class="btn gray">초기화</span><span class="btn">저장</span></div></div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>스윔레인 (2차)</b>보드를 가로 줄로 나누는 기준: 없음(기본)·담당자·에픽. 3차에 JQL 쿼리 스윔레인.<span class="cp">WiniRadioGroup</span><span class="fn">PAD-CFG-005 · USR-AGL-001</span></li>
+      <li data-m="2"><b>빠른 필터 (2차)</b>보드 상단 버튼으로 나오는 필터. 2차 조건은 담당자·유형·우선순위·레이블·최근 수정 조합, 3차에 JQL 조건. 순서는 끌어 놓기.<span class="cp">WiniAgGridReact · WiniDialog(편집)</span><span class="fn">USR-AGL-008</span></li>
+      <li data-m="3"><b>카드 (2차)</b>키·요약·담당자는 항상 표시, 추가 필드 최대 3개. 카드 왼쪽 띠 색 기준(없음·우선순위·유형).<span class="cp">WiniSelect(multiple)</span><span class="fn">USR-AGL-008</span></li>
+      <li data-m="4"><b>추정 (2차)</b>백로그·스프린트 합계와 번다운·속도 보고서가 쓰는 값.<span class="cp">WiniSelect</span><span class="fn">USR-AGL-006 · USR-RPT-001·003</span></li>
+      <li data-m="5"><b>근무일 (2차)</b>요일과 휴일. 스프린트 남은 근무일·번다운 이상선 계산에서 비근무일을 뺀다.<span class="cp">WiniCheckbox · WiniDateTimePicker</span></li>
+      <li data-m="6"><b>보드 필터 (3차)</b>보드에 올릴 이슈를 JQL로 정한다. MVP·2차는 "이 프로젝트의 에픽 제외 전체"로 고정.<span class="cp">WiniText(multiline)</span><span class="fn">PAD-CFG-005 (3차 JQL)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>열 매핑은 워크플로 상태를 기준으로 하며, 워크플로에서 상태를 삭제하면 그 칩도 사라진다(<a href="SCR-PAD-03.html">SCR-PAD-03</a> 화면 C). 상태가 하나도 없는 열은 보드에 빈 열로 남고 상단에 안내한다.</li>
+  <li>WIP 제한은 표시용이며 이동을 막지 않는다(Jira와 같음).</li>
+  <li>변경은 2차 감사 로그에 열·WIP 단위로 남긴다(예: 열 "진행 중" WIP 최대 3 → 4).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

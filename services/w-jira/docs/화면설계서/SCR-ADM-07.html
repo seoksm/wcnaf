@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-07 이슈 설정 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-07">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-07 이슈 설정 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 이슈 설정 › [링크 유형]·[시간 추적] 탭 (program: issue-setting)</td><th>화면 유형</th><td>페이지(탭) · 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-FLD-007 이슈 링크 유형, SAD-FLD-008 시간 추적 설정</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/issue-setting · features/admin/link-type(LinkTypeGrid·LinkTypeDialog·useLinkType) · features/admin/time-tracking(TimeTrackingForm·useTimeTrackingSetting)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">이슈 상세의 "연결된 이슈"(USR-ISS-008)와 "시간 추적·작업 로그"(USR-ISS-013)가 쓰는 전역 설정. 이슈 유형·우선순위·해결 상태는 시스템서비스 공통코드에서 관리하므로 이 화면에 없다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 링크 유형</div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-setting">
+    <div class="tabs"><span class="tab on">링크 유형</span><span class="tab">시간 추적</span></div>
+    <div class="box-info"><i class="mk">1</i>링크 유형은 두 이슈 사이 관계의 이름입니다. 바깥쪽 문구는 링크를 건 이슈에서, 안쪽 문구는 상대 이슈에서 보입니다. 예: WW-121 <b>차단함</b> WW-122 / WW-122 <b>차단됨</b> WW-121</div>
+    <div class="between" style="margin:12px 0 6px"><div class="row"><i class="mk">2</i><b>링크 유형</b><span class="muted">4개</span></div><div class="row"><i class="mk">3</i><span class="btn">링크 유형 추가</span></div></div>
+    <table class="grid">
+      <tr><th class="l">이름</th><th class="l">바깥쪽 문구</th><th class="l">안쪽 문구</th><th>사용 중인 링크</th><th><i class="mk">4</i>동작</th></tr>
+      <tr><td class="l">차단</td><td class="l">차단함</td><td class="l">차단됨</td><td>3</td><td><span class="btn gray sm">편집</span> <span class="btn del sm">삭제</span></td></tr>
+      <tr class="on"><td class="l">관련</td><td class="l">관련됨</td><td class="l">관련됨</td><td>5</td><td><span class="btn gray sm">편집</span> <span class="btn del sm">삭제</span></td></tr>
+      <tr><td class="l">중복</td><td class="l">중복함</td><td class="l">중복됨</td><td>1</td><td><span class="btn gray sm">편집</span> <span class="btn del sm">삭제</span></td></tr>
+      <tr><td class="l">복제</td><td class="l">복제함</td><td class="l">복제됨</td><td>0</td><td><span class="btn gray sm">편집</span> <span class="btn del sm">삭제</span></td></tr>
+    </table>
+    <p class="hint"><i class="mk">5</i>"복제" 유형은 이슈 복제(<a href="SCR-ISS-06.html">SCR-ISS-06</a>) 시 원본과 사본을 자동 연결하는 데 쓰이므로 삭제할 수 없습니다. 웹 링크(URL)는 링크 유형과 별개입니다.</p>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>안내</b>바깥쪽·안쪽 문구의 의미를 예시로 설명.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="2"><b>링크 유형 목록</b>이름·바깥쪽 문구·안쪽 문구·사용 중인 링크 수. 이 순서대로 이슈 상세의 링크 유형 선택지에 나온다(행 끌어서 순서 변경).<span class="cp">WiniAgGridReact</span><span class="fn">SAD-FLD-007</span></li>
+      <li data-m="3"><b>추가</b>화면 B 다이얼로그.<span class="cp">WiniButton</span></li>
+      <li data-m="4"><b>편집·삭제</b>편집은 화면 B. 사용 중인 유형을 삭제하면 "다른 유형으로 바꾸기 / 링크 모두 삭제" 중 하나를 고르는 확인 창.<span class="cp">WiniButton · winiMsg.showConfirm</span></li>
+      <li data-m="5"><b>시스템 유형</b>복제 유형은 삭제 불가(이름·문구 편집만). 차단 유형은 2차 타임라인 의존성 선(<a href="SCR-VEW-01.html">SCR-VEW-01</a>)에 쓰이므로 삭제 시 추가 경고.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 링크 유형 편집</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:520px">
+        <div class="dlg-t"><span>링크 유형 편집</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <div class="fld req"><span><i class="mk">1</i>이름</span><span class="ip">관련</span></div>
+            <div class="fld req"><span><i class="mk">2</i>바깥쪽 문구</span><span class="ip">관련됨</span></div>
+            <div class="fld req"><span>안쪽 문구</span><span class="ip">관련됨</span></div>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn">저장</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>이름</b>필수, 20자, 유일.<span class="cp">WiniText</span></li>
+      <li data-m="2"><b>문구</b>필수, 20자. 대칭 관계(관련)는 두 문구를 같게 둔다.<span class="cp">WiniText</span></li>
+      <li data-m="3"><b>저장</b>기존 링크에도 새 문구가 바로 반영된다. 감사 로그 기록.<span class="cp">winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 시간 추적</div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-setting">
+    <div class="tabs"><span class="tab">링크 유형</span><span class="tab on">시간 추적</span></div>
+    <div class="box-form" style="--cols:2">
+      <div class="fld span-all"><span><i class="mk">1</i>시간 추적 사용</span><span class="row" style="min-height:30px"><span class="tgl on"></span> 사용 <span class="hint">끄면 이슈 상세의 시간 추적·작업 로그가 모든 프로젝트에서 숨겨집니다(기록은 보존).</span></span></div>
+      <div class="fld req"><span><i class="mk">2</i>1일 근무 시간</span><span class="ip">8 시간</span></div>
+      <div class="fld req"><span>1주 근무일</span><span class="ip">5 일</span></div>
+      <div class="fld"><span><i class="mk">3</i>표시 형식</span><span class="sel">짧게 — 2d 4h</span><span class="hint">다른 선택: 시간만(20h) · 일 단위(2.5d)</span></div>
+      <div class="fld"><span><i class="mk">4</i>기본 단위</span><span class="sel">시간(h)</span><span class="hint">단위 없이 "3"만 입력하면 3h로 처리</span></div>
+      <div class="fld span-all"><span><i class="mk">5</i>남은 예상 처리</span><span class="row" style="min-height:30px"><span class="chk on">작업 로그를 기록하면 남은 예상을 기록한 시간만큼 자동으로 줄인다(기본값, 기록할 때 바꿀 수 있음)</span></span></div>
+    </div>
+    <div class="box-line gap-top"><i class="mk">6</i>미리보기 — 최초 예상 <b>3d</b> · 기록 <b>1d 4h</b> · 남은 예상 <b>1d 4h</b> (= 24h 중 12h 기록)</div>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><span class="btn gray">되돌리기</span><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>사용 여부</b>전역 켜기·끄기. 프로젝트별 켜기·끄기는 기능 설정(<a href="SCR-PAD-07.html">SCR-PAD-07</a>)에서 한다(전역이 꺼지면 프로젝트 설정 무시).<span class="cp">WiniSwitch</span><span class="fn">SAD-FLD-008</span></li>
+      <li data-m="2"><b>환산 기준</b>1일 = 8시간, 1주 = 5일. 1~24시간, 1~7일 정수. 바꾸면 저장된 분 단위 값은 그대로이고 표시만 다시 계산된다.<span class="cp">WiniNumber</span></li>
+      <li data-m="3"><b>표시 형식</b>짧게(2d 4h)·시간만(20h)·일 단위(2.5d).<span class="cp">WiniSelect</span></li>
+      <li data-m="4"><b>기본 단위</b>단위 없이 입력한 숫자의 해석 단위(분·시간·일).<span class="cp">WiniSelect</span></li>
+      <li data-m="5"><b>남은 예상 처리</b>작업 로그 다이얼로그(<a href="SCR-ISS-05.html">SCR-ISS-05</a>)의 "남은 예상" 기본 선택값.<span class="cp">WiniCheckbox</span></li>
+      <li data-m="6"><b>미리보기</b>현재 설정으로 계산한 표시 예.<span class="cp">WiniBox ui=line</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

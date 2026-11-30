@@ -1,0 +1,202 @@
+@charset "utf-8";
+/*
+ * wini-work 화면설계서 공통 스타일
+ * - 레이아웃 확인용 최소 스타일만 정의한다. 색·간격·폰트 등 디자인은 추후 보정한다.
+ * - 목업 클래스는 FE 공통 컴포넌트와 1:1로 대응시킨다(클래스 옆 주석 참고).
+ */
+:root {
+  --primary: #00407f;
+  --primary-weak: #e8eef6;
+  --line: #d9dde3;
+  --line-dark: #b8bec7;
+  --off: #f5f6f8;
+  --text: #222;
+  --sub: #6b7280;
+  --mk: #f26b1d;
+  --red: #d93025;
+  --green: #1e7b34;
+  --todo: #e9ebee;
+  --prog: #dbe8f7;
+  --done: #dff1e3;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #eceff3; color: var(--text); font: 13px/1.5 Pretendard, "Malgun Gothic", sans-serif; }
+a { color: var(--primary); }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }   /* 한글 고정폭 글꼴의 ₩ 표시 방지 */
+
+/* ───────── 문서 영역 ───────── */
+.doc { max-width: 1720px; margin: 0 auto; padding: 20px 24px 60px; }
+.doc-nav { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 12px; }
+.doc h1 { font-size: 22px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.doc h2 { font-size: 17px; margin: 28px 0 10px; padding-left: 8px; border-left: 4px solid var(--primary); }
+.doc h3 { font-size: 14px; margin: 18px 0 8px; }
+.doc p { margin: 6px 0; }
+.doc-head, .doc table.t { width: 100%; border-collapse: collapse; background: #fff; }
+.doc-head th, .doc-head td, .doc table.t th, .doc table.t td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
+.doc-head th, .doc table.t th { background: var(--off); font-weight: 600; }
+.doc-head th { width: 110px; white-space: nowrap; }
+.doc table.t td.c, .doc table.t th.c { text-align: center; }
+.view-title { font-size: 15px; font-weight: 700; margin: 26px 0 8px; }
+.view-title small { font-weight: 400; color: var(--sub); margin-left: 6px; }
+.note { background: #fffbe6; border: 1px solid #f0d78c; padding: 8px 12px; margin: 8px 0; }
+
+/* 화면(좌) + 설명(우) */
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.desc { background: #fff; border: 1px solid var(--line); padding: 12px 14px; }
+.desc h4 { margin: 0 0 8px; font-size: 14px; }
+.desc ol { list-style: none; margin: 0; padding: 0; }
+.desc li { position: relative; padding: 0 0 10px 28px; margin-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.desc li:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.desc li::before { content: attr(data-m); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; background: var(--mk); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.desc li > b:first-child { display: block; }   /* 항목명. 본문 중 강조 <b>는 줄바꿈하지 않음 */
+.desc .cp { display: block; color: #0b4a8b; font-size: 11px; margin-top: 2px; }   /* 대응 공통 컴포넌트 */
+.desc .fn { display: block; color: var(--sub); font-size: 11px; }                 /* 관련 기능ID */
+
+/* ───────── 공통 프레임(시스템서비스 레이아웃) — frame.js가 생성 ───────── */
+.screen { display: grid; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: auto 1fr; background: #fff; border: 1px solid var(--line-dark); min-height: 560px; overflow: hidden; }
+.screen.bare { display: block; min-height: 0; border: 0; background: transparent; }  /* 프레임 없이 다이얼로그만 */
+.fr-drawer { grid-row: 1 / span 2; border-right: 1px solid var(--line); background: #fff; font-size: 12px; }
+.fr-logo { text-align: center; font-weight: 800; color: var(--primary); font-size: 19px; letter-spacing: 1px; padding: 14px 0 4px; }
+.fr-user { text-align: center; color: #3c3c3c; padding: 2px 0 8px; }
+.fr-btns { display: flex; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fr-btns span { flex: 1; text-align: center; padding: 5px 0; color: #595858; }
+.fr-btns span + span { border-left: 1px solid var(--line); }
+.fr-menu { padding: 8px 10px; }
+.fr-g { font-weight: 700; padding: 6px 6px; display: flex; justify-content: space-between; }
+.fr-i { padding: 4px 6px 4px 14px; border-radius: 3px; display: flex; justify-content: space-between; gap: 4px; color: #333; }
+.fr-i.on { background: var(--primary); color: #fff; font-weight: 600; }
+.fr-i small { color: var(--sub); font-size: 10px; }
+.fr-i.on small { color: #cfe0f3; }
+.fr-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.fr-title { font-size: 18px; font-weight: 700; }
+.fr-bc { color: var(--sub); font-size: 12px; }
+.fr-main { padding: 14px 20px 24px 24px; min-width: 0; }   /* WiniFormNormal 본문 */
+
+/* wini-work 컨텍스트 바(SCR-COM-01) — frame.js가 data-ctx로 생성 */
+.ctx { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.ctx .row { flex-wrap: nowrap; }
+
+/* ───────── 본문 공통 컴포넌트 대응 ───────── */
+.h2 { font-weight: 700; font-size: 14px; margin: 16px 0 6px; display: flex; align-items: center; gap: 6px; }  /* WiniTypography variant=h2 */
+.h2::before { content: ""; width: 8px; height: 8px; border: 3px solid var(--primary); border-radius: 50%; }
+.h2:first-child { margin-top: 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cols { display: grid; grid-template-columns: var(--tpl, 1fr 1fr); gap: 14px; align-items: start; }
+.gap-top { margin-top: 12px; }
+
+.box-search { background: var(--off); border-radius: 4px; padding: 12px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }  /* WiniBox ui=search */
+.box-search .fields { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px 10px; flex: 1; }
+.box-form { background: var(--off); border-radius: 4px; padding: 14px; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px 14px; }  /* WiniBox ui=form + WiniGridLayout */
+.box-info { border: 2px solid #c9d6e6; background: var(--primary-weak); border-radius: 4px; padding: 10px 14px; }  /* WiniBox ui=info */
+.box-line { border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; background: #fff; }  /* WiniBox ui=line */
+.btnbox { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }  /* WiniBox ui=btnbox */
+.btnitem { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }  /* WiniBox ui=btnitem */
+.span2 { grid-column: span 2; }
+.span3 { grid-column: span 3; }
+.span-all { grid-column: 1 / -1; }
+
+/* 입력 — WiniText / WiniSelect / WiniDateTimePicker / WiniNumber (ui=column: 라벨 위) */
+.fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fld > span { font-size: 12px; color: #444; font-weight: 600; }
+.fld.req > span:first-child::after { content: " *"; color: var(--red); }
+.ip, .sel, .ta { border: 1px solid var(--line-dark); border-radius: 3px; background: #fff; padding: 4px 8px; min-height: 30px; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ph { color: #9aa1ab; }
+.sel::after { content: "▾"; margin-left: auto; color: var(--sub); }
+.ta { min-height: 72px; align-items: flex-start; }
+.ip.ro, .sel.ro { background: #f0f1f3; }
+.ip.err, .sel.err { border-color: var(--red); }
+.hint { font-size: 11px; color: var(--sub); }
+.hint.err { color: var(--red); }
+.chk::before { content: "☐ "; }
+.chk.on::before { content: "☑ "; }
+.rdo::before { content: "○ "; }
+.rdo.on::before { content: "◉ "; }
+.tgl { display: inline-block; width: 30px; height: 16px; border-radius: 8px; background: #c4c9d0; position: relative; vertical-align: middle; }
+.tgl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.tgl.on { background: var(--primary); }
+.tgl.on::after { left: 16px; }
+
+/* 버튼 — WiniButton (ui=default / line / lineGray) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 12px; min-height: 30px; border-radius: 3px; background: var(--primary); color: #fff; border: 1px solid var(--primary); white-space: nowrap; font-weight: 600; font-size: 12px; }
+.btn.line { background: #fff; color: var(--primary); }
+.btn.gray { background: #fff; color: #444; border-color: var(--line-dark); }
+.btn.del { background: #fff; color: var(--red); border-color: #e7a19a; }
+.btn.sm { min-height: 24px; padding: 1px 8px; font-size: 11px; }
+.btn.dis { opacity: .45; }
+.ico { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: #555; font-size: 12px; }  /* WiniIconButton */
+
+/* 그리드 — WiniAgGridReact */
+.grid { width: 100%; border-collapse: collapse; background: #fff; border-top: 2px solid var(--primary); }
+.grid th { background: var(--off); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.grid td { padding: 6px 8px; border-bottom: 1px solid #eceef1; text-align: center; white-space: nowrap; }
+.grid td.l, .grid th.l { text-align: left; }
+.grid td.l { white-space: normal; min-width: 160px; }
+.grid tr.on td { background: #eef4fb; }   /* 선택 행 (.sel 은 입력 상자 전용이라 쓰지 않는다) */
+.grid tr.grp td { background: #f7f8fa; font-weight: 700; text-align: left; }
+.grid tr.dim td { color: #9aa1ab; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 0; color: var(--sub); }
+.pager b { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--primary-weak); color: var(--primary); }
+
+/* 탭 — WiniTabs / WiniTab */
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 12px; gap: 2px; flex-wrap: wrap; }
+.tab { padding: 7px 14px; color: var(--sub); }
+.tab.on { color: var(--primary); font-weight: 700; border-bottom: 2px solid var(--primary); margin-bottom: -1px; }
+
+/* 상태·유형·우선순위 표시 */
+.lz { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.lz.todo { background: var(--todo); color: #42526e; }
+.lz.prog { background: var(--prog); color: #0b4a8b; }
+.lz.done { background: var(--done); color: var(--green); }
+.ty { display: inline-block; padding: 0 5px; border-radius: 2px; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.ty.epic { background: #6b4fbb; }
+.ty.story { background: #36a35a; }
+.ty.task { background: #2f7fd1; }
+.ty.bug { background: #d6453d; }
+.ty.sub { background: #5aa9e6; }
+.pri { font-size: 11px; white-space: nowrap; }
+.pri.top { color: #b3261e; font-weight: 700; }
+.pri.hi { color: #d6453d; }
+.pri.mid { color: #b7791f; }
+.pri.low { color: #2f7fd1; }
+.tag { display: inline-block; padding: 0 7px; border: 1px solid var(--line-dark); border-radius: 10px; font-size: 11px; color: #444; background: #fff; white-space: nowrap; }
+.av { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #c9d6e6; color: var(--primary); font-size: 10px; font-weight: 700; flex: none; }
+.key { color: var(--primary); font-weight: 600; white-space: nowrap; }
+.muted { color: var(--sub); }
+.warn { color: var(--red); }
+.bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; min-width: 60px; }
+.bar > i { display: block; height: 100%; background: var(--green); }
+.chart { border: 1px solid var(--line); background: #fafbfc; display: flex; align-items: center; justify-content: center; color: var(--sub); min-height: 180px; border-radius: 4px; }  /* 차트 자리 표시 */
+
+/* 다이얼로그 — WiniDialog / WiniDialogTitle / WiniDialogContent / WiniDialogActions */
+.overlay { background: rgba(0, 0, 0, .35); padding: 28px; display: flex; justify-content: center; align-items: flex-start; border: 1px solid var(--line-dark); }
+.dlg { background: #fff; border-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, .2); width: 100%; max-width: var(--w, 760px); }
+.dlg-t { padding: 12px 16px; font-weight: 700; font-size: 15px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dlg-x { color: var(--sub); font-weight: 400; }
+.dlg-c { padding: 14px 16px; }
+.dlg-a { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 6px; }
+.pop { background: #fff; border: 1px solid var(--line-dark); border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); padding: 6px 0; min-width: 180px; }  /* WiniPopover / 메뉴 */
+.pop > div { padding: 5px 12px; }
+.pop > div.on { background: var(--primary-weak); }
+.pop hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* 보드 */
+.kanban { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 10px; align-items: start; }
+.kcol { background: #f1f2f4; border-radius: 4px; padding: 8px; min-height: 220px; }
+.kcol.over { background: #fdecea; }
+.kcol-h { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 12px; margin-bottom: 8px; gap: 4px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; margin-bottom: 6px; font-size: 12px; }
+.card .ft { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 4px; }
+.lane { font-weight: 700; padding: 6px 0; border-bottom: 1px solid var(--line); margin: 8px 0; }
+
+/* 단계 표기 — 마커·후속 단계 요소 */
+.mk { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--mk); color: #fff; font-size: 11px; font-weight: 700; flex: none; vertical-align: middle; margin: 0 3px; font-style: normal; }
+.st2, .st3 { position: relative; outline: 1.5px dashed #9aa1ab; outline-offset: 2px; }
+.st2::after, .st3::after { position: absolute; top: -10px; right: -4px; background: #6b7280; color: #fff; font-size: 10px; padding: 0 5px; border-radius: 8px; line-height: 16px; font-weight: 700; }
+.st2::after { content: "2차"; }
+.st3::after { content: "3차"; background: #9aa1ab; }
+.stage { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; vertical-align: middle; }
+.stage.mvp { background: var(--primary); }
+.stage.s2 { background: #6b7280; }
+.stage.s3 { background: #9aa1ab; }

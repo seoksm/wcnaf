@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-07 기능 설정 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-07">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-07 기능 설정 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 기능 탭 (program: project-management)</td><th>화면 유형</th><td>탭</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-006 프로젝트 기능 켜기·끄기 · <span class="stage s3">3차</span> 코드·배포 정보(USR-AGL-010)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/feature-toggle(FeatureList·useProjectFeature) · entities/project(프로젝트 기능 플래그 — 메뉴·탭 노출 판단에 공용)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 프로젝트 "기능(Features)"에 해당. 프로젝트마다 2차 기능을 켜고 끈다. 끈 기능은 그 프로젝트를 골랐을 때 해당 메뉴 본문에 "이 프로젝트에서 사용하지 않는 기능입니다." 안내를 보이고, 관련 입력 칸·탭을 숨긴다(데이터는 지우지 않음).</td></tr>
+</table>
+
+<div class="view-title">화면 A. 기능 목록 <small>예시: WW — 2차 기능 모두 켜짐</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab on">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="h2"><i class="mk">1</i>프로젝트 기능</div>
+    <table class="grid">
+      <tr><th class="l">기능</th><th class="l">켜면 생기는 것</th><th><i class="mk">2</i>사용</th></tr>
+      <tr class="on"><td class="l"><i class="mk">3</i><b>백로그·스프린트</b></td><td class="l">백로그 메뉴, 이슈 보드가 스프린트 보드로 전환, 스프린트 보고서·번다운·속도</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>타임라인</b></td><td class="l">타임라인 메뉴, 이슈 시작일 칸</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>캘린더</b></td><td class="l">캘린더 메뉴</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>보고서</b></td><td class="l">보고서 메뉴(누적 흐름도·생성 대비 해결·분포 등)</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>릴리스</b></td><td class="l">릴리스 메뉴, 버전 탭, 이슈 수정·영향 버전 칸</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>구성요소</b></td><td class="l">구성요소 탭, 이슈 구성요소 칸</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>시간 추적</b></td><td class="l">이슈 예상·남은 시간, 작업 로그</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><b>첨부</b></td><td class="l">이슈 첨부 영역(최대 크기는 시스템 설정)</td><td><span class="tgl on"></span></td></tr>
+      <tr><td class="l"><span class="st3"><i class="mk">4</i><b>코드·배포 정보</b></span></td><td class="l">이슈 상세 개발 영역(브랜치·커밋·PR·빌드·배포)</td><td><span class="tgl"></span></td></tr>
+    </table>
+    <p class="hint"><i class="mk">5</i>스위치를 바꾸면 바로 저장됩니다. 끌 때는 영향 안내 후 확인을 받습니다.</p>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>기능 목록</b>2차 기능 단위 목록과 켜면 생기는 메뉴·탭·필드. MVP 기능(이슈·보드·목록·워크플로)은 끌 수 없어 목록에 없다.<span class="cp">WiniAgGridReact(간이) 또는 WiniList</span><span class="fn">PAD-CFG-006</span></li>
+      <li data-m="2"><b>사용 스위치</b>바꾸는 즉시 저장, 스낵바 "타임라인을 껐습니다." 끌 때는 <code>showConfirm</code> "화면에서 숨겨지고 데이터는 보존됩니다."<span class="cp">WiniSwitch · winiMsg</span></li>
+      <li data-m="3"><b>백로그·스프린트</b>켜면 보드 유형이 스크럼이 되고 보드는 활성 스프린트 이슈만 보인다. 진행 중인 스프린트가 있으면 끌 수 없다(화면 B).<span class="fn">USR-AGL-001·003·004</span></li>
+      <li data-m="4"><b>코드·배포 정보 (3차)</b>개발 도구 연동(<a href="SCR-ADM-25.html">SCR-ADM-25</a>)이 설정된 경우에만 켤 수 있다.<span class="fn">USR-AGL-010 · SAD-INT-005 (3차)</span></li>
+      <li data-m="5"><b>저장 방식</b>스위치마다 즉시 저장. 변경은 2차 감사 로그에 남긴다.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 끌 수 없는 경우 <small>예시: WW 스프린트 2 진행 중에 백로그·스프린트 끄기</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:480px">
+        <div class="dlg-t"><span>알림</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c"><p><i class="mk">1</i>진행 중인 스프린트(<b>WW 스프린트 2</b>, 2026-11-30 ~ 2026-12-11)가 있어 백로그·스프린트를 끌 수 없습니다. 스프린트를 완료한 뒤 다시 시도하세요.</p></div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">2</i><span class="btn">확인</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>차단 사유</b>서버 검사 결과를 <code>winiMsg.showAlert</code>로 보여주고 스위치를 원래대로 돌린다.<span class="cp">winiMsg.showAlert</span></li>
+      <li data-m="2"><b>확인</b>닫기만 한다.</li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>메뉴는 전역에 그대로 두고(시스템서비스 메뉴), 꺼진 기능 판단은 선택한 프로젝트 기준으로 화면이 한다(<a href="SCR-COM-01.html">SCR-COM-01</a> 처리 규칙). API도 꺼진 기능의 쓰기 요청을 거부한다.</li>
+  <li>끈 기능의 데이터(스프린트·버전·작업 로그·첨부)는 지우지 않는다. 다시 켜면 그대로 보인다.</li>
+  <li>새 프로젝트 기본값: 템플릿에 따라 다르다(칸반: 백로그·스프린트 끔, 나머지 켬). WW는 2차 예시를 위해 백로그·스프린트를 켠 상태다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

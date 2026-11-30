@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-22 알림 스킴 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-22">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-22 알림 스킴 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 알림·메일 관리 › [알림 스킴] 탭 (program: notification-admin)</td><th>화면 유형</th><td>탭 + 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-SYS-002 알림 스킴, USR-COL-001 이메일 알림(수신자 규칙)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/notification-admin(탭 조립) · features/admin/notification-scheme(SchemeList·EventRecipientTable·RecipientAddDialog·useNotificationScheme)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">이슈 이벤트가 생기면 "누구에게" 알릴지 정한다. 알림 흐름은 이벤트 발생 → 알림 스킴으로 수신자 결정 → 수신자 열람 권한 확인 → 개인 설정(SCR-PRF-01)에 따라 채널(이메일·인앱·메신저) 발송. 사용자는 채널과 수신 여부만 바꾸고, 수신자 규칙은 이 화면이 정한다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 알림 스킴 <small>예시: 기본 알림 스킴</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="notification-admin">
+    <div class="tabs"><i class="mk">1</i><span class="tab on">알림 스킴</span><span class="tab">메일 설정</span></div>
+    <div class="cols" style="--tpl:260px minmax(0,1fr)">
+      <div>
+        <div class="between"><div class="h2"><i class="mk">2</i>스킴 목록</div><span class="btn sm line">+ 스킴 만들기</span></div>
+        <table class="grid">
+          <tr><th class="l">이름</th><th>연결 프로젝트</th></tr>
+          <tr class="on"><td class="l"><b>기본 알림 스킴</b><br><span class="muted">기본</span></td><td>WW · SA · MOB · HR</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="between"><div class="h2"><i class="mk">3</i>기본 알림 스킴</div><div class="row"><span class="btn sm gray">복사</span><span class="btn sm gray">이름·설명 편집</span><span class="btn sm line">+ 수신자 추가</span></div></div>
+        <table class="grid">
+          <tr><th class="l"><i class="mk">4</i>이벤트</th><th class="l">수신자</th></tr>
+          <tr><td class="l">이슈 생성</td><td class="l"><span class="tag">담당자 ✕</span> <span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">이슈 수정</td><td class="l"><span class="tag">보고자 ✕</span> <span class="tag">담당자 ✕</span> <span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">담당자 변경(할당)</td><td class="l"><span class="tag">담당자(새) ✕</span> <span class="tag">보고자 ✕</span> <span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">상태 전환</td><td class="l"><span class="tag">보고자 ✕</span> <span class="tag">담당자 ✕</span> <span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">이슈 해결(완료 범주 전환)</td><td class="l"><span class="tag">보고자 ✕</span> <span class="tag">담당자 ✕</span> <span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">댓글 추가</td><td class="l"><span class="tag">보고자 ✕</span> <span class="tag">담당자 ✕</span> <span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">댓글 수정</td><td class="l"><span class="tag">워처 ✕</span></td></tr>
+          <tr><td class="l">작업 로그 기록</td><td class="l"><span class="tag">담당자 ✕</span></td></tr>
+          <tr><td class="l">이슈 삭제</td><td class="l"><span class="tag">보고자 ✕</span> <span class="tag">담당자 ✕</span> <span class="tag">역할: 관리자 ✕</span></td></tr>
+        </table>
+        <div class="box-info gap-top"><i class="mk">5</i>수신자 중 해당 이슈를 볼 권한이 없는 사람(프로젝트 역할·이슈 보안 수준)은 발송 시 자동으로 빠집니다. 이벤트를 일으킨 본인은 개인 설정에 따라 제외됩니다.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>알림·메일 관리 탭</b>알림 스킴 · 메일 설정(<a href="SCR-ADM-23.html">SCR-ADM-23</a>).<span class="cp">WiniTabs</span></li>
+      <li data-m="2"><b>스킴 목록</b>이름·연결 프로젝트. 기본 스킴은 새 프로젝트에 자동 연결, 삭제 불가. 프로젝트 연결은 <a href="SCR-PAD-10.html">SCR-PAD-10</a>.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-SYS-002</span></li>
+      <li data-m="3"><b>스킴 도구</b>복사·이름 편집·수신자 추가(화면 B).<span class="cp">WiniButton</span></li>
+      <li data-m="4"><b>이벤트 × 수신자</b>이벤트: 생성·수정·할당·상태 전환·해결·댓글 추가·댓글 수정·작업 로그(2차 기능 사용 시)·삭제. 수신자 유형: 보고자·담당자·워처(3차 USR-ISS-012)·프로젝트 역할·그룹·사용자. 태그 ✕로 제거. @멘션 알림은 스킴과 무관하게 멘션된 사람에게 항상 보낸다.<span class="cp">WiniAgGridReact · WiniChip</span><span class="fn">SAD-SYS-002 · USR-COL-001</span></li>
+      <li data-m="5"><b>권한 확인 안내</b>열람 권한 없는 수신자는 제외. 이벤트를 일으킨 본인 제외 여부는 개인 알림 설정(<a href="SCR-PRF-01.html">SCR-PRF-01</a>) "내가 한 변경 알림 받지 않기".<span class="cp">WiniBox ui=info</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 수신자 추가 <small>다이얼로그</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:600px">
+        <div class="dlg-t"><span>수신자 추가 — 기본 알림 스킴</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <label class="fld req"><span><i class="mk">1</i>이벤트</span><span class="sel"><span class="tag">이슈 해결(완료 범주 전환) ✕</span></span></label>
+            <div class="fld req"><span><i class="mk">2</i>수신자 유형</span>
+              <div class="row"><span class="rdo">보고자</span><span class="rdo">담당자</span><span class="rdo">워처</span><span class="rdo on">프로젝트 역할</span><span class="rdo">그룹</span><span class="rdo">사용자</span><span class="rdo">사용자 필드</span></div></div>
+            <label class="fld req"><span><i class="mk">3</i>값</span><span class="sel">관리자</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">취소</span><span class="btn">추가</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>이벤트</b>여러 이벤트에 한 번에 추가 가능.<span class="cp">WiniSelect(multiple)</span></li>
+      <li data-m="2"><b>수신자 유형</b>사용자 필드는 사용자형 커스텀 필드(예: 검토자, <a href="SCR-ADM-19.html">SCR-ADM-19</a>)의 값으로 보낸다.<span class="cp">WiniRadioGroup</span></li>
+      <li data-m="3"><b>값</b>역할(관리자·멤버·뷰어)·그룹(시스템서비스 권한그룹)·사용자·사용자 필드 선택. 보고자·담당자·워처는 값 없음.<span class="cp">WiniSelect(검색형)</span></li>
+      <li data-m="4"><b>추가</b>이미 있는 수신자는 건너뛰고 안내. 저장 후 감사 로그(범주 설정).<span class="cp">WiniButton · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>알림 발송은 이슈 변경 도메인 이벤트(Kafka)를 구독하는 알림 처리기가 한다. 처리기는 스킴으로 수신자를 정하고, 수신자마다 열람 권한을 다시 확인한 뒤 채널별로 보낸다.</li>
+  <li>그룹·역할 수신자는 발송 시점의 구성원으로 펼친다. 같은 사람이 여러 규칙에 걸려도 한 번만 보낸다.</li>
+  <li>짧은 시간의 여러 변경 묶음 발송(USR-COL-004)은 개인 설정(SCR-PRF-01)의 묶음 주기를 따른다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

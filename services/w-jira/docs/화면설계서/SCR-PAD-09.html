@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-09 요청 접수(폼·이메일) — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-09">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-09 요청 접수(폼·이메일) <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 요청 접수 탭 (program: project-management)</td><th>화면 유형</th><td>탭 · 폼 편집기</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-012 폼 관리, PAD-CFG-014 이메일 요청 설정, USR-ISS-020 폼 제출(제출 화면 <a href="SCR-ISS-08.html">SCR-ISS-08</a>), USR-ISS-021 이메일로 이슈 생성(수신 처리는 서버)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/request-intake(FormGrid·FormBuilder·EmailRequestForm·useRequestIntake) · 제출 화면 pages/request-form</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자. 수신 메일함 자체(서버·계정)는 wini-work 관리자가 메일 설정(<a href="SCR-ADM-23.html">SCR-ADM-23</a>)에서 만든다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트 멤버가 아닌 사람도 정해진 양식(폼)이나 메일로 요청을 넣으면 이 프로젝트에 이슈가 만들어지게 한다. 폼 필드는 이슈 필드에 매핑된다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 요청 접수 설정 <small>예시: 폼 "WW 기능 개선 요청", 이메일 ww-request@wini-work.local</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab on">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="between"><div class="h2"><i class="mk">1</i>폼</div><div class="row"><span class="btn">+ 폼 만들기</span></div></div>
+    <table class="grid">
+      <tr><th class="l">폼 이름</th><th>생성 유형</th><th>제출 대상</th><th><i class="mk">2</i>공유 링크</th><th>제출</th><th>사용</th><th>관리</th></tr>
+      <tr><td class="l">WW 기능 개선 요청</td><td><span class="ty task">작업</span></td><td>로그인 사용자 전체</td><td><span class="btn gray sm">링크 복사</span></td><td>0건</td><td><span class="tgl on"></span></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+    </table>
+
+    <div class="h2 gap-top"><i class="mk">3</i>이메일 요청</div>
+    <div class="box-form" style="--cols:2">
+      <div class="fld"><span>사용</span><span class="row" style="min-height:30px"><span class="tgl on"></span><span class="muted">켜짐</span></span></div>
+      <label class="fld"><span>수신 주소</span><span class="ip ro">ww-request@wini-work.local</span><span class="hint">메일함은 wini-work 관리자가 메일 설정에서 연결</span></label>
+      <label class="fld req"><span><i class="mk">4</i>기본 이슈 유형</span><span class="sel"><span class="ty task">작업</span></span></label>
+      <div class="fld req"><span><i class="mk">5</i>보고자</span><span class="row" style="min-height:30px"><span class="rdo on">발신자 메일과 일치하는 사용자</span></span><span class="hint">일치하는 사용자가 없으면 접수하지 않고 반송 안내 메일 발송</span></div>
+      <div class="fld span-all"><span><i class="mk">6</i>매핑</span><span class="ip ro">제목 → 요약 · 본문 → 설명 · 첨부 → 첨부 · 같은 이슈 키가 제목에 있는 회신 → 해당 이슈 댓글</span></div>
+    </div>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">7</i><span class="btn gray">초기화</span><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>폼 목록</b>폼 이름·생성 유형·제출 대상(로그인 사용자 전체 또는 이 프로젝트 멤버)·제출 건수·사용 여부. 편집 → 화면 B. 삭제해도 이미 만든 이슈는 남는다.<span class="cp">WiniAgGridReact</span><span class="fn">PAD-CFG-012</span></li>
+      <li data-m="2"><b>공유 링크</b>제출 화면(<a href="SCR-ISS-08.html">SCR-ISS-08</a>) 주소 복사. 로그인은 시스템서비스 공통 로그인을 거친다(익명 제출 없음). 사용을 끄면 링크로 들어와도 "접수를 받지 않는 폼입니다." 안내.<span class="fn">USR-ISS-020</span></li>
+      <li data-m="3"><b>이메일 요청 사용</b>켜면 수신 주소로 온 메일을 서버가 주기적으로 읽어 이슈를 만든다. 수신 주소는 관리자가 연결한 메일함(읽기 전용).<span class="cp">WiniSwitch · WiniText(readOnly)</span><span class="fn">PAD-CFG-014 · USR-ISS-021</span></li>
+      <li data-m="4"><b>기본 이슈 유형</b>메일로 만드는 이슈의 유형. 상태는 워크플로 초기 상태(할 일), 담당자는 미배정.<span class="cp">WiniSelect</span></li>
+      <li data-m="5"><b>보고자</b>발신자 메일이 시스템서비스 사용자 메일과 일치하면 그 사용자. 일치하지 않으면 접수하지 않는다(외부 고객 포털은 범위 밖).</li>
+      <li data-m="6"><b>매핑</b>고정 규칙 표시. 첨부는 시스템 설정의 크기·확장자 제한을 따르고 넘으면 본문에 "첨부 제외" 안내를 남긴다.</li>
+      <li data-m="7"><b>저장</b>이메일 요청 설정을 저장. 폼은 각 폼 편집기에서 저장.<span class="cp">WiniBox ui=btnbox</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 폼 편집 <small>예시: WW 기능 개선 요청</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="box-form" style="--cols:3">
+        <label class="fld req"><span><i class="mk">1</i>폼 이름</span><span class="ip">WW 기능 개선 요청</span></label>
+        <label class="fld req"><span>생성 유형</span><span class="sel"><span class="ty task">작업</span></span></label>
+        <label class="fld req"><span>제출 대상</span><span class="sel">로그인 사용자 전체</span></label>
+      </div>
+      <div class="cols gap-top" style="--tpl:150px minmax(0,1fr) 230px">
+        <div class="box-line" style="background:var(--off)">
+          <div class="h2"><i class="mk">2</i>필드</div>
+          <div class="card">한 줄 텍스트</div><div class="card">여러 줄 텍스트</div><div class="card">날짜</div><div class="card">선택</div><div class="card">첨부</div><div class="card">안내 문구</div>
+        </div>
+        <div class="box-line">
+          <div class="h2"><i class="mk">3</i>폼 미리보기</div>
+          <div class="box-form" style="--cols:1">
+            <div class="box-info" style="padding:6px 10px">wini-work에 필요한 기능이나 개선 사항을 적어 주세요. 접수되면 WW 프로젝트에 작업으로 등록됩니다.</div>
+            <label class="fld req"><span>요청 제목</span><span class="ip ph">한 줄 텍스트</span></label>
+            <label class="fld req" style="outline:2px solid var(--primary);outline-offset:3px"><span>요청 내용</span><span class="ta ph">여러 줄 텍스트</span></label>
+            <label class="fld"><span>희망 완료일</span><span class="ip ph">YYYY-MM-DD</span></label>
+            <div class="fld"><span>첨부</span><span class="ip ph" style="border-style:dashed">파일 끌어 놓기</span></div>
+          </div>
+        </div>
+        <div class="box-line">
+          <div class="h2"><i class="mk">4</i>필드 속성</div>
+          <div class="box-form" style="--cols:1;padding:8px">
+            <label class="fld req"><span>라벨</span><span class="ip">요청 내용</span></label>
+            <div class="fld"><span>필수</span><span class="chk on">필수 입력</span></div>
+            <label class="fld req"><span><i class="mk">5</i>이슈 필드 매핑</span><span class="sel">설명</span></label>
+            <label class="fld"><span>도움말</span><span class="ip ph">입력 안내(선택)</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="btnbox"><div class="btnitem"><span class="btn gray">목록으로</span></div><div class="btnitem"><i class="mk">6</i><span class="btn gray">미리보기</span><span class="btn">저장</span></div></div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>폼 정보</b>폼 이름(프로젝트 안 중복 불가)·생성 유형(공통코드 유형 중 하위 작업·에픽 제외)·제출 대상.<span class="cp">WiniText · WiniSelect</span><span class="fn">PAD-CFG-012</span></li>
+      <li data-m="2"><b>필드 팔레트</b>끌어서 가운데에 놓는다. 한 줄·여러 줄 텍스트, 날짜, 선택(옵션 직접 입력), 첨부, 안내 문구(입력 없음).<span class="cp">드래그 앤 드롭</span></li>
+      <li data-m="3"><b>폼 미리보기·배치</b>실제 제출 화면과 같은 순서로 보이며 끌어서 순서를 바꾼다. 선택한 필드는 테두리로 표시. "WW 기능 개선 요청" 구성: 요청 제목*(→ 요약), 요청 내용*(→ 설명), 희망 완료일(→ 기한), 첨부(→ 첨부).</li>
+      <li data-m="4"><b>필드 속성</b>라벨·필수·도움말.<span class="cp">WiniText · WiniCheckbox</span></li>
+      <li data-m="5"><b>이슈 필드 매핑</b>요약(필수 매핑 1개)·설명·기한·우선순위·레이블·첨부 중 선택. 매핑 안 한 필드는 설명 아래에 "추가 정보"로 붙인다. 요약에 매핑된 필드가 없으면 저장 불가.<span class="cp">WiniSelect</span></li>
+      <li data-m="6"><b>미리보기·저장</b>미리보기는 제출 화면을 새 창으로. 저장 시 공유 링크가 생성(이미 있으면 유지).</li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>폼·메일로 만든 이슈: 유형 = 설정 값, 상태 = 초기 상태(할 일), 담당자 = 미배정, 보고자 = 제출자(메일은 일치 사용자). 이력 첫 줄에 접수 경로("폼: WW 기능 개선 요청" / "메일")를 남긴다.</li>
+  <li>제출자가 프로젝트 멤버가 아니면 만든 이슈를 볼 수 없다. 제출 완료 화면에 접수 번호(이슈 키)만 보여준다(<a href="SCR-ISS-08.html">SCR-ISS-08</a>).</li>
+  <li>메일 수신 처리(주기·반송·중복 방지)는 서버 처리기(<a href="SCR-ADM-23.html">SCR-ADM-23</a>)가 맡는다. 이 탭은 프로젝트별 매핑만 정한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

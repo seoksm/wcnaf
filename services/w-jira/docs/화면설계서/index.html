@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<div class="doc">
+
+<h1>wini-work 화면설계서 <span class="stage mvp">v1.0 초안</span></h1>
+<table class="doc-head">
+  <tr><th>서비스</th><td>wini-work (내부 코드명 w-jira) — 이슈·프로젝트 관리</td><th>작성일</th><td>2026-11-30</td></tr>
+  <tr><th>기준 문서</th><td colspan="3"><a href="../JIRA_기능분석서.md">JIRA_기능분석서.md</a> (2026-11-26, 기능 150개·구축 단계) · <a href="../설계문서/00_README.md">설계문서/00_README.md</a> (도메인·FE 배치 계획) · 참고: Atlassian Jira Cloud 화면 구성</td></tr>
+  <tr><th>적용 프레임</th><td colspan="3">services/frontend 공통 프레임 — <code>AuthenticatedLayout</code>(NavigationDrawer + PageHeader + Main) · <code>WiniFormNormal</code> · <code>shared/ui/wini</code> 공통 컴포넌트</td></tr>
+  <tr><th>대체 문서</th><td colspan="3">wini-work_화면설계서_v0.3.pdf 는 이 문서로 대체한다(이전 설계서 내용은 반영하지 않고 기능분석서 기준으로 새로 작성).</td></tr>
+</table>
+
+<h2>1. 작성 기준</h2>
+<ul>
+  <li><b>범위</b> — 기능분석서 150개 기능 중 <b>사용자·인증 관련 기능(시스템서비스)</b>과 분석서의 <b>제외</b> 기능을 뺀 나머지를 화면으로 설계했다. MVP·2차·3차를 모두 그리되 단계를 표기한다(<a href="#exclude">7장</a>).</li>
+  <li><b>공통 프레임</b> — 좌측 드로어·상단 페이지 헤더는 시스템서비스 공통 레이아웃을 그대로 쓴다. 각 화면은 본문(<code>WiniFormNormal</code> 안쪽)만 설계한다. 메뉴는 시스템서비스 메뉴 관리에 등록한다(<a href="#menu">3장</a>).</li>
+  <li><b>스타일</b> — 레이아웃(영역 배치·구성 요소)만 정의한다. 색·간격·폰트는 UI/UX 보정 대상이며 공통 컴포넌트 테마로 일괄 반영된다.</li>
+  <li><b>화면 구성 패턴</b> — FE 규칙(services/frontend/CLAUDE.md)에 맞춰 화면을 영역(Area)으로 나누고 영역마다 feature로 분리할 수 있게 그렸다. 검색 영역은 <code>WiniBox ui="search"</code>, 입력은 <code>ui="form"</code>, 버튼은 <code>ui="btnbox/btnitem"</code>, 목록은 <code>WiniAgGridReact</code>, 팝업은 <code>WiniDialog</code>, 탭은 <code>WiniTabs</code>.</li>
+  <li><b>Jira 참고</b> — 이슈 상세(본문 + 우측 세부 정보), 칸반 보드(열·WIP·스윔레인), 백로그(스프린트 묶음), 프로젝트 설정(탭) 구성은 Jira Cloud를 따르고, wini-work 결정 사항(역할 3종, 프로젝트별 워크플로, 상태 범주 3종 고정, 공통코드)으로 단순화했다.</li>
+</ul>
+
+<h2 id="frame">2. 공통 프레임과 표기 규칙</h2>
+<div class="sheet">
+  <div class="screen" data-menu="issue-list" data-ctx="global" data-ctx-mk="4" data-frame-mk="1,2,3">
+    <div class="h2"><i class="mk">5</i>섹션 제목</div>
+    <div class="box-search"><div class="fields" style="--cols:3">
+      <label class="fld"><span>검색 조건</span><span class="sel ph">전체</span></label>
+      <label class="fld"><span>검색 조건</span><span class="ip ph">입력</span></label>
+      <label class="fld"><span>검색 조건</span><span class="ip ph">입력</span></label>
+    </div><div class="btnitem"><span class="btn">조회</span></div></div>
+    <table class="grid"><tr><th>열</th><th>열</th><th>열</th></tr><tr><td>값</td><td>값</td><td>값</td></tr></table>
+    <div class="btnbox"><div class="btnitem"><span class="btn del">삭제</span></div><div class="btnitem"><span class="btn gray">초기화</span><span class="btn line">수정</span><span class="btn">등록</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>공통 프레임 구성</h4>
+    <ol>
+      <li data-m="1"><b>드로어 (시스템서비스)</b>로고 · "○○○님 환영합니다." · 로그아웃/접기 · 메뉴. 메뉴는 시스템서비스 메뉴·권한그룹으로 노출이 결정된다. 열린 너비 280px, 접힘 시 아이콘 폭.<span class="cp">NavigationDrawer · UserInfoSection · NavigationMenuItem</span></li>
+      <li data-m="2"><b>페이지 헤더 (시스템서비스)</b>왼쪽 화면 제목(메뉴명), 오른쪽 ⌂ HOME › 메뉴그룹 › 메뉴명 브레드크럼.<span class="cp">PageHeader</span></li>
+      <li data-m="3"><b>본문 (wini-work)</b>각 화면 설계 대상. 맨 바깥은 WiniFormNormal, 내부는 영역별 feature 컴포넌트.<span class="cp">Main · WiniFormNormal</span></li>
+      <li data-m="4"><b>wini-work 컨텍스트 바</b>wini-work 모든 화면 본문 맨 위에 두는 공통 위젯. 프로젝트 선택·빠른 검색(2차)·알림(3차)·이슈 만들기. 상세는 <a href="SCR-COM-01.html">SCR-COM-01</a>.<span class="cp">widgets/work-context-bar</span></li>
+      <li data-m="5"><b>본문 기본 패턴</b>섹션 제목(h2) → 검색 영역 → 그리드 → 버튼 영역. 삭제는 왼쪽, 초기화·수정·등록은 오른쪽.<span class="cp">WiniTypography h2 · WiniBox ui=search · WiniAgGridReact · WiniBox ui=btnbox</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h3>표기 규칙</h3>
+<table class="t">
+  <tr><th style="width:220px">표기</th><th>의미</th></tr>
+  <tr><td><i class="mk">1</i></td><td>설명 마커. 화면 그림의 번호와 오른쪽 설명 번호가 1:1로 대응한다.</td></tr>
+  <tr><td><span class="stage mvp">MVP</span> <span class="stage s2">2차</span> <span class="stage s3">3차</span></td><td>화면 전체의 구축 단계(제목 옆).</td></tr>
+  <tr><td><span class="st2" style="padding:2px 8px">영역</span> &nbsp; <span class="st3" style="padding:2px 8px">영역</span></td><td>화면 단계보다 늦게 만드는 요소. 점선과 단계 표시가 붙은 요소는 해당 단계 전까지 노출하지 않는다.</td></tr>
+  <tr><td><span class="fld req"><span>필드명</span></span></td><td>필수 입력.</td></tr>
+  <tr><td><span class="btn">주 버튼</span> <span class="btn line">보조</span> <span class="btn gray">일반</span> <span class="btn del">삭제</span></td><td>WiniButton ui=default / line / lineGray / 삭제(빨강 테두리).</td></tr>
+  <tr><td><span class="lz todo">할 일</span> <span class="lz prog">진행 중</span> <span class="lz done">완료</span></td><td>상태 표시. 색은 상태가 아니라 <b>상태 범주</b>(할 일·진행 중·완료)로 정한다. 예: "검토" 상태는 진행 중 범주라 파란색.</td></tr>
+  <tr><td><span class="ty epic">에픽</span> <span class="ty story">스토리</span> <span class="ty task">작업</span> <span class="ty bug">버그</span> <span class="ty sub">하위 작업</span></td><td>이슈 유형(시스템서비스 공통코드).</td></tr>
+  <tr><td><span class="pri top">⇈ 최상</span> <span class="pri hi">↑ 높음</span> <span class="pri mid">＝ 보통</span> <span class="pri low">↓ 낮음</span></td><td>우선순위(시스템서비스 공통코드).</td></tr>
+  <tr><td>화면 유형</td><td>페이지(메뉴), 숨김 페이지(메뉴에 안 보이는 프로그램, 다른 화면에서 이동), 탭(페이지 안 탭), 다이얼로그(WiniDialog), 패널(WiniPopover).</td></tr>
+</table>
+
+<h3>화면 공통 규칙</h3>
+<table class="t">
+  <tr><th style="width:160px">항목</th><th>규칙</th></tr>
+  <tr><td>권한</td><td>메뉴 접근·버튼 노출은 시스템서비스 메뉴 권한(<code>winiCom.checkMenuAut</code>)으로, 프로젝트 안의 동작은 프로젝트 역할(관리자·멤버·뷰어, <a href="#role">4장</a>)로 판단한다. 화면은 서버 응답의 "가능한 동작" 값으로 버튼을 숨기거나 비활성화하고, 실제 통제는 서버 API가 한다.</td></tr>
+  <tr><td>메시지</td><td>되돌릴 수 없는 작업(삭제·보관·완료 처리)은 <code>winiMsg.showConfirm</code>, 저장·변경 성공은 <code>showSnackbar</code>, 검증 실패·권한 없음은 <code>showAlert</code>. <code>window.alert/confirm</code> 금지.</td></tr>
+  <tr><td>목록</td><td><code>WiniAgGridReact</code>, 서버 페이지네이션 기본 20건, 열 머리 클릭 정렬. 부모 영역에 높이를 먼저 준다(FE 규칙).</td></tr>
+  <tr><td>날짜</td><td>날짜 <code>YYYY-MM-DD</code>, 일시 <code>YYYY-MM-DD HH:mm</code>(<code>winiDate.dateFormat</code>). 기한이 오늘보다 이전이고 완료 범주가 아니면 빨간 글씨.</td></tr>
+  <tr><td>사용자 선택</td><td>담당자·멤버 선택은 시스템서비스 CDC로 받은 사용자 사본에서 고른다. 담당자 후보는 해당 프로젝트의 관리자·멤버. 표시는 "이름 (부서)".</td></tr>
+  <tr><td>이슈 키</td><td>이슈 키(예: <span class="key">WW-110</span>)는 어디서든 이슈 상세(<a href="SCR-ISS-03.html">SCR-ISS-03</a>)로 이동하는 링크다.</td></tr>
+  <tr><td>상태 처리</td><td>조회 중·빈 목록·오류를 영역마다 표시한다("불러오는 중…", "조건에 맞는 이슈가 없습니다.", 오류 메시지 + 다시 시도).</td></tr>
+</table>
+
+<h2 id="menu">3. 메뉴 구성 (시스템서비스 메뉴 등록 대상)</h2>
+<p>메뉴명은 표시명 기준. 프로그램 매핑은 FE <code>pages</code> 슬라이스 이름. 숨김 페이지는 메뉴 유형 PROGRAM·미표시로 등록하고 다른 화면에서 파라미터와 함께 이동한다(확인 필요 C-3).</p>
+<table class="t">
+  <tr><th>메뉴 그룹</th><th>메뉴명</th><th>프로그램(pages)</th><th class="c">단계</th><th>화면</th></tr>
+  <tr><td rowspan="19">wini-work</td><td>내 이슈</td><td>my-issue</td><td class="c">MVP</td><td>SCR-MY-01</td></tr>
+  <tr><td>프로젝트</td><td>project-list</td><td class="c">MVP</td><td>SCR-PRJ-01, PRJ-02(다이얼로그)</td></tr>
+  <tr><td>└ 프로젝트 요약 (숨김)</td><td>project-summary</td><td class="c">3차</td><td>SCR-PRJ-03</td></tr>
+  <tr><td>이슈 목록</td><td>issue-list</td><td class="c">MVP</td><td>SCR-ISS-02, ISS-07(다이얼로그)</td></tr>
+  <tr><td>└ 이슈 상세 (숨김)</td><td>issue-detail</td><td class="c">MVP</td><td>SCR-ISS-03~06</td></tr>
+  <tr><td>└ 요청 폼 (숨김)</td><td>request-form</td><td class="c">3차</td><td>SCR-ISS-08</td></tr>
+  <tr><td>이슈 보드</td><td>issue-board</td><td class="c">MVP</td><td>SCR-AGL-01, AGL-02(2차 스크럼)</td></tr>
+  <tr><td>백로그</td><td>sprint-management</td><td class="c">2차</td><td>SCR-AGL-03, AGL-04</td></tr>
+  <tr><td>타임라인</td><td>timeline</td><td class="c">2차</td><td>SCR-VEW-01</td></tr>
+  <tr><td>캘린더</td><td>calendar</td><td class="c">2차</td><td>SCR-VEW-02</td></tr>
+  <tr><td>릴리스</td><td>release</td><td class="c">2차</td><td>SCR-AGL-05</td></tr>
+  <tr><td>보고서</td><td>report</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>필터</td><td>filter</td><td class="c">3차</td><td>SCR-SRH-01</td></tr>
+  <tr><td>대시보드</td><td>dashboard</td><td class="c">3차</td><td>SCR-DSH-01</td></tr>
+  <tr><td>전사 프로젝트 현황</td><td>portfolio</td><td class="c">3차</td><td>SCR-DSH-02</td></tr>
+  <tr><td>계획</td><td>plan</td><td class="c">3차</td><td>SCR-VEW-03</td></tr>
+  <tr><td>목표</td><td>goal</td><td class="c">3차</td><td>SCR-VEW-04</td></tr>
+  <tr><td>프로젝트 관리</td><td>project-management</td><td class="c">MVP</td><td>SCR-PAD-01~10 (탭)</td></tr>
+  <tr><td>알림 설정</td><td>notification-setting</td><td class="c">3차</td><td>SCR-PRF-01</td></tr>
+  <tr><td rowspan="13">wini-work 관리</td><td>프로젝트 역할·권한</td><td>project-role</td><td class="c">MVP</td><td>SCR-ADM-01</td></tr>
+  <tr><td>데이터 관리</td><td>data-admin</td><td class="c">MVP</td><td>SCR-ADM-02(MVP), 03·04(2차) (탭)</td></tr>
+  <tr><td>워크플로 관리</td><td>workflow-admin</td><td class="c">2차</td><td>SCR-ADM-05(2차), 06(3차) (탭)</td></tr>
+  <tr><td>이슈 설정</td><td>issue-setting</td><td class="c">2차</td><td>SCR-ADM-07</td></tr>
+  <tr><td>시스템 설정</td><td>system-setting</td><td class="c">2차</td><td>SCR-ADM-08</td></tr>
+  <tr><td>프로젝트 운영</td><td>project-admin</td><td class="c">2차</td><td>SCR-ADM-09·10(2차), 11(3차) (탭)</td></tr>
+  <tr><td>자동화</td><td>automation</td><td class="c">2차</td><td>SCR-ADM-12</td></tr>
+  <tr><td>└ 자동화 규칙 편집 (숨김)</td><td>automation-rule</td><td class="c">2차</td><td>SCR-ADM-13 (<code>?ruleId=</code>, 프로젝트 관리 자동화 탭에서도 진입)</td></tr>
+  <tr><td>감사 로그</td><td>audit-log</td><td class="c">2차</td><td>SCR-ADM-14</td></tr>
+  <tr><td>권한 관리</td><td>permission-admin</td><td class="c">3차</td><td>SCR-ADM-15~17 (탭)</td></tr>
+  <tr><td>필드·화면 관리</td><td>field-admin</td><td class="c">3차</td><td>SCR-ADM-18~21 (탭)</td></tr>
+  <tr><td>알림·메일 관리</td><td>notification-admin</td><td class="c">3차</td><td>SCR-ADM-22, 23 (탭)</td></tr>
+  <tr><td>연동 관리</td><td>integration</td><td class="c">3차</td><td>SCR-ADM-24, 25 (탭)</td></tr>
+</table>
+<p class="muted">※ 백로그·타임라인 등 프로젝트 화면은 메뉴는 전역에 두고, 대상 프로젝트는 컨텍스트 바에서 고른다. 2차 PAD-07(기능 설정)에서 끈 기능은 해당 프로젝트를 골랐을 때 "이 프로젝트에서 사용하지 않는 기능입니다." 안내를 보인다.</p>
+
+<h2 id="role">4. 권한 기준</h2>
+<h3>4.1 프로젝트 역할 (SAD-PRM-003 — MVP는 3종 고정, 권한은 코드로 정의)</h3>
+<table class="t">
+  <tr><th>동작</th><th class="c">관리자</th><th class="c">멤버</th><th class="c">뷰어</th></tr>
+  <tr><td>프로젝트·이슈·보드 조회, 활동 이력 조회</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+  <tr><td>이슈 생성·편집, 상태 전환, 담당자 지정</td><td class="c">●</td><td class="c">●</td><td class="c">－</td></tr>
+  <tr><td>댓글 작성, 본인 댓글 수정·삭제</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+  <tr><td>다른 사람 댓글 삭제</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>이슈 삭제·보관 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>스프린트 만들기·시작·완료 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">●</td><td class="c">－</td></tr>
+  <tr><td>프로젝트 관리(정보·멤버·워크플로·보드·구성요소·버전·기능·자동화)</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+</table>
+<h3>4.2 시스템서비스 권한 (메뉴 권한·권한그룹)</h3>
+<table class="t">
+  <tr><th style="width:240px">구분</th><th>내용</th></tr>
+  <tr><td>wini-work 사용자</td><td>wini-work 메뉴 그룹 조회 권한. 프로젝트 목록에는 본인이 역할을 가진 프로젝트만 보인다.</td></tr>
+  <tr><td>프로젝트 만들기</td><td>"프로젝트" 메뉴의 등록 권한(insertStatus=ALLOW)이 있는 사용자. 만든 사람은 새 프로젝트의 관리자가 된다.</td></tr>
+  <tr><td>wini-work 관리자</td><td>"wini-work 관리" 메뉴 그룹 권한. 전역 설정·이관·감사 로그. 모든 프로젝트에 관리자 권한을 줄지는 확인 필요(C-4).</td></tr>
+</table>
+
+<h2 id="data">5. 예시 데이터 기준</h2>
+<p>모든 화면의 예시 값은 아래를 따른다. 오늘 = <b>2026-11-30(월)</b>, 로그인 사용자 = <b>홍길동</b>(기술본부 플랫폼개발팀, wini-work 관리자 권한그룹).</p>
+
+<h3>5.1 사용자 (시스템서비스 CDC 사본)</h3>
+<table class="t">
+  <tr><th>이름</th><th>부서</th><th>비고</th></tr>
+  <tr><td>홍길동</td><td>기술본부 / 플랫폼개발팀</td><td>로그인 사용자</td></tr>
+  <tr><td>김철수</td><td>기술본부 / 플랫폼개발팀</td><td></td></tr>
+  <tr><td>이영희</td><td>기술본부 / 서비스개발팀</td><td></td></tr>
+  <tr><td>박민수</td><td>기술본부 / 품질관리팀</td><td></td></tr>
+  <tr><td>최민준</td><td>기술본부 / 서비스개발팀</td><td>WW 멤버 아님(등록 예시용)</td></tr>
+  <tr><td>정수진</td><td>경영지원본부 / 기획팀</td><td></td></tr>
+</table>
+
+<h3>5.2 프로젝트</h3>
+<table class="t">
+  <tr><th>키</th><th>이름</th><th>템플릿</th><th>카테고리</th><th>리드</th><th>홍길동 역할</th><th>기간</th><th>상태</th></tr>
+  <tr><td>WW</td><td>wini-work 구축</td><td>칸반</td><td>사내시스템</td><td>홍길동</td><td>관리자</td><td>2026-11-02 ~ 2027-03-31</td><td>진행</td></tr>
+  <tr><td>SA</td><td>스마트자산 고도화</td><td>칸반</td><td>사내시스템</td><td>김철수</td><td>멤버</td><td>2026-09-01 ~ 2027-02-26</td><td>진행</td></tr>
+  <tr><td>MOB</td><td>현장점검 모바일앱</td><td>버그 추적</td><td>대외사업</td><td>이영희</td><td>뷰어</td><td>2026-10-05 ~ 2027-04-30</td><td>진행</td></tr>
+  <tr><td>HR</td><td>인사평가 개선</td><td>업무용</td><td>경영지원</td><td>정수진</td><td>(없음 — 목록에 안 보임)</td><td>2026-10-01 ~ 2027-01-29</td><td>진행</td></tr>
+  <tr><td>GW</td><td>그룹웨어 개편(2025)</td><td>업무용</td><td>사내시스템</td><td>김철수</td><td>(없음)</td><td>2025-03-03 ~ 2025-12-31</td><td>보관됨</td></tr>
+</table>
+<p class="muted">홍길동 별표: WW, SA. 다음 이슈 번호: WW-131, SA-46.</p>
+
+<h3>5.3 WW 멤버·투입인력</h3>
+<table class="t">
+  <tr><th>이름</th><th>부서</th><th>역할</th><th>투입 기간</th><th>투입률</th><th>투입 상태</th><th>다른 프로젝트 투입</th></tr>
+  <tr><td>홍길동</td><td>플랫폼개발팀</td><td>관리자</td><td>2026-11-02 ~ 2027-03-31</td><td>80%</td><td>투입 중</td><td>SA 20% (2026-09-01 ~ 2027-02-26)</td></tr>
+  <tr><td>김철수</td><td>플랫폼개발팀</td><td>멤버</td><td>2026-11-02 ~ 2027-02-26</td><td>50%</td><td>투입 중</td><td>SA 50%</td></tr>
+  <tr><td>이영희</td><td>서비스개발팀</td><td>멤버</td><td>2026-11-16 ~ 2027-03-31</td><td>100%</td><td>투입 중</td><td>-</td></tr>
+  <tr><td>박민수</td><td>품질관리팀</td><td>멤버</td><td>2026-12-14 ~ 2027-03-31</td><td>30%</td><td>예정</td><td>-</td></tr>
+  <tr><td>정수진</td><td>기획팀</td><td>뷰어</td><td>2026-11-02 ~ 2026-11-27</td><td>20%</td><td>종료</td><td>HR 리드</td></tr>
+</table>
+<p class="muted">등록 예시: 최민준(MOB 70%, 2026-10-05 ~ 2027-01-29 투입 중)을 WW 멤버 50%, 2026-12-01 ~ 2027-01-29로 등록 → 겹치는 기간 합계 120%로 경고. 투입 상태는 오늘 기준 자동 계산(예정·투입 중·종료). 투입 기간·투입률은 선택 입력이며 비우면 "-".</p>
+
+<h3>5.4 WW 워크플로·보드</h3>
+<table class="t">
+  <tr><th>상태</th><th>상태 범주</th><th>보드 열</th><th>WIP</th></tr>
+  <tr><td>할 일 (초기 상태)</td><td>할 일</td><td>할 일</td><td>-</td></tr>
+  <tr><td>진행 중</td><td>진행 중</td><td>진행 중</td><td>최대 4</td></tr>
+  <tr><td>검토</td><td>진행 중</td><td>검토</td><td>최대 2</td></tr>
+  <tr><td>완료</td><td>완료</td><td>완료</td><td>-</td></tr>
+</table>
+<table class="t gap-top">
+  <tr><th>전환 이름</th><th>출발 → 도착</th><th>비고</th></tr>
+  <tr><td>작업 시작</td><td>할 일 → 진행 중</td><td></td></tr>
+  <tr><td>작업 중단</td><td>진행 중 → 할 일</td><td></td></tr>
+  <tr><td>검토 요청</td><td>진행 중 → 검토</td><td></td></tr>
+  <tr><td>반려</td><td>검토 → 진행 중</td><td></td></tr>
+  <tr><td>완료 처리</td><td>검토 → 완료</td><td>완료 범주로 가는 전환이라 해결 상태 입력(SCR-ISS-04)</td></tr>
+  <tr><td>다시 열기</td><td>완료 → 할 일</td><td>해결 상태 비움</td></tr>
+</table>
+<p class="muted">진행 중 → 완료 직행 전환은 없다. 해결 상태(공통코드): 완료·중복·수정 안 함·재현 불가. SA는 칸반 템플릿(기본 4단계)으로 만든 뒤 검토 상태를 지워 3단계(할 일·진행 중·완료)로 쓴다(템플릿은 생성 시점에 복사되므로 SCR-ADM-05 사용처에는 "기본 4단계"로 남는다).</p>
+
+<h3>5.5 WW 이슈 (18건)</h3>
+<table class="t">
+  <tr><th>키</th><th>유형</th><th>요약</th><th>상위</th><th>상태</th><th>담당자</th><th>보고자</th><th>우선순위</th><th>기한</th><th>SP(2차)</th></tr>
+  <tr><td>WW-101</td><td>에픽</td><td>이슈 관리 기능</td><td>-</td><td>진행 중</td><td>홍길동</td><td>홍길동</td><td>높음</td><td>2026-12-31</td><td>-</td></tr>
+  <tr><td>WW-102</td><td>에픽</td><td>보드·워크플로</td><td>-</td><td>진행 중</td><td>김철수</td><td>홍길동</td><td>높음</td><td>2027-01-29</td><td>-</td></tr>
+  <tr><td>WW-110</td><td>스토리</td><td>이슈 생성 화면 구현</td><td>WW-101</td><td>진행 중</td><td>홍길동</td><td>홍길동</td><td>높음</td><td>2026-12-04</td><td>5</td></tr>
+  <tr><td>WW-111</td><td>하위 작업</td><td>생성 API 연동</td><td>WW-110</td><td>완료</td><td>홍길동</td><td>홍길동</td><td>보통</td><td>-</td><td>-</td></tr>
+  <tr><td>WW-112</td><td>하위 작업</td><td>필수값 검증</td><td>WW-110</td><td>진행 중</td><td>홍길동</td><td>홍길동</td><td>보통</td><td>-</td><td>-</td></tr>
+  <tr><td>WW-113</td><td>하위 작업</td><td>연속 생성 옵션</td><td>WW-110</td><td>할 일</td><td>이영희</td><td>홍길동</td><td>낮음</td><td>-</td><td>-</td></tr>
+  <tr><td>WW-115</td><td>스토리</td><td>이슈 상세 활동 탭</td><td>WW-101</td><td>검토</td><td>홍길동</td><td>홍길동</td><td>높음</td><td>2026-12-03</td><td>3</td></tr>
+  <tr><td>WW-118</td><td>버그</td><td>댓글 줄바꿈이 저장되지 않음</td><td>WW-101</td><td>할 일</td><td>홍길동</td><td>이영희</td><td>최상</td><td>2026-12-01</td><td>1</td></tr>
+  <tr><td>WW-120</td><td>작업</td><td>칸반 WIP 제한 표시</td><td>WW-102</td><td>진행 중</td><td>김철수</td><td>김철수</td><td>보통</td><td>2026-12-08</td><td>2</td></tr>
+  <tr><td>WW-121</td><td>스토리</td><td>워크플로 상태 편집</td><td>WW-102</td><td>진행 중</td><td>김철수</td><td>김철수</td><td>높음</td><td>2026-12-10</td><td>5</td></tr>
+  <tr><td>WW-122</td><td>작업</td><td>보드 열 매핑 저장</td><td>WW-102</td><td>검토</td><td>이영희</td><td>김철수</td><td>보통</td><td>2026-12-05</td><td>3</td></tr>
+  <tr><td>WW-124</td><td>버그</td><td>카드 이동 후 순서 초기화</td><td>WW-102</td><td>할 일</td><td>이영희</td><td>이영희</td><td>높음</td><td>2026-12-09</td><td>2</td></tr>
+  <tr><td>WW-125</td><td>작업</td><td>기준정보 이관 검증 규칙</td><td>-</td><td>할 일</td><td>(미배정)</td><td>홍길동</td><td>보통</td><td>2026-12-15</td><td>3</td></tr>
+  <tr><td>WW-126</td><td>작업</td><td>투입률 합계 경고</td><td>-</td><td>완료</td><td>김철수</td><td>김철수</td><td>보통</td><td>2026-11-27</td><td>2</td></tr>
+  <tr><td>WW-127</td><td>스토리</td><td>스프린트 보고서</td><td>WW-102</td><td>할 일</td><td>(미배정)</td><td>김철수</td><td>보통</td><td>-</td><td>5</td></tr>
+  <tr><td>WW-128</td><td>스토리</td><td>내 이슈 화면</td><td>WW-101</td><td>완료</td><td>홍길동</td><td>홍길동</td><td>보통</td><td>2026-11-28</td><td>3</td></tr>
+  <tr><td>WW-129</td><td>작업</td><td>타임라인 막대 드래그</td><td>WW-102</td><td>할 일</td><td>(미배정)</td><td>이영희</td><td>낮음</td><td>-</td><td>3</td></tr>
+  <tr><td>WW-130</td><td>작업</td><td>프로젝트 목록 즐겨찾기</td><td>WW-101</td><td>진행 중</td><td>이영희</td><td>이영희</td><td>낮음</td><td>2026-12-11</td><td>1</td></tr>
+</table>
+<ul class="muted">
+  <li>상태별(에픽 제외 16건): 할 일 6(113·118·124·125·127·129) · 진행 중 5(110·112·120·121·130, WIP 4 초과) · 검토 2(115·122) · 완료 3(111·126·128).</li>
+  <li>홍길동에게 할당된 미해결 6건: WW-101·110·112·115·118, SA-45(작업 "QR 라벨 일괄 출력", 진행 중, 보통, 기한 2026-12-12). 홍길동이 보고한 미해결 7건: WW-101·102·110·112·113·115·125.</li>
+  <li>에픽 진행률: WW-101 하위 5건 중 완료 1(WW-128) · WW-102 하위 6건 중 완료 0. WW-110 하위 작업 3건 중 완료 1.</li>
+  <li>2차 레이블: frontend·backend·mvp / 구성요소: 이슈(리드 홍길동)·보드(리드 김철수)·관리(리드 이영희) / 버전: v0.1(릴리스 예정 2026-12-24, 미릴리스, 수정 버전 지정 10건: 110·115·118·120·121·122·124·126·128·130), v0.2(2027-02-26).</li>
+</ul>
+
+<h3>5.6 스프린트 (2차 — WW에서 PAD-07로 스프린트를 켠 경우)</h3>
+<table class="t">
+  <tr><th>스프린트</th><th>기간</th><th>상태</th><th>목표</th><th>이슈</th></tr>
+  <tr><td>WW 스프린트 1</td><td>2026-11-16 ~ 2026-11-27</td><td>완료</td><td>프로젝트·멤버 기본 기능</td><td>약정 3건·10점 → 완료 WW-126·128(2건·5점), WW-110 스프린트 2로 이월</td></tr>
+  <tr><td>WW 스프린트 2</td><td>2026-11-30 ~ 2026-12-11</td><td>진행 중</td><td>이슈 생성·상세와 칸반 보드 MVP 완성</td><td>8건·22점: WW-110(5)·115(3)·118(1)·120(2)·121(5)·122(3)·124(2)·130(1)</td></tr>
+  <tr><td>WW 스프린트 3</td><td>2026-12-14 ~ 2026-12-24</td><td>계획됨</td><td>-</td><td>1건·5점: WW-127</td></tr>
+  <tr><td>백로그</td><td>-</td><td>-</td><td>-</td><td>2건·6점: WW-125(3)·129(3)</td></tr>
+</table>
+<p class="muted">하위 작업(WW-111~113)은 상위 이슈(WW-110)의 스프린트를 따른다.</p>
+
+<h2 id="screens">6. 화면 목록 (63)</h2>
+<table class="t">
+  <tr><th>화면ID</th><th>화면명</th><th>유형</th><th class="c">단계</th><th>주요 기능ID</th></tr>
+  <tr><td><a href="SCR-COM-01.html">SCR-COM-01</a></td><td>공통 프레임·컨텍스트 바</td><td>공통 위젯</td><td class="c">MVP</td><td>USR-SRH-003, USR-COL-002</td></tr>
+  <tr><td><a href="SCR-MY-01.html">SCR-MY-01</a></td><td>내 이슈</td><td>페이지</td><td class="c">MVP</td><td>USR-PRF-004, USR-COL-007</td></tr>
+  <tr><td><a href="SCR-PRJ-01.html">SCR-PRJ-01</a></td><td>프로젝트 목록</td><td>페이지</td><td class="c">MVP</td><td>USR-PRJ-001</td></tr>
+  <tr><td><a href="SCR-PRJ-02.html">SCR-PRJ-02</a></td><td>프로젝트 만들기</td><td>다이얼로그</td><td class="c">MVP</td><td>USR-PRJ-002, SAD-WFL-006</td></tr>
+  <tr><td><a href="SCR-PRJ-03.html">SCR-PRJ-03</a></td><td>프로젝트 요약</td><td>숨김 페이지</td><td class="c">3차</td><td>USR-PRJ-003·004, USR-COL-007</td></tr>
+  <tr><td><a href="SCR-ISS-01.html">SCR-ISS-01</a></td><td>이슈 만들기</td><td>다이얼로그</td><td class="c">MVP</td><td>USR-ISS-001·006·007·016</td></tr>
+  <tr><td><a href="SCR-ISS-02.html">SCR-ISS-02</a></td><td>이슈 목록</td><td>페이지</td><td class="c">MVP</td><td>USR-VEW-001, USR-SRH-001·002·003·006·007, USR-ISS-002·015·018</td></tr>
+  <tr><td><a href="SCR-ISS-03.html">SCR-ISS-03</a></td><td>이슈 상세</td><td>숨김 페이지·다이얼로그</td><td class="c">MVP</td><td>USR-ISS-003~013·016~019·022, USR-AGL-006·010, USR-COL-003·008</td></tr>
+  <tr><td><a href="SCR-ISS-04.html">SCR-ISS-04</a></td><td>상태 전환 화면</td><td>다이얼로그</td><td class="c">MVP</td><td>USR-ISS-005, SAD-WFL-004</td></tr>
+  <tr><td><a href="SCR-ISS-05.html">SCR-ISS-05</a></td><td>작업 로그</td><td>다이얼로그</td><td class="c">2차</td><td>USR-ISS-013</td></tr>
+  <tr><td><a href="SCR-ISS-06.html">SCR-ISS-06</a></td><td>이슈 복제·이동</td><td>다이얼로그</td><td class="c">2차</td><td>USR-ISS-014</td></tr>
+  <tr><td><a href="SCR-ISS-07.html">SCR-ISS-07</a></td><td>일괄 변경</td><td>다이얼로그</td><td class="c">2차</td><td>USR-ISS-015</td></tr>
+  <tr><td><a href="SCR-ISS-08.html">SCR-ISS-08</a></td><td>요청 폼 제출</td><td>숨김 페이지</td><td class="c">3차</td><td>USR-ISS-020</td></tr>
+  <tr><td><a href="SCR-AGL-01.html">SCR-AGL-01</a></td><td>이슈 보드(칸반)</td><td>페이지</td><td class="c">MVP</td><td>USR-AGL-002·008, USR-ISS-002·005</td></tr>
+  <tr><td><a href="SCR-AGL-02.html">SCR-AGL-02</a></td><td>스크럼 보드</td><td>페이지</td><td class="c">2차</td><td>USR-AGL-001·005·008</td></tr>
+  <tr><td><a href="SCR-AGL-03.html">SCR-AGL-03</a></td><td>백로그</td><td>페이지</td><td class="c">2차</td><td>USR-AGL-003·004·006·007, USR-ISS-002</td></tr>
+  <tr><td><a href="SCR-AGL-04.html">SCR-AGL-04</a></td><td>스프린트 만들기·시작·완료</td><td>다이얼로그</td><td class="c">2차</td><td>USR-AGL-004·005</td></tr>
+  <tr><td><a href="SCR-AGL-05.html">SCR-AGL-05</a></td><td>릴리스</td><td>페이지</td><td class="c">2차</td><td>USR-AGL-009</td></tr>
+  <tr><td><a href="SCR-VEW-01.html">SCR-VEW-01</a></td><td>타임라인</td><td>페이지</td><td class="c">2차</td><td>USR-VEW-002</td></tr>
+  <tr><td><a href="SCR-VEW-02.html">SCR-VEW-02</a></td><td>캘린더</td><td>페이지</td><td class="c">2차</td><td>USR-VEW-003</td></tr>
+  <tr><td><a href="SCR-VEW-03.html">SCR-VEW-03</a></td><td>계획</td><td>페이지</td><td class="c">3차</td><td>USR-VEW-004</td></tr>
+  <tr><td><a href="SCR-VEW-04.html">SCR-VEW-04</a></td><td>목표</td><td>페이지</td><td class="c">3차</td><td>USR-VEW-005</td></tr>
+  <tr><td><a href="SCR-SRH-01.html">SCR-SRH-01</a></td><td>필터</td><td>페이지·다이얼로그</td><td class="c">3차</td><td>USR-SRH-004·005</td></tr>
+  <tr><td><a href="SCR-DSH-01.html">SCR-DSH-01</a></td><td>대시보드</td><td>페이지</td><td class="c">3차</td><td>USR-DSH-001·002·003</td></tr>
+  <tr><td><a href="SCR-DSH-02.html">SCR-DSH-02</a></td><td>전사 프로젝트 현황</td><td>페이지</td><td class="c">3차</td><td>USR-DSH-004</td></tr>
+  <tr><td><a href="SCR-RPT-01.html">SCR-RPT-01</a></td><td>보고서</td><td>페이지</td><td class="c">2차</td><td>USR-RPT-001~009</td></tr>
+  <tr><td><a href="SCR-COL-01.html">SCR-COL-01</a></td><td>알림 센터</td><td>패널</td><td class="c">3차</td><td>USR-COL-002·003</td></tr>
+  <tr><td><a href="SCR-PRF-01.html">SCR-PRF-01</a></td><td>알림 설정</td><td>페이지</td><td class="c">3차</td><td>USR-PRF-003, USR-COL-001·004·005</td></tr>
+  <tr><td><a href="SCR-PAD-01.html">SCR-PAD-01</a></td><td>프로젝트 정보</td><td>탭</td><td class="c">MVP</td><td>PAD-CFG-001</td></tr>
+  <tr><td><a href="SCR-PAD-02.html">SCR-PAD-02</a></td><td>멤버·투입인력</td><td>탭·다이얼로그</td><td class="c">MVP</td><td>PAD-CFG-002·015, SAD-PRM-003</td></tr>
+  <tr><td><a href="SCR-PAD-03.html">SCR-PAD-03</a></td><td>워크플로</td><td>탭·다이얼로그</td><td class="c">MVP</td><td>PAD-CFG-009, SAD-WFL-001·003·004</td></tr>
+  <tr><td><a href="SCR-PAD-04.html">SCR-PAD-04</a></td><td>보드 설정</td><td>탭</td><td class="c">MVP</td><td>PAD-CFG-005</td></tr>
+  <tr><td><a href="SCR-PAD-05.html">SCR-PAD-05</a></td><td>구성요소</td><td>탭</td><td class="c">2차</td><td>PAD-CFG-003</td></tr>
+  <tr><td><a href="SCR-PAD-06.html">SCR-PAD-06</a></td><td>버전</td><td>탭·다이얼로그</td><td class="c">2차</td><td>PAD-CFG-004</td></tr>
+  <tr><td><a href="SCR-PAD-07.html">SCR-PAD-07</a></td><td>기능 설정</td><td>탭</td><td class="c">2차</td><td>PAD-CFG-006</td></tr>
+  <tr><td><a href="SCR-PAD-08.html">SCR-PAD-08</a></td><td>프로젝트 자동화</td><td>탭</td><td class="c">2차</td><td>PAD-CFG-011</td></tr>
+  <tr><td><a href="SCR-PAD-09.html">SCR-PAD-09</a></td><td>요청 접수(폼·이메일)</td><td>탭</td><td class="c">3차</td><td>PAD-CFG-012·014, USR-ISS-020·021</td></tr>
+  <tr><td><a href="SCR-PAD-10.html">SCR-PAD-10</a></td><td>스킴 연결</td><td>탭</td><td class="c">3차</td><td>PAD-CFG-010</td></tr>
+  <tr><td><a href="SCR-ADM-01.html">SCR-ADM-01</a></td><td>프로젝트 역할·권한</td><td>페이지</td><td class="c">MVP</td><td>SAD-PRM-003</td></tr>
+  <tr><td><a href="SCR-ADM-02.html">SCR-ADM-02</a></td><td>기준정보 이관</td><td>탭</td><td class="c">MVP</td><td>SAD-DAT-005</td></tr>
+  <tr><td><a href="SCR-ADM-03.html">SCR-ADM-03</a></td><td>데이터 가져오기</td><td>탭</td><td class="c">2차</td><td>SAD-DAT-001·002</td></tr>
+  <tr><td><a href="SCR-ADM-04.html">SCR-ADM-04</a></td><td>백업·복원</td><td>탭</td><td class="c">2차</td><td>SAD-DAT-003</td></tr>
+  <tr><td><a href="SCR-ADM-05.html">SCR-ADM-05</a></td><td>워크플로 템플릿</td><td>탭</td><td class="c">2차</td><td>SAD-WFL-006</td></tr>
+  <tr><td><a href="SCR-ADM-06.html">SCR-ADM-06</a></td><td>워크플로 편집기·스킴</td><td>탭</td><td class="c">3차</td><td>SAD-WFL-002·005</td></tr>
+  <tr><td><a href="SCR-ADM-07.html">SCR-ADM-07</a></td><td>이슈 설정</td><td>페이지(탭)</td><td class="c">2차</td><td>SAD-FLD-007·008</td></tr>
+  <tr><td><a href="SCR-ADM-08.html">SCR-ADM-08</a></td><td>시스템 설정</td><td>페이지(탭)</td><td class="c">2차</td><td>SAD-SYS-001·008, SAD-INT-007</td></tr>
+  <tr><td><a href="SCR-ADM-09.html">SCR-ADM-09</a></td><td>프로젝트 카테고리</td><td>탭</td><td class="c">2차</td><td>SAD-SYS-005</td></tr>
+  <tr><td><a href="SCR-ADM-10.html">SCR-ADM-10</a></td><td>프로젝트 보관·휴지통</td><td>탭</td><td class="c">2차</td><td>SAD-SYS-006</td></tr>
+  <tr><td><a href="SCR-ADM-11.html">SCR-ADM-11</a></td><td>공유 항목 관리</td><td>탭</td><td class="c">3차</td><td>SAD-SYS-007</td></tr>
+  <tr><td><a href="SCR-ADM-12.html">SCR-ADM-12</a></td><td>자동화 규칙</td><td>페이지</td><td class="c">2차</td><td>SAD-AUT-003·004·005</td></tr>
+  <tr><td><a href="SCR-ADM-13.html">SCR-ADM-13</a></td><td>자동화 규칙 편집</td><td>숨김 페이지</td><td class="c">2차</td><td>SAD-AUT-001·002·003, PAD-CFG-011</td></tr>
+  <tr><td><a href="SCR-ADM-14.html">SCR-ADM-14</a></td><td>감사 로그</td><td>페이지</td><td class="c">2차</td><td>SAD-AUD-001·003</td></tr>
+  <tr><td><a href="SCR-ADM-15.html">SCR-ADM-15</a></td><td>권한 스킴</td><td>탭</td><td class="c">3차</td><td>SAD-PRM-002</td></tr>
+  <tr><td><a href="SCR-ADM-16.html">SCR-ADM-16</a></td><td>이슈 보안 스킴</td><td>탭</td><td class="c">3차</td><td>SAD-PRM-004, USR-ISS-019</td></tr>
+  <tr><td><a href="SCR-ADM-17.html">SCR-ADM-17</a></td><td>권한 도우미</td><td>탭</td><td class="c">3차</td><td>SAD-PRM-005</td></tr>
+  <tr><td><a href="SCR-ADM-18.html">SCR-ADM-18</a></td><td>이슈 유형 스킴</td><td>탭</td><td class="c">3차</td><td>SAD-FLD-002</td></tr>
+  <tr><td><a href="SCR-ADM-19.html">SCR-ADM-19</a></td><td>커스텀 필드</td><td>탭</td><td class="c">3차</td><td>SAD-FLD-003</td></tr>
+  <tr><td><a href="SCR-ADM-20.html">SCR-ADM-20</a></td><td>화면·화면 스킴</td><td>탭</td><td class="c">3차</td><td>SAD-FLD-004</td></tr>
+  <tr><td><a href="SCR-ADM-21.html">SCR-ADM-21</a></td><td>필드 구성·필드 스킴</td><td>탭</td><td class="c">3차</td><td>SAD-FLD-005·006</td></tr>
+  <tr><td><a href="SCR-ADM-22.html">SCR-ADM-22</a></td><td>알림 스킴</td><td>탭</td><td class="c">3차</td><td>SAD-SYS-002, USR-COL-001</td></tr>
+  <tr><td><a href="SCR-ADM-23.html">SCR-ADM-23</a></td><td>메일 설정</td><td>탭</td><td class="c">3차</td><td>SAD-SYS-003</td></tr>
+  <tr><td><a href="SCR-ADM-24.html">SCR-ADM-24</a></td><td>웹훅</td><td>탭</td><td class="c">3차</td><td>SAD-INT-003</td></tr>
+  <tr><td><a href="SCR-ADM-25.html">SCR-ADM-25</a></td><td>연동 관리</td><td>탭</td><td class="c">3차</td><td>SAD-INT-004·005·006, USR-COL-005</td></tr>
+</table>
+
+<h2 id="trace">7. 기능 → 화면 추적표 (150)</h2>
+<p>화면 반영 122 · 화면 없음 2(SAD-INT-001 API, USR-COL-006 모바일 앱) · 제외 26(시스템서비스 14, 분석서 제외 5, 인증·공통 프레임 판단 7).</p>
+<table class="t">
+  <tr><th>기능ID</th><th>기능명</th><th class="c">단계</th><th>화면 / 처리</th></tr>
+  <tr><td>USR-PRJ-001</td><td>프로젝트 목록·탐색</td><td class="c">MVP</td><td>SCR-PRJ-01</td></tr>
+  <tr><td>USR-PRJ-002</td><td>프로젝트 생성(템플릿)</td><td class="c">MVP</td><td>SCR-PRJ-02</td></tr>
+  <tr><td>USR-PRJ-003</td><td>프로젝트 요약</td><td class="c">3차</td><td>SCR-PRJ-03</td></tr>
+  <tr><td>USR-PRJ-004</td><td>프로젝트 바로가기</td><td class="c">3차</td><td>SCR-PRJ-03</td></tr>
+  <tr><td>USR-ISS-001</td><td>이슈 생성</td><td class="c">MVP</td><td>SCR-ISS-01</td></tr>
+  <tr><td>USR-ISS-002</td><td>빠른 생성(인라인)</td><td class="c">MVP</td><td>SCR-ISS-02, SCR-AGL-01, SCR-AGL-03</td></tr>
+  <tr><td>USR-ISS-003</td><td>이슈 상세 보기</td><td class="c">MVP</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-004</td><td>이슈 편집</td><td class="c">MVP</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-005</td><td>상태 전환</td><td class="c">MVP</td><td>SCR-ISS-03, SCR-ISS-04, SCR-AGL-01</td></tr>
+  <tr><td>USR-ISS-006</td><td>담당자 배정</td><td class="c">MVP</td><td>SCR-ISS-03, SCR-ISS-01</td></tr>
+  <tr><td>USR-ISS-007</td><td>이슈 계층(에픽·하위 작업)</td><td class="c">MVP</td><td>SCR-ISS-03, SCR-ISS-01</td></tr>
+  <tr><td>USR-ISS-008</td><td>이슈 링크</td><td class="c">2차</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-009</td><td>첨부 파일</td><td class="c">2차</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-010</td><td>댓글</td><td class="c">MVP</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-011</td><td>활동 이력</td><td class="c">MVP</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-012</td><td>워처·투표</td><td class="c">3차</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-013</td><td>시간 추적(작업 로그)</td><td class="c">2차</td><td>SCR-ISS-03, SCR-ISS-05</td></tr>
+  <tr><td>USR-ISS-014</td><td>이슈 복제·이동</td><td class="c">2차</td><td>SCR-ISS-06</td></tr>
+  <tr><td>USR-ISS-015</td><td>일괄 변경</td><td class="c">2차</td><td>SCR-ISS-02, SCR-ISS-07</td></tr>
+  <tr><td>USR-ISS-016</td><td>레이블·구성요소·버전 지정</td><td class="c">2차</td><td>SCR-ISS-03, SCR-ISS-01</td></tr>
+  <tr><td>USR-ISS-017</td><td>이슈 공유·내보내기</td><td class="c">3차</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-ISS-018</td><td>이슈 삭제·보관</td><td class="c">2차</td><td>SCR-ISS-03, SCR-ISS-02</td></tr>
+  <tr><td>USR-ISS-019</td><td>이슈 보안 수준 지정</td><td class="c">3차</td><td>SCR-ISS-03, SCR-ADM-16</td></tr>
+  <tr><td>USR-ISS-020</td><td>폼 제출(Forms)</td><td class="c">3차</td><td>SCR-ISS-08, SCR-PAD-09</td></tr>
+  <tr><td>USR-ISS-021</td><td>이메일로 이슈 생성</td><td class="c">3차</td><td>SCR-PAD-09 (수신 설정). 메일 수신·이슈 등록은 서버 처리</td></tr>
+  <tr><td>USR-ISS-022</td><td>AI 보조</td><td class="c">3차</td><td>SCR-ISS-03, SCR-ISS-02</td></tr>
+  <tr><td>USR-AGL-001</td><td>스크럼 보드</td><td class="c">2차</td><td>SCR-AGL-02</td></tr>
+  <tr><td>USR-AGL-002</td><td>칸반 보드</td><td class="c">MVP</td><td>SCR-AGL-01</td></tr>
+  <tr><td>USR-AGL-003</td><td>백로그 관리</td><td class="c">2차</td><td>SCR-AGL-03</td></tr>
+  <tr><td>USR-AGL-004</td><td>스프린트 계획</td><td class="c">2차</td><td>SCR-AGL-03, SCR-AGL-04</td></tr>
+  <tr><td>USR-AGL-005</td><td>스프린트 시작·완료</td><td class="c">2차</td><td>SCR-AGL-02, SCR-AGL-04</td></tr>
+  <tr><td>USR-AGL-006</td><td>추정</td><td class="c">2차</td><td>SCR-AGL-03, SCR-ISS-03</td></tr>
+  <tr><td>USR-AGL-007</td><td>에픽 관리</td><td class="c">2차</td><td>SCR-AGL-03</td></tr>
+  <tr><td>USR-AGL-008</td><td>빠른 필터·카드 표시</td><td class="c">2차</td><td>SCR-AGL-01, SCR-AGL-02</td></tr>
+  <tr><td>USR-AGL-009</td><td>릴리스 현황</td><td class="c">2차</td><td>SCR-AGL-05</td></tr>
+  <tr><td>USR-AGL-010</td><td>개발 정보 표시</td><td class="c">3차</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-VEW-001</td><td>목록 뷰</td><td class="c">MVP</td><td>SCR-ISS-02</td></tr>
+  <tr><td>USR-VEW-002</td><td>타임라인</td><td class="c">2차</td><td>SCR-VEW-01</td></tr>
+  <tr><td>USR-VEW-003</td><td>캘린더</td><td class="c">2차</td><td>SCR-VEW-02</td></tr>
+  <tr><td>USR-VEW-004</td><td>계획(Plans)</td><td class="c">3차</td><td>SCR-VEW-03</td></tr>
+  <tr><td>USR-VEW-005</td><td>목표(Goals) 연계</td><td class="c">3차</td><td>SCR-VEW-04</td></tr>
+  <tr><td>USR-SRH-001</td><td>기본 검색</td><td class="c">MVP</td><td>SCR-ISS-02</td></tr>
+  <tr><td>USR-SRH-002</td><td>고급 검색(JQL)</td><td class="c">3차</td><td>SCR-ISS-02</td></tr>
+  <tr><td>USR-SRH-003</td><td>전체 텍스트 검색</td><td class="c">2차</td><td>SCR-ISS-02, SCR-COM-01</td></tr>
+  <tr><td>USR-SRH-004</td><td>필터 저장·공유</td><td class="c">3차</td><td>SCR-SRH-01, SCR-ISS-02</td></tr>
+  <tr><td>USR-SRH-005</td><td>필터 구독</td><td class="c">3차</td><td>SCR-SRH-01</td></tr>
+  <tr><td>USR-SRH-006</td><td>검색 결과 내보내기</td><td class="c">2차</td><td>SCR-ISS-02</td></tr>
+  <tr><td>USR-SRH-007</td><td>검색 결과 열 구성</td><td class="c">2차</td><td>SCR-ISS-02</td></tr>
+  <tr><td>USR-DSH-001</td><td>대시보드 생성·편집</td><td class="c">3차</td><td>SCR-DSH-01</td></tr>
+  <tr><td>USR-DSH-002</td><td>가젯 배치</td><td class="c">3차</td><td>SCR-DSH-01</td></tr>
+  <tr><td>USR-DSH-003</td><td>대시보드 공유</td><td class="c">3차</td><td>SCR-DSH-01</td></tr>
+  <tr><td>USR-DSH-004</td><td>전사 프로젝트 현황</td><td class="c">3차</td><td>SCR-DSH-02</td></tr>
+  <tr><td>USR-RPT-001</td><td>번다운 차트</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-002</td><td>스프린트 보고서</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-003</td><td>속도 차트</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-004</td><td>누적 흐름도</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-005</td><td>관리도</td><td class="c">3차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-006</td><td>에픽·버전 보고서</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-007</td><td>생성 대비 해결 보고서</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-008</td><td>시간 추적·작업량 보고서</td><td class="c">3차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-RPT-009</td><td>필드별 분포 보고서</td><td class="c">2차</td><td>SCR-RPT-01</td></tr>
+  <tr><td>USR-COL-001</td><td>이메일 알림</td><td class="c">3차</td><td>SCR-ADM-22(수신자 규칙), SCR-PRF-01(개인 수신 설정). 발송은 서버</td></tr>
+  <tr><td>USR-COL-002</td><td>인앱 알림 센터</td><td class="c">3차</td><td>SCR-COL-01, SCR-COM-01</td></tr>
+  <tr><td>USR-COL-003</td><td>@멘션</td><td class="c">3차</td><td>SCR-ISS-03, SCR-COL-01</td></tr>
+  <tr><td>USR-COL-004</td><td>알림 묶음</td><td class="c">3차</td><td>SCR-PRF-01 (묶음 설정). 묶음 발송은 서버</td></tr>
+  <tr><td>USR-COL-005</td><td>메신저 연동 알림</td><td class="c">3차</td><td>SCR-PRF-01, SCR-ADM-25</td></tr>
+  <tr><td>USR-COL-006</td><td>모바일 앱</td><td class="c">3차</td><td>화면 없음 — 별도 모바일 앱 설계 대상(이 문서 범위 밖)</td></tr>
+  <tr><td>USR-COL-007</td><td>활동 피드</td><td class="c">2차</td><td>SCR-MY-01, SCR-PRJ-03</td></tr>
+  <tr><td>USR-COL-008</td><td>댓글 반응</td><td class="c">3차</td><td>SCR-ISS-03</td></tr>
+  <tr><td>USR-PRF-001</td><td>프로필 관리</td><td class="c">시스템</td><td>제외 — 시스템서비스</td></tr>
+  <tr><td>USR-PRF-002</td><td>언어·시간대</td><td class="c">3차</td><td>제외 — 공통 프레임(포털 공통 개인 설정)</td></tr>
+  <tr><td>USR-PRF-003</td><td>알림 수신 설정</td><td class="c">3차</td><td>SCR-PRF-01</td></tr>
+  <tr><td>USR-PRF-004</td><td>개인 홈(For you)</td><td class="c">MVP</td><td>SCR-MY-01</td></tr>
+  <tr><td>USR-PRF-005</td><td>테마·접근성</td><td class="c">3차</td><td>제외 — 공통 프레임(포털 공통 개인 설정)</td></tr>
+  <tr><td>USR-PRF-006</td><td>개인 API 토큰</td><td class="c">2차</td><td>제외 — 인증(시스템서비스·api-gateway)</td></tr>
+  <tr><td>USR-PRF-007</td><td>계정 보안</td><td class="c">시스템</td><td>제외 — 시스템서비스</td></tr>
+  <tr><td>PAD-CFG-001</td><td>프로젝트 정보 관리</td><td class="c">MVP</td><td>SCR-PAD-01</td></tr>
+  <tr><td>PAD-CFG-002</td><td>구성원·역할 관리</td><td class="c">MVP</td><td>SCR-PAD-02</td></tr>
+  <tr><td>PAD-CFG-003</td><td>구성요소 관리</td><td class="c">2차</td><td>SCR-PAD-05</td></tr>
+  <tr><td>PAD-CFG-004</td><td>버전(릴리스) 관리</td><td class="c">2차</td><td>SCR-PAD-06</td></tr>
+  <tr><td>PAD-CFG-005</td><td>보드 설정</td><td class="c">MVP</td><td>SCR-PAD-04</td></tr>
+  <tr><td>PAD-CFG-006</td><td>프로젝트 기능 켜기·끄기</td><td class="c">2차</td><td>SCR-PAD-07</td></tr>
+  <tr><td>PAD-CFG-007</td><td>이슈 유형 구성(팀 관리형)</td><td class="c">제외</td><td>제외 — 분석서 결정(이슈 유형은 공통코드)</td></tr>
+  <tr><td>PAD-CFG-008</td><td>필드 구성(팀 관리형)</td><td class="c">제외</td><td>제외 — 분석서 결정</td></tr>
+  <tr><td>PAD-CFG-009</td><td>워크플로 편집</td><td class="c">MVP</td><td>SCR-PAD-03</td></tr>
+  <tr><td>PAD-CFG-010</td><td>스킴 연결</td><td class="c">3차</td><td>SCR-PAD-10</td></tr>
+  <tr><td>PAD-CFG-011</td><td>프로젝트 자동화</td><td class="c">2차</td><td>SCR-PAD-08, SCR-ADM-13</td></tr>
+  <tr><td>PAD-CFG-012</td><td>폼 관리</td><td class="c">3차</td><td>SCR-PAD-09</td></tr>
+  <tr><td>PAD-CFG-013</td><td>알림 설정(팀 관리형)</td><td class="c">제외</td><td>제외 — 분석서 결정</td></tr>
+  <tr><td>PAD-CFG-014</td><td>이메일 요청 설정</td><td class="c">3차</td><td>SCR-PAD-09</td></tr>
+  <tr><td>PAD-CFG-015</td><td>투입인력 관리</td><td class="c">MVP</td><td>SCR-PAD-02</td></tr>
+  <tr><td>SAD-ACC-001~006, 008, 009</td><td>사용자·그룹·앱 접근·디렉터리·SSO·라이선스·부서</td><td class="c">시스템</td><td>제외 — 시스템서비스(8개)</td></tr>
+  <tr><td>SAD-ACC-007</td><td>도메인 검증·관리 계정</td><td class="c">제외</td><td>제외 — 분석서 결정(클라우드 전용)</td></tr>
+  <tr><td>SAD-PRM-001</td><td>전역 권한</td><td class="c">시스템</td><td>제외 — 시스템서비스(권한그룹·메뉴 권한)</td></tr>
+  <tr><td>SAD-PRM-002</td><td>권한 스킴</td><td class="c">3차</td><td>SCR-ADM-15</td></tr>
+  <tr><td>SAD-PRM-003</td><td>프로젝트 역할 정의</td><td class="c">MVP</td><td>SCR-ADM-01, SCR-PAD-02</td></tr>
+  <tr><td>SAD-PRM-004</td><td>이슈 보안 스킴</td><td class="c">3차</td><td>SCR-ADM-16</td></tr>
+  <tr><td>SAD-PRM-005</td><td>권한 도우미</td><td class="c">3차</td><td>SCR-ADM-17</td></tr>
+  <tr><td>SAD-PRM-006</td><td>IP 허용 목록·데이터 보안 정책</td><td class="c">3차</td><td>제외 — 접속 통제(시스템서비스·api-gateway)</td></tr>
+  <tr><td>SAD-PRM-007</td><td>익명 접근</td><td class="c">3차</td><td>제외 — 인증(로그인 없는 접근은 시스템서비스 정책)</td></tr>
+  <tr><td>SAD-WFL-001</td><td>상태 관리</td><td class="c">MVP</td><td>SCR-PAD-03 (상태는 프로젝트 워크플로에서 정의)</td></tr>
+  <tr><td>SAD-WFL-002</td><td>워크플로 편집기</td><td class="c">3차</td><td>SCR-ADM-06</td></tr>
+  <tr><td>SAD-WFL-003</td><td>전환 규칙</td><td class="c">2차</td><td>SCR-PAD-03</td></tr>
+  <tr><td>SAD-WFL-004</td><td>전환 화면·속성</td><td class="c">2차</td><td>SCR-PAD-03, SCR-ISS-04</td></tr>
+  <tr><td>SAD-WFL-005</td><td>워크플로 스킴</td><td class="c">3차</td><td>SCR-ADM-06</td></tr>
+  <tr><td>SAD-WFL-006</td><td>워크플로 복사·템플릿</td><td class="c">2차</td><td>SCR-ADM-05, SCR-PRJ-02</td></tr>
+  <tr><td>SAD-WFL-007</td><td>해결 상태·우선순위 관리</td><td class="c">시스템</td><td>제외 — 시스템서비스 공통코드</td></tr>
+  <tr><td>SAD-FLD-001</td><td>이슈 유형 관리</td><td class="c">시스템</td><td>제외 — 시스템서비스 공통코드</td></tr>
+  <tr><td>SAD-FLD-002</td><td>이슈 유형 스킴</td><td class="c">3차</td><td>SCR-ADM-18</td></tr>
+  <tr><td>SAD-FLD-003</td><td>커스텀 필드</td><td class="c">3차</td><td>SCR-ADM-19</td></tr>
+  <tr><td>SAD-FLD-004</td><td>화면·화면 스킴</td><td class="c">3차</td><td>SCR-ADM-20</td></tr>
+  <tr><td>SAD-FLD-005</td><td>필드 구성</td><td class="c">3차</td><td>SCR-ADM-21</td></tr>
+  <tr><td>SAD-FLD-006</td><td>필드 스킴(신규)</td><td class="c">3차</td><td>SCR-ADM-21</td></tr>
+  <tr><td>SAD-FLD-007</td><td>이슈 링크 유형</td><td class="c">2차</td><td>SCR-ADM-07</td></tr>
+  <tr><td>SAD-FLD-008</td><td>시간 추적 설정</td><td class="c">2차</td><td>SCR-ADM-07</td></tr>
+  <tr><td>SAD-SYS-001</td><td>일반 설정</td><td class="c">2차</td><td>SCR-ADM-08</td></tr>
+  <tr><td>SAD-SYS-002</td><td>알림 스킴</td><td class="c">3차</td><td>SCR-ADM-22</td></tr>
+  <tr><td>SAD-SYS-003</td><td>메일 발신·수신 설정</td><td class="c">3차</td><td>SCR-ADM-23</td></tr>
+  <tr><td>SAD-SYS-004</td><td>화면 표시 설정</td><td class="c">3차</td><td>제외 — 공통 프레임(로고·사이트명·색상은 포털 공통)</td></tr>
+  <tr><td>SAD-SYS-005</td><td>프로젝트 카테고리</td><td class="c">2차</td><td>SCR-ADM-09</td></tr>
+  <tr><td>SAD-SYS-006</td><td>프로젝트 보관·휴지통</td><td class="c">2차</td><td>SCR-ADM-10</td></tr>
+  <tr><td>SAD-SYS-007</td><td>공유 항목 관리</td><td class="c">3차</td><td>SCR-ADM-11</td></tr>
+  <tr><td>SAD-SYS-008</td><td>데이터 한도 관리</td><td class="c">2차</td><td>SCR-ADM-08</td></tr>
+  <tr><td>SAD-AUT-001</td><td>자동화 규칙 빌더</td><td class="c">2차</td><td>SCR-ADM-13</td></tr>
+  <tr><td>SAD-AUT-002</td><td>분기·스마트 값</td><td class="c">2차</td><td>SCR-ADM-13</td></tr>
+  <tr><td>SAD-AUT-003</td><td>적용 범위·실행 주체</td><td class="c">2차</td><td>SCR-ADM-12, SCR-ADM-13</td></tr>
+  <tr><td>SAD-AUT-004</td><td>실행 이력·한도</td><td class="c">2차</td><td>SCR-ADM-12</td></tr>
+  <tr><td>SAD-AUT-005</td><td>규칙 템플릿</td><td class="c">3차</td><td>SCR-ADM-12</td></tr>
+  <tr><td>SAD-AUD-001</td><td>감사 로그</td><td class="c">2차</td><td>SCR-ADM-14</td></tr>
+  <tr><td>SAD-AUD-002</td><td>조직 감사 로그</td><td class="c">시스템</td><td>제외 — 시스템서비스</td></tr>
+  <tr><td>SAD-AUD-003</td><td>감사 로그 외부 전송</td><td class="c">3차</td><td>SCR-ADM-14</td></tr>
+  <tr><td>SAD-DAT-001</td><td>CSV 가져오기</td><td class="c">2차</td><td>SCR-ADM-03</td></tr>
+  <tr><td>SAD-DAT-002</td><td>타 도구 가져오기</td><td class="c">3차</td><td>SCR-ADM-03</td></tr>
+  <tr><td>SAD-DAT-003</td><td>백업·복원</td><td class="c">2차</td><td>SCR-ADM-04</td></tr>
+  <tr><td>SAD-DAT-004</td><td>사이트 간 이관</td><td class="c">제외</td><td>제외 — 분석서 결정(클라우드 전용)</td></tr>
+  <tr><td>SAD-DAT-005</td><td>기준정보 이관</td><td class="c">MVP</td><td>SCR-ADM-02</td></tr>
+  <tr><td>SAD-INT-001</td><td>REST API</td><td class="c">MVP</td><td>화면 없음 — API 명세서 대상</td></tr>
+  <tr><td>SAD-INT-002</td><td>API 인증·인가</td><td class="c">MVP</td><td>제외 — 인증(시스템서비스·api-gateway). 프로젝트 역할 판정(인가)은 API 계층 공통 규칙</td></tr>
+  <tr><td>SAD-INT-003</td><td>웹훅</td><td class="c">3차</td><td>SCR-ADM-24</td></tr>
+  <tr><td>SAD-INT-004</td><td>앱 확장 플랫폼</td><td class="c">3차</td><td>SCR-ADM-25</td></tr>
+  <tr><td>SAD-INT-005</td><td>개발 도구 연동</td><td class="c">3차</td><td>SCR-ADM-25</td></tr>
+  <tr><td>SAD-INT-006</td><td>협업 도구 연동</td><td class="c">3차</td><td>SCR-ADM-25</td></tr>
+  <tr><td>SAD-INT-007</td><td>API 사용 한도</td><td class="c">2차</td><td>SCR-ADM-08</td></tr>
+</table>
+
+<h2 id="exclude">8. 제외 기능 정리</h2>
+<table class="t">
+  <tr><th style="width:220px">구분</th><th>기능ID</th><th>근거</th></tr>
+  <tr><td>시스템서비스 (14)</td><td>SAD-ACC-001~006·008·009, SAD-PRM-001, SAD-WFL-007, SAD-FLD-001, SAD-AUD-002, USR-PRF-001·007</td><td>기능분석서 10.5 결정(로그인·사용자·부서·권한그룹·메뉴 권한·공통코드는 시스템서비스)</td></tr>
+  <tr><td>분석서 제외 (5)</td><td>PAD-CFG-007·008·013, SAD-ACC-007, SAD-DAT-004</td><td>기능분석서 우선순위 "제외"</td></tr>
+  <tr><td>인증 관련 — 판단 (4)</td><td>SAD-INT-002, USR-PRF-006, SAD-PRM-006·007</td><td>요청("사용자 및 인증 관련 기능은 system서비스 이용")에 따라 토큰·접속 통제·익명 접근을 제외. <b>확인 필요 C-1</b></td></tr>
+  <tr><td>공통 프레임 — 판단 (3)</td><td>USR-PRF-002·005, SAD-SYS-004</td><td>언어·시간대·테마·로고는 포털 공통 프레임 설정이라 wini-work 화면으로 만들지 않음. <b>확인 필요 C-1</b></td></tr>
+</table>
+
+<h2>9. 확인 필요</h2>
+<table class="t">
+  <tr><th style="width:60px">번호</th><th>내용</th></tr>
+  <tr><td>C-1</td><td>인증·공통 프레임 판단으로 제외한 7개 기능(8장)을 그대로 제외할지.</td></tr>
+  <tr><td>C-2</td><td>컨텍스트 바를 본문 위젯으로 둔다(공통 PageHeader는 수정하지 않음). 알림(3차)·빠른 검색(2차)을 포털 공통 헤더로 올릴 계획이 있으면 위치를 옮긴다.</td></tr>
+  <tr><td>C-3</td><td>숨김 페이지(이슈 상세·프로젝트 요약·요청 폼·자동화 규칙 편집)를 시스템서비스 메뉴에 미표시 프로그램으로 등록해 파라미터(예: <code>?key=WW-110</code>)로 여는 방식이 공통 라우팅(DynamicRouteContent)에서 지원되는지.</td></tr>
+  <tr><td>C-4</td><td>wini-work 관리자 권한그룹이 모든 프로젝트에 관리자 권한을 갖는지. 투입 종료 멤버(예: 정수진)의 역할을 자동으로 바꿀지(현재 설계: 역할 유지, 관리자가 직접 조정).</td></tr>
+  <tr><td>C-5</td><td>CDC 초기 적재 방법(토픽 보존 7일) — 담당자 선택·멤버 등록·기준정보 이관의 선행 조건.</td></tr>
+  <tr><td>C-6</td><td>투입률 합계 100% 초과 시 저장 허용(사유 입력 후 저장)으로 설계했다. 저장 차단이 필요하면 SCR-PAD-02를 바꾼다.</td></tr>
+</table>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

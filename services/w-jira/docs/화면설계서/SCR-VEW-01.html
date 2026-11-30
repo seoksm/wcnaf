@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-VEW-01 타임라인 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* 타임라인 목업 전용(이 문서 안에서만 사용) */
+  .tl { position: relative; border: 1px solid var(--line); background: #fff; font-size: 12px; }
+  .tl-r { display: grid; grid-template-columns: 280px 1fr; height: 28px; border-top: 1px solid #eceef1; }
+  .tl-r:first-child { border-top: 0; background: var(--off); font-weight: 700; }
+  .tl-l { display: flex; align-items: center; gap: 4px; padding: 0 8px; white-space: nowrap; overflow: hidden; border-right: 1px solid var(--line); }
+  .tl-c { position: relative; }
+  .tl-b { position: absolute; top: 6px; height: 16px; border-radius: 3px; }
+  .b-todo { background: #c4c9d0; } .b-prog { background: #7fb0e6; } .b-done { background: #8fd19e; } .b-epic { background: #c9bdf0; }
+  .tl-m { display: flex; height: 100%; } .tl-m > div { border-left: 1px solid var(--line); padding-left: 6px; display: flex; align-items: center; }
+</style>
+</head>
+<body data-scr="SCR-VEW-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-VEW-01 타임라인 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 타임라인 (program: timeline)</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-VEW-002 타임라인(간트형 일정, 에픽·하위 이슈 기간 막대, 의존성(차단) 연결선, 드래그로 일정 조정) · 근거 데이터: USR-ISS-008 이슈 링크(차단), 시작일 필드(<a href="SCR-ISS-01.html">SCR-ISS-01</a> 추가 정보)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/timeline · features/timeline(TimelineToolbar·TimelineGrid·TimelineBar·DependencyLayer·useTimeline) · entities/issue</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">프로젝트 역할 전원 조회. 막대 드래그(시작일·기한 변경)·에픽 만들기는 관리자·멤버.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 타임라인. 에픽을 최상위 행으로, 그 아래 표준 이슈(스토리·작업·버그)를 펼쳐 시작일~기한 막대로 그린다. 하위 작업은 표시하지 않는다. 차단 링크는 연결선으로, 선행 이슈가 더 늦게 끝나면 빨간 선으로 충돌을 알린다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 타임라인 <small>예시: WW, 월 단위, 2026-11 ~ 2027-01</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="timeline" data-ctx="project" data-ctx-mk="1">
+    <div class="between" style="margin-bottom:8px">
+      <div class="row"><i class="mk">2</i><span class="ip ph" style="width:180px">🔍 타임라인 검색</span><span class="sel" style="display:inline-flex;min-width:120px">상태 범주: 전체</span><span class="sel" style="display:inline-flex;min-width:100px">담당자</span><span class="btn gray sm">모두 펼치기</span></div>
+      <div class="row"><span class="btn gray sm">오늘</span><span class="tab" style="padding:2px 8px;border:1px solid var(--line);border-radius:3px">주</span><span class="tab on" style="padding:2px 8px;border:1px solid var(--primary);border-radius:3px">월</span><span class="tab" style="padding:2px 8px;border:1px solid var(--line);border-radius:3px">분기</span></div>
+    </div>
+
+    <div class="tl">
+      <div class="tl-r"><div class="tl-l">이슈</div><div class="tl-c"><div class="tl-m"><div style="width:31.87%">2026-11</div><div style="width:34.06%">2026-12</div><div style="width:34.07%">2027-01</div></div></div></div>
+
+      <div class="tl-r"><div class="tl-l"><i class="mk">3</i>▾ <span class="ty epic">에픽</span> <span class="key">WW-101</span> 이슈 관리 기능</div><div class="tl-c"><span class="tl-b b-epic" style="left:7.69%;width:58.24%"><span style="display:block;height:100%;width:20%;background:#8b74d6;border-radius:3px"></span></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><i class="mk">4</i><span class="ty story">스토리</span> <span class="key">WW-110</span> 이슈 생성 화면 구현</div><div class="tl-c"><span class="tl-b b-prog" style="left:24.18%;width:12.08%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty story">스토리</span> <span class="key">WW-115</span> 이슈 상세 활동 탭</div><div class="tl-c"><span class="tl-b b-prog" style="left:25.27%;width:9.89%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty bug">버그</span> <span class="key">WW-118</span> 댓글 줄바꿈이 저장되지 않음</div><div class="tl-c"><span class="tl-b b-todo" style="left:30.77%;width:2.2%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty story">스토리</span> <span class="key">WW-128</span> 내 이슈 화면</div><div class="tl-c"><span class="tl-b b-done" style="left:15.38%;width:14.29%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty task">작업</span> <span class="key">WW-130</span> 프로젝트 목록 즐겨찾기</div><div class="tl-c"><i class="mk" style="position:absolute;left:44.5%;top:5px">5</i><span class="tl-b b-prog" style="left:30.77%;width:13.19%"></span></div></div>
+
+      <div class="tl-r"><div class="tl-l">▾ <span class="ty epic">에픽</span> <span class="key">WW-102</span> 보드·워크플로</div><div class="tl-c"><span class="tl-b b-epic" style="left:23.08%;width:74.72%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty task">작업</span> <span class="key">WW-120</span> 칸반 WIP 제한 표시</div><div class="tl-c"><span class="tl-b b-prog" style="left:26.37%;width:14.29%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty story">스토리</span> <span class="key">WW-121</span> 워크플로 상태 편집</div><div class="tl-c"><span class="tl-b b-prog" style="left:30.77%;width:12.09%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty task">작업</span> <span class="key">WW-122</span> 보드 열 매핑… <i class="mk">7</i><span class="warn">⛓</span></div><div class="tl-c"><span class="tl-b b-prog" style="left:26.37%;width:10.99%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty bug">버그</span> <span class="key">WW-124</span> 카드 이동 후 순서 초기화</div><div class="tl-c"><span class="tl-b b-todo" style="left:32.97%;width:8.79%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty story">스토리</span> <span class="key">WW-127</span> 스프린트 보고서</div><div class="tl-c"><span class="muted" style="position:absolute;left:31.3%;top:5px;padding-left:6px"><i class="mk">8</i>일정 없음 — 끌어서 설정</span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty task">작업</span> <span class="key">WW-129</span> 타임라인 막대 드래그</div><div class="tl-c"><span class="muted" style="position:absolute;left:31.3%;top:5px;padding-left:6px">일정 없음</span></div></div>
+
+      <div class="tl-r"><div class="tl-l"><i class="mk">9</i>▾ <b>에픽 없음</b></div><div class="tl-c"></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty task">작업</span> <span class="key">WW-125</span> 기준정보 이관 검증 규칙</div><div class="tl-c"><span class="tl-b b-todo" style="left:38.46%;width:9.89%"></span></div></div>
+      <div class="tl-r"><div class="tl-l" style="padding-left:28px"><span class="ty task">작업</span> <span class="key">WW-126</span> 투입률 합계 경고</div><div class="tl-c"><span class="tl-b b-done" style="left:17.58%;width:10.99%"></span></div></div>
+      <div class="tl-r"><div class="tl-l"><i class="mk">10</i><span class="muted">+ 에픽 만들기</span></div><div class="tl-c"></div></div>
+
+      <!-- 오늘선 (2026-11-30) -->
+      <div style="position:absolute;top:0;bottom:0;left:calc(280px + (100% - 280px) * 0.313);border-left:2px solid var(--red)"><i class="mk" style="position:absolute;top:4px;left:2px">6</i></div>
+      <!-- 의존 연결선: WW-121 끝 → WW-122 시작 (충돌) -->
+      <svg style="position:absolute;left:280px;top:28px;width:calc(100% - 280px);height:476px;pointer-events:none" viewBox="0 0 100 476" preserveAspectRatio="none">
+        <path d="M42.86 238 H45 V252 H24.5 V266 H26.37" fill="none" stroke="#d93025" stroke-width="1.5" stroke-dasharray="4 2" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+    <div class="row muted" style="margin-top:6px;font-size:11px"><span class="tl-b b-todo" style="position:static;display:inline-block;width:18px;height:10px"></span>할 일 <span class="tl-b b-prog" style="position:static;display:inline-block;width:18px;height:10px"></span>진행 중 <span class="tl-b b-done" style="position:static;display:inline-block;width:18px;height:10px"></span>완료 <span class="tl-b b-epic" style="position:static;display:inline-block;width:18px;height:10px"></span>에픽(진한 부분 = 진행률) <span class="warn">┅ 충돌 의존</span></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>컨텍스트 바</b>대상 프로젝트(<a href="SCR-COM-01.html">SCR-COM-01</a>).</li>
+      <li data-m="2"><b>도구 모음</b>검색 · 상태 범주 · 담당자 필터, 모두 펼치기/접기, 오늘로 이동, 확대(주·월·분기). 확대·펼침 상태는 사용자별로 기억.<span class="cp">WiniText · WiniSelect · WiniToggleButton</span><span class="fn">USR-VEW-002</span></li>
+      <li data-m="3"><b>에픽 행</b>에픽의 시작일~기한 막대. 진한 부분은 하위 이슈 완료 비율(WW-101: 5건 중 1건). 하위 이슈가 에픽 기간을 벗어나면 에픽 막대 끝에 ⚠ 표시.<span class="fn">USR-VEW-002 · USR-AGL-007</span></li>
+      <li data-m="4"><b>하위 이슈 행</b>에픽의 표준 이슈(스토리·작업·버그). 하위 작업은 표시하지 않는다. 행 클릭 → 이슈 상세 다이얼로그.<span class="cp">features/issue/detail</span></li>
+      <li data-m="5"><b>막대</b>시작일~기한, 색은 상태 범주. 막대를 끌면 기간을 유지한 채 이동, 양끝을 끌면 시작일 또는 기한만 바꾼다(화면 B). 둘 중 하나만 있으면 그 날 하루짜리 점선 막대.<span class="cp">features/timeline TimelineBar</span><span class="fn">USR-VEW-002</span></li>
+      <li data-m="6"><b>오늘선</b>오늘(2026-11-30) 위치의 빨간 세로선. "오늘" 버튼으로 이 위치로 스크롤.</li>
+      <li data-m="7"><b>의존 연결선</b>차단 링크(WW-121 차단함 → WW-122)를 선행 막대 끝 → 후행 막대 시작으로 잇는다. 후행 이슈가 선행 이슈보다 먼저 시작·종료하면 빨간 점선(충돌)과 행의 ⛓ 아이콘. 연결선 클릭 → 링크 삭제·이동 메뉴.<span class="cp">DependencyLayer(SVG)</span><span class="fn">USR-VEW-002 · USR-ISS-008</span></li>
+      <li data-m="8"><b>일정 없는 이슈</b>시작일·기한이 모두 없으면 "일정 없음". 해당 행 위를 끌면 그 구간으로 시작일·기한을 설정한다.</li>
+      <li data-m="9"><b>에픽 없음 그룹</b>상위 에픽이 없는 표준 이슈. 행을 에픽 그룹으로 끌어 놓으면 상위 에픽을 지정한다.<span class="fn">USR-ISS-007</span></li>
+      <li data-m="10"><b>에픽 만들기</b>맨 아래 한 줄에서 요약을 입력해 에픽 생성(기간은 막대로 지정). 관리자·멤버만.<span class="cp">features/issue/quick-create</span><span class="fn">USR-ISS-002</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 막대 끝 끌기 <small>예시: WW-124 기한 2026-12-09 → 2026-12-11</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="tl">
+      <div class="tl-r"><div class="tl-l">이슈</div><div class="tl-c"><div class="tl-m"><div style="width:31.87%">2026-11</div><div style="width:34.06%">2026-12</div><div style="width:34.07%">2027-01</div></div></div></div>
+      <div class="tl-r" style="height:56px"><div class="tl-l" style="padding-left:28px"><span class="ty bug">버그</span> <span class="key">WW-124</span> 카드 이동 후 순서 초기화</div>
+        <div class="tl-c"><span class="tl-b b-todo" style="left:32.97%;width:11%;outline:2px solid var(--primary)"></span>
+          <span class="pop" style="position:absolute;left:46%;top:2px;min-width:0;padding:4px 8px"><i class="mk">1</i>기한 2026-12-09 → <b>2026-12-11</b></span></div></div>
+    </div>
+    <div class="box-info gap-top"><i class="mk">2</i>WW-102 기간(2026-11-23 ~ 2027-01-29) 안이므로 에픽 기간은 그대로입니다.</div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>끌기 안내</b>끄는 동안 바뀌는 날짜를 툴팁으로 보여주고, 놓으면 저장 후 스낵바 "WW-124 기한을 2026-12-11로 바꿨습니다. [되돌리기]". 날짜 단위로 맞춘다(확대가 분기면 주 단위).<span class="cp">WiniTooltip · winiMsg.showSnackbar</span><span class="fn">USR-VEW-002</span></li>
+      <li data-m="2"><b>에픽 기간 확인</b>하위 이슈를 에픽 기간 밖으로 옮기면 "에픽 기간을 늘릴까요?" 확인(<code>showConfirm</code>). 아니오면 이슈만 바꾸고 에픽 막대에 ⚠ 표시.<span class="cp">winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>표시 대상: 선택 프로젝트의 에픽과 그 하위 표준 이슈, 에픽이 없는 표준 이슈. 완료 범주 이슈도 표시한다(초록 막대). 보관 이슈는 제외.</li>
+  <li>일정 변경은 이슈 편집 권한을 서버가 검사하고 이력(issueHistory)에 시작일·기한 변경으로 남긴다.</li>
+  <li>예시 일정(2차 시작일 필드): WW-101 11-09~12-31, WW-102 11-23~2027-01-29, WW-110 11-24~12-04, WW-115 11-25~12-03, WW-118 11-30~12-01, WW-120 11-26~12-08, WW-121 11-30~12-10, WW-122 11-26~12-05, WW-124 12-02~12-09, WW-125 12-07~12-15, WW-126 11-18~11-27, WW-128 11-16~11-28, WW-130 11-30~12-11.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

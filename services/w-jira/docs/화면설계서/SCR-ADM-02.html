@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-02 기준정보 이관 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-02">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-02 기준정보 이관 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 데이터 관리 › [기준정보 이관] 탭 (program: data-admin)</td><th>화면 유형</th><td>탭</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-DAT-005 기준정보 이관(자사 추가) — wini-work는 프로젝트·프로젝트 멤버(투입인력)만 이관</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/data-admin(탭 조립) · features/admin/migration(MigrationUpload·ValidationResult·RunHistory·useMigration) · shared/ui/blocks/file-upload · shared/ui/blocks/file-download</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한. 실행 버튼은 데이터 관리 메뉴의 등록 권한(insertStatus=ALLOW)이 있을 때만.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">기존 시스템의 프로젝트와 투입인력을 파일로 한 번에 옮긴다. 업로드 → 사전 검증 → 실행 → 결과 리포트 순서로 진행하고, 같은 파일을 다시 올려도 키 기준으로 갱신되므로 여러 번 실행할 수 있다. 사용자·부서는 시스템서비스에서 이관하며, 이 화면은 시스템서비스 CDC로 받은 사용자 사본을 참조해 검증한다. 이슈는 이관하지 않는다(기능분석서 10.5).</td></tr>
+</table>
+
+<div class="view-title">화면 A. 업로드·사전 검증 <small>예시: 프로젝트 38행, 멤버 214행 검증 결과 오류 5건</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="data-admin">
+    <div class="tabs"><span class="tab on">기준정보 이관</span><span class="st2"><span class="tab">가져오기</span></span><span class="st2"><span class="tab">백업·복원</span></span></div>
+
+    <div class="row"><i class="mk">1</i>
+      <span class="tag" style="border-color:var(--primary);color:var(--primary)">1 파일 업로드 ✓</span> →
+      <span class="tag" style="border-color:var(--primary);color:#fff;background:var(--primary)">2 사전 검증</span> →
+      <span class="tag">3 실행</span> → <span class="tag">4 결과</span>
+    </div>
+
+    <div class="box-info gap-top"><i class="mk">2</i>선행 조건 — 사용자 사본(시스템서비스 CDC) <b>248명</b> · 마지막 수신 2026-11-30 08:55. 파일의 사용자 ID가 사본에 없으면 오류로 처리합니다. 사용자·부서 이관은 시스템서비스에서 먼저 끝내 주세요.</div>
+
+    <div class="h2 gap-top">이관 파일</div>
+    <div class="box-form" style="--cols:2">
+      <div class="fld"><span><i class="mk">3</i>템플릿</span><span class="row"><span class="btn gray">프로젝트 템플릿.xlsx ⤓</span><span class="btn gray">프로젝트 멤버 템플릿.xlsx ⤓</span></span></div>
+      <div class="fld"><span><i class="mk">4</i>처리 방식</span><span class="row" style="min-height:30px"><span class="rdo on">키 기준 갱신 (있으면 갱신·없으면 등록)</span><span class="rdo">신규만 (있으면 건너뜀)</span></span></div>
+      <div class="fld req"><span><i class="mk">5</i>프로젝트 파일</span><span class="ip">📄 프로젝트_20261130.xlsx · 38행 <span class="muted" style="margin-left:auto">✕</span></span></div>
+      <div class="fld req"><span>프로젝트 멤버 파일</span><span class="ip">📄 프로젝트멤버_20261130.xlsx · 214행 <span class="muted" style="margin-left:auto">✕</span></span></div>
+    </div>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><span class="btn gray">초기화</span><span class="btn line">다시 검증</span></div></div>
+
+    <div class="h2 gap-top"><i class="mk">6</i>검증 결과</div>
+    <table class="grid">
+      <tr><th>파일</th><th>전체</th><th>등록 예정</th><th>갱신 예정</th><th>오류</th></tr>
+      <tr><td>프로젝트</td><td>38</td><td>32</td><td>4</td><td class="warn">2</td></tr>
+      <tr><td>프로젝트 멤버</td><td>214</td><td>190</td><td>21</td><td class="warn">3</td></tr>
+    </table>
+
+    <div class="between" style="margin:12px 0 6px"><div class="row"><i class="mk">7</i><b>오류 행</b><span class="muted">5건</span></div><span class="btn gray">오류 행 내려받기 ⤓</span></div>
+    <table class="grid">
+      <tr><th>파일</th><th>행</th><th>항목</th><th class="l">값</th><th class="l">사유</th></tr>
+      <tr><td>프로젝트</td><td>17</td><td>리드</td><td class="l">kim.cs2</td><td class="l warn">사용자 사본에 없는 사용자입니다.</td></tr>
+      <tr><td>프로젝트</td><td>29</td><td>키</td><td class="l">ERP</td><td class="l warn">파일 안에서 키가 중복됩니다(25행).</td></tr>
+      <tr><td>프로젝트 멤버</td><td>88</td><td>투입률</td><td class="l">120</td><td class="l warn">0~100 사이여야 합니다.</td></tr>
+      <tr><td>프로젝트 멤버</td><td>131</td><td>투입 기간</td><td class="l">2027-03-31 ~ 2026-12-01</td><td class="l warn">시작일이 종료일보다 늦습니다.</td></tr>
+      <tr><td>프로젝트 멤버</td><td>140</td><td>프로젝트 키</td><td class="l">ERP2</td><td class="l warn">파일과 시스템 어디에도 없는 프로젝트입니다.</td></tr>
+    </table>
+
+    <div class="btnbox">
+      <div class="btnitem"><span class="muted">오류 행을 고쳐 다시 올리거나, 오류 행을 빼고 실행할 수 있습니다.</span></div>
+      <div class="btnitem"><i class="mk">8</i><span class="chk on">오류 행 제외하고 실행</span><span class="btn">이관 실행</span></div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>진행 단계</b>파일 업로드 → 사전 검증 → 실행 → 결과. 검증을 통과(또는 오류 제외 선택)해야 실행할 수 있다. 실행 중에는 다른 이관을 시작할 수 없다(동시 실행 1건).<span class="cp">WiniBox + Tailwind(스텝 표시)</span></li>
+      <li data-m="2"><b>선행 조건</b>사용자 사본 건수와 마지막 CDC 수신 시각. 0명이면 업로드를 막고 "사용자 초기 적재가 필요합니다"를 보인다(index 확인 필요 C-5).<span class="cp">WiniBox ui=info</span><span class="fn">SAD-DAT-005</span></li>
+      <li data-m="3"><b>템플릿 내려받기</b>열 정의·예시 행·코드 값(역할: 관리자/멤버/뷰어, 템플릿: 칸반/버그 추적/업무용) 시트를 포함한 양식.<span class="cp">shared/ui/blocks/file-download</span></li>
+      <li data-m="4"><b>처리 방식</b>키 기준 갱신: 프로젝트는 키, 멤버는 (프로젝트 키 + 사용자 ID)가 같으면 갱신. 신규만: 이미 있으면 건너뜀. 둘 다 삭제는 하지 않는다.<span class="cp">WiniRadioGroup</span></li>
+      <li data-m="5"><b>파일 업로드</b>xlsx·csv, 파일당 10MB·5,000행 이하. 올리면 바로 사전 검증을 돌린다. 프로젝트만 또는 멤버만 올려도 된다(멤버 파일의 프로젝트는 시스템에 이미 있어야 함).<span class="cp">shared/ui/blocks/file-upload</span></li>
+      <li data-m="6"><b>검증 결과 요약</b>파일별 전체·등록 예정·갱신 예정·오류 건수. 이 단계까지는 DB에 아무것도 쓰지 않는다.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-DAT-005(사전 검증)</span></li>
+      <li data-m="7"><b>오류 행</b>파일·행 번호·항목·값·사유. 검증 규칙: 필수값(키·이름·리드 / 프로젝트 키·사용자 ID·역할), 키 형식(영대문자 2~10자), 파일 안 중복, 참조 무결성(사용자 사본·프로젝트 존재), 투입률 0~100, 투입 기간 시작 ≤ 종료. "오류 행 내려받기"는 원본 열 + 사유 열.<span class="cp">WiniAgGridReact · file-download</span></li>
+      <li data-m="8"><b>실행</b>오류가 있으면 "오류 행 제외하고 실행" 체크가 있어야 활성. 실행 전 확인(<code>showConfirm</code> "프로젝트 36건, 멤버 211건을 반영합니다."). 실행 후 화면 B로 이동.<span class="cp">WiniCheckbox · WiniButton · winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 결과 리포트·실행 이력</div>
+<div class="sheet">
+  <div class="screen" data-menu="data-admin">
+    <div class="tabs"><span class="tab on">기준정보 이관</span><span class="st2"><span class="tab">가져오기</span></span><span class="st2"><span class="tab">백업·복원</span></span></div>
+    <div class="box-line"><div class="between"><b><i class="mk">1</i>이관 완료 — 2026-11-30 10:20</b><span class="btn gray">결과 리포트 내려받기 ⤓</span></div>
+      <table class="grid gap-top">
+        <tr><th>파일</th><th>등록</th><th>갱신</th><th>건너뜀(오류)</th><th>실패</th></tr>
+        <tr><td>프로젝트</td><td>32</td><td>4</td><td>2</td><td>0</td></tr>
+        <tr><td>프로젝트 멤버</td><td>190</td><td>21</td><td>3</td><td>0</td></tr>
+      </table>
+      <p class="muted"><i class="mk">2</i>새로 만든 프로젝트 32개는 파일의 템플릿(칸반·버그 추적·업무용)대로 워크플로와 보드가 만들어졌고, 리드는 관리자 역할로 등록되었습니다.</p>
+    </div>
+
+    <div class="h2 gap-top"><i class="mk">3</i>실행 이력</div>
+    <table class="grid">
+      <tr><th>실행 일시</th><th>실행자</th><th>처리 방식</th><th>프로젝트 (등록/갱신/건너뜀)</th><th>멤버 (등록/갱신/건너뜀)</th><th>결과</th><th>리포트</th></tr>
+      <tr class="on"><td>2026-11-30 10:20</td><td>홍길동</td><td>키 기준 갱신</td><td>32 / 4 / 2</td><td>190 / 21 / 3</td><td>완료</td><td><a>⤓</a></td></tr>
+      <tr><td>2026-11-27 16:05</td><td>홍길동</td><td>키 기준 갱신</td><td colspan="2" class="muted">검증만 수행 (오류 41건 — 실행하지 않음)</td><td>검증 중단</td><td><a>⤓</a></td></tr>
+    </table>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn line">새 이관 시작</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>결과 요약</b>파일별 등록·갱신·건너뜀·실패. 실패(실행 중 DB 오류 등)가 있으면 해당 행만 롤백하고 나머지는 반영한다. 리포트는 행별 처리 결과(등록/갱신/건너뜀/실패 + 사유) 엑셀.<span class="cp">WiniBox ui=line · file-download</span></li>
+      <li data-m="2"><b>생성 규칙 안내</b>신규 프로젝트는 템플릿 워크플로·보드로 만들고 이슈 번호 시퀀스를 1부터 준비한다. 프로젝트 리드는 멤버 파일에 없어도 관리자로 등록한다.</li>
+      <li data-m="3"><b>실행 이력</b>최근 실행 순. 검증만 하고 실행하지 않은 경우도 남긴다. 리포트는 90일 보관. 2차부터 이관 실행은 감사 로그(<a href="SCR-ADM-14.html">SCR-ADM-14</a>)에도 남긴다.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="4"><b>새 이관 시작</b>화면 A 첫 단계로. 같은 파일을 고쳐 다시 실행(재실행)할 수 있다.<span class="cp">WiniButton</span><span class="fn">SAD-DAT-005(재실행)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>파일 항목</h2>
+<table class="t">
+  <tr><th>파일</th><th>열</th><th class="c">필수</th><th>규칙</th></tr>
+  <tr><td rowspan="6">프로젝트</td><td>키</td><td class="c">●</td><td>영대문자 2~10자, 시스템·파일 안에서 유일(갱신 방식이면 기존 키는 갱신)</td></tr>
+  <tr><td>이름</td><td class="c">●</td><td>100자</td></tr>
+  <tr><td>리드(사용자 ID)</td><td class="c">●</td><td>사용자 사본에 있어야 함</td></tr>
+  <tr><td>템플릿</td><td></td><td>칸반·버그 추적·업무용, 기본 칸반. 기존 프로젝트 갱신 시 무시</td></tr>
+  <tr><td>기간(시작·종료)</td><td></td><td>시작 ≤ 종료</td></tr>
+  <tr><td>설명</td><td></td><td>2,000자</td></tr>
+  <tr><td rowspan="5">프로젝트 멤버</td><td>프로젝트 키</td><td class="c">●</td><td>시스템 또는 같은 이관의 프로젝트 파일에 있어야 함</td></tr>
+  <tr><td>사용자 ID</td><td class="c">●</td><td>사용자 사본에 있어야 함</td></tr>
+  <tr><td>역할</td><td class="c">●</td><td>관리자·멤버·뷰어</td></tr>
+  <tr><td>투입 시작·종료일</td><td></td><td>시작 ≤ 종료. 비우면 투입 정보 없음</td></tr>
+  <tr><td>투입률(%)</td><td></td><td>0~100 정수. 겹치는 기간 합계 100% 초과는 오류가 아니라 결과 리포트에 경고로 표시</td></tr>
+</table>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>CDC 사용자 초기 적재 방법(index C-5) — 정해지기 전에는 이 화면을 쓸 수 없다.</li>
+  <li>기존 시스템 파일의 사용자 식별자가 시스템서비스 사용자 ID와 같은지(다르면 매핑 열 추가 필요).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

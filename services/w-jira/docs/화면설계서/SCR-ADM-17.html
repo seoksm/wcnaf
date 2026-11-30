@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-17 권한 도우미 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-17">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-17 권한 도우미 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 권한 관리 › [권한 도우미] 탭 (program: permission-admin)</td><th>화면 유형</th><td>탭</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-PRM-005 권한 도우미</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/permission-admin · features/admin/permission-helper(Query·ResultSummary·DecisionSteps·PermissionList·usePermissionHelper)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">"이 사람이 이 이슈에서 이걸 왜 못 하나요?"라는 문의에 답하는 진단 화면. 서버의 실제 판정 로직을 그대로 실행해 결과와 판정 단계(전역 → 프로젝트 권한 → 이슈 보안)를 보여준다. 설정을 바꾸지는 않는다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 권한 진단 <small>예시: 정수진 · WW-110 · 이슈 편집</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="permission-admin">
+    <div class="tabs"><span class="tab">권한 스킴</span><span class="tab">이슈 보안 스킴</span><span class="tab on">권한 도우미</span></div>
+    <div class="box-search">
+      <div class="fields" style="--cols:3">
+        <label class="fld req"><span><i class="mk">1</i>사용자</span><span class="sel">정수진 (기획팀)</span></label>
+        <label class="fld req"><span>이슈 또는 프로젝트</span><span class="sel"><span class="key">WW-110</span>&nbsp;이슈 생성 화면 구현</span></label>
+        <label class="fld req"><span>권한</span><span class="sel">이슈 편집</span></label>
+      </div>
+      <div class="btnitem"><span class="btn">진단</span></div>
+    </div>
+
+    <div class="box-line" style="border-color:#e7a19a">
+      <div class="row"><i class="mk">2</i><b class="warn">✕ 권한 없음</b><span>— 정수진님은 WW-110을 편집할 수 없습니다.</span></div>
+      <p class="muted" style="margin:4px 0 0">원인: WW 역할이 뷰어이고, 기본 권한 스킴에서 "이슈 편집"은 관리자·멤버 역할에만 부여되어 있습니다.</p>
+    </div>
+
+    <div class="h2 gap-top"><i class="mk">3</i>판정 단계</div>
+    <table class="grid">
+      <tr><th>단계</th><th class="l">확인 내용</th><th class="l">근거</th><th>결과</th></tr>
+      <tr><td>1. 전역</td><td class="l">wini-work 메뉴 접근 권한</td><td class="l">시스템서비스 권한그룹 "wini-work 사용자"</td><td><span class="lz done">통과</span></td></tr>
+      <tr><td>2. 프로젝트 권한</td><td class="l">WW 역할 · 기본 권한 스킴 "이슈 편집"</td><td class="l">WW 역할 뷰어(투입 종료 2026-11-27, 역할 유지) · 부여 대상: 역할 관리자·멤버</td><td><span class="lz" style="background:#fdecea;color:var(--red)">거부</span></td></tr>
+      <tr><td>3. 이슈 보안</td><td class="l">WW-110 보안 수준</td><td class="l">WW에 이슈 보안 스킴 없음</td><td class="muted">해당 없음</td></tr>
+    </table>
+
+    <div class="h2 gap-top"><i class="mk">4</i>이 사용자의 WW-110 권한 전체</div>
+    <table class="grid">
+      <tr><th class="l">권한</th><th>결과</th><th class="l">권한</th><th>결과</th></tr>
+      <tr><td class="l">프로젝트 조회</td><td><span class="lz done">허용</span></td><td class="l">댓글 작성</td><td><span class="lz done">허용</span></td></tr>
+      <tr><td class="l">이슈 편집</td><td class="warn">거부</td><td class="l">상태 전환</td><td class="warn">거부</td></tr>
+      <tr><td class="l">담당자 지정</td><td class="warn">거부</td><td class="l">다른 사람 댓글 삭제</td><td class="warn">거부</td></tr>
+    </table>
+
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn line">WW 멤버·투입인력에서 역할 확인</span><span class="btn gray">기본 권한 스킴 열기</span></div></div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>진단 조건</b>사용자(CDC 사용자 사본 검색) · 이슈 키 또는 프로젝트 · 권한(권한 스킴의 권한 목록). 프로젝트만 고르면 프로젝트 단위 권한만 진단.<span class="cp">WiniBox ui=search · WiniSelect(검색형)</span><span class="fn">SAD-PRM-005</span></li>
+      <li data-m="2"><b>결과 요약</b>허용·거부와 한 줄 원인. 거부면 빨간 테두리.<span class="cp">WiniBox ui=line</span></li>
+      <li data-m="3"><b>판정 단계</b>전역(시스템서비스 메뉴 권한) → 프로젝트 권한(역할·권한 스킴) → 이슈 보안 수준 순서. 앞 단계에서 거부되면 뒤 단계는 "확인 안 함"으로 표시. 근거에는 어떤 설정(스킴·역할·그룹) 때문인지 이름을 적는다.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="4"><b>권한 전체</b>같은 사용자·이슈 조합의 다른 권한 결과를 한눈에 보여준다.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="5"><b>바로가기</b>원인 설정 화면으로 이동(<a href="SCR-PAD-02.html">SCR-PAD-02</a> 멤버·투입인력, <a href="SCR-ADM-15.html">SCR-ADM-15</a> 권한 스킴). 여기서 직접 바꾸지 않는다.<span class="cp">WiniButton(line/lineGray)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>진단 API는 실제 권한 판정 함수를 그대로 호출하고 각 단계의 판정 근거를 함께 돌려준다(화면용 별도 로직을 만들지 않는다).</li>
+  <li>진단 대상이 비활성(사용 중지) 사용자면 1단계에서 "시스템서비스에서 사용 중지된 사용자"로 거부를 표시한다.</li>
+  <li>진단 실행은 감사 로그에 남기지 않는다(조회성 동작).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

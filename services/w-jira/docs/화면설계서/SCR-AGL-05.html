@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-AGL-05 릴리스 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-AGL-05">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-AGL-05 릴리스 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 릴리스 (program: release)</td><th>화면 유형</th><td>페이지 (목록 → 상세)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-AGL-009 릴리스 현황(버전별 진행률·미완료 이슈·릴리스 노트). 버전 생성·릴리스 처리·보관·병합은 PAD-CFG-004(<a href="SCR-PAD-06.html">SCR-PAD-06</a>)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/release · features/release/list(ReleaseGrid) · features/release/detail(ReleaseSummary·ReleaseIssueGrid·ReleaseNote) · entities/version</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">프로젝트 역할 전원 조회. "버전 관리" 버튼은 프로젝트 관리자만.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 릴리스(Releases) 화면. 버전마다 수정 버전(Fix version)으로 지정된 이슈의 진행률과 남은 일을 보고, 릴리스 노트를 뽑는다. 프로젝트 기능 설정에서 "릴리스"를 끈 프로젝트에서는 쓰지 않는다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 버전 목록 <small>예시: WW — v0.1, v0.2</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="release" data-ctx="project" data-ctx-mk="1">
+    <div class="between" style="margin-bottom:8px">
+      <div class="row"><i class="mk">2</i><span class="ip ph" style="width:200px">🔍 버전 이름</span><span class="sel" style="display:inline-flex;min-width:170px">상태: 미릴리스·릴리스됨</span><span class="chk">보관된 버전 포함</span></div>
+      <div class="row"><i class="mk">5</i><span class="btn line">버전 관리</span></div>
+    </div>
+    <table class="grid">
+      <tr><th class="l">버전</th><th>상태</th><th><i class="mk">3</i>진행</th><th>이슈</th><th>시작일</th><th><i class="mk">4</i>릴리스 예정일</th><th class="l">설명</th></tr>
+      <tr class="on"><td class="l"><i class="mk">6</i><a><b>v0.1</b></a></td><td><span class="lz todo">미릴리스</span></td>
+        <td><div class="bar" style="display:flex;width:180px"><i style="width:20%;background:var(--green)"></i><i style="width:60%;background:#2f7fd1"></i><i style="width:20%;background:#c4c9d0"></i></div><span class="muted" style="font-size:11px">완료 2 · 진행 중 6 · 할 일 2</span></td>
+        <td>10</td><td>-</td><td>2026-12-24 <span class="muted">(24일 남음)</span></td><td class="l">MVP — 프로젝트·이슈·칸반 보드</td></tr>
+      <tr><td class="l"><a><b>v0.2</b></a></td><td><span class="lz todo">미릴리스</span></td>
+        <td><div class="bar" style="width:180px"></div><span class="muted" style="font-size:11px">이슈 없음</span></td>
+        <td>0</td><td>-</td><td>2027-02-26 <span class="muted">(88일 남음)</span></td><td class="l">2차 1차분 — 스프린트·백로그</td></tr>
+    </table>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>컨텍스트 바</b>대상 프로젝트(<a href="SCR-COM-01.html">SCR-COM-01</a>).</li>
+      <li data-m="2"><b>검색·상태</b>버전 이름 검색, 상태(미릴리스·릴리스됨) 다중 선택. 보관된 버전은 기본 제외.<span class="cp">WiniText · WiniSelect · WiniCheckbox</span><span class="fn">USR-AGL-009</span></li>
+      <li data-m="3"><b>진행 막대</b>수정 버전으로 지정된 이슈를 상태 범주(완료·진행 중·할 일)로 나눈 누적 막대 + 건수 글자. 하위 작업은 상위 이슈를 따른다.<span class="fn">USR-AGL-009</span></li>
+      <li data-m="4"><b>릴리스 예정일</b>남은 일수 표시. 미릴리스인데 예정일이 지났으면 "n일 지남"을 빨간 글씨로. 릴리스된 버전은 실제 릴리스일.</li>
+      <li data-m="5"><b>버전 관리</b>프로젝트 관리자에게만 노출. 프로젝트 관리 › 버전 탭(<a href="SCR-PAD-06.html">SCR-PAD-06</a>)에서 생성·편집·릴리스·보관·병합.<span class="cp">WiniButton(line)</span></li>
+      <li data-m="6"><b>버전 선택</b>버전 이름(또는 행)을 누르면 상세(화면 B)로 전환.<span class="cp">WiniAgGridReact</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 버전 상세 — 이슈 <small>예시: v0.1 (10건)</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="release" data-ctx="project" data-path="wini-work > 릴리스 > v0.1">
+    <div class="between">
+      <div class="row"><span class="muted">← 버전 목록</span> &nbsp;<i class="mk">1</i><b style="font-size:16px">v0.1</b><span class="lz todo">미릴리스</span><span class="muted">릴리스 예정 2026-12-24 · 24일 남음 · MVP — 프로젝트·이슈·칸반 보드</span></div>
+    </div>
+    <div class="row gap-top"><i class="mk">2</i>
+      <span class="box-line" style="padding:6px 14px">이슈 <b>10</b></span>
+      <span class="box-line" style="padding:6px 14px"><span class="lz done">완료</span> <b>2</b></span>
+      <span class="box-line" style="padding:6px 14px"><span class="lz prog">진행 중</span> <b>6</b></span>
+      <span class="box-line" style="padding:6px 14px"><span class="lz todo">할 일</span> <b>2</b></span>
+    </div>
+    <div class="box-info gap-top"><i class="mk">3</i>미해결 이슈 8건이 남아 있습니다. 릴리스할 때 다른 버전으로 옮기거나 그대로 둘 수 있습니다(버전 관리).</div>
+    <div class="tabs gap-top"><i class="mk">4</i><span class="tab on">이슈 10</span><span class="tab">릴리스 노트</span></div>
+    <table class="grid">
+      <tr><th>유형</th><th><i class="mk">5</i>키</th><th class="l">요약</th><th>상태</th><th>담당자</th><th>우선순위</th></tr>
+      <tr><td><span class="ty story">스토리</span></td><td class="key">WW-110</td><td class="l">이슈 생성 화면 구현</td><td><span class="lz prog">진행 중</span></td><td>홍길동</td><td><span class="pri hi">↑ 높음</span></td></tr>
+      <tr><td><span class="ty story">스토리</span></td><td class="key">WW-115</td><td class="l">이슈 상세 활동 탭</td><td><span class="lz prog">검토</span></td><td>홍길동</td><td><span class="pri hi">↑ 높음</span></td></tr>
+      <tr><td><span class="ty bug">버그</span></td><td class="key">WW-118</td><td class="l">댓글 줄바꿈이 저장되지 않음</td><td><span class="lz todo">할 일</span></td><td>홍길동</td><td><span class="pri top">⇈ 최상</span></td></tr>
+      <tr><td><span class="ty task">작업</span></td><td class="key">WW-120</td><td class="l">칸반 WIP 제한 표시</td><td><span class="lz prog">진행 중</span></td><td>김철수</td><td><span class="pri mid">＝ 보통</span></td></tr>
+      <tr><td><span class="ty story">스토리</span></td><td class="key">WW-121</td><td class="l">워크플로 상태 편집</td><td><span class="lz prog">진행 중</span></td><td>김철수</td><td><span class="pri hi">↑ 높음</span></td></tr>
+      <tr><td><span class="ty task">작업</span></td><td class="key">WW-122</td><td class="l">보드 열 매핑 저장</td><td><span class="lz prog">검토</span></td><td>이영희</td><td><span class="pri mid">＝ 보통</span></td></tr>
+      <tr><td><span class="ty bug">버그</span></td><td class="key">WW-124</td><td class="l">카드 이동 후 순서 초기화</td><td><span class="lz todo">할 일</span></td><td>이영희</td><td><span class="pri hi">↑ 높음</span></td></tr>
+      <tr><td><span class="ty task">작업</span></td><td class="key">WW-126</td><td class="l">투입률 합계 경고</td><td><span class="lz done">완료</span></td><td>김철수</td><td><span class="pri mid">＝ 보통</span></td></tr>
+      <tr><td><span class="ty story">스토리</span></td><td class="key">WW-128</td><td class="l">내 이슈 화면</td><td><span class="lz done">완료</span></td><td>홍길동</td><td><span class="pri mid">＝ 보통</span></td></tr>
+      <tr><td><span class="ty task">작업</span></td><td class="key">WW-130</td><td class="l">프로젝트 목록 즐겨찾기</td><td><span class="lz prog">진행 중</span></td><td>이영희</td><td><span class="pri low">↓ 낮음</span></td></tr>
+    </table>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>버전 머리</b>버전 이름 · 상태 · 릴리스 예정일과 남은 일수 · 설명. 브레드크럼에 버전 이름을 붙이고 "← 버전 목록"으로 돌아간다.<span class="fn">USR-AGL-009</span></li>
+      <li data-m="2"><b>요약 지표</b>전체 이슈와 상태 범주별 건수. 각 지표를 누르면 아래 목록을 그 범주로 거른다.<span class="cp">WiniBox ui=line</span></li>
+      <li data-m="3"><b>미해결 안내</b>완료 범주가 아닌 이슈가 있으면 표시. 릴리스 처리(미완료 이슈 이동 선택)는 버전 관리 화면에서 한다.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="4"><b>탭</b>이슈 · 릴리스 노트(화면 C).<span class="cp">WiniTabs</span></li>
+      <li data-m="5"><b>이슈 목록</b>유형 · 키 · 요약 · 상태 · 담당자 · 우선순위. 키 클릭 → 이슈 상세. "이슈 목록에서 보기"로 같은 조건(수정 버전 = v0.1)을 이슈 목록(<a href="SCR-ISS-02.html">SCR-ISS-02</a>)으로 연다.<span class="cp">WiniAgGridReact</span><span class="fn">USR-AGL-009</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 버전 상세 — 릴리스 노트 <small>예시: v0.1, 미완료 포함</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="between"><div class="row"><i class="mk">1</i><span class="chk on">미완료 이슈 포함</span><span class="sel" style="display:inline-flex;min-width:110px">형식: 텍스트</span></div><div class="row"><i class="mk">4</i><span class="btn gray">복사</span></div></div>
+      <div style="margin-top:10px;line-height:1.8">
+        <b>v0.1 릴리스 노트</b> <span class="muted">(릴리스 예정 2026-12-24)</span><br>
+        <i class="mk">2</i><b>스토리</b><br>
+        · WW-110 이슈 생성 화면 구현 <span class="muted"><i class="mk">3</i>(미완료)</span><br>
+        · WW-115 이슈 상세 활동 탭 <span class="muted">(미완료)</span><br>
+        · WW-121 워크플로 상태 편집 <span class="muted">(미완료)</span><br>
+        · WW-128 내 이슈 화면<br>
+        <b>작업</b><br>
+        · WW-120 칸반 WIP 제한 표시 <span class="muted">(미완료)</span><br>
+        · WW-122 보드 열 매핑 저장 <span class="muted">(미완료)</span><br>
+        · WW-126 투입률 합계 경고<br>
+        · WW-130 프로젝트 목록 즐겨찾기 <span class="muted">(미완료)</span><br>
+        <b>버그</b><br>
+        · WW-118 댓글 줄바꿈이 저장되지 않음 <span class="muted">(미완료)</span><br>
+        · WW-124 카드 이동 후 순서 초기화 <span class="muted">(미완료)</span>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>표시 옵션</b>미완료 이슈 포함(미릴리스 버전 기본 켬, 릴리스된 버전 기본 끔) · 형식(텍스트·HTML).<span class="cp">WiniCheckbox · WiniSelect</span><span class="fn">USR-AGL-009</span></li>
+      <li data-m="2"><b>유형별 묶음</b>공통코드 유형 순서(스토리·작업·버그)로 묶고 키 순 정렬. 에픽·하위 작업은 넣지 않는다.</li>
+      <li data-m="3"><b>미완료 표시</b>완료 범주가 아닌 이슈 뒤에 "(미완료)".</li>
+      <li data-m="4"><b>복사</b>선택한 형식으로 클립보드에 복사하고 스낵바 안내.<span class="cp">winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

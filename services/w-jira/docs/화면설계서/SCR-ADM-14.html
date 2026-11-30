@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-14 감사 로그 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-14">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-14 감사 로그 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 감사 로그 (program: audit-log)</td><th>화면 유형</th><td>페이지(탭)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-AUD-001 감사 로그 · <span class="stage s3">3차</span> SAD-AUD-003 감사 로그 외부 전송</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/audit-log · features/admin/audit-log(Search·Grid·DetailPanel·useAuditLog) · features/admin/audit-export(3차 외부 전송 설정)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 그룹 권한(wini-work 관리자). CSV 내보내기는 메뉴 다운로드 권한(downStatus=ALLOW).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">wini-work 안의 설정 변경 이력(누가·언제·무엇을·변경 전→후)을 찾는 화면. 로그인·계정·권한그룹 같은 조직 수준 활동은 시스템서비스 감사 로그(SAD-AUD-002) 대상이라 여기 없다. 감사 로그는 추가 전용 저장소에 두며 화면·API 어디에도 수정·삭제 기능이 없다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 감사 로그 조회 <small>예시: 최근 30일, 범주 전체 — 6건</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="audit-log">
+    <div class="tabs"><i class="mk">1</i><span class="tab on">감사 로그</span><span class="st3"><span class="tab">외부 전송</span></span></div>
+    <div class="box-search">
+      <div class="fields" style="--cols:4">
+        <label class="fld"><span><i class="mk">2</i>기간</span><span class="ip">2026-10-31 ~ 2026-11-30</span></label>
+        <label class="fld"><span>범주</span><span class="sel">전체</span></label>
+        <label class="fld"><span>변경자</span><span class="sel ph">전체</span></label>
+        <label class="fld"><span>대상</span><span class="ip ph">프로젝트 키·이름·설정명</span></label>
+      </div>
+      <div class="btnitem"><span class="btn gray">초기화</span><span class="btn">조회</span></div>
+    </div>
+    <div class="between" style="margin:12px 0 6px">
+      <div class="row"><b>감사 로그</b><span class="muted">총 6건</span></div>
+      <div class="row"><i class="mk">3</i><span class="btn gray">CSV 내보내기</span></div>
+    </div>
+    <div class="cols" style="--tpl:minmax(0,1fr) 340px">
+      <table class="grid">
+        <tr><th><i class="mk">4</i>일시 ▼</th><th>변경자</th><th>범주</th><th class="l">대상</th><th class="l">작업</th></tr>
+        <tr><td>2026-11-30 09:12</td><td>홍길동</td><td>멤버</td><td class="l">WW · wini-work 구축</td><td class="l">멤버 등록: 박민수</td></tr>
+        <tr class="on"><td>2026-11-30 09:12</td><td>홍길동</td><td>멤버</td><td class="l">WW · wini-work 구축</td><td class="l">투입 정보 설정: 박민수</td></tr>
+        <tr><td>2026-11-27 09:40</td><td>홍길동</td><td>설정</td><td class="l">시스템 설정 · 일반</td><td class="l">첨부 최대 크기: 10MB → 20MB</td></tr>
+        <tr><td>2026-11-26 15:40</td><td>홍길동</td><td>워크플로</td><td class="l">WW · wini-work 구축</td><td class="l">전환 이름: 완료 → 완료 처리 (검토 → 완료)</td></tr>
+        <tr><td>2026-11-25 11:02</td><td>홍길동</td><td>보드</td><td class="l">WW · wini-work 구축</td><td class="l">WIP 최대: 진행 중 열 3 → 4</td></tr>
+        <tr><td>2026-11-16 09:05</td><td>홍길동</td><td>멤버</td><td class="l">WW · wini-work 구축</td><td class="l">멤버 등록: 이영희</td></tr>
+      </table>
+      <div class="box-line">
+        <div class="h2"><i class="mk">5</i>상세</div>
+        <table class="grid" style="border-top-width:1px;table-layout:fixed">
+          <tr><td class="l muted">일시</td><td class="l">2026-11-30 09:12:41</td></tr>
+          <tr><td class="l muted">변경자</td><td class="l">홍길동 (플랫폼개발팀)</td></tr>
+          <tr><td class="l muted">접속 IP</td><td class="l">10.10.21.34</td></tr>
+          <tr><td class="l muted">범주·대상</td><td class="l">멤버 · WW / 박민수</td></tr>
+          <tr><td class="l muted">작업</td><td class="l">투입 정보 설정</td></tr>
+        </table>
+        <table class="grid gap-top" style="table-layout:fixed">
+          <tr><th class="l">항목</th><th class="l">변경 전</th><th class="l">변경 후</th></tr>
+          <tr><td class="l">역할</td><td class="l muted">-</td><td class="l">멤버</td></tr>
+          <tr><td class="l">투입 기간</td><td class="l muted">-</td><td class="l">2026-12-14 ~ 2027-03-31</td></tr>
+          <tr><td class="l">투입률</td><td class="l muted">-</td><td class="l">30%</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="pager"><i class="mk">6</i>‹ <b>1</b> › <span class="sel" style="min-width:80px">50건</span></div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>탭</b>감사 로그(2차) · 외부 전송(3차, 화면 B).<span class="cp">WiniTabs</span></li>
+      <li data-m="2"><b>검색 조건</b>기간(기본 최근 30일, 최대 1년) · 범주(프로젝트·멤버·워크플로·보드·권한·자동화·설정·이관) · 변경자(사용자 검색) · 대상(프로젝트 키·이름·설정명 포함 검색).<span class="cp">WiniBox ui=search · WiniDateTimePicker(범위) · WiniSelect · WiniText</span><span class="fn">SAD-AUD-001</span></li>
+      <li data-m="3"><b>CSV 내보내기</b>현재 검색 조건 전체(페이지 무관)를 변경 전·후 값 포함으로 내려받는다. 내보내기 자체도 감사 로그에 남긴다.<span class="cp">WiniButton(lineGray) · winiCom.checkMenuAut('down')</span><span class="fn">SAD-AUD-001</span></li>
+      <li data-m="4"><b>로그 그리드</b>일시 내림차순. 열: 일시·변경자·범주·대상·작업. 한 번의 저장에서 여러 항목이 바뀌면 같은 일시로 여러 행이 생긴다(예: 멤버 등록 + 투입 정보 설정). 행 클릭 → 상세.<span class="cp">WiniAgGridReact (부모 높이 지정, 서버 페이지네이션)</span></li>
+      <li data-m="5"><b>상세 패널</b>일시(초 단위)·변경자·접속 IP·범주·대상·작업과 항목별 변경 전 → 후. 대상이 프로젝트면 프로젝트 관리 화면 링크. 수정·삭제 버튼 없음.<span class="cp">WiniBox ui=line</span></li>
+      <li data-m="6"><b>페이지</b>50·100건.<span class="cp">WiniPagination</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 외부 전송 설정 <span class="stage s3">3차</span></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="tabs"><span class="tab">감사 로그</span><span class="tab on">외부 전송</span></div>
+      <div class="box-form" style="--cols:2">
+        <label class="fld"><span><i class="mk">1</i>전송 사용</span><span class="row" style="min-height:30px"><span class="tgl on"></span> 사용</span></label>
+        <label class="fld req"><span><i class="mk">2</i>전송 방식</span><span class="sel">Syslog (TCP + TLS)</span></label>
+        <label class="fld req"><span>수신 주소</span><span class="ip">siem.winitech.co.kr</span></label>
+        <label class="fld req"><span>포트</span><span class="ip">6514</span></label>
+        <label class="fld"><span><i class="mk">3</i>전송 범주</span><span class="sel">전체 범주</span></label>
+        <label class="fld"><span>형식</span><span class="sel">JSON (한 줄 1건)</span></label>
+      </div>
+      <div class="box-info gap-top"><i class="mk">4</i>최근 전송 2026-11-30 09:12:42 · 성공 · 대기 0건 · 최근 24시간 실패 0건</div>
+      <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">연결 시험</span><span class="btn">저장</span></div></div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>전송 사용</b>켜면 새로 쌓이는 감사 로그를 외부 보안 시스템(SIEM)으로 실시간 전송한다. 과거 로그는 보내지 않는다.<span class="cp">WiniSwitch</span><span class="fn">SAD-AUD-003</span></li>
+      <li data-m="2"><b>전송 방식·주소</b>Syslog(TCP+TLS) 또는 HTTPS(POST). HTTPS는 인증 토큰을 비밀 저장소에 두고 화면에는 "설정됨"만 표시한다.<span class="cp">WiniSelect · WiniText · WiniNumber</span></li>
+      <li data-m="3"><b>전송 범주·형식</b>범주 다중 선택, 형식 JSON.</li>
+      <li data-m="4"><b>전송 상태</b>최근 전송 일시·결과·대기 건수·실패 건수. 실패분은 재시도 대기열에 쌓였다가 연결이 회복되면 순서대로 보낸다.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="5"><b>연결 시험·저장</b>시험 메시지 1건 전송 결과를 스낵바로 안내. 설정 변경도 감사 로그(범주 설정)에 남긴다.<span class="cp">WiniButton · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>기록 대상 (범주별)</h2>
+<table class="t">
+  <tr><th style="width:120px">범주</th><th>기록하는 변경</th><th>출처 화면</th></tr>
+  <tr><td>프로젝트</td><td>프로젝트 생성·정보 변경·보관·복원·휴지통 이동·영구 삭제, 카테고리 변경</td><td>SCR-PRJ-02, SCR-PAD-01, SCR-ADM-09·10</td></tr>
+  <tr><td>멤버</td><td>멤버 등록·제거, 역할 변경, 투입 기간·투입률 변경(100% 초과 사유 포함)</td><td>SCR-PAD-02</td></tr>
+  <tr><td>워크플로</td><td>상태·전환 추가·변경·삭제, 상태 범주 변경, 전환 규칙(2차), 템플릿·스킴(3차)</td><td>SCR-PAD-03, SCR-ADM-05·06</td></tr>
+  <tr><td>보드</td><td>열 추가·삭제·이름, 열-상태 매핑, WIP 최소·최대, 스윔레인·빠른 필터·카드 설정</td><td>SCR-PAD-04</td></tr>
+  <tr><td>권한</td><td>권한 스킴·이슈 보안 스킴 부여 변경, 프로젝트 스킴 연결 변경(3차)</td><td>SCR-ADM-15·16, SCR-PAD-10</td></tr>
+  <tr><td>자동화</td><td>규칙 생성·수정·활성화·비활성화·삭제, 소유자·실행 주체 변경</td><td>SCR-PAD-08, SCR-ADM-12·13</td></tr>
+  <tr><td>설정</td><td>시스템 설정·이슈 설정·필드·화면·알림·메일·웹훅·연동 변경, 감사 로그 내보내기</td><td>SCR-ADM-07·08, 18~25</td></tr>
+  <tr><td>이관</td><td>기준정보 이관·가져오기 실행, 백업 생성·복원</td><td>SCR-ADM-02~04</td></tr>
+</table>
+<p class="muted">이슈 필드 변경·댓글은 이슈 활동 이력(SCR-ISS-03)에 남기고 감사 로그에는 넣지 않는다.</p>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>설정 변경 API는 변경 성공 후 같은 트랜잭션 경계에서 감사 이벤트를 발행하고, 감사 로그 저장소는 이를 추가 전용으로 쌓는다. 조회 API만 제공한다.</li>
+  <li>비밀번호·토큰·웹훅 비밀키처럼 민감한 값은 변경 전·후에 "(변경됨)"으로만 기록한다.</li>
+  <li>보관 기간(예: 3년)이 지난 로그의 정리는 화면이 아닌 배치로 처리하고, 정리 실행 자체를 기록한다(보관 기간 값은 확인 필요).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

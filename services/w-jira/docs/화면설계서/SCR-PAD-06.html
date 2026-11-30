@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-06 버전 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-06">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-06 버전 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 버전 탭 (program: project-management)</td><th>화면 유형</th><td>탭 · 다이얼로그(만들기·편집, 릴리스, 병합, 삭제)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-004 버전(릴리스) 관리 — 생성·일정·설명, 릴리스·보관·병합, 미완료 이슈 이동. 버전별 진행 현황·릴리스 노트 조회는 <a href="SCR-AGL-05.html">SCR-AGL-05</a>(USR-AGL-009)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/version(VersionGrid·VersionDialog·ReleaseDialog·MergeDialog·useProjectVersion) · entities/project(버전 상태)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자. 기능 설정에서 릴리스를 끄면 탭을 숨긴다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 릴리스(버전) 관리. 버전은 이슈의 수정 버전·영향 버전 값이 되며, 릴리스 처리 시 미완료 이슈를 다음 버전으로 옮길 수 있다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 버전 목록 <small>예시: WW v0.1 · v0.2</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab">워크플로</span><span class="tab">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab on">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div class="box-search">
+      <div class="fields" style="--cols:3">
+        <label class="fld"><span><i class="mk">1</i>버전 이름</span><span class="ip ph">이름 검색</span></label>
+        <label class="fld"><span>상태</span><span class="sel">미릴리스 · 릴리스</span></label>
+        <div class="fld"></div>
+      </div>
+      <div class="btnitem"><span class="btn">조회</span></div>
+    </div>
+    <div class="between" style="margin:12px 0 6px">
+      <div class="row"><b>버전</b><span class="muted">총 2개</span></div>
+      <div class="row"><i class="mk">5</i><span class="btn gray">병합</span><span class="btn">+ 버전 만들기</span></div>
+    </div>
+    <table class="grid">
+      <tr><th>⇅</th><th class="l"><i class="mk">2</i>버전</th><th>상태</th><th><i class="mk">3</i>진행률</th><th>시작일</th><th>릴리스일</th><th class="l">설명</th><th><i class="mk">4</i></th></tr>
+      <tr><td>⇅</td><td class="l"><b>v0.1</b></td><td><span class="tag">미릴리스</span></td>
+        <td class="l"><div style="display:flex;height:8px;width:150px;border-radius:4px;overflow:hidden"><i style="width:20%;background:var(--green)"></i><i style="width:60%;background:#5b8fd6"></i><i style="width:20%;background:#c4c9d0"></i></div><span class="hint">10건 · 완료 2 · 진행 중 6 · 할 일 2</span></td>
+        <td>2026-11-02</td><td>2026-12-24</td><td class="l">MVP 1차 오픈</td>
+        <td style="position:relative"><span class="ico">⋯</span>
+          <div class="pop" style="position:absolute;right:0;top:30px;z-index:2;text-align:left">
+            <div>편집</div><div class="on">릴리스</div><div>보관</div><hr><div class="warn">삭제</div>
+          </div></td></tr>
+      <tr><td>⇅</td><td class="l"><b>v0.2</b></td><td><span class="tag">미릴리스</span></td><td class="l"><span class="muted">이슈 없음</span></td><td>2026-12-28</td><td>2027-02-26</td><td class="l">2차 기능(스프린트·버전)</td><td><span class="ico">⋯</span></td></tr>
+    </table>
+    <p class="hint">릴리스일이 지났는데 미릴리스인 버전은 릴리스일을 빨간 글씨로 표시.</p>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>검색</b>이름, 상태(미릴리스·릴리스·보관 다중, 기본 미릴리스·릴리스).<span class="cp">WiniBox ui=search</span></li>
+      <li data-m="2"><b>버전 그리드</b>⇅로 순서 변경(수정 버전 선택 목록 순서). 버전 이름을 누르면 릴리스 현황(<a href="SCR-AGL-05.html">SCR-AGL-05</a>).<span class="cp">WiniAgGridReact(rowDrag)</span><span class="fn">PAD-CFG-004</span></li>
+      <li data-m="3"><b>진행률</b>수정 버전이 이 버전인 이슈를 상태 범주로 나눈 막대. v0.1: 10건 중 완료 2(WW-126·128), 진행 중 범주 6, 할 일 2.<span class="fn">USR-AGL-009</span></li>
+      <li data-m="4"><b>행 메뉴</b>편집(화면 C) · 릴리스(화면 B, 릴리스된 버전은 "릴리스 취소") · 보관(선택 목록에서 숨김, 조회는 가능) · 삭제(화면 D).<span class="cp">WiniPopover</span></li>
+      <li data-m="5"><b>병합·만들기</b>병합: 버전 여러 개를 골라 하나로 합침(원본 이슈를 대상 버전으로 옮기고 원본 삭제). 만들기: 화면 C.<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 릴리스 <small>예시: v0.1 — 미완료 8건</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:600px">
+        <div class="dlg-t"><span>v0.1 릴리스</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <label class="fld req"><span><i class="mk">1</i>릴리스 일자</span><span class="ip">2026-12-24 📅</span></label>
+            <div class="fld"><span><i class="mk">2</i>미완료 이슈 8건</span>
+              <span class="row" style="min-height:30px"><span class="rdo on">다음 버전으로 이동</span><span class="sel" style="min-width:120px">v0.2</span><span class="rdo">그대로 두기</span></span>
+              <span class="hint">WW-110, WW-115, WW-118, WW-120, WW-121, WW-122, WW-124, WW-130</span></div>
+          </div>
+          <p class="hint"><i class="mk">3</i>릴리스하면 v0.1은 수정 버전 선택 목록에서 빠지고 릴리스 노트가 확정됩니다.</p>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">취소</span><span class="btn">릴리스</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>릴리스 일자</b>필수, 기본값 릴리스 예정일(없으면 오늘).<span class="cp">WiniDateTimePicker</span></li>
+      <li data-m="2"><b>미완료 이슈 처리</b>완료 범주가 아닌 이슈가 있을 때만 표시. 다음 버전으로 이동(기본, 미릴리스 버전 중 선택) 또는 그대로 두기. 이동하면 각 이슈 이력에 "수정 버전: v0.1 → v0.2"를 남긴다.<span class="cp">WiniRadioGroup · WiniSelect</span><span class="fn">PAD-CFG-004</span></li>
+      <li data-m="3"><b>릴리스 영향</b>릴리스 노트(완료 이슈 목록)는 <a href="SCR-AGL-05.html">SCR-AGL-05</a>에서 본다.</li>
+      <li data-m="4"><b>릴리스</b>성공 시 스낵바 "v0.1을 릴리스했습니다." 릴리스 취소는 행 메뉴에서(이동한 이슈는 되돌리지 않음).</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 버전 만들기·편집</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>버전 만들기</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req span-all"><span><i class="mk">1</i>버전 이름</span><span class="ip">v0.3</span></label>
+            <label class="fld"><span><i class="mk">2</i>시작일</span><span class="ip ph">YYYY-MM-DD</span></label>
+            <label class="fld"><span>릴리스 예정일</span><span class="ip ph">YYYY-MM-DD</span></label>
+            <label class="fld span-all"><span><i class="mk">3</i>설명</span><span class="ip ph">버전 설명</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">취소</span><span class="btn">만들기</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>버전 이름</b>필수, 30자, 프로젝트 안 중복 불가.<span class="cp">WiniText</span></li>
+      <li data-m="2"><b>시작일·릴리스 예정일</b>선택. 시작 ≤ 릴리스 예정. 릴리스 현황·버전 보고서의 기간 기준.<span class="cp">WiniDateTimePicker</span></li>
+      <li data-m="3"><b>설명</b>선택, 200자.</li>
+      <li data-m="4"><b>만들기</b>새 버전은 목록 맨 아래(가장 나중 순서)에 추가.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 D. 버전 삭제</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>버전 삭제 — v0.1</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <p><i class="mk">1</i>수정 버전이 v0.1인 이슈 <b>10건</b>, 영향 버전이 v0.1인 이슈 <b>0건</b></p>
+          <div class="row gap-top"><i class="mk">2</i><span class="rdo on">다른 버전으로 바꾸기</span><span class="sel" style="min-width:120px">v0.2</span><span class="rdo">버전 비우기</span></div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">3</i><span class="btn gray">취소</span><span class="btn del">삭제</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>영향 이슈</b>수정 버전·영향 버전별 건수. 0건이면 단순 확인.</li>
+      <li data-m="2"><b>처리 방법</b>다른 버전으로 바꾸기 또는 비우기.<span class="cp">WiniRadioGroup · WiniSelect</span></li>
+      <li data-m="3"><b>삭제</b><code>showConfirm</code> 후 삭제. 2차 감사 로그 기록.</li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

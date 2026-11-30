@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-DSH-01 대시보드 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-DSH-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-DSH-01 대시보드 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 대시보드 (program: dashboard)</td><th>화면 유형</th><td>페이지(목록 → 보기·편집) + 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-DSH-001 대시보드 생성·편집, USR-DSH-002 가젯 배치, USR-DSH-003 대시보드 공유</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/dashboard · features/dashboard/list · features/dashboard/view(DashboardLayout·GadgetFrame) · features/dashboard/manage(만들기·복사·공유 다이얼로그) · features/dashboard/gadgets(AssignedToMe·FilterResult·PieChart·CreatedVsResolved·SprintBurndown·ActivityStream) · entities/dashboard</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"대시보드" 메뉴 조회 권한. 편집·공유·삭제는 소유자와 편집 권한을 받은 사용자. 가젯 내용은 <b>보는 사람</b>의 조회 권한으로 계산한다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 대시보드. 개인이 만들고 공유하는 카드형 화면으로, 가젯마다 필터·프로젝트를 골라 목록·차트를 보여준다. 차트 그리기는 공통 차트 컴포넌트(선정 필요)를 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 대시보드 목록 <small>예시: 전체 탭</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="dashboard" data-ctx="global">
+    <div class="between" style="margin-bottom:8px">
+      <div class="tabs" style="margin:0;border:0"><i class="mk">1</i><span class="tab">내 대시보드 1</span><span class="tab">별표 1</span><span class="tab">공유받은 1</span><span class="tab on">전체 3</span></div>
+      <div class="row"><span class="ip ph" style="width:180px">🔍 대시보드 이름</span><i class="mk">2</i><span class="btn">대시보드 만들기</span></div>
+    </div>
+    <table class="grid">
+      <tr><th>★</th><th class="l"><i class="mk">3</i>이름</th><th>소유자</th><th><i class="mk">4</i>조회 권한</th><th>편집 권한</th><th></th></tr>
+      <tr><td></td><td class="l"><a>wini-work 기본</a> <span class="tag">기본</span></td><td class="muted">시스템</td><td>로그인 사용자 전체</td><td>wini-work 관리자</td><td>⋯</td></tr>
+      <tr class="on"><td style="color:#e0a800">★</td><td class="l"><a>WW 진행 현황</a></td><td>홍길동</td><td>프로젝트 WW</td><td>나만</td><td><i class="mk">5</i>⋯</td></tr>
+      <tr><td></td><td class="l"><a>플랫폼팀 주간</a></td><td>김철수</td><td>그룹 플랫폼개발팀</td><td>김철수</td><td>⋯</td></tr>
+    </table>
+    <div style="height:120px"></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>탭</b>내 대시보드 · 별표 · 공유받은 · 전체(볼 수 있는 모든 대시보드). 별표한 대시보드 중 첫 번째가 이 메뉴의 기본 화면이 된다(없으면 "wini-work 기본").<span class="cp">WiniTabs</span><span class="fn">USR-DSH-001 · USR-DSH-003</span></li>
+      <li data-m="2"><b>대시보드 만들기</b>이름 · 설명 · 시작 방식(빈 대시보드 / 기존 대시보드 복사) · 공유 입력 다이얼로그. 만들면 편집 모드로 연다.<span class="cp">WiniDialog</span><span class="fn">USR-DSH-001</span></li>
+      <li data-m="3"><b>이름</b>누르면 보기(화면 B). "wini-work 기본"은 관리자가 관리하는 시스템 대시보드로 복사만 가능.</li>
+      <li data-m="4"><b>조회 권한</b>필터와 같은 공유 대상(비공개·사용자·그룹·프로젝트·로그인 사용자 전체).<span class="fn">USR-DSH-003</span></li>
+      <li data-m="5"><b>행 메뉴</b>복사 · 편집 · 공유(화면 C) · 삭제(<code>showConfirm</code>).<span class="cp">WiniPopover</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 대시보드 보기·편집 <small>예시: "WW 진행 현황", 편집 모드, 2열 레이아웃, 보는 사람 홍길동</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="dashboard" data-ctx="global" data-path="wini-work > 대시보드 > WW 진행 현황">
+    <div class="between" style="margin-bottom:10px">
+      <div class="row"><b style="font-size:15px">WW 진행 현황</b><span class="muted">소유 홍길동 · 프로젝트 WW 공유</span></div>
+      <div class="row"><i class="mk">1</i><span class="sel" style="display:inline-flex;min-width:110px">레이아웃: 2열</span><span class="btn gray">+ 가젯 추가</span><span class="btn gray">공유</span><span class="btn">편집 완료</span></div>
+    </div>
+    <div class="cols" style="--tpl:1fr 1fr">
+      <div>
+        <div class="box-line" style="margin-bottom:10px">
+          <div class="between"><b><i class="mk">2</i>⋮⋮ <i class="mk">3</i>나에게 할당된 이슈 <span class="muted">6</span></b><span class="muted">⚙ ─ ✕</span></div>
+          <table class="grid" style="margin-top:6px;border-top:1px solid var(--line)">
+            <tr><td class="key">WW-118</td><td class="l">댓글 줄바꿈이 저장되지 않음</td><td><span class="pri top">⇈</span></td><td><span class="lz todo">할 일</span></td></tr>
+            <tr><td class="key">WW-115</td><td class="l">이슈 상세 활동 탭</td><td><span class="pri hi">↑</span></td><td><span class="lz prog">검토</span></td></tr>
+            <tr><td class="key">WW-110</td><td class="l">이슈 생성 화면 구현</td><td><span class="pri hi">↑</span></td><td><span class="lz prog">진행 중</span></td></tr>
+            <tr><td class="key">WW-101</td><td class="l">이슈 관리 기능</td><td><span class="pri hi">↑</span></td><td><span class="lz prog">진행 중</span></td></tr>
+            <tr><td class="key">WW-112</td><td class="l">필수값 검증</td><td><span class="pri mid">＝</span></td><td><span class="lz prog">진행 중</span></td></tr>
+            <tr><td class="key">SA-45</td><td class="l">QR 라벨 일괄 출력</td><td><span class="pri mid">＝</span></td><td><span class="lz prog">진행 중</span></td></tr>
+          </table>
+        </div>
+        <div class="box-line" style="margin-bottom:10px">
+          <div class="between"><b><i class="mk">4</i>필터 결과: WW 이번 주 마감 <span class="muted">4</span></b><span class="muted">⚙ ─ ✕</span></div>
+          <table class="grid" style="margin-top:6px;border-top:1px solid var(--line)">
+            <tr><td class="key">WW-118</td><td class="l">댓글 줄바꿈이 저장되지 않음</td><td>2026-12-01</td><td>홍길동</td></tr>
+            <tr><td class="key">WW-115</td><td class="l">이슈 상세 활동 탭</td><td>2026-12-03</td><td>홍길동</td></tr>
+            <tr><td class="key">WW-110</td><td class="l">이슈 생성 화면 구현</td><td>2026-12-04</td><td>홍길동</td></tr>
+            <tr><td class="key">WW-122</td><td class="l">보드 열 매핑 저장</td><td>2026-12-05</td><td>이영희</td></tr>
+          </table>
+        </div>
+        <div class="box-line">
+          <div class="between"><b><i class="mk">8</i>활동 스트림 — WW</b><span class="muted">⚙ ─ ✕</span></div>
+          <div style="margin-top:6px;line-height:1.9;font-size:12px">
+            <span class="muted">11-28 17:02</span> 홍길동 · <span class="key">WW-110</span>에 댓글<br>
+            <span class="muted">11-28 16:20</span> 김철수 · <span class="key">WW-110</span>에 댓글<br>
+            <span class="muted">11-26 17:40</span> 홍길동 · <span class="key">WW-128</span> 완료 처리 → 완료<br>
+            <span class="muted">11-26 14:05</span> 홍길동 · <span class="key">WW-110</span> 작업 시작 → 진행 중<br>
+            <span class="muted">11-24 15:10</span> 김철수 · <span class="key">WW-126</span> 완료 처리 → 완료
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="box-line" style="margin-bottom:10px">
+          <div class="between"><b><i class="mk">5</i>상태별 이슈 — WW 전체 <span class="muted">18</span></b><span class="muted">⚙ ─ ✕</span></div>
+          <div class="row" style="margin-top:8px;gap:16px">
+            <div style="width:110px;height:110px;border-radius:50%;background:conic-gradient(#c4c9d0 0 33.3%,#7fb0e6 33.3% 72.2%,#a9c8ee 72.2% 83.3%,#8fd19e 83.3% 100%)"></div>
+            <div style="line-height:1.9;font-size:12px"><span class="lz todo">할 일</span> 6 (33%)<br><span class="lz prog">진행 중</span> 7 (39%)<br><span class="lz prog">검토</span> 2 (11%)<br><span class="lz done">완료</span> 3 (17%)</div>
+          </div>
+        </div>
+        <div class="box-line" style="margin-bottom:10px">
+          <div class="between"><b><i class="mk">6</i>생성 대비 해결 — WW, 최근 30일</b><span class="muted">⚙ ─ ✕</span></div>
+          <div class="chart" style="min-height:120px;margin-top:6px">누적 선 2개(생성 18 · 해결 3), x = 2026-11-01 ~ 11-30</div>
+        </div>
+        <div class="box-line">
+          <div class="between"><b><i class="mk">7</i>스프린트 번다운 — WW 스프린트 2</b><span class="muted">⚙ ─ ✕</span></div>
+          <div class="chart" style="min-height:120px;margin-top:6px">이상선 22 → 0 (11-30 ~ 12-11) · 현재 남은 22점(1일차)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>편집 도구</b>편집 권한자에게 "편집" 버튼 → 편집 모드. 레이아웃(1열·2열·3열·2:1·1:2), 가젯 추가(가젯 목록 다이얼로그: 이름·설명·미리보기), 공유(화면 C), 편집 완료. 레이아웃을 줄이면 넘친 가젯은 마지막 열로 옮긴다.<span class="cp">WiniSelect · WiniButton · WiniDialog</span><span class="fn">USR-DSH-001 · USR-DSH-002</span></li>
+      <li data-m="2"><b>가젯 머리</b>⋮⋮로 끌어 열·순서 변경(편집 모드). ⚙ 가젯 설정(대상 필터·프로젝트·표시 건수·새로 고침 주기), ─ 접기, ✕ 삭제.<span class="cp">features/dashboard/view GadgetFrame</span><span class="fn">USR-DSH-002</span></li>
+      <li data-m="3"><b>나에게 할당된 이슈</b>보는 사람에게 할당된 미해결 이슈(모든 프로젝트, 우선순위 순). 홍길동 기준 6건(SA-45 포함).<span class="fn">USR-DSH-002</span></li>
+      <li data-m="4"><b>필터 결과</b>선택한 저장 필터의 결과 목록, 표시 열·건수 설정. 예: "WW 이번 주 마감"(11-30 ~ 12-06 기한, 미해결) 4건.<span class="fn">USR-DSH-002 · USR-SRH-004</span></li>
+      <li data-m="5"><b>파이 차트</b>프로젝트 또는 필터의 이슈를 필드(상태·담당자·유형·우선순위)별 비율로. 예: WW 전체 18건 상태별(에픽 포함).<span class="fn">USR-DSH-002 · USR-RPT-009</span></li>
+      <li data-m="6"><b>생성 대비 해결</b>기간별 생성·해결 누적 건수(보고서 <a href="SCR-RPT-01.html">SCR-RPT-01</a>과 같은 계산).<span class="fn">USR-DSH-002 · USR-RPT-007</span></li>
+      <li data-m="7"><b>스프린트 번다운</b>선택 프로젝트의 진행 중 스프린트 번다운(2차 스프린트 사용 프로젝트만).<span class="fn">USR-DSH-002 · USR-RPT-001</span></li>
+      <li data-m="8"><b>활동 스트림</b>프로젝트·사용자의 최근 활동(생성·전환·댓글). 보는 사람이 볼 수 없는 이슈의 활동은 빠진다.<span class="fn">USR-DSH-002 · USR-COL-007</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 대시보드 공유</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>공유 — WW 진행 현황</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="h2"><i class="mk">1</i>조회 권한</div>
+          <table class="grid"><tr><td class="l">프로젝트 · WW wini-work 구축 · 모든 역할</td><td style="width:40px">✕</td></tr></table>
+          <div class="row gap-top"><i class="mk">2</i><span class="sel" style="display:inline-flex;min-width:120px">사용자</span><span class="sel ph" style="display:inline-flex;min-width:180px">이름 검색</span><span class="btn gray sm">추가</span></div>
+          <div class="h2" style="margin-top:12px"><i class="mk">3</i>편집 권한</div>
+          <div class="row"><span class="rdo on">나만</span><span class="rdo">지정한 대상</span></div>
+          <div class="box-info gap-top"><i class="mk">4</i>가젯은 보는 사람의 권한으로 계산됩니다. 가젯이 쓰는 필터가 공유되지 않았다면 받는 사람에게 "볼 수 없는 필터"로 표시됩니다.</div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><span class="btn gray">취소</span><span class="btn">저장</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>조회 권한 목록</b>현재 공유 대상. ✕로 제거. 없으면 비공개.<span class="fn">USR-DSH-003</span></li>
+      <li data-m="2"><b>대상 추가</b>사용자 · 그룹 · 프로젝트(역할) · 로그인 사용자 전체(시스템서비스 공유 권한 필요).<span class="cp">WiniSelect</span></li>
+      <li data-m="3"><b>편집 권한</b>나만 또는 지정한 사용자·그룹.<span class="cp">WiniRadioGroup</span></li>
+      <li data-m="4"><b>권한 안내</b>공유는 대시보드 배치만 공유한다. 저장 시 가젯이 참조하는 필터의 공유 범위가 더 좁으면 경고를 함께 띄운다.<span class="cp">WiniBox ui=info</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

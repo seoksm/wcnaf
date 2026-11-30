@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-AGL-04 스프린트 만들기·시작·완료 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-AGL-04">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-AGL-04 스프린트 만들기·시작·완료 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>호출 위치</th><td>백로그(<a href="SCR-AGL-03.html">SCR-AGL-03</a>) "스프린트 만들기"·"스프린트 시작"·"스프린트 완료"·스프린트 편집 · 스크럼 보드(<a href="SCR-AGL-02.html">SCR-AGL-02</a>) "스프린트 완료"</td><th>화면 유형</th><td>다이얼로그 3종</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-AGL-004 스프린트 계획(생성·목표·기간), USR-AGL-005 스프린트 시작·완료(미완료 이슈 이월)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">features/sprint/manage(SprintFormDialog·SprintStartDialog·SprintCompleteDialog·useSprintManage) · entities/sprint(상태·기간 계산)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">프로젝트 관리자·멤버(index 4.1 "스프린트 만들기·시작·완료"). 뷰어에게는 버튼이 보이지 않는다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">스프린트 생애주기: 계획됨(만들기) → 진행 중(시작) → 완료(완료). 프로젝트당 진행 중 스프린트는 1개. 완료 시 남은 이슈를 다음 스프린트·새 스프린트·백로그로 옮기고, 이월 이력을 남겨 번다운·속도 보고서의 근거로 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 스프린트 만들기·편집 <small>예시: 백로그에서 "스프린트 만들기"</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>스프린트 만들기</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req span-all"><span><i class="mk">1</i>스프린트 이름</span><span class="ip">WW 스프린트 4</span></label>
+            <label class="fld span-all"><span><i class="mk">2</i>기간</span><span class="sel">2주</span></label>
+            <label class="fld"><span><i class="mk">3</i>시작일</span><span class="ip">2026-12-28 09:00 📅</span></label>
+            <label class="fld"><span>종료일</span><span class="ip ro">2027-01-08 18:00</span></label>
+            <label class="fld span-all"><span><i class="mk">4</i>스프린트 목표</span><span class="ta ph">이 스프린트에서 이룰 목표</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">취소</span><span class="btn">만들기</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>스프린트 이름</b>필수, 50자. 기본값 "프로젝트 키 + 스프린트 + 다음 번호"(WW 스프린트 1~3이 있으므로 4). 프로젝트 안에서 중복 불가.<span class="cp">WiniText</span><span class="fn">USR-AGL-004</span></li>
+      <li data-m="2"><b>기간</b>1주 · 2주 · 3주 · 4주 · 직접 입력. 기본은 직전 스프린트 길이(없으면 2주). 직접 입력이면 종료일을 편집할 수 있다.<span class="cp">WiniSelect</span></li>
+      <li data-m="3"><b>시작·종료일</b>만들 때는 선택 입력이며 스프린트 시작 시 확정한다. 기본 시작일은 마지막 계획 스프린트 종료 다음 근무일(WW 스프린트 3 종료 12-24, 12-25 공휴일 → 12-28). 종료일 = 시작일 + 기간(근무일·공휴일은 보드 설정 기준).<span class="cp">WiniDateTimePicker</span></li>
+      <li data-m="4"><b>스프린트 목표</b>선택, 500자. 스크럼 보드 상단과 스프린트 보고서에 표시.<span class="cp">WiniText(multiline)</span></li>
+      <li data-m="5"><b>만들기</b>계획됨 상태로 백로그 섹션 바로 위에 추가. 편집으로 열었을 때는 "저장"이며 진행 중 스프린트는 이름·종료일·목표만 바꿀 수 있다.<span class="cp">winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 스프린트 시작 <small>예시 시점: 2026-12-14, 스프린트 2 완료 후 WW 스프린트 3 시작</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>스프린트 시작</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-info" style="margin-bottom:10px"><i class="mk">1</i>이 스프린트에 이슈 <b>1건 · 5점</b>이 있습니다. 추정 없는 이슈 0건.</div>
+          <div class="box-form" style="--cols:2">
+            <label class="fld req span-all"><span><i class="mk">2</i>스프린트 이름</span><span class="ip">WW 스프린트 3</span></label>
+            <label class="fld span-all"><span><i class="mk">3</i>기간</span><span class="sel">직접 입력</span></label>
+            <label class="fld req"><span>시작 일시</span><span class="ip">2026-12-14 09:00 📅</span></label>
+            <label class="fld req"><span>종료 일시</span><span class="ip">2026-12-24 18:00 📅</span></label>
+            <label class="fld span-all"><span><i class="mk">4</i>스프린트 목표</span><span class="ta">스프린트 보고서 구현</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">취소</span><span class="btn">시작</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>시작 전 안내</b>담긴 이슈 수·추정 합계·추정 없는 이슈 수. 이슈가 0건이면 시작 버튼을 비활성화하고 "스프린트에 이슈를 추가하세요." 표시.<span class="cp">WiniBox ui=info</span><span class="fn">USR-AGL-005</span></li>
+      <li data-m="2"><b>스프린트 이름</b>만들 때 이름을 그대로 보여주며 수정 가능.<span class="cp">WiniText</span></li>
+      <li data-m="3"><b>기간·시작·종료 일시</b>필수. 만들 때 넣은 값이 있으면 채워 두고, 없으면 오늘 09:00 시작 + 기본 기간. 종료 ≤ 시작이면 오류.<span class="cp">WiniSelect · WiniDateTimePicker</span><span class="fn">USR-AGL-004</span></li>
+      <li data-m="4"><b>스프린트 목표</b>시작 시 최종 확인.<span class="cp">WiniText(multiline)</span></li>
+      <li data-m="5"><b>시작</b>이미 진행 중인 스프린트가 있으면 서버가 거절하고 <code>showAlert</code>("진행 중인 스프린트 'WW 스프린트 2'를 먼저 완료하세요."). 성공하면 상태를 진행 중으로 바꾸고 이 시점의 이슈·추정을 "약정"으로 저장한 뒤 스크럼 보드로 이동.<span class="cp">winiMsg.showAlert</span><span class="fn">USR-AGL-005</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 스프린트 완료 <small>예시: 2026-11-27 WW 스프린트 1 완료 (약정 3건·10점)</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:640px">
+        <div class="dlg-t"><span>WW 스프린트 1 완료</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="row" style="gap:10px;margin-bottom:10px"><i class="mk">1</i>
+            <span class="box-line" style="padding:6px 12px">약정 <b>3건 · 10점</b></span>
+            <span class="box-line" style="padding:6px 12px">완료 <b>2건 · 5점</b></span>
+            <span class="box-line" style="padding:6px 12px">미완료 <b class="warn">1건 · 5점</b></span>
+            <span class="muted">스프린트 중 추가 0건</span>
+          </div>
+          <div class="h2"><i class="mk">2</i>완료된 이슈</div>
+          <table class="grid">
+            <tr><td style="width:60px"><span class="ty task">작업</span></td><td class="key" style="width:60px">WW-126</td><td class="l">투입률 합계 경고</td><td><span class="lz done">완료</span></td><td><span class="tag">2</span></td></tr>
+            <tr><td><span class="ty story">스토리</span></td><td class="key">WW-128</td><td class="l">내 이슈 화면</td><td><span class="lz done">완료</span></td><td><span class="tag">3</span></td></tr>
+          </table>
+          <div class="h2" style="margin-top:12px"><i class="mk">3</i>미완료 이슈</div>
+          <table class="grid">
+            <tr><td style="width:60px"><span class="ty story">스토리</span></td><td class="key" style="width:60px">WW-110</td><td class="l">이슈 생성 화면 구현 <span class="muted">· 하위 작업 3건 함께 이동</span></td><td><span class="lz prog">진행 중</span></td><td><span class="tag">5</span></td></tr>
+          </table>
+          <div class="box-form gap-top" style="--cols:1">
+            <label class="fld req"><span><i class="mk">4</i>미완료 이슈 이동 대상</span><span class="sel">WW 스프린트 2 (계획됨)</span></label>
+            <span><i class="mk">5</i><span class="chk on">완료 후 스프린트 보고서 열기</span></span>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">6</i><span class="btn gray">취소</span><span class="btn">스프린트 완료</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>완료 요약</b>시작 시 약정 건수·점수, 완료(완료 범주) 건수·점수, 미완료 건수·점수, 스프린트 중 추가 건수. 점수는 상위 이슈 추정만 합산.<span class="fn">USR-AGL-005</span></li>
+      <li data-m="2"><b>완료된 이슈</b>완료 범주 상태인 이슈. 스프린트에 남고 이후 보드·백로그에는 나오지 않는다.<span class="cp">WiniAgGridReact(간이 목록)</span></li>
+      <li data-m="3"><b>미완료 이슈</b>완료 범주가 아닌 이슈. 하위 작업은 상위 이슈를 따라 함께 이동한다(이미 완료된 하위 작업 WW-111 포함).</li>
+      <li data-m="4"><b>이동 대상</b>계획된 다음 스프린트(기본, 예시에서는 WW 스프린트 2) · 새 스프린트(이름 자동) · 백로그. 미완료 이슈가 없으면 이 칸을 숨긴다.<span class="cp">WiniSelect</span><span class="fn">USR-AGL-005</span></li>
+      <li data-m="5"><b>보고서 열기</b>체크하면 완료 후 스프린트 보고서(<a href="SCR-RPT-01.html">SCR-RPT-01</a>)를 이 스프린트로 연다.<span class="cp">WiniCheckbox</span></li>
+      <li data-m="6"><b>스프린트 완료</b>확인 없이 바로 처리(다이얼로그 자체가 확인). 상태를 완료로 바꾸고, 미완료 이슈의 이월 이력(출발 스프린트 → 도착)을 남긴다. 완료 후 진행 중 스프린트가 없으므로 스크럼 보드는 빈 상태 안내(<a href="SCR-AGL-02.html">SCR-AGL-02</a> 화면 B).<span class="cp">winiMsg.showSnackbar</span><span class="fn">USR-AGL-005</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>스프린트 상태: 계획됨 → 진행 중 → 완료. 완료된 스프린트는 다시 열 수 없다(보고서 조회만).</li>
+  <li>약정(시작 시점 스냅숏)·스프린트 중 추가/제거·추정 변경·이월 이력은 별도로 저장한다. 번다운·스프린트 보고서·속도 차트(<a href="SCR-RPT-01.html">SCR-RPT-01</a>)가 이 값을 쓴다.</li>
+  <li>종료일이 지나도 자동 완료하지 않는다. 스크럼 보드에 "종료일 지남"으로 표시하고 사용자가 완료한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

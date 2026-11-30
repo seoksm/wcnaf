@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PAD-03 워크플로 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PAD-03">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PAD-03 워크플로 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 관리 › 워크플로 탭 (program: project-management)</td><th>화면 유형</th><td>탭 · 다이얼로그(상태 추가·삭제, 전환 규칙)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">PAD-CFG-009 워크플로 편집, SAD-WFL-001 상태 관리(상태 범주 3종 고정) · <span class="stage s2">2차</span> SAD-WFL-003 전환 규칙(조건·검증·후처리), SAD-WFL-004 전환 화면·속성</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-management · features/project/workflow(StatusTable·TransitionTable·WorkflowDiagram·StatusDialog·StatusDeleteDialog·TransitionDialog·useProjectWorkflow) · entities/project(상태 범주 표시)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">선택한 프로젝트의 관리자.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트마다 워크플로 1개(상태 + 전환)를 둔다. 각 상태는 고정된 상태 범주(할 일·진행 중·완료)에 반드시 매핑해 전사 집계 기준을 맞춘다. MVP는 표 편집과 읽기용 다이어그램, 2차에 전환 규칙·전환 화면, 3차에 관리자 다이어그램 편집기(<a href="SCR-ADM-06.html">SCR-ADM-06</a>)를 붙인다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 워크플로 탭 <small>예시: WW 상태 4개 · 전환 6개</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="project-management" data-ctx="project">
+    <div class="tabs"><span class="tab">정보</span><span class="tab">멤버·투입인력</span><span class="tab on">워크플로</span><span class="tab">보드</span><span class="tab">구성요소 <small>2차</small></span><span class="tab">버전 <small>2차</small></span><span class="tab">기능 <small>2차</small></span><span class="tab">자동화 <small>2차</small></span><span class="tab">요청 접수 <small>3차</small></span><span class="tab">스킴 <small>3차</small></span></div>
+    <div>
+      <div>
+        <div class="between"><div class="h2"><i class="mk">1</i>상태</div><div class="row"><i class="mk">6</i><span class="btn line sm">+ 상태 추가</span></div></div>
+        <table class="grid">
+          <tr><th>순서</th><th class="l">상태</th><th><i class="mk">2</i>상태 범주</th><th><i class="mk">3</i>초기</th><th><i class="mk">4</i>사용 이슈</th><th><i class="mk">5</i>관리</th></tr>
+          <tr><td>⇅ 1</td><td class="l">할 일</td><td><span class="lz todo">할 일</span></td><td>●</td><td><a>6</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm dis">삭제</span></td></tr>
+          <tr><td>⇅ 2</td><td class="l">진행 중</td><td><span class="lz prog">진행 중</span></td><td></td><td><a>7</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+          <tr><td>⇅ 3</td><td class="l">검토</td><td><span class="lz prog">진행 중</span></td><td></td><td><a>2</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+          <tr><td>⇅ 4</td><td class="l">완료</td><td><span class="lz done">완료</span></td><td></td><td><a>3</a></td><td><span class="btn gray sm">편집</span> <span class="btn gray sm">삭제</span></td></tr>
+        </table>
+        <p class="hint">사용 이슈 합계 18건(에픽 포함). 순서는 보드·목록의 상태 정렬 순서.</p>
+      </div>
+      <div class="gap-top">
+        <div class="between"><div class="h2"><i class="mk">7</i>전환</div><div class="row"><i class="mk">9</i><span class="btn line sm">+ 전환 추가</span></div></div>
+        <table class="grid">
+          <tr><th class="l">전환 이름</th><th>출발</th><th></th><th>도착</th><th><i class="mk">8</i>규칙</th><th>관리</th></tr>
+          <tr><td class="l">작업 시작</td><td>할 일</td><td>→</td><td>진행 중</td><td class="muted">-</td><td><span class="btn gray sm">편집</span></td></tr>
+          <tr><td class="l">작업 중단</td><td>진행 중</td><td>→</td><td>할 일</td><td class="muted">-</td><td><span class="btn gray sm">편집</span></td></tr>
+          <tr><td class="l">검토 요청</td><td>진행 중</td><td>→</td><td>검토</td><td><span class="st2"><a>조건 1</a></span></td><td><span class="btn gray sm">편집</span></td></tr>
+          <tr><td class="l">반려</td><td>검토</td><td>→</td><td>진행 중</td><td class="muted">-</td><td><span class="btn gray sm">편집</span></td></tr>
+          <tr><td class="l">완료 처리</td><td>검토</td><td>→</td><td>완료</td><td><span class="muted">해결 상태 입력</span> <span class="st2"><a>화면 1</a></span></td><td><span class="btn gray sm">편집</span></td></tr>
+          <tr><td class="l">다시 열기</td><td>완료</td><td>→</td><td>할 일</td><td class="muted">해결 상태 비움</td><td><span class="btn gray sm">편집</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="h2 gap-top"><i class="mk">10</i>다이어그램 (읽기 전용)</div>
+    <div class="box-line">
+      <div class="row" style="justify-content:center;gap:6px;padding:10px 0">
+        <span class="muted">시작 ●→</span>
+        <span class="tag" style="padding:4px 12px;border-radius:4px;background:var(--todo)">할 일</span>
+        <span class="muted" style="text-align:center;font-size:11px">작업 시작 →<br>← 작업 중단</span>
+        <span class="tag" style="padding:4px 12px;border-radius:4px;background:var(--prog)">진행 중</span>
+        <span class="muted" style="text-align:center;font-size:11px">검토 요청 →<br>← 반려</span>
+        <span class="tag" style="padding:4px 12px;border-radius:4px;background:var(--prog)">검토</span>
+        <span class="muted" style="font-size:11px">완료 처리 →</span>
+        <span class="tag" style="padding:4px 12px;border-radius:4px;background:var(--done)">완료</span>
+        <span class="muted" style="font-size:11px">⤺ 다시 열기 → 할 일</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>상태 표</b>이 프로젝트에서 쓰는 상태 목록. 순서(⇅ 끌어 놓기)는 보드 열 초기 순서·목록 정렬에 쓰고, 끌어 놓으면 바로 저장. 상태 이름은 프로젝트 안에서 중복 불가.<span class="cp">WiniAgGridReact(rowDrag)</span><span class="fn">PAD-CFG-009 · SAD-WFL-001</span></li>
+      <li data-m="2"><b>상태 범주</b>할 일·진행 중·완료 3종 고정, 상태마다 하나를 반드시 고른다. 색은 범주 기준. 범주를 바꾸면 "진척률·지연·전사 현황 집계가 바뀝니다. 기존 이슈 N건에 바로 적용됩니다." 확인 후 저장.<span class="cp">WiniSelect · winiMsg.showConfirm</span><span class="fn">SAD-WFL-001</span></li>
+      <li data-m="3"><b>초기 상태</b>새 이슈가 만들어지는 상태. 정확히 1개, 편집 다이얼로그에서 바꾼다. 초기 상태는 삭제할 수 없다.</li>
+      <li data-m="4"><b>사용 이슈</b>그 상태인 이슈 수(에픽 포함). 숫자를 누르면 이슈 목록(<a href="SCR-ISS-02.html">SCR-ISS-02</a>)을 프로젝트·상태 조건으로 연다.<span class="cp">AG Grid cellRenderer(link)</span></li>
+      <li data-m="5"><b>편집·삭제</b>편집: 이름·범주·초기 여부. 삭제: 화면 C. 사용 중인 상태도 삭제할 수 있지만 옮길 상태를 반드시 고른다.<span class="cp">WiniButton(lineGray sm)</span></li>
+      <li data-m="6"><b>상태 추가</b>화면 B. 추가한 상태는 보드 설정(<a href="SCR-PAD-04.html">SCR-PAD-04</a>)의 "매핑 안 된 상태"에 들어가고, 전환을 하나 이상 연결해야 이슈가 그 상태로 갈 수 있다.</li>
+      <li data-m="7"><b>전환 표</b>전환 이름 · 출발 → 도착. 상태 전환 버튼·보드 이동·목록 인라인 전환은 모두 이 표에 있는 전환만 허용한다(예: 진행 중 → 완료 직행 없음). 출발·도착이 같은 전환은 중복 불가.<span class="cp">WiniAgGridReact</span><span class="fn">PAD-CFG-009</span></li>
+      <li data-m="8"><b>규칙</b>MVP 고정 동작: 완료 범주로 가는 전환은 해결 상태 입력(<a href="SCR-ISS-04.html">SCR-ISS-04</a>), 완료 범주에서 나가는 전환은 해결 상태를 비운다. 2차: 전환별 조건·검증·후처리·전환 화면 건수 링크 → 화면 D.<span class="fn">SAD-WFL-003·004 (2차)</span></li>
+      <li data-m="9"><b>전환 추가</b>이름·출발 상태(여러 개 선택 가능 → 상태마다 전환 생성)·도착 상태. 저장 시 "초기 상태에서 모든 상태에 도달할 수 있는지"를 서버가 검사하고, 도달 못 하는 상태가 있으면 경고.<span class="cp">WiniDialog · WiniSelect</span></li>
+      <li data-m="10"><b>다이어그램</b>상태(범주 색)와 전환을 왼쪽→오른쪽으로 자동 배치해 보여준다. MVP는 읽기 전용, 위치 편집은 3차 편집기.<span class="fn">SAD-WFL-002 (3차, 관리자 편집기)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 상태 추가</div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:560px">
+        <div class="dlg-t"><span>상태 추가</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:1">
+            <label class="fld req"><span><i class="mk">1</i>상태 이름</span><span class="ip">배포 대기</span><span class="hint">20자 이내, 프로젝트 안에서 중복 불가</span></label>
+            <div class="fld req"><span><i class="mk">2</i>상태 범주</span><span class="row" style="min-height:30px"><span class="rdo"><span class="lz todo">할 일</span></span><span class="rdo on"><span class="lz prog">진행 중</span></span><span class="rdo"><span class="lz done">완료</span></span></span></div>
+            <label class="fld"><span>설명</span><span class="ip ph">상태 의미(선택)</span></label>
+            <div class="fld"><span><i class="mk">3</i>전환 함께 만들기</span><span class="row"><span class="chk on">검토 → 배포 대기</span><span class="chk">배포 대기 → 완료</span></span></div>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">취소</span><span class="btn">추가</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>상태 이름</b>필수, 20자. 다른 프로젝트와 같은 이름을 써도 되지만 집계는 범주로 한다.<span class="cp">WiniText</span><span class="fn">SAD-WFL-001</span></li>
+      <li data-m="2"><b>상태 범주</b>필수, 3종 중 하나. 기본값 없음(고르지 않으면 추가 불가).<span class="cp">WiniRadioGroup</span></li>
+      <li data-m="3"><b>전환 함께 만들기</b>선택한 마지막 상태 → 새 상태, 새 상태 → 완료 범주 상태를 체크로 바로 만든다. 전환 이름은 "배포 대기로" 같은 기본값으로 만들고 전환 표에서 바꾼다.<span class="cp">WiniCheckbox</span></li>
+      <li data-m="4"><b>추가</b>저장 후 스낵바 "상태 '배포 대기'를 추가했습니다. 보드 설정에서 열에 매핑하세요. [보드 설정]".</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. 상태 삭제 <small>예시: 사용 중인 "검토" 삭제 시도</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:600px">
+        <div class="dlg-t"><span>상태 삭제 — 검토</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <label class="fld req"><span><i class="mk">1</i>이 상태의 이슈 2건을 옮길 상태</span><span class="sel">진행 중</span><span class="hint"><span class="key">WW-115</span> 이슈 상세 활동 탭, <span class="key">WW-122</span> 보드 열 매핑 저장</span></label>
+          <div class="box-line gap-top"><i class="mk">2</i>함께 삭제되는 전환 3개: 검토 요청(진행 중 → 검토), 반려(검토 → 진행 중), 완료 처리(검토 → 완료)</div>
+          <p class="hint err"><i class="mk">3</i>삭제하면 "완료"로 가는 전환이 없어집니다. 전환 표에서 완료로 가는 전환을 먼저 추가하세요.</p>
+          <p class="hint"><i class="mk">4</i>보드 "검토" 열에 매핑된 상태가 없어집니다. 삭제 후 보드 설정에서 열을 정리하세요.</p>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">취소</span><span class="btn del dis">삭제</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>옮길 상태</b>사용 이슈가 있으면 필수. 옮기는 이슈마다 이력에 "상태: 검토 → 진행 중 (상태 삭제)"를 남긴다. 사용 이슈가 0건이면 이 칸을 숨긴다.<span class="cp">WiniSelect</span></li>
+      <li data-m="2"><b>함께 삭제되는 전환</b>이 상태를 출발·도착으로 쓰는 전환 목록.</li>
+      <li data-m="3"><b>도달성 검사</b>삭제 후 초기 상태에서 갈 수 없는 상태가 생기면 삭제 버튼을 막고 사유를 보여준다.</li>
+      <li data-m="4"><b>보드 영향</b>보드 열에 매핑된 마지막 상태면 빈 열이 된다는 안내(삭제는 가능).</li>
+      <li data-m="5"><b>삭제</b>검사를 통과하면 활성. <code>showConfirm</code> 후 삭제, 스낵바 안내. 초기 상태는 이 다이얼로그를 열지 않는다.<span class="cp">WiniButton(삭제)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 D. 전환 규칙 <span class="stage s2">2차</span> <small>예시: "검토 요청" 조건</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:760px">
+        <div class="dlg-t"><span>전환 편집 — 검토 요청 (진행 중 → 검토)</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req"><span><i class="mk">1</i>전환 이름</span><span class="ip">검토 요청</span></label>
+            <label class="fld"><span>출발 → 도착</span><span class="ip ro">진행 중 → 검토</span></label>
+          </div>
+          <div class="tabs gap-top"><i class="mk">2</i><span class="tab on">조건 (1)</span><span class="tab">검증 (0)</span><span class="tab">후처리 (0)</span><span class="tab">전환 화면 (없음)</span></div>
+          <table class="grid">
+            <tr><th class="l"><i class="mk">3</i>조건</th><th class="l">설정</th><th>관리</th></tr>
+            <tr><td class="l">하위 작업 상태</td><td class="l">하위 작업이 모두 <span class="lz done">완료</span> 범주일 때만 전환 가능</td><td><span class="btn gray sm">삭제</span></td></tr>
+          </table>
+          <div class="row gap-top"><i class="mk">4</i><span class="sel" style="min-width:260px">조건 추가 — 유형 선택</span><span class="btn line sm">추가</span></div>
+          <div class="pop" style="max-width:420px;margin-top:4px">
+            <div>역할 (관리자·멤버 중 선택)</div><div>담당자만</div><div>보고자만</div><div>하위 작업 상태</div><div>권한그룹 (시스템서비스)</div>
+          </div>
+          <p class="hint gap-top"><i class="mk">5</i>조건을 만족하지 않으면 전환 버튼은 보이지만 누를 때 "하위 작업이 모두 완료되어야 '검토 요청'을 할 수 있습니다. (미완료: WW-112, WW-113)"을 안내합니다.</p>
+        </div>
+        <div class="dlg-a"><div class="btnitem"><span class="btn del">전환 삭제</span></div><div class="btnitem"><i class="mk">6</i><span class="btn gray">취소</span><span class="btn">저장</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>전환 정보</b>이름은 상태 전환 버튼에 그대로 보인다(예: 검토 요청). 출발·도착은 읽기 전용(바꾸려면 새 전환).<span class="cp">WiniText</span></li>
+      <li data-m="2"><b>규칙 탭</b>조건: 누가·언제 전환할 수 있는지. 검증: 전환 시 필수 필드·값 확인(예: 수정 버전 필수). 후처리: 필드 설정·담당자 지정·해결 상태 설정·이벤트 발생. 전환 화면: 전환할 때 받을 입력 필드.<span class="cp">WiniTabs</span><span class="fn">SAD-WFL-003 · SAD-WFL-004</span></li>
+      <li data-m="3"><b>조건 목록</b>여러 조건은 모두 만족(AND). WW "검토 요청"에는 "하위 작업 모두 완료 범주" 조건이 있어, 하위 작업이 남은 WW-110은 검토 요청을 할 수 없다.<span class="cp">WiniAgGridReact(간이)</span><span class="fn">SAD-WFL-003</span></li>
+      <li data-m="4"><b>조건 추가</b>유형을 고르면 유형별 설정 칸이 열린다. 권한그룹은 시스템서비스 권한그룹 사본에서 선택.<span class="cp">WiniSelect · WiniPopover</span></li>
+      <li data-m="5"><b>실패 안내</b>조건·검증 실패 문구는 상태 전환 화면(<a href="SCR-ISS-04.html">SCR-ISS-04</a> 화면 B)·보드 이동·목록 인라인 전환에서 같은 문구로 보인다. 판정은 서버가 한다.</li>
+      <li data-m="6"><b>저장</b>저장 즉시 적용. 진행 중인 전환에는 영향 없음.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 E. 전환 화면 탭 <span class="stage s2">2차</span> <small>예시: "완료 처리"</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line" style="max-width:640px">
+      <div class="tabs"><span class="tab">조건 (0)</span><span class="tab">검증 (0)</span><span class="tab">후처리 (1)</span><span class="tab on">전환 화면 (1)</span></div>
+      <div class="row"><i class="mk">1</i><span class="rdo">화면 없이 바로 전환</span><span class="rdo on">전환 화면 사용</span></div>
+      <table class="grid gap-top">
+        <tr><th>⇅</th><th class="l"><i class="mk">2</i>필드</th><th>필수</th><th>관리</th></tr>
+        <tr><td>⇅</td><td class="l">해결 상태 <span class="muted">(완료 범주 도착 — 고정)</span></td><td>●</td><td class="muted">-</td></tr>
+        <tr><td>⇅</td><td class="l">수정 버전</td><td><span class="chk"></span></td><td><span class="btn gray sm">빼기</span></td></tr>
+        <tr><td>⇅</td><td class="l">댓글</td><td><span class="chk"></span></td><td><span class="btn gray sm">빼기</span></td></tr>
+      </table>
+      <div class="row gap-top"><i class="mk">3</i><span class="sel" style="min-width:220px">필드 추가</span><span class="btn line sm">추가</span></div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>전환 화면 사용</b>켜면 전환할 때 <a href="SCR-ISS-04.html">SCR-ISS-04</a> 다이얼로그에 아래 필드를 그린다. 완료 범주로 가는 전환은 MVP부터 해결 상태 입력이 있으므로 항상 켜짐.<span class="fn">SAD-WFL-004</span></li>
+      <li data-m="2"><b>필드 목록</b>"완료 처리" = 해결 상태(필수, 고정) + 수정 버전(선택) + 댓글(선택). 순서는 끌어 놓기, 필수 여부는 체크.<span class="cp">WiniAgGridReact(rowDrag) · WiniCheckbox</span></li>
+      <li data-m="3"><b>필드 추가</b>이슈 필드(담당자·우선순위·기한·레이블·구성요소·수정 버전·스토리 포인트·댓글) 중 선택. 3차에는 화면 스킴(<a href="SCR-ADM-20.html">SCR-ADM-20</a>)의 화면을 고르는 방식으로 바뀔 수 있다.<span class="cp">WiniSelect</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>워크플로 변경은 다이얼로그 단위로 바로 저장한다(초안·게시 단계 없음). 변경마다 2차 감사 로그에 남긴다.</li>
+  <li>상태 범주는 3종 고정이며 추가할 수 없다. 전사 집계(진척률·지연·상태별 건수)는 범주 기준이다.</li>
+  <li>보드 이동·상태 전환 API는 저장된 전환만 허용하며, 2차 조건·검증은 서버에서 판정한다. 화면은 실패 문구를 그대로 보여준다.</li>
+  <li>프로젝트 템플릿(<a href="SCR-PRJ-02.html">SCR-PRJ-02</a>)으로 만든 초기 워크플로는 생성 후 이 탭에서 자유롭게 바꿀 수 있다. 2차부터 "이 워크플로를 템플릿으로 저장"은 wini-work 관리자 화면(<a href="SCR-ADM-05.html">SCR-ADM-05</a>)에서 한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

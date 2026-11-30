@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ISS-08 요청 폼 제출 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ISS-08">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ISS-08 요청 폼 제출 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>숨김 페이지 (program: request-form, <code>?form=…</code>) — 프로젝트 관리자가 배포한 폼 공유 링크로 진입</td><th>화면 유형</th><td>숨김 페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3"><span class="stage s3">3차</span> USR-ISS-020 폼 제출(Forms) · 폼 정의 PAD-CFG-012(<a href="SCR-PAD-09.html">SCR-PAD-09</a>)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/request-form · features/request/submit(RequestForm·SubmitDone·useRequestSubmit) — 폼 정의(필드·매핑)를 받아 동적으로 그린다</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">로그인한 사용자(시스템서비스 인증). 폼의 "제출 가능 대상" 설정(전체 사용자 / 지정 부서·그룹)을 서버가 검사한다. 프로젝트 역할이 없어도 제출할 수 있다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">프로젝트 밖의 사람이 정해진 양식으로 요청을 내면 이슈가 자동으로 만들어진다(Jira Forms). 폼 항목은 이슈 필드에 매핑된다. 예시 폼 "WW 기능 개선 요청" → WW 프로젝트 "작업" 이슈.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 요청 폼 작성 <small>예시: WW 기능 개선 요청</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-list" data-title="요청 폼" data-path="wini-work > 요청 폼">
+    <div class="box-info"><i class="mk">1</i><b>WW 기능 개선 요청</b><br><span class="muted">wini-work 구축 프로젝트에 기능 개선을 요청합니다. 접수 후 담당자가 배정되면 진행 상황을 확인할 수 있습니다.</span></div>
+    <div class="box-form gap-top" style="--cols:2">
+      <label class="fld req span-all"><span><i class="mk">2</i>요청 제목</span><span class="ip">이슈 목록 엑셀 내보내기</span></label>
+      <label class="fld req span-all"><span>요청 내용</span><span class="ta">검색한 이슈 목록을 엑셀로 내려받아 주간 보고에 쓰고 싶습니다.</span></label>
+      <label class="fld"><span>희망 완료일</span><span class="ip">2027-01-15 📅</span></label>
+      <label class="fld"><span><i class="mk">3</i>요청자</span><span class="ip ro">홍길동 (플랫폼개발팀)</span></label>
+      <div class="fld span-all"><span><i class="mk">4</i>첨부</span><span class="ip ph" style="justify-content:center;min-height:44px;border-style:dashed">파일을 끌어 놓거나 클릭해 선택 (최대 20MB)</span></div>
+    </div>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">취소</span><span class="btn">요청 제출</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>폼 안내</b>폼 이름·설명(<a href="SCR-PAD-09.html">SCR-PAD-09</a>에서 작성). 비활성 폼이면 "접수를 마감한 폼입니다." 안내만 보인다. 컨텍스트 바는 표시하지 않는다(프로젝트 밖 사용자 대상).<span class="cp">WiniBox ui=info</span><span class="fn">USR-ISS-020</span></li>
+      <li data-m="2"><b>폼 항목</b>폼 정의 순서대로 그린다. 예시 매핑: 요청 제목* → 요약, 요청 내용* → 설명, 희망 완료일 → 기한. 필수 표시·글자 수 제한도 폼 정의를 따른다.<span class="cp">WiniText · WiniEditor · WiniDateTimePicker (동적)</span><span class="fn">USR-ISS-020 · PAD-CFG-012</span></li>
+      <li data-m="3"><b>요청자</b>로그인 사용자, 수정 불가. 생성되는 이슈의 보고자가 된다.</li>
+      <li data-m="4"><b>첨부</b>폼에서 첨부를 허용한 경우만. 첨부 제한은 <a href="SCR-ADM-08.html">SCR-ADM-08</a>(2차 첨부 기능 재사용).<span class="cp">shared/ui/blocks/file-upload</span></li>
+      <li data-m="5"><b>요청 제출</b>필수 확인 후 이슈 생성: 프로젝트 WW, 유형 작업(폼 설정), 상태 워크플로 초기 상태(할 일), 담당자 미배정(또는 폼 설정 기본 담당자), 보고자 요청자. 성공 → 화면 B. 같은 사용자가 1분 안에 같은 제목으로 다시 내면 중복 경고.<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 제출 완료</div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-list" data-title="요청 폼" data-path="wini-work > 요청 폼">
+    <div class="box-line" style="text-align:center;padding:30px">
+      <div style="font-size:18px;font-weight:700">요청이 접수되었습니다</div>
+      <p><i class="mk">1</i>접수 번호 <span class="key">WW-131</span> · 처리 상태 <span class="lz todo">할 일</span></p>
+      <div class="row" style="justify-content:center"><i class="mk">2</i><span class="btn line">접수 내용 보기</span><span class="btn gray">새 요청 작성</span></div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>접수 번호</b>만들어진 이슈 키와 현재 상태.</li>
+      <li data-m="2"><b>이동</b>"접수 내용 보기"는 요청자가 그 프로젝트 역할을 가졌을 때만 이슈 상세로 연다(예시 홍길동은 WW 관리자라 보임). 역할이 없으면 버튼을 숨기고 접수 번호만 안내한다. "새 요청 작성"은 같은 폼을 비워서 다시 연다.<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>역할이 없는 요청자에게 처리 상태를 보여 줄 방법(요청자 전용 "내 요청" 목록 또는 알림 메일 — 3차 알림과 함께 결정).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

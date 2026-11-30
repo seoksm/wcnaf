@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-DSH-02 전사 프로젝트 현황 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-DSH-02">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-DSH-02 전사 프로젝트 현황 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 전사 프로젝트 현황 (program: portfolio)</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-DSH-004 전사 프로젝트 현황(자사 추가) — 전체 프로젝트의 진척률·지연·상태 범주별 이슈 수, 부서별·인력별 투입 현황, 프로젝트 상세 이동</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/portfolio · features/portfolio/search · features/portfolio/summary(KpiTiles) · features/portfolio/project-status(ProjectStatusGrid) · features/portfolio/allocation(DepartmentAllocationGrid·PersonAllocationGrid)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"전사 프로젝트 현황" 메뉴 권한(시스템서비스, 경영진·PMO 권한그룹). 프로젝트 역할이 없어도 <b>집계 값</b>은 모든 프로젝트를 본다. 프로젝트 이름을 눌러 요약·이슈로 들어가는 것은 그 프로젝트 역할이 있을 때만.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">기능분석서 10.5 결정대로 상태 범주(할 일·진행 중·완료)로 모든 프로젝트를 같은 잣대로 집계한다. 진척률 = 완료 범주 이슈 비율, 지연 = 기한이 기준일 이전인데 완료 범주가 아닌 이슈 수. 투입은 프로젝트 멤버·투입인력(<a href="SCR-PAD-02.html">SCR-PAD-02</a>)의 투입 기간·투입률.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 전사 프로젝트 현황 <small>예시: 부서 기술본부(하위 포함), 기준일 2026-11-30</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="portfolio" data-ctx="global">
+    <div class="box-search">
+      <div class="fields" style="--cols:4">
+        <label class="fld"><span><i class="mk">1</i>부서</span><span class="sel">기술본부 ☑ 하위 포함</span></label>
+        <label class="fld"><span>카테고리</span><span class="sel">전체</span></label>
+        <label class="fld"><span>기준일</span><span class="ip">2026-11-30 📅</span></label>
+        <label class="fld"><span>프로젝트 상태</span><span class="sel">진행</span></label>
+      </div>
+      <div class="btnitem"><span class="btn gray">초기화</span><span class="btn">조회</span></div>
+    </div>
+    <div class="box-info" style="margin-bottom:10px"><i class="mk">2</i>부서 조건은 <b>투입 인력 기준</b>입니다. 선택 부서 인력이 투입(투입 중·예정)된 프로젝트를 보여주며, 진척률·지연·이슈 수는 프로젝트 전체 값, 투입 열은 선택 부서 인력만 집계합니다.</div>
+
+    <div class="row" style="gap:10px;margin-bottom:12px"><i class="mk">3</i>
+      <span class="box-line" style="padding:8px 16px">진행 프로젝트 <b style="font-size:16px">3</b></span>
+      <span class="box-line" style="padding:8px 16px;color:var(--red)">■ 지연 <b style="font-size:16px">1</b></span>
+      <span class="box-line" style="padding:8px 16px;color:#b7791f">▲ 주의 <b style="font-size:16px">1</b></span>
+      <span class="box-line" style="padding:8px 16px">미해결 이슈 <b style="font-size:16px">36</b></span>
+      <span class="box-line" style="padding:8px 16px">투입 중 인력 <b style="font-size:16px">4</b> <span class="muted">(예정 1)</span></span>
+    </div>
+
+    <div class="h2">프로젝트별 현황</div>
+    <table class="grid">
+      <tr><th class="l"><i class="mk">11</i>프로젝트</th><th>리드</th><th>기간</th><th><i class="mk">4</i>진척률</th><th><i class="mk">5</i>상태</th><th><i class="mk">6</i>지연</th><th><i class="mk">7</i>할 일 / 진행 중 / 완료</th><th><i class="mk">8</i>투입(기술본부)</th></tr>
+      <tr><td class="l"><a>WW wini-work 구축</a></td><td>홍길동</td><td>2026-11-02 ~ 2027-03-31</td><td><div class="bar" style="width:70px;display:inline-block"><i style="width:17%"></i></div> 17% <span class="muted">(3/18)</span></td><td style="color:var(--green)">● 정상</td><td>0</td><td>6 / 9 / 3</td><td>3명 · 230% <span class="muted">(예정 1)</span></td></tr>
+      <tr><td class="l"><a>SA 스마트자산 고도화</a></td><td>김철수</td><td>2026-09-01 ~ 2027-02-26</td><td><div class="bar" style="width:70px;display:inline-block"><i style="width:73%"></i></div> 73% <span class="muted">(33/45)</span></td><td style="color:#b7791f">▲ 주의</td><td><a class="warn">2</a></td><td>5 / 7 / 33</td><td>2명 · 70%</td></tr>
+      <tr><td class="l"><a>MOB 현장점검 모바일앱</a></td><td>이영희</td><td>2026-10-05 ~ 2027-04-30</td><td><div class="bar" style="width:70px;display:inline-block"><i style="width:67%"></i></div> 67% <span class="muted">(18/27)</span></td><td style="color:var(--red)">■ 지연</td><td><a class="warn">5</a></td><td>4 / 5 / 18</td><td>1명 · 70%</td></tr>
+    </table>
+
+    <div class="cols gap-top" style="--tpl:1fr 1.3fr">
+      <div>
+        <div class="h2"><i class="mk">9</i>부서별 투입</div>
+        <table class="grid">
+          <tr><th class="l">부서</th><th>투입 중</th><th>예정</th><th>투입률 합</th><th>평균</th><th class="l">프로젝트별</th></tr>
+          <tr><td class="l">플랫폼개발팀</td><td>2</td><td>0</td><td>200%</td><td>100%</td><td class="l">WW 130% · SA 70%</td></tr>
+          <tr><td class="l">서비스개발팀</td><td>2</td><td>0</td><td>170%</td><td>85%</td><td class="l">WW 100% · MOB 70%</td></tr>
+          <tr><td class="l">품질관리팀</td><td>0</td><td>1</td><td>0%</td><td>-</td><td class="l muted">WW 30% (12-14부터)</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="h2"><i class="mk">10</i>인력별 투입</div>
+        <table class="grid">
+          <tr><th class="l">이름</th><th>부서</th><th>WW</th><th>SA</th><th>MOB</th><th>합계</th></tr>
+          <tr><td class="l">홍길동</td><td>플랫폼개발팀</td><td>80%</td><td>20%</td><td>-</td><td>100%</td></tr>
+          <tr><td class="l">김철수</td><td>플랫폼개발팀</td><td>50%</td><td>50%</td><td>-</td><td>100%</td></tr>
+          <tr><td class="l">이영희</td><td>서비스개발팀</td><td>100%</td><td>-</td><td>-</td><td>100%</td></tr>
+          <tr><td class="l">최민준</td><td>서비스개발팀</td><td>-</td><td>-</td><td>70%</td><td>70%</td></tr>
+          <tr class="dim"><td class="l">박민수</td><td>품질관리팀</td><td>예정 30%</td><td>-</td><td>-</td><td>0%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>조회 조건</b>부서(시스템서비스 부서 트리, 하위 포함 기본 켬) · 카테고리 · 기준일(기본 오늘) · 프로젝트 상태(진행·완료·보관 제외 기본). 조건은 사용자별로 기억.<span class="cp">WiniBox ui=search · WiniTreeView(부서 선택) · WiniDateTimePicker</span><span class="fn">USR-DSH-004</span></li>
+      <li data-m="2"><b>부서 조건 기준</b>투입 인력 기준으로 정했다. 기술본부를 고르면 경영지원본부 소속 인력만 있는 HR 프로젝트는 나오지 않는다.<span class="cp">WiniBox ui=info</span></li>
+      <li data-m="3"><b>요약 지표</b>대상 프로젝트 수 · 지연 · 주의 · 미해결 이슈 합(15 + 12 + 9) · 투입 중 인력(예정 별도). 지연·주의 타일을 누르면 아래 표를 그 상태로 거른다.<span class="fn">USR-DSH-004</span></li>
+      <li data-m="4"><b>진척률</b>완료 범주 이슈 ÷ 전체 이슈(에픽 포함, 보관 제외). 막대 + 비율 + (완료/전체).<span class="fn">USR-DSH-004</span></li>
+      <li data-m="5"><b>상태</b>지연 이슈 0건 = ● 정상(초록), 1~4건 = ▲ 주의(노랑), 5건 이상 또는 프로젝트 종료일 경과 = ■ 지연(빨강). 색만으로 구분하지 않고 기호·글자를 함께 쓴다.</li>
+      <li data-m="6"><b>지연</b>기한 &lt; 기준일이고 완료 범주가 아닌 이슈 수. 숫자를 누르면 그 조건의 이슈 목록(프로젝트 역할이 있을 때만).<span class="fn">USR-DSH-004</span></li>
+      <li data-m="7"><b>상태 범주별 건수</b>할 일 · 진행 중(검토 등 진행 중 범주 포함) · 완료. 프로젝트마다 상태 이름이 달라도 범주로 맞춰 비교한다.</li>
+      <li data-m="8"><b>투입</b>선택 부서 인력 중 기준일에 투입 중인 인원과 투입률 합. 예정 인원은 괄호로.<span class="fn">USR-DSH-004 · PAD-CFG-015</span></li>
+      <li data-m="9"><b>부서별 투입</b>부서마다 투입 중 인원 · 예정 · 투입률 합 · 평균 · 프로젝트별 투입률 합.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="10"><b>인력별 투입</b>사람마다 프로젝트별 투입률과 합계(기준일 기준). 합계 100% 초과는 빨간 글씨 + "초과"(이 예시에는 없음). 예정만 있는 사람은 흐리게.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="11"><b>프로젝트 이동</b>프로젝트 이름 → 프로젝트 요약(<a href="SCR-PRJ-03.html">SCR-PRJ-03</a>). 역할이 없으면 "이 프로젝트에 접근 권한이 없습니다." 안내.</li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>집계는 서버에서 기준일 기준으로 계산하고, 이슈 상세 목록은 이 화면에서 직접 보여주지 않는다(권한 있는 사람만 이슈 목록으로 이동).</li>
+  <li>예시 SA·MOB 이슈 수(SA 45건: 할 일 5·진행 중 7·완료 33, 지연 2 / MOB 27건: 할 일 4·진행 중 5·완료 18, 지연 5)는 프로젝트 목록(SCR-PRJ-01)의 미해결/전체 건수와 같은 값이다.</li>
+  <li>엑셀 내보내기는 화면 표 3개를 시트별로 내려받는다(시스템서비스 출력 권한 printStatus/downStatus 기준).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

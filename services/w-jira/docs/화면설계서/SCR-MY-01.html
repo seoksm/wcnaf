@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-MY-01 내 이슈 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-MY-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-MY-01 내 이슈 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 내 이슈 (program: my-issue)</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-PRF-004 개인 홈(For you) · <span class="stage s2">2차</span> USR-COL-007 활동 피드 · <span class="stage s3">3차</span> 별표 필터·대시보드(USR-SRH-004, USR-DSH-003 연계)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/my-issue · features/issue/my-list(MyIssueTabs·MyIssueGrid·useMyIssue) · features/project/recent(RecentProjectList) · features/activity/feed(2차) · entities/issue · entities/project</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">메뉴 조회 권한. 본인이 역할을 가진 프로젝트의 이슈만 나온다. 이 화면에는 편집 기능이 없고 이슈 상세로 이동해서 고친다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">로그인 직후 "내가 지금 처리할 일"을 보는 첫 화면. Jira의 For you(개인 홈)에 해당한다. 왼쪽은 나와 관련된 이슈 탭, 오른쪽은 최근 프로젝트와 활동 피드(2차).</td></tr>
+</table>
+
+<div class="view-title">화면 A. 내 이슈 — 나에게 할당 <small>예시: 홍길동에게 할당된 미해결 6건, 기한 기준 그룹</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="my-issue" data-ctx="global">
+    <div class="cols" style="--tpl:minmax(0,1fr) 300px">
+      <div>
+        <div class="tabs">
+          <i class="mk">1</i>
+          <span class="tab on">나에게 할당 (6)</span>
+          <span class="tab">보고한 이슈 (7)</span>
+          <span class="tab">최근 본 이슈</span>
+          <span class="st3"><span class="tab">별표 항목</span></span>
+        </div>
+        <div class="between" style="margin-bottom:6px">
+          <div class="row"><i class="mk">2</i><span class="sel" style="min-width:150px">그룹: 기한</span><span class="chk">완료 포함</span></div>
+          <span class="muted">미해결 6건</span>
+        </div>
+        <table class="grid">
+          <tr><th>유형</th><th><i class="mk">3</i>키</th><th class="l">요약</th><th>프로젝트</th><th>상태</th><th>우선순위</th><th>기한</th></tr>
+          <tr class="grp"><td colspan="7"><i class="mk">4</i>이번 주 (11-30 ~ 12-06) · 3건</td></tr>
+          <tr><td><span class="ty bug">버그</span></td><td class="key">WW-118</td><td class="l">댓글 줄바꿈이 저장되지 않음</td><td>WW</td><td><span class="lz todo">할 일</span></td><td><span class="pri top">⇈ 최상</span></td><td>2026-12-01</td></tr>
+          <tr><td><span class="ty story">스토리</span></td><td class="key">WW-115</td><td class="l">이슈 상세 활동 탭</td><td>WW</td><td><span class="lz prog">검토</span></td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-03</td></tr>
+          <tr><td><span class="ty story">스토리</span></td><td class="key">WW-110</td><td class="l">이슈 생성 화면 구현</td><td>WW</td><td><span class="lz prog">진행 중</span></td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-04</td></tr>
+          <tr class="grp"><td colspan="7">다음 주 이후 · 2건</td></tr>
+          <tr><td><span class="ty task">작업</span></td><td class="key">SA-45</td><td class="l">QR 라벨 일괄 출력</td><td>SA</td><td><span class="lz prog">진행 중</span></td><td><span class="pri mid">＝ 보통</span></td><td>2026-12-12</td></tr>
+          <tr><td><span class="ty epic">에픽</span></td><td class="key">WW-101</td><td class="l">이슈 관리 기능</td><td>WW</td><td><span class="lz prog">진행 중</span></td><td><span class="pri hi">↑ 높음</span></td><td>2026-12-31</td></tr>
+          <tr class="grp"><td colspan="7">기한 없음 · 1건</td></tr>
+          <tr><td><span class="ty sub">하위 작업</span></td><td class="key">WW-112</td><td class="l">필수값 검증 <span class="muted">· WW-110</span></td><td>WW</td><td><span class="lz prog">진행 중</span></td><td><span class="pri mid">＝ 보통</span></td><td>-</td></tr>
+        </table>
+      </div>
+
+      <div>
+        <div class="h2"><i class="mk">5</i>최근 프로젝트</div>
+        <div class="box-line" style="margin-bottom:6px"><div class="between"><b>★ WW · wini-work 구축</b><span class="tag">관리자</span></div><span class="muted">미해결 15 · 나에게 할당 5</span></div>
+        <div class="box-line" style="margin-bottom:6px"><div class="between"><b>★ SA · 스마트자산 고도화</b><span class="tag">멤버</span></div><span class="muted">미해결 12 · 나에게 할당 1</span></div>
+        <div class="box-line"><div class="between"><b>MOB · 현장점검 모바일앱</b><span class="tag">뷰어</span></div><span class="muted">미해결 9 · 나에게 할당 0</span></div>
+
+        <div class="st2 gap-top" style="padding:8px">
+          <div class="between"><div class="h2"><i class="mk">6</i>활동 피드</div><span class="sel" style="min-width:110px">내 프로젝트</span></div>
+          <div style="border-bottom:1px solid var(--line);padding:6px 0"><span class="av">홍</span> <b>홍길동</b> · <span class="key">WW-110</span> 댓글<br><span class="muted">"@김철수 네, API 계층에서도 검증합니다." · 11-28 17:02</span></div>
+          <div style="border-bottom:1px solid var(--line);padding:6px 0"><span class="av">김</span> <b>김철수</b> · <span class="key">WW-110</span> 댓글<br><span class="muted">"필수값 검증은 서버에서도 한 번 더 하나요?" · 11-28 16:20</span></div>
+          <div style="border-bottom:1px solid var(--line);padding:6px 0"><span class="av">홍</span> <b>홍길동</b> · <span class="key">WW-110</span> 기한 2026-12-01 → 2026-12-04<br><span class="muted">11-27 09:30</span></div>
+          <div style="border-bottom:1px solid var(--line);padding:6px 0"><span class="av">홍</span> <b>홍길동</b> · <span class="key">WW-128</span> 상태 <span class="lz prog">검토</span> → <span class="lz done">완료</span><br><span class="muted">11-26 17:40</span></div>
+          <div style="padding:6px 0"><span class="av">김</span> <b>김철수</b> · <span class="key">WW-126</span> 상태 <span class="lz prog">검토</span> → <span class="lz done">완료</span><br><span class="muted">11-24 15:10</span></div>
+          <a class="hint">더 보기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>탭</b>나에게 할당(담당자=나, 미해결) · 보고한 이슈(보고자=나, 미해결) · 최근 본 이슈(최근 30일 안에 연 이슈 20건, 연 시각 내림차순) · 별표 항목(3차: 별표한 필터·대시보드 바로가기). 탭 옆 숫자는 미해결 건수. 마지막으로 본 탭을 기억한다.<span class="cp">WiniTabs · WiniTab</span><span class="fn">USR-PRF-004</span></li>
+      <li data-m="2"><b>보기 옵션</b>그룹 기준: 기한(기본)·상태 범주·프로젝트. "완료 포함"을 켜면 최근 14일 안에 완료된 이슈도 흐린 행으로 함께 보인다.<span class="cp">WiniSelect · WiniCheckbox</span></li>
+      <li data-m="3"><b>이슈 그리드</b>열: 유형 · 키 · 요약 · 프로젝트 · 상태 · 우선순위 · 기한. 하위 작업은 요약 뒤에 상위 키를 흐리게 붙인다. 키·행 클릭 → 이슈 상세(<a href="SCR-ISS-03.html">SCR-ISS-03</a>). 이 화면에서는 인라인 편집하지 않는다(빠르게 훑는 용도).<span class="cp">WiniAgGridReact (행 그룹)</span><span class="fn">USR-PRF-004</span></li>
+      <li data-m="4"><b>기한 그룹</b>기한 지남(오늘 이전, 빨간 머리글) · 이번 주(오늘 ~ 일요일) · 다음 주 이후 · 기한 없음. 해당 건이 없는 그룹은 숨긴다(예시에는 기한 지남 0건). 그룹 안 정렬은 기한 → 우선순위.<span class="cp">AG Grid rowGroup</span></li>
+      <li data-m="5"><b>최근 프로젝트</b>최근 연 프로젝트 최대 5개. 별표·본인 역할·미해결 건수·나에게 할당 건수. 누르면 그 프로젝트를 컨텍스트로 이슈 보드(<a href="SCR-AGL-01.html">SCR-AGL-01</a>)로 이동(3차부터 프로젝트 요약).<span class="cp">WiniBox ui=line · WiniCard</span><span class="fn">USR-PRF-004 · USR-PRJ-001</span></li>
+      <li data-m="6"><b>활동 피드 (2차)</b>내가 역할을 가진 프로젝트의 최근 변경(생성·상태 전환·담당 변경·댓글·주요 필드). 이슈 이력(issueHistory)과 댓글을 시간순으로 합친다. 조회 권한이 없는 이슈의 변경은 빼고, 댓글 공개 범위도 적용한다. 프로젝트 선택으로 좁힐 수 있고 "더 보기"로 20건씩.<span class="cp">WiniList · WiniSelect</span><span class="fn">USR-COL-007 (2차)</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>탭별 조회 조건</h2>
+<table class="t">
+  <tr><th>탭</th><th>조건</th><th>예시 건수</th><th>기본 그룹</th></tr>
+  <tr><td>나에게 할당</td><td>담당자 = 나, 상태 범주 ≠ 완료</td><td>6 (WW-101·110·112·115·118, SA-45)</td><td>기한</td></tr>
+  <tr><td>보고한 이슈</td><td>보고자 = 나, 상태 범주 ≠ 완료</td><td>7 (WW-101·102·110·112·113·115·125)</td><td>상태 범주</td></tr>
+  <tr><td>최근 본 이슈</td><td>최근 30일 열람 기록(사용자별), 조회 권한이 남아 있는 이슈만</td><td>-</td><td>없음(연 시각순)</td></tr>
+  <tr><td>별표 항목 <span class="stage s3">3차</span></td><td>별표한 필터·대시보드</td><td>-</td><td>종류별</td></tr>
+</table>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>각 탭은 열 때 조회한다(처음 열 때 한 번, 이후 탭 전환 시 캐시 사용·새로고침 버튼 제공).</li>
+  <li>0건이면 "처리할 이슈가 없습니다." 안내와 이슈 목록 바로가기.</li>
+  <li>열람 기록은 이슈 상세를 열 때 서버에 남긴다(사용자·이슈·시각, 이슈당 최신 1건 유지).</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

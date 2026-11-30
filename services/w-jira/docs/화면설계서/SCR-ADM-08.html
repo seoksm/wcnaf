@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ADM-08 시스템 설정 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ADM-08">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ADM-08 시스템 설정 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work 관리 › 시스템 설정 › [일반]·[데이터 한도]·[API 사용 한도] 탭 (program: system-setting)</td><th>화면 유형</th><td>페이지(탭)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">SAD-SYS-001 일반 설정, SAD-SYS-008 데이터 한도 관리, SAD-INT-007 API 사용 한도</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/system-setting · features/admin/general-setting · features/admin/data-limit · features/admin/api-limit (각 Form·use*Setting)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"wini-work 관리" 메뉴 권한. 저장은 시스템 설정 메뉴 수정 권한(updateStatus=ALLOW).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">wini-work 전역 동작값을 정한다. 사이트 제목·언어·시간대·날짜 형식·로고는 포털 공통 프레임(시스템서비스) 설정이라 여기서는 읽기 전용으로 보여주기만 한다(index 8장 — SAD-SYS-004·USR-PRF-002 제외 판단).</td></tr>
+</table>
+
+<div class="view-title">화면 A. 일반</div>
+<div class="sheet">
+  <div class="screen" data-menu="system-setting">
+    <div class="tabs"><span class="tab on">일반</span><span class="tab">데이터 한도</span><span class="tab">API 사용 한도</span></div>
+    <div class="h2"><i class="mk">1</i>포털 공통 설정 <span class="muted" style="font-weight:400">(시스템서비스 — 읽기 전용)</span></div>
+    <div class="box-form" style="--cols:3">
+      <div class="fld"><span>사이트 제목</span><span class="ip ro">위니텍 개발자 포털</span></div>
+      <div class="fld"><span>기본 언어</span><span class="ip ro">한국어</span></div>
+      <div class="fld"><span>시간대</span><span class="ip ro">Asia/Seoul (UTC+9)</span></div>
+    </div>
+
+    <div class="h2 gap-top"><i class="mk">2</i>첨부 파일</div>
+    <div class="box-form" style="--cols:2">
+      <div class="fld"><span>첨부 허용</span><span class="row" style="min-height:30px"><span class="tgl on"></span> 허용</span></div>
+      <div class="fld req"><span>파일당 최대 크기</span><span class="ip">20 MB</span><span class="hint">1~100MB</span></div>
+      <div class="fld span-all"><span><i class="mk">3</i>허용 확장자</span><span class="ip"><span class="tag">pdf</span><span class="tag">png</span><span class="tag">jpg</span><span class="tag">gif</span><span class="tag">xlsx</span><span class="tag">docx</span><span class="tag">pptx</span><span class="tag">hwp</span><span class="tag">txt</span><span class="tag">csv</span><span class="tag">zip</span></span><span class="hint">목록에 없는 확장자와 실행 파일(exe·bat·sh·js·msi)은 항상 거부합니다.</span></div>
+    </div>
+
+    <div class="h2 gap-top"><i class="mk">4</i>이슈 기본값</div>
+    <div class="box-form" style="--cols:3">
+      <div class="fld req"><span>기본 우선순위</span><span class="sel"><span class="pri mid">＝ 보통</span></span></div>
+      <div class="fld"><span>새 프로젝트 기본 템플릿</span><span class="sel">칸반</span></div>
+      <div class="fld"><span>완료 열 표시 기간 기본값</span><span class="sel">14일</span></div>
+    </div>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">5</i><span class="btn gray">되돌리기</span><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>포털 공통 설정</b>시스템서비스 값을 조회해 보여준다. 변경은 시스템서비스 화면에서.<span class="cp">WiniText(readOnly)</span><span class="fn">SAD-SYS-001(공통 부분)</span></li>
+      <li data-m="2"><b>첨부 허용·최대 크기</b>끄면 모든 프로젝트에서 업로드 영역을 숨기고 기존 첨부는 내려받기만 가능. 최대 크기는 이슈 만들기·상세·가져오기 업로드에 공통 적용.<span class="cp">WiniSwitch · WiniNumber</span><span class="fn">SAD-SYS-001</span></li>
+      <li data-m="3"><b>허용 확장자</b>허용 목록 방식. 서버는 확장자 + MIME 검사 + 악성코드 검사 후 저장(기능분석서 10.4).<span class="cp">HashTagInput</span></li>
+      <li data-m="4"><b>이슈 기본값</b>이슈 만들기 우선순위 기본값, 프로젝트 만들기 템플릿 기본 선택, 보드 설정의 완료 열 표시 기간 기본값.<span class="cp">WiniSelect</span></li>
+      <li data-m="5"><b>저장</b>변경 항목만 저장하고 감사 로그(이전값 → 새값) 기록.<span class="cp">WiniButton · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 데이터 한도</div>
+<div class="sheet">
+  <div class="screen" data-menu="system-setting">
+    <div class="tabs"><span class="tab">일반</span><span class="tab on">데이터 한도</span><span class="tab">API 사용 한도</span></div>
+    <div class="box-info"><i class="mk">1</i>이슈 하나에 데이터가 지나치게 쌓이면 화면과 검색이 느려집니다. 상한에 닿으면 더 추가할 수 없고, 경고 기준을 넘으면 관리자에게 표시합니다.</div>
+    <table class="grid gap-top">
+      <tr><th class="l"><i class="mk">2</i>항목</th><th>상한</th><th>경고 기준</th><th class="l"><i class="mk">3</i>현재 최댓값 (이슈)</th></tr>
+      <tr><td class="l">이슈당 첨부 파일 수</td><td><span class="ip" style="display:inline-flex;width:90px">100</span></td><td>80%</td><td class="l">12 (SA-12)</td></tr>
+      <tr><td class="l">이슈당 댓글 수</td><td><span class="ip" style="display:inline-flex;width:90px">5,000</span></td><td>80%</td><td class="l">86 (SA-3)</td></tr>
+      <tr><td class="l">이슈당 링크 수</td><td><span class="ip" style="display:inline-flex;width:90px">2,000</span></td><td>80%</td><td class="l">4 (SA-21)</td></tr>
+      <tr><td class="l">이슈당 하위 작업 수</td><td><span class="ip" style="display:inline-flex;width:90px">500</span></td><td>80%</td><td class="l">24 (SA-7)</td></tr>
+      <tr><td class="l">설명·댓글 본문 크기</td><td><span class="ip" style="display:inline-flex;width:90px">64 KB</span></td><td>-</td><td class="l">-</td></tr>
+    </table>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">되돌리기</span><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>안내</b>한도의 목적과 동작.<span class="cp">WiniBox ui=info</span><span class="fn">SAD-SYS-008</span></li>
+      <li data-m="2"><b>상한</b>항목별 상한. 상한에 도달하면 추가 API가 오류(사유 포함)를 돌려주고 화면은 "이 이슈의 첨부가 최대 100개에 도달했습니다." 안내. 상한을 현재 최댓값보다 낮게 저장할 수 없다.<span class="cp">WiniAgGridReact + WiniNumber</span></li>
+      <li data-m="3"><b>현재 최댓값</b>항목별로 가장 많이 쓴 이슈(하루 1회 집계). 키 클릭 → 이슈 상세. 경고 기준 초과 시 빨간 글씨.</li>
+      <li data-m="4"><b>저장</b>감사 로그 기록.<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 C. API 사용 한도</div>
+<div class="sheet">
+  <div class="screen" data-menu="system-setting">
+    <div class="tabs"><span class="tab">일반</span><span class="tab">데이터 한도</span><span class="tab on">API 사용 한도</span></div>
+    <div class="box-form" style="--cols:3">
+      <div class="fld req"><span><i class="mk">1</i>사용자당 분당 요청</span><span class="ip">300</span></div>
+      <div class="fld req"><span>연동 계정당 분당 요청</span><span class="ip">1,000</span></div>
+      <div class="fld"><span>순간 허용량(버스트)</span><span class="ip">50</span></div>
+      <div class="fld span-all"><span><i class="mk">2</i>초과 시 응답</span><span class="box-line">HTTP 429 Too Many Requests · <code>Retry-After: 다음 허용까지 남은 초</code> · <code>X-RateLimit-Limit / X-RateLimit-Remaining</code> 헤더</span></div>
+    </div>
+    <div class="between" style="margin:12px 0 6px"><div class="row"><i class="mk">3</i><b>최근 24시간 한도 초과</b><span class="muted">2건</span></div><span class="sel" style="min-width:120px">최근 24시간</span></div>
+    <table class="grid">
+      <tr><th class="l">호출자</th><th>유형</th><th>초과 횟수</th><th>최대 분당 요청</th><th>마지막 초과</th></tr>
+      <tr><td class="l">GitLab 연동</td><td>연동 계정</td><td>3</td><td>1,240</td><td>2026-11-30 09:41</td></tr>
+      <tr><td class="l">김철수</td><td>사용자</td><td>1</td><td>318</td><td>2026-11-29 17:05</td></tr>
+    </table>
+    <div class="btnbox"><div class="btnitem"></div><div class="btnitem"><i class="mk">4</i><span class="btn gray">되돌리기</span><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>한도 값</b>사용자(로그인 토큰 기준)·연동 계정(웹훅·외부 도구용 계정)별 분당 요청 수와 버스트.<span class="cp">WiniNumber</span><span class="fn">SAD-INT-007</span></li>
+      <li data-m="2"><b>초과 시 응답</b>429와 재시도 안내 헤더(고정 안내 문구).<span class="cp">WiniBox ui=line</span></li>
+      <li data-m="3"><b>초과 현황</b>호출자별 초과 횟수·최대 요청량·마지막 초과 시각. 기간 24시간/7일.<span class="cp">WiniAgGridReact · WiniSelect</span></li>
+      <li data-m="4"><b>저장</b>저장 즉시 적용, 감사 로그 기록.<span class="cp">WiniButton</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>확인 필요</h2>
+<ul>
+  <li>API 사용 한도를 wini-work 서버에서 적용할지 api-gateway(공통)에서 적용할지. 게이트웨이에서 적용하면 화면 C는 게이트웨이 설정을 읽고 쓰는 화면이 되거나 시스템서비스로 옮겨야 한다.</li>
+  <li>"GitLab 연동" 계정은 3차 연동(<a href="SCR-ADM-25.html">SCR-ADM-25</a>) 이후 생긴다 — 2차 시점 예시로는 사용자 행만 나온다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

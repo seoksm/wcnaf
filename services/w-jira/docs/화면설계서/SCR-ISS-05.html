@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ISS-05 작업 로그 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ISS-05">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ISS-05 작업 로그 <span class="stage s2">2차</span></h1>
+<table class="doc-head">
+  <tr><th>호출 위치</th><td>이슈 상세(<a href="SCR-ISS-03.html">SCR-ISS-03</a>) ⋯ 더보기 "작업 로그 기록" · 세부 정보의 시간 추적 막대 클릭 · 활동 탭 "작업 로그"</td><th>화면 유형</th><td>다이얼로그 + 활동 탭 목록</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3"><span class="stage s2">2차</span> USR-ISS-013 시간 추적(작업 로그) · 설정 SAD-FLD-008(<a href="SCR-ADM-07.html">SCR-ADM-07</a>)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">features/issue/worklog(WorklogDialog·WorklogList·useWorklog) · entities/issue(시간 표기 변환 2d 4h ↔ 분)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">기록: 프로젝트 관리자·멤버. 편집·삭제: 본인 로그만, 관리자는 모든 로그. 프로젝트 기능 설정에서 시간 추적을 끄면 메뉴·막대 모두 숨김.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira "작업 시간 기록"과 같다. 최초 예상(이슈 필드)·기록 합계·남은 예상을 막대로 보여 주고, 기록할 때 남은 예상을 어떻게 바꿀지 고른다. 시간 단위는 1일 = 8시간, 1주 = 5일.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 작업 로그 기록 <small>예시: WW-110, 최초 예상 3d · 기록 1d 4h · 남은 1d 4h 상태에서 4h 기록</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:620px">
+        <div class="dlg-t"><span>작업 로그 기록 — <span class="key">WW-110</span> 이슈 생성 화면 구현</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-line" style="margin-bottom:10px">
+            <div class="row"><i class="mk">1</i><div class="bar" style="flex:1"><i style="width:66.7%;background:#2f7fd1"></i></div></div>
+            <div class="between hint"><span>기록 <b>2d</b> (저장 후)</span><span>남은 <b>1d</b> (저장 후)</span><span>최초 예상 3d</span></div>
+          </div>
+          <div class="box-form" style="--cols:2">
+            <label class="fld req"><span><i class="mk">2</i>소요 시간</span><span class="ip">4h</span><span class="hint">예: 30m, 4h, 1d 2h, 1w (1d=8h, 1w=5d)</span></label>
+            <label class="fld req"><span><i class="mk">3</i>작업 시작 일시</span><span class="ip">2026-11-30 09:00 📅</span></label>
+            <div class="fld span-all"><span><i class="mk">4</i>남은 예상</span>
+              <span class="row" style="min-height:30px"><span class="rdo on">자동으로 줄이기 (1d 4h → 1d)</span><span class="rdo">직접 입력</span><span class="ip ph" style="width:90px">-</span><span class="rdo">그대로 두기</span></span></div>
+            <label class="fld span-all"><span><i class="mk">5</i>작업 내용</span><span class="ta">필수값 검증 서버 연동</span></label>
+          </div>
+        </div>
+        <div class="dlg-a"><div class="btnitem"></div><div class="btnitem"><i class="mk">6</i><span class="btn gray">취소</span><span class="btn">저장</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>시간 추적 막대</b>기록(파랑) / 기록+남은 비율. 입력하는 동안 저장 후 값을 미리 보여 준다. 기록+남은 &gt; 최초 예상이면 초과분을 주황으로 표시.<span class="cp">WiniBox ui=line · 진행 막대</span></li>
+      <li data-m="2"><b>소요 시간</b>필수. w·d·h·m 조합 입력, 서버는 분 단위로 저장. 0 또는 형식 오류면 "예: 4h, 1d 2h 형식으로 입력하세요."<span class="cp">WiniText</span><span class="fn">USR-ISS-013</span></li>
+      <li data-m="3"><b>작업 시작 일시</b>필수, 기본 지금. 미래 시각 불가.<span class="cp">WiniDateTimePicker</span></li>
+      <li data-m="4"><b>남은 예상</b>자동으로 줄이기(기본, 0 아래로 내려가지 않음) · 직접 입력 · 그대로 두기. 최초 예상이 없는 이슈는 "직접 입력"만.<span class="cp">WiniRadioGroup · WiniText</span></li>
+      <li data-m="5"><b>작업 내용</b>선택, 1,000자. 활동 탭 작업 로그에 표시.<span class="cp">WiniText(multiline)</span></li>
+      <li data-m="6"><b>저장</b>성공 → 세부 정보 막대·활동 탭 갱신, 스낵바. 이력에는 "시간 추적" 변경으로 남긴다.<span class="cp">WiniButton · winiMsg.showSnackbar</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 활동 탭 — 작업 로그 <small>저장 전 기록 2건(합계 1d 4h)</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="tabs"><span class="tab">전체</span><span class="tab">댓글</span><span class="tab">이력</span><span class="tab on">작업 로그</span></div>
+      <table class="grid">
+        <tr><th>작성자</th><th>작업 시작</th><th><i class="mk">1</i>소요</th><th class="l">작업 내용</th><th><i class="mk">2</i>동작</th></tr>
+        <tr><td>홍길동</td><td>2026-11-27 10:00</td><td>4h</td><td class="l">필수값 검증 규칙 정리</td><td><a>편집</a> · <a>삭제</a></td></tr>
+        <tr><td>홍길동</td><td>2026-11-26 14:10</td><td>1d</td><td class="l">생성 다이얼로그 레이아웃 작성</td><td><a>편집</a> · <a>삭제</a></td></tr>
+        <tr class="grp"><td colspan="5">합계 1d 4h</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>소요</b>표시 형식은 시간 추적 설정(<a href="SCR-ADM-07.html">SCR-ADM-07</a>, 예: 1d 4h). 최신순.<span class="cp">WiniAgGridReact</span></li>
+      <li data-m="2"><b>편집·삭제</b>본인 로그만(관리자는 모두). 편집은 화면 A와 같은 다이얼로그(남은 예상 처리 방식 포함), 삭제는 <code>showConfirm</code> 후 남은 예상에 되돌릴지 선택.<span class="cp">winiMsg.showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

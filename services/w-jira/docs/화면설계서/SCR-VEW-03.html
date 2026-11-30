@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-VEW-03 계획 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-VEW-03">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-VEW-03 계획 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 계획 (program: plan)</td><th>화면 유형</th><td>페이지 (탭: 일정 · 팀 용량 · 시나리오)</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-VEW-004 계획(Plans) — 여러 프로젝트·팀을 가로지르는 상위 계획, 팀 용량, 시나리오 비교, 교차 의존성</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/plan · features/plan/schedule(PlanGantt) · features/plan/capacity(TeamCapacityGrid) · features/plan/scenario(ScenarioCompare) · features/plan/manage(계획 만들기·범위 설정) · entities/plan</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"계획" 메뉴 권한(시스템서비스). 계획 안의 이슈는 보는 사람이 조회 권한을 가진 것만 표시. 계획 편집·시나리오 반영은 계획 소유자와 편집 권한을 받은 사용자.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira Plans(구 Advanced Roadmaps)에 해당. 여러 프로젝트의 에픽을 한 화면에 놓고, 팀(부서) 용량을 투입인력의 투입률로 계산해 과부하를 보고, 일정 변경을 시나리오로 먼저 시험한 뒤 실제 이슈에 반영한다. 팀 = 시스템서비스 부서, 용량 = 투입률 × 근무일.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 일정 <small>예시: 계획 "2027 상반기 사내시스템" — WW · SA · MOB, 시나리오 기준안</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="plan" data-ctx="global">
+    <div class="between" style="margin-bottom:8px">
+      <div class="row"><i class="mk">1</i><span class="sel" style="display:inline-flex;min-width:220px"><b>2027 상반기 사내시스템</b></span><span class="muted">프로젝트 3 · 에픽 6 · 소유 홍길동</span></div>
+      <div class="row"><i class="mk">2</i><span class="sel" style="display:inline-flex;min-width:130px">시나리오: 기준안</span><span class="btn gray">계획 설정</span><span class="btn">이슈에 반영</span></div>
+    </div>
+    <div class="tabs"><span class="tab on">일정</span><span class="tab">팀 용량</span><span class="tab">시나리오 비교</span></div>
+    <table class="grid" style="table-layout:fixed">
+      <tr><th class="l" style="width:250px"><i class="mk">3</i>이슈</th><th style="width:100px">팀</th><th style="width:80px">진행</th>
+        <th style="padding:0"><div style="display:flex;font-size:11px"><div style="width:16.57%;border-left:1px solid var(--line)">2026-11</div><div style="width:17.13%;border-left:1px solid var(--line)">12</div><div style="width:17.13%;border-left:1px solid var(--line)">2027-01</div><div style="width:15.47%;border-left:1px solid var(--line)">02</div><div style="width:17.13%;border-left:1px solid var(--line)">03</div><div style="width:16.57%;border-left:1px solid var(--line)">04</div></div></th></tr>
+      <tr class="grp"><td class="l">▾ WW wini-work 구축</td><td></td><td></td><td style="position:relative"><span style="position:absolute;left:0.55%;width:82.88%;top:9px;height:8px;background:#d5dbe3;border-radius:3px"></span></td></tr>
+      <tr><td class="l" style="padding-left:22px"><span class="ty epic">에픽</span> <span class="key">WW-101</span> 이슈 관리 기능</td><td>플랫폼개발팀</td><td>1 / 5</td><td style="position:relative"><span style="position:absolute;left:4.42%;width:29.28%;top:7px;height:14px;background:#c9bdf0;border-radius:3px"></span></td></tr>
+      <tr><td class="l" style="padding-left:22px"><span class="ty epic">에픽</span> <span class="key">WW-102</span> 보드·워크플로</td><td>플랫폼개발팀</td><td>0 / 6</td><td style="position:relative"><span style="position:absolute;left:12.15%;width:37.57%;top:7px;height:14px;background:#c9bdf0;border-radius:3px"></span></td></tr>
+      <tr class="grp"><td class="l">▾ SA 스마트자산 고도화</td><td></td><td></td><td style="position:relative"><span style="position:absolute;left:0;width:65.19%;top:9px;height:8px;background:#d5dbe3;border-radius:3px"></span></td></tr>
+      <tr><td class="l" style="padding-left:22px"><span class="ty epic">에픽</span> <span class="key">SA-12</span> QR 라벨 관리</td><td>플랫폼개발팀</td><td>4 / 6</td><td style="position:relative"><span style="position:absolute;left:0;width:33.70%;top:7px;height:14px;background:#c9bdf0;border-radius:3px"></span><span class="muted" style="position:absolute;left:0;top:5px;font-size:10px">◀</span></td></tr>
+      <tr><td class="l" style="padding-left:22px"><span class="ty epic">에픽</span> <span class="key">SA-20</span> 감가상각 자동화</td><td>플랫폼개발팀</td><td>0 / 4</td><td style="position:relative"><span style="position:absolute;left:16.57%;width:48.62%;top:7px;height:14px;background:#c9bdf0;border-radius:3px"></span></td></tr>
+      <tr class="grp"><td class="l">▾ MOB 현장점검 모바일앱</td><td></td><td></td><td style="position:relative"><span style="position:absolute;left:0;width:100%;top:9px;height:8px;background:#d5dbe3;border-radius:3px"></span></td></tr>
+      <tr><td class="l" style="padding-left:22px"><span class="ty epic">에픽</span> <span class="key">MOB-5</span> 점검표 오프라인 저장 <i class="mk">5</i><span class="warn">⛓ SA-12</span></td><td>서비스개발팀</td><td>3 / 8</td><td style="position:relative"><span style="position:absolute;left:0;width:49.72%;top:7px;height:14px;background:#c9bdf0;border-radius:3px"></span></td></tr>
+      <tr><td class="l" style="padding-left:22px"><span class="ty epic">에픽</span> <span class="key">MOB-9</span> 사진 첨부 압축</td><td>서비스개발팀</td><td>0 / 3</td><td style="position:relative"><span style="position:absolute;left:35.36%;width:64.64%;top:7px;height:14px;background:#c9bdf0;border-radius:3px"></span><i class="mk" style="position:absolute;left:30%;top:4px">4</i></td></tr>
+    </table>
+    <div class="row muted" style="margin-top:6px;font-size:11px">오늘선 2026-11-30 · ◀ 계획 범위 이전에 시작 · <span class="warn">⛓ 교차 프로젝트 의존 1건</span></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>계획 선택</b>내가 볼 수 있는 계획 목록. 계획 = 이름 · 범위(프로젝트 또는 저장된 필터) · 기간 · 공유 대상. "계획 설정"에서 범위·공유를 바꾸고, 목록 맨 아래 "+ 계획 만들기".<span class="cp">WiniSelect · features/plan/manage</span><span class="fn">USR-VEW-004</span></li>
+      <li data-m="2"><b>시나리오·반영</b>시나리오를 골라 일정·담당 팀을 바꿔 보는 작업 공간. 시나리오에서 바꾼 값은 실제 이슈에 영향이 없고, "이슈에 반영"을 눌러 확인 목록(바뀌는 이슈·필드)을 본 뒤 일괄 저장한다. 반영 시 각 이슈 편집 권한을 서버가 검사.<span class="cp">WiniSelect · WiniButton · winiMsg.showConfirm</span><span class="fn">USR-VEW-004</span></li>
+      <li data-m="3"><b>계층 일정</b>프로젝트 → 에픽(→ 펼치면 표준 이슈) 순서. 막대는 시작일~기한, 진행은 완료 범주 하위 이슈 수. 팀은 에픽 담당자의 부서(시스템서비스 부서). 막대 끌기·팀 변경은 현재 시나리오에만 저장.<span class="cp">features/plan/schedule PlanGantt</span><span class="fn">USR-VEW-004</span></li>
+      <li data-m="4"><b>계획 범위 밖 일정</b>계획 기간(2026-11 ~ 2027-04)에 걸치는 부분만 그리고, 이전 시작은 ◀로 표시.</li>
+      <li data-m="5"><b>교차 의존</b>다른 프로젝트 이슈와의 차단 링크(MOB-5는 SA-12에 막힘). 선행 이슈가 후행 이슈 시작보다 늦게 끝나면 빨간 표시. 클릭하면 두 이슈 일정을 나란히 보여준다.<span class="fn">USR-VEW-004 · USR-ISS-008</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 팀 용량·시나리오 비교 <small>예시: 2026-12 · 2027-01, 시나리오 "서비스개발팀 1명 추가(1월, 투입률 50%)"</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="box-line">
+      <div class="h2"><i class="mk">1</i>팀 용량 (인일)</div>
+      <table class="grid">
+        <tr><th class="l">팀(부서)</th><th>투입 인력</th><th>2026-12 용량 / 계획</th><th>부하</th><th>2027-01 용량 / 계획</th><th>부하</th></tr>
+        <tr><td class="l">플랫폼개발팀</td><td>홍길동 100% · 김철수 100%</td><td>44 / 46</td><td class="warn"><i class="mk">2</i>▲ 105% 초과</td><td>40 / 30</td><td>75%</td></tr>
+        <tr><td class="l">서비스개발팀</td><td>이영희 100% · 최민준 70%</td><td>37 / 30</td><td>81%</td><td>34 / 35</td><td class="warn">▲ 103% 초과</td></tr>
+        <tr><td class="l">품질관리팀</td><td>박민수 30% (12-14부터)</td><td>4 / 3</td><td>75%</td><td>6 / 6</td><td>100%</td></tr>
+      </table>
+      <div class="h2" style="margin-top:14px"><i class="mk">3</i>시나리오 비교 — 기준안 ↔ 서비스개발팀 1명 추가(1월, 투입률 50%)</div>
+      <table class="grid">
+        <tr><th class="l">항목</th><th>기준안</th><th>비교 시나리오</th><th>차이</th></tr>
+        <tr><td class="l"><span class="key">WW-102</span> 예상 완료</td><td>2027-01-29</td><td>2027-01-15</td><td>14일 앞당김</td></tr>
+        <tr><td class="l"><span class="key">MOB-5</span> 예상 완료</td><td>2027-01-29</td><td>2027-01-22</td><td>7일 앞당김</td></tr>
+        <tr><td class="l">서비스개발팀 2027-01 부하</td><td class="warn">▲ 103%</td><td>80%</td><td>-23%p</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>팀 용량</b>용량 = 각 인력의 계획 범위 프로젝트 투입률 합 × 월 근무일(보드 설정 근무일·공휴일, 12월 22일·1월 20일). 투입률·기간은 프로젝트 멤버·투입인력(<a href="SCR-PAD-02.html">SCR-PAD-02</a>) 값을 그대로 쓴다. 계획 = 그 달에 걸친 이슈의 남은 예상 시간 합(1일 = 8시간 환산, 이슈 설정 <a href="SCR-ADM-07.html">SCR-ADM-07</a>).<span class="cp">features/plan/capacity TeamCapacityGrid</span><span class="fn">USR-VEW-004</span></li>
+      <li data-m="2"><b>과부하</b>부하 100% 초과는 빨간 글씨와 ▲ "초과"로 함께 표시. 셀을 누르면 그 팀·월의 이슈 목록.</li>
+      <li data-m="3"><b>시나리오 비교</b>두 시나리오의 에픽 예상 완료일·팀 부하 차이를 나란히 표시. 시나리오에서 가상 인력(이름 없는 "추가 인력")을 넣어 용량을 시험할 수 있다(실제 투입인력에는 반영 안 됨).<span class="cp">features/plan/scenario ScenarioCompare</span><span class="fn">USR-VEW-004</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>계획은 이슈의 사본을 만들지 않는다. 기준안은 항상 실제 이슈 값이고, 다른 시나리오는 변경분만 저장한다.</li>
+  <li>예시 에픽(SA-12 2026-10-01~12-31 4/6, SA-20 2026-12-01~2027-02-26 0/4, MOB-5 2026-10-05~2027-01-29 3/8, MOB-9 2027-01-04~04-30 0/3)은 목표(<a href="SCR-VEW-04.html">SCR-VEW-04</a>)와 같은 값을 쓴다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-PRF-01 알림 설정 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-PRF-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-PRF-01 알림 설정 <span class="stage s3">3차</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>wini-work › 알림 설정 (program: notification-setting) · 알림 센터 ⚙(<a href="SCR-COL-01.html">SCR-COL-01</a>)에서도 진입</td><th>화면 유형</th><td>페이지</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-PRF-003 알림 수신 설정(이벤트·채널별 수신 여부, 내가 한 변경 제외) · USR-COL-001 이메일 알림 수신 · USR-COL-004 알림 묶음 · USR-COL-005 메신저 연동 알림</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/notification-setting · features/notification/setting(ChannelStatus·EventChannelGrid·NotificationOptions·useNotificationSetting) · entities/notification</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">로그인 사용자 본인 설정만. 이메일 주소는 시스템서비스 사용자 정보를 쓰며 이 화면에서 바꾸지 않는다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">누가 어떤 이벤트를 받는지는 관리자의 알림 스킴(<a href="SCR-ADM-22.html">SCR-ADM-22</a>)이 정하고, 사용자는 받을 채널과 수신 여부만 조정한다(기능분석서 6장). 언어·시간대·테마 같은 개인 설정은 포털 공통 프레임 영역이라 여기 두지 않는다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 알림 설정 <small>예시: 홍길동 — Teams 연결됨</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="notification-setting" data-ctx="global">
+    <div class="h2">채널</div>
+    <table class="grid">
+      <tr><th class="l"><i class="mk">1</i>채널</th><th>상태</th><th class="l">비고</th><th></th></tr>
+      <tr><td class="l">이메일</td><td style="color:var(--green)">● 사용</td><td class="l muted">시스템서비스에 등록된 이메일로 발송</td><td></td></tr>
+      <tr><td class="l">인앱</td><td style="color:var(--green)">● 사용</td><td class="l muted">알림 센터(🔔)</td><td></td></tr>
+      <tr><td class="l"><i class="mk">2</i>Microsoft Teams</td><td style="color:var(--green)">● 연결됨</td><td class="l muted">홍길동 계정 · 2026-11-20 연결 · 개인 메시지로 받음</td><td><span class="btn gray sm">연결 해제</span></td></tr>
+      <tr class="dim"><td class="l">Slack</td><td>○ 사용 불가</td><td class="l">관리자가 연동하지 않았습니다</td><td></td></tr>
+    </table>
+
+    <div class="h2" style="margin-top:16px"><i class="mk">3</i>이벤트별 수신</div>
+    <table class="grid">
+      <tr><th class="l">이벤트</th><th>이메일</th><th>인앱</th><th>Teams</th></tr>
+      <tr><td class="l">나에게 할당됨</td><td><span class="chk on"></span></td><td><span class="chk on"></span></td><td><span class="chk on"></span></td></tr>
+      <tr><td class="l">나를 멘션함</td><td><span class="chk on"></span></td><td><i class="mk">4</i><span class="chk on"></span> <span class="muted" style="font-size:11px">고정</span></td><td><span class="chk on"></span></td></tr>
+      <tr><td class="l">내가 담당·보고한 이슈에 댓글</td><td><span class="chk on"></span></td><td><span class="chk on"></span></td><td><span class="chk"></span></td></tr>
+      <tr><td class="l">내가 담당·보고한 이슈의 상태 변경</td><td><span class="chk"></span></td><td><span class="chk on"></span></td><td><span class="chk"></span></td></tr>
+      <tr><td class="l">내가 담당·보고한 이슈의 필드 변경</td><td><span class="chk"></span></td><td><span class="chk on"></span></td><td><span class="chk"></span></td></tr>
+      <tr><td class="l">워치한 이슈 변경</td><td><span class="chk"></span></td><td><span class="chk on"></span></td><td><span class="chk"></span></td></tr>
+      <tr><td class="l">참여 프로젝트 스프린트 시작·완료</td><td><span class="chk"></span></td><td><span class="chk on"></span></td><td><span class="chk"></span></td></tr>
+      <tr><td class="l">팔로우한 목표 상태 업데이트</td><td><span class="chk"></span></td><td><span class="chk on"></span></td><td><span class="chk"></span></td></tr>
+    </table>
+
+    <div class="h2" style="margin-top:16px">옵션</div>
+    <div class="box-form" style="--cols:1">
+      <div class="row"><i class="mk">5</i><span class="chk on">내가 한 변경은 알리지 않기</span></div>
+      <div class="row"><i class="mk">6</i><b style="font-size:12px">이메일 묶어 보내기</b><span class="rdo">끄기</span><span class="rdo">5분</span><span class="rdo on">15분</span><span class="rdo">30분</span><span class="muted" style="font-size:11px">— 같은 이슈의 짧은 시간 안 변경을 한 통으로</span></div>
+    </div>
+    <div class="btnbox"><div class="btnitem"><span class="btn gray">기본값으로 되돌리기</span></div><div class="btnitem"><i class="mk">7</i><span class="btn">저장</span></div></div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>채널 상태</b>이메일 · 인앱 · 메신저(관리자가 연동 관리 <a href="SCR-ADM-25.html">SCR-ADM-25</a>에서 연결한 것만). 이메일 주소는 표시하지 않고 시스템서비스 값을 쓴다.<span class="cp">WiniAgGridReact(간이)</span><span class="fn">USR-PRF-003</span></li>
+      <li data-m="2"><b>메신저 연결</b>Teams가 연동되어 있으면 본인 계정 연결·해제. 연결 안 됨이면 "연결" 버튼 → 메신저 인증 창. 관리자가 연동하지 않은 메신저(Slack)는 흐리게.<span class="cp">WiniButton</span><span class="fn">USR-COL-005</span></li>
+      <li data-m="3"><b>이벤트별 수신</b>행 = 이벤트, 열 = 채널. 알림 스킴에서 나를 수신자로 정할 수 있는 이벤트만 나온다. 연결되지 않은 채널 열은 비활성. 필터 구독 메일은 필터 화면(<a href="SCR-SRH-01.html">SCR-SRH-01</a>)에서 관리.<span class="cp">WiniCheckbox</span><span class="fn">USR-PRF-003 · USR-COL-001</span></li>
+      <li data-m="4"><b>고정 항목</b>멘션의 인앱 알림은 끌 수 없다(협업 누락 방지). 다른 채널은 자유.</li>
+      <li data-m="5"><b>내가 한 변경 제외</b>기본 켬. 켜면 내가 만든 변경·댓글로는 어떤 채널로도 알림이 오지 않는다.<span class="cp">WiniCheckbox</span><span class="fn">USR-PRF-003</span></li>
+      <li data-m="6"><b>이메일 묶음</b>끄기 · 5분 · 15분(기본) · 30분. 묶는 시간 안의 같은 이슈 변경을 한 메일로 보낸다. 인앱·메신저는 즉시.<span class="cp">WiniRadioGroup</span><span class="fn">USR-COL-004</span></li>
+      <li data-m="7"><b>저장</b>저장 후 스낵바 안내. 기본값으로 되돌리기는 확인 후 관리자 기본값(알림 스킴 기본 채널)으로 초기화.<span class="cp">winiMsg.showSnackbar · showConfirm</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>발송 순서: 이벤트 → 알림 스킴 수신자 → 이슈 열람 권한 확인 → 이 화면의 채널 설정 → 채널별 발송(이메일은 묶음 대기열 경유).</li>
+  <li>메신저 발송 실패(계정 해제 등)는 인앱 알림으로 대신하고, 연속 실패 시 이 화면의 Teams 상태를 "다시 연결 필요"로 바꾼다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

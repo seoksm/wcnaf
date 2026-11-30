@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ISS-03 이슈 상세 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ISS-03">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ISS-03 이슈 상세 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>메뉴 경로</th><td>숨김 페이지 (program: issue-detail, <code>?key=WW-110</code>) — 이슈 키 링크로 진입. 보드·백로그·타임라인에서는 같은 화면을 다이얼로그로 연다</td><th>화면 유형</th><td>숨김 페이지 · 다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-ISS-003 상세 보기, USR-ISS-004 편집, USR-ISS-005 상태 전환, USR-ISS-006 담당자, USR-ISS-007 계층, USR-ISS-010 댓글, USR-ISS-011 활동 이력 · <span class="stage s2">2차</span> USR-ISS-008 링크, USR-ISS-009 첨부, USR-ISS-013 시간 추적, USR-ISS-014 복제·이동 진입, USR-ISS-016 레이블·구성요소·버전, USR-ISS-018 삭제·보관, USR-AGL-006 추정 · <span class="stage s3">3차</span> USR-ISS-012 워처·투표, USR-ISS-017 공유·내보내기, USR-ISS-019 보안 수준, USR-ISS-022 AI 보조, USR-AGL-010 개발 정보, USR-COL-003 멘션 알림, USR-COL-008 댓글 반응</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/issue-detail · features/issue/detail(IssueHeader·IssueDescription·ChildIssueList·IssueSidePanel·useIssueDetail) · features/issue/transition(StatusButton·<a href="SCR-ISS-04.html">SCR-ISS-04</a>) · features/issue/comment · features/issue/history · features/issue/link·attachment·worklog(2차) · entities/issue</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">프로젝트 역할 보유자 조회 가능. 편집·전환·담당자 지정·하위 이슈 추가는 관리자·멤버. 댓글 작성은 뷰어 포함 전원. 다른 사람 댓글 삭제와 삭제·보관(2차)은 관리자만(index 4.1). 권한 없는 키로 들어오면 "이슈가 없거나 볼 권한이 없습니다."</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 이슈 화면 구성 — 왼쪽 본문(요약·설명·하위 이슈·링크·첨부·활동), 오른쪽 상태 버튼과 세부 정보. 모든 필드는 그 자리에서 고친다(인라인 편집). 페이지와 다이얼로그가 같은 feature 컴포넌트를 쓴다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 이슈 상세 <small>예시: WW-110, 로그인 홍길동(WW 관리자), 활동 "전체" 탭</small></div>
+<div class="sheet">
+  <div class="screen" data-menu="issue-list" data-title="이슈 상세" data-path="wini-work > 이슈 목록 > WW-110" data-ctx="project">
+    <div class="cols" style="--tpl:minmax(0,1fr) 290px">
+      <!-- 본문 -->
+      <div>
+        <div class="row"><i class="mk">1</i><span class="ty epic">에픽</span><span class="key">WW-101</span><span class="muted">이슈 관리 기능 ›</span><span class="ty story">스토리</span><span class="key">WW-110</span></div>
+        <div class="row" style="margin:6px 0"><i class="mk">2</i><span style="font-size:20px;font-weight:700">이슈 생성 화면 구현</span><span class="muted">✎</span></div>
+        <div class="row" style="position:relative"><i class="mk">3</i>
+          <span class="btn gray">+ 하위 이슈 추가</span>
+          <span class="st2"><span class="btn gray">🔗 링크</span></span>
+          <span class="st2"><span class="btn gray">📎 첨부</span></span>
+          <span class="btn gray">⋯</span>
+          <div class="pop" style="position:absolute;left:330px;top:0;z-index:2">
+            <div>작업 로그 기록 <span class="muted">2차</span></div>
+            <div>복제 <span class="muted">2차</span></div>
+            <div>이동 <span class="muted">2차</span></div>
+            <hr>
+            <div>보관 <span class="muted">2차</span></div>
+            <div class="warn">삭제 <span class="muted">2차</span></div>
+            <hr>
+            <div>링크 복사·공유 <span class="muted">3차</span></div>
+            <div>인쇄·Word·XML 내보내기 <span class="muted">3차</span></div>
+          </div>
+        </div>
+
+        <div class="between" style="margin-top:14px"><div class="h2"><i class="mk">4</i>설명</div><span class="st3"><span class="btn sm line">AI 요약·하위 작업 제안</span></span></div>
+        <div class="box-line">이슈 만들기 다이얼로그(SCR-ISS-01)를 구현한다.<br>• 필수값: 프로젝트·유형·요약 (서버에서도 검증)<br>• 하위 작업 유형은 상위 이슈 필수<br>• "계속 만들기" 옵션</div>
+
+        <div class="between" style="margin-top:14px"><div class="h2"><i class="mk">5</i>하위 이슈</div><div class="row"><div class="bar" style="width:120px"><i style="width:33%"></i></div><span class="muted">1 / 3 완료 (33%)</span></div></div>
+        <table class="grid">
+          <tr><td><span class="ty sub">하위 작업</span></td><td class="key">WW-111</td><td class="l">생성 API 연동</td><td>홍길동</td><td><span class="lz done">완료</span></td></tr>
+          <tr><td><span class="ty sub">하위 작업</span></td><td class="key">WW-112</td><td class="l">필수값 검증</td><td>홍길동</td><td><span class="lz prog">진행 중</span></td></tr>
+          <tr><td><span class="ty sub">하위 작업</span></td><td class="key">WW-113</td><td class="l">연속 생성 옵션</td><td>이영희</td><td><span class="lz todo">할 일</span></td></tr>
+          <tr><td colspan="5" class="l"><span class="ip ph" style="display:inline-flex;width:320px">+ 하위 작업 요약 입력 후 Enter</span></td></tr>
+        </table>
+
+        <div class="st2 gap-top" style="padding:8px">
+          <div class="h2"><i class="mk">6</i>연결된 이슈</div>
+          <div class="row"><span class="muted" style="width:60px">관련</span><span class="ty story">스토리</span><span class="key">WW-115</span><span>이슈 상세 활동 탭</span><span class="lz prog">검토</span><span class="muted">✕</span></div>
+          <div class="h2" style="margin-top:10px"><i class="mk">7</i>첨부 (1)</div>
+          <div class="row"><span class="tag">🖼 이슈만들기_화면초안.png · 240KB · 홍길동 · 11-24</span></div>
+        </div>
+
+        <div class="between" style="margin-top:14px">
+          <div class="h2"><i class="mk">8</i>활동</div>
+          <div class="tabs" style="margin:0;border:0"><span class="tab on">전체</span><span class="tab">댓글</span><span class="tab">이력</span><span class="st2"><span class="tab">작업 로그</span></span><span class="tab muted">최신순 ▾</span></div>
+        </div>
+        <div class="row" style="align-items:flex-start;position:relative"><i class="mk">9</i><span class="av">홍</span>
+          <div style="flex:1">
+            <span class="ta">댓글 추가… @김</span>
+            <div class="pop" style="position:absolute;left:90px;top:44px;z-index:2"><div class="on">김철수 · 플랫폼개발팀</div><div class="muted" style="font-size:11px">WW 멤버만 표시</div></div>
+            <div class="row" style="margin-top:4px"><span class="sel" style="min-width:170px">공개: 프로젝트 전체</span><span class="btn sm">저장</span><span class="btn sm gray">취소</span></div>
+          </div>
+        </div>
+        <div style="border-bottom:1px solid var(--line);padding:8px 0">
+          <div class="between"><span><span class="av">홍</span> <b>홍길동</b> <span class="muted">· 2026-11-28 17:02 · 댓글</span></span><span class="row"><i class="mk">10</i><a>편집</a><a>삭제</a></span></div>
+          <div style="padding:4px 0 0 26px"><span class="key">@김철수</span> 네, API 계층에서도 검증합니다.</div>
+          <div style="padding:4px 0 0 26px"><span class="st3"><span class="tag">👍 1</span> <span class="tag">☺ +</span></span></div>
+        </div>
+        <div style="border-bottom:1px solid var(--line);padding:8px 0">
+          <div class="between"><span><span class="av">김</span> <b>김철수</b> <span class="muted">· 2026-11-28 16:20 · 댓글</span></span><span class="row"><a>삭제</a></span></div>
+          <div style="padding:4px 0 0 26px">필수값 검증은 서버에서도 한 번 더 하나요?</div>
+        </div>
+        <div style="border-bottom:1px solid var(--line);padding:6px 0"><i class="mk">11</i><span class="av">홍</span> <b>홍길동</b> 기한을 바꿨습니다 <span class="muted">2026-12-01 → <b>2026-12-04</b> · 2026-11-27 09:30</span></div>
+        <div style="border-bottom:1px solid var(--line);padding:6px 0"><span class="av">홍</span> <b>홍길동</b> 상태를 바꿨습니다 <span class="lz todo">할 일</span> → <span class="lz prog">진행 중</span> <span class="muted">(작업 시작) · 2026-11-26 14:05</span></div>
+        <div style="border-bottom:1px solid var(--line);padding:6px 0"><span class="av">홍</span> <b>홍길동</b> 상위 이슈를 바꿨습니다 <span class="muted">없음 → <b>WW-101</b> · 2026-11-12 10:15</span></div>
+        <div style="padding:6px 0"><span class="av">홍</span> <b>홍길동</b> 이슈를 만들었습니다 <span class="muted">· 2026-11-12 10:12</span></div>
+      </div>
+
+      <!-- 오른쪽 세부 정보 -->
+      <div>
+        <div class="row" style="position:relative"><i class="mk">12</i><span class="btn">진행 중 ▾</span>
+          <div class="pop" style="position:absolute;left:26px;top:34px;z-index:2">
+            <div>작업 중단 → <span class="lz todo">할 일</span></div>
+            <div class="on">검토 요청 → <span class="lz prog">검토</span></div>
+          </div>
+          <span class="st3" style="margin-left:auto"><span class="row"><i class="mk">13</i><span class="tag">👁 2</span><span class="tag">▲ 0</span></span></span>
+        </div>
+        <div class="box-line gap-top" style="margin-top:70px">
+          <div class="h2"><i class="mk">14</i>세부 정보</div>
+          <table class="t" style="font-size:12px">
+            <tr><td class="muted" style="width:90px">담당자</td><td><span class="av">홍</span> 홍길동<br><a class="hint">나에게 할당</a></td></tr>
+            <tr><td class="muted">보고자</td><td><span class="av">홍</span> 홍길동</td></tr>
+            <tr><td class="muted">우선순위</td><td><span class="pri hi">↑ 높음</span></td></tr>
+            <tr><td class="muted">기한</td><td>2026-12-04</td></tr>
+            <tr><td class="muted">상위</td><td><span class="key">WW-101</span> 이슈 관리 기능</td></tr>
+          </table>
+          <div class="st2 gap-top" style="padding:4px">
+            <table class="t" style="font-size:12px">
+              <tr><td class="muted" style="width:90px"><i class="mk">15</i>레이블</td><td><span class="tag">frontend</span> <span class="tag">mvp</span></td></tr>
+              <tr><td class="muted">구성요소</td><td>이슈</td></tr>
+              <tr><td class="muted">수정 버전</td><td>v0.1</td></tr>
+              <tr><td class="muted">스프린트</td><td>WW 스프린트 2 <span class="muted">(+1 이월)</span></td></tr>
+              <tr><td class="muted">스토리 포인트</td><td>5</td></tr>
+              <tr><td class="muted">시간 추적</td><td><div class="bar"><i style="width:50%;background:#2f7fd1"></i></div><span class="hint">기록 1d 4h · 남은 1d 4h · 최초 3d</span></td></tr>
+            </table>
+          </div>
+          <div class="st3 gap-top" style="padding:4px">
+            <table class="t" style="font-size:12px">
+              <tr><td class="muted" style="width:90px"><i class="mk">16</i>개발</td><td>브랜치 1 · 커밋 3 · PR 1 열림 · 빌드 ✔</td></tr>
+              <tr><td class="muted"><i class="mk">17</i>보안 수준</td><td>없음 (프로젝트 전체 공개)</td></tr>
+            </table>
+          </div>
+        </div>
+        <p class="hint"><i class="mk">18</i>생성 2026-11-12 10:12 · 수정 2026-11-28 17:02</p>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>상위 경로</b>에픽 › 이슈(› 하위 작업). 각 키는 해당 이슈로 이동. 관리자·멤버는 상위 이슈를 여기서 바꾼다(계층 규칙은 <a href="SCR-ISS-01.html">SCR-ISS-01</a> 6번과 같음).<span class="cp">WiniBreadcrumbs</span><span class="fn">USR-ISS-007</span></li>
+      <li data-m="2"><b>요약</b>누르면 입력칸으로 바뀌고 Enter·포커스 이동 시 저장, Esc 취소. 1~255자.<span class="cp">WiniText(인라인)</span><span class="fn">USR-ISS-004</span></li>
+      <li data-m="3"><b>도구 모음</b>하위 이슈 추가(MVP, 하위 작업이 아닌 이슈에만) · 링크·첨부(2차) · ⋯ 더보기: 작업 로그(<a href="SCR-ISS-05.html">SCR-ISS-05</a>)·복제·이동(<a href="SCR-ISS-06.html">SCR-ISS-06</a>)·보관·삭제(2차, 관리자, <code>showConfirm</code>) · 링크 복사·공유·내보내기(3차). 권한 없는 항목은 메뉴에서 뺀다.<span class="cp">WiniButton · WiniPopover</span><span class="fn">USR-ISS-007 · 008·009·013·014·018 (2차) · 017 (3차)</span></li>
+      <li data-m="4"><b>설명</b>누르면 리치 텍스트 편집기로 바뀌고 저장·취소 버튼. 저장 시 서버에서 허용 목록 정제. 3차 AI: 설명·댓글 요약, 하위 작업 분해 제안(사용자가 골라서 생성).<span class="cp">WiniEditor</span><span class="fn">USR-ISS-004 · USR-ISS-022 (3차)</span></li>
+      <li data-m="5"><b>하위 이슈</b>하위 이슈 목록과 완료 비율(완료 범주 건수 / 전체, 예: 1/3). 맨 아래 한 줄로 바로 만들기(유형 하위 작업, 상위 WW-110 고정). 에픽에서는 이 영역이 "에픽의 이슈" 목록이 된다. 행의 상태는 클릭해 바로 전환 가능.<span class="cp">WiniAgGridReact · features/issue/quick-create</span><span class="fn">USR-ISS-007 · USR-ISS-002</span></li>
+      <li data-m="6"><b>연결된 이슈 (2차)</b>링크 유형(차단함/차단됨·관련·중복·복제, <a href="SCR-ADM-07.html">SCR-ADM-07</a>)별로 묶어 표시. 추가는 유형 + 이슈 검색, 웹 링크(URL·제목)도 가능. ✕로 링크 해제.<span class="fn">USR-ISS-008 (2차)</span></li>
+      <li data-m="7"><b>첨부 (2차)</b>끌어 놓기·붙여넣기 업로드, 이미지 미리보기, 다운로드, 삭제(올린 사람·관리자). 확장자·크기 제한은 <a href="SCR-ADM-08.html">SCR-ADM-08</a>.<span class="cp">shared/ui/blocks/file-upload · file-download</span><span class="fn">USR-ISS-009 (2차)</span></li>
+      <li data-m="8"><b>활동 탭</b>전체(댓글 + 이력, 2차부터 작업 로그 포함) · 댓글 · 이력 · 작업 로그(2차). 정렬 최신순/오래된순 전환, 20건씩 더 보기. 이력은 추가 전용이라 수정·삭제 없음.<span class="cp">WiniTabs</span><span class="fn">USR-ISS-011</span></li>
+      <li data-m="9"><b>댓글 입력</b>리치 텍스트. <b>@멘션은 MVP</b>: @ 입력 시 이 프로젝트 멤버(김철수·이영희·박민수·정수진)만 자동 완성하고 본문에 사용자 링크로 저장. 멘션 대상에게 알림을 보내는 것은 3차(USR-COL-003). 공개 범위: 프로젝트 전체(기본) · 관리자·멤버만 · 관리자만.<span class="cp">WiniEditor + WiniPopover · WiniSelect</span><span class="fn">USR-ISS-010 · USR-COL-003 (3차 알림)</span></li>
+      <li data-m="10"><b>댓글 동작</b>본인 댓글: 편집·삭제. 다른 사람 댓글: 관리자에게만 삭제(편집 없음) — 예시에서 홍길동은 WW 관리자라 김철수 댓글에 "삭제"만 보인다. 멤버·뷰어에게는 남의 댓글에 아무 버튼도 없다. 편집한 댓글은 "(편집됨)" 표시. 삭제는 <code>showConfirm</code>. 3차 이모지 반응.<span class="cp">WiniButton(text) · winiMsg.showConfirm</span><span class="fn">USR-ISS-010 · USR-COL-008 (3차)</span></li>
+      <li data-m="11"><b>이력</b>변경자 · 일시 · 필드 · 이전값 → 새값. 상태 전환은 전환 이름을 괄호로 함께 표시. 대상 필드: 요약·설명·유형·상태·담당자·보고자·우선순위·기한·상위(MVP), 레이블·구성요소·버전·스프린트·추정·링크·첨부(2차).<span class="fn">USR-ISS-011</span></li>
+      <li data-m="12"><b>상태 버튼</b>현재 상태명(범주 색). 누르면 가능한 전환만 "전환 이름 → 도착 상태"로 나열(진행 중: 작업 중단·검토 요청). 완료 범주로 가는 전환은 <a href="SCR-ISS-04.html">SCR-ISS-04</a> 다이얼로그. 2차 전환 조건 불충족은 비활성 + 사유.<span class="cp">WiniButton + WiniPopover</span><span class="fn">USR-ISS-005</span></li>
+      <li data-m="13"><b>워처·투표 (3차)</b>👁 워치 켜기·끄기, 워처 목록·추가(관리자·멤버). ▲ 투표(보고자 본인 제외).<span class="fn">USR-ISS-012 (3차)</span></li>
+      <li data-m="14"><b>세부 정보</b>담당자(관리자·멤버 후보, "나에게 할당")·보고자(관리자만 변경)·우선순위·기한·상위. 값을 누르면 그 자리에서 선택·저장하고 이력에 남긴다. 뷰어에게는 읽기 전용.<span class="cp">WiniSelect · WiniDateTimePicker(인라인)</span><span class="fn">USR-ISS-004 · USR-ISS-006</span></li>
+      <li data-m="15"><b>2차 필드</b>레이블·구성요소·수정 버전(USR-ISS-016), 스프린트(이월 횟수 표시), 스토리 포인트(USR-AGL-006), 시간 추적 막대(기록/남은/최초 예상, 1d=8h). 프로젝트 기능 설정에서 끈 항목은 숨긴다.<span class="fn">USR-ISS-016 · USR-AGL-006 · USR-ISS-013 (2차)</span></li>
+      <li data-m="16"><b>개발 정보 (3차)</b>이슈 키로 연결된 브랜치·커밋·PR·빌드 요약(<a href="SCR-ADM-25.html">SCR-ADM-25</a> 연동). 누르면 목록 다이얼로그.<span class="fn">USR-AGL-010 (3차)</span></li>
+      <li data-m="17"><b>보안 수준 (3차)</b>이슈 보안 스킴(<a href="SCR-ADM-16.html">SCR-ADM-16</a>)의 수준을 골라 열람 대상을 제한. 하위 작업은 상위 수준을 따른다.<span class="fn">USR-ISS-019 (3차)</span></li>
+      <li data-m="18"><b>생성·수정 일시</b>수정 일시는 필드 변경·댓글 중 마지막 시각.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="view-title">화면 B. 보드에서 열 때 — 다이얼로그 <small>같은 feature를 WiniDialog(maxWidth="lg") 안에 그린다</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:900px">
+        <div class="dlg-t"><span class="row"><i class="mk">1</i><span class="key">WW-110</span> 이슈 생성 화면 구현</span><span class="row"><i class="mk">2</i><span class="btn sm gray">⤢ 전체 화면</span><span class="dlg-x">✕</span></span></div>
+        <div class="dlg-c"><div class="chart" style="min-height:120px">화면 A의 본문 + 세부 정보 (같은 컴포넌트)</div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>다이얼로그 제목</b>이슈 키·요약. 다이얼로그 안에서 고친 값은 닫을 때 보드 카드에 바로 반영한다.<span class="cp">WiniDialog · features/issue/detail</span></li>
+      <li data-m="2"><b>전체 화면</b>숨김 페이지(<code>issue-detail?key=WW-110</code>)로 이동. URL을 복사하면 같은 이슈가 열린다.</li>
+    </ol>
+  </aside>
+</div>
+
+<h2>역할별 동작 (WW-110 기준)</h2>
+<table class="t">
+  <tr><th>동작</th><th class="c">관리자(홍길동)</th><th class="c">멤버(김철수)</th><th class="c">뷰어(정수진)</th></tr>
+  <tr><td>필드 인라인 편집 · 상태 전환 · 담당자 · 하위 이슈 추가</td><td class="c">●</td><td class="c">●</td><td class="c">－ (읽기 전용)</td></tr>
+  <tr><td>댓글 작성 · 본인 댓글 편집·삭제</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+  <tr><td>다른 사람 댓글 삭제</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>보고자 변경</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>보관·삭제 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+</table>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>인라인 저장은 필드 단위 요청. 다른 사람이 먼저 바꾼 경우(버전 불일치) 저장하지 않고 "다른 사용자가 이 이슈를 수정했습니다. 새로고침 후 다시 시도하세요." 안내.</li>
+  <li>모든 변경은 서버에서 프로젝트 역할을 다시 검사한다. 화면의 버튼 숨김은 편의일 뿐이다.</li>
+  <li>설명·댓글은 서버에서 허용 목록 기반으로 정제한 HTML만 저장·표시한다.</li>
+  <li>이슈를 열 때 열람 기록을 남긴다(내 이슈 "최근 본 이슈" 탭).</li>
+  <li>삭제(2차)는 하위 작업도 함께 삭제됨을 확인창에 표시. 보관은 검색·보드에서 빠지고 상세에서 "복원" 버튼이 생긴다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-ISS-01 이슈 만들기 — wini-work 화면설계서</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body data-scr="SCR-ISS-01">
+<div class="doc">
+<nav class="doc-nav" data-nav></nav>
+
+<h1>SCR-ISS-01 이슈 만들기 <span class="stage mvp">MVP</span></h1>
+<table class="doc-head">
+  <tr><th>호출 위치</th><td>컨텍스트 바 "+ 이슈 만들기"(모든 wini-work 화면) · 이슈 상세 "하위 이슈 추가" · 보드·백로그 열의 "이슈 만들기"</td><th>화면 유형</th><td>다이얼로그</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-ISS-001 이슈 생성, USR-ISS-006 담당자 배정, USR-ISS-007 이슈 계층 · <span class="stage s2">2차</span> USR-ISS-016 레이블·구성요소·버전, USR-AGL-006 추정, USR-ISS-009 첨부 · <span class="stage s3">3차</span> SAD-FLD-004 생성 화면 필드 구성 반영</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">features/issue/manage(IssueCreateDialog·useIssueCreate) · entities/issue(유형·우선순위 선택 목록, 계층 규칙) · entities/project(멤버 목록)</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">프로젝트 선택지에는 본인이 관리자·멤버인 프로젝트만 나온다(뷰어 프로젝트 제외). 하나도 없으면 컨텍스트 바의 버튼을 숨긴다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira "만들기" 대화상자와 같은 1단 입력 폼. MVP 필드는 고정이고, 3차에 화면 스킴(필드 구성)을 받으면 프로젝트·유형별로 필드를 바꿔 그린다.</td></tr>
+</table>
+
+<div class="view-title">화면 A. 이슈 만들기 <small>예시: WW, 스토리, 상위 에픽 WW-101</small></div>
+<div class="sheet">
+  <div class="screen bare">
+    <div class="overlay">
+      <div class="dlg" style="--w:820px">
+        <div class="dlg-t"><span>이슈 만들기</span><span class="dlg-x">✕</span></div>
+        <div class="dlg-c">
+          <div class="box-form" style="--cols:2">
+            <label class="fld req"><span><i class="mk">1</i>프로젝트</span><span class="sel">WW · wini-work 구축</span></label>
+            <label class="fld req"><span>유형</span><span class="sel"><span class="ty story">스토리</span></span></label>
+            <label class="fld req span-all"><span><i class="mk">2</i>요약</span><span class="ip">이슈 복제 기능</span><span class="hint">14 / 255</span></label>
+            <label class="fld span-all"><span><i class="mk">3</i>설명</span>
+              <span class="ta" style="flex-direction:column;align-items:stretch;min-height:120px">
+                <span class="row muted" style="border-bottom:1px solid var(--line);padding-bottom:4px">B &nbsp;I &nbsp;U &nbsp;• 목록 &nbsp;1. 목록 &nbsp;링크 &nbsp;코드 &nbsp;표 <span class="st3" style="margin-left:auto">AI 초안</span></span>
+                <span>복제 시 하위 작업 포함 여부를 고를 수 있어야 한다.</span>
+              </span></label>
+            <label class="fld"><span><i class="mk">4</i>담당자</span><span class="sel">홍길동 (플랫폼개발팀)</span><a class="hint">나에게 할당</a></label>
+            <label class="fld"><span><i class="mk">7</i>보고자</span><span class="ip ro">홍길동 (플랫폼개발팀)</span></label>
+            <label class="fld"><span><i class="mk">5</i>우선순위</span><span class="sel"><span class="pri mid">＝ 보통</span></span></label>
+            <label class="fld"><span>기한</span><span class="ip">2026-12-18 📅</span></label>
+            <label class="fld span-all"><span><i class="mk">6</i>상위 이슈</span><span class="sel"><span class="ty epic">에픽</span>&nbsp;<span class="key">WW-101</span>&nbsp;이슈 관리 기능</span><span class="hint">스토리·작업·버그의 상위는 에픽만 고를 수 있습니다.</span></label>
+          </div>
+          <div class="st2 gap-top" style="padding:10px">
+            <div class="h2"><i class="mk">8</i>추가 정보</div>
+            <div class="box-form" style="--cols:3">
+              <label class="fld"><span>레이블</span><span class="ip"><span class="tag">frontend ✕</span></span></label>
+              <label class="fld"><span>구성요소</span><span class="sel">이슈</span></label>
+              <label class="fld"><span>수정 버전</span><span class="sel">v0.1</span></label>
+              <label class="fld"><span>시작일</span><span class="ip ph">YYYY-MM-DD</span></label>
+              <label class="fld"><span>스토리 포인트</span><span class="ip">3</span></label>
+              <label class="fld"><span>최초 예상 시간</span><span class="ip ph">예: 2d 4h</span></label>
+              <div class="fld span-all"><span><i class="mk">9</i>첨부</span><span class="ip ph" style="justify-content:center;min-height:44px;border-style:dashed">파일을 끌어 놓거나 붙여넣기 · 클릭해 선택 (최대 20MB)</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dlg-a">
+          <div class="btnitem"><i class="mk">10</i><span class="chk">계속 만들기</span></div>
+          <div class="btnitem"><i class="mk">11</i><span class="btn gray">취소</span><span class="btn">만들기</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="desc">
+    <h4>설명</h4>
+    <ol>
+      <li data-m="1"><b>프로젝트·유형</b>프로젝트 기본값은 컨텍스트 바에서 고른 프로젝트(없으면 최근 프로젝트). 유형은 공통코드(에픽·스토리·작업·버그·하위 작업), 기본 "작업". 프로젝트를 바꾸면 담당자·상위 이슈 값을 비운다.<span class="cp">WiniSelect</span><span class="fn">USR-ISS-001</span></li>
+      <li data-m="2"><b>요약</b>필수, 255자. 앞뒤 공백 제거 후 빈 값이면 오류.<span class="cp">WiniText</span></li>
+      <li data-m="3"><b>설명</b>리치 텍스트(굵게·목록·링크·코드·표). 저장 전 서버에서 허용 목록 기반으로 정제(XSS 방지). 3차 "AI 초안"은 요약을 바탕으로 초안을 넣는다.<span class="cp">WiniEditor</span><span class="fn">USR-ISS-001 · USR-ISS-022 (3차)</span></li>
+      <li data-m="4"><b>담당자</b>후보는 선택한 프로젝트의 관리자·멤버. 비워 두면 프로젝트 기본 담당자(프로젝트 리드 또는 미배정, <a href="SCR-PAD-01.html">SCR-PAD-01</a>)를 서버가 지정한다. "나에게 할당"은 본인으로 채운다.<span class="cp">WiniSelect(검색형)</span><span class="fn">USR-ISS-006</span></li>
+      <li data-m="5"><b>우선순위·기한</b>우선순위 공통코드, 기본 "보통". 기한은 날짜만.<span class="cp">WiniSelect · WiniDateTimePicker</span></li>
+      <li data-m="6"><b>상위 이슈 (계층)</b>에픽: 상위 없음(칸 숨김). 스토리·작업·버그: 상위로 같은 프로젝트의 에픽만(선택). 하위 작업: 상위로 스토리·작업·버그 중 하나를 <b>필수</b>로 고른다. 키·요약 검색.<span class="cp">WiniSelect(검색형)</span><span class="fn">USR-ISS-007</span></li>
+      <li data-m="7"><b>보고자</b>로그인 사용자로 고정 표시(MVP). 보고자 변경은 이슈 상세에서 관리자만.</li>
+      <li data-m="8"><b>추가 정보 (2차)</b>레이블(자유 입력·자동 완성), 구성요소·수정 버전(프로젝트 설정 값), 시작일(타임라인·캘린더용), 스토리 포인트, 최초 예상 시간. 프로젝트 기능 설정에서 끈 항목은 숨긴다.<span class="cp">HashTagInput · WiniSelect · WiniNumber</span><span class="fn">USR-ISS-016 · USR-AGL-006 · USR-ISS-013 (2차)</span></li>
+      <li data-m="9"><b>첨부 (2차)</b>끌어 놓기·붙여넣기 업로드. 확장자·MIME·크기 검사(최대 크기는 <a href="SCR-ADM-08.html">SCR-ADM-08</a>).<span class="cp">shared/ui/blocks/file-upload</span><span class="fn">USR-ISS-009 (2차)</span></li>
+      <li data-m="10"><b>계속 만들기</b>체크하면 만든 뒤 창을 닫지 않고 프로젝트·유형·상위 이슈만 남기고 나머지를 비운다.<span class="cp">WiniCheckbox</span><span class="fn">USR-ISS-001(연속 생성)</span></li>
+      <li data-m="11"><b>취소·만들기</b>입력값이 있을 때 취소하면 확인(<code>showConfirm</code> "작성 중인 내용이 사라집니다."). 만들기 성공 → 스낵바 "WW-131 이슈를 만들었습니다. [보기]". 이슈 번호는 프로젝트별 시퀀스로 서버가 채번.<span class="cp">WiniButton · winiMsg</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2>입력 항목</h2>
+<table class="t">
+  <tr><th>항목</th><th class="c">필수</th><th>기본값</th><th>검증</th><th class="c">단계</th></tr>
+  <tr><td>프로젝트</td><td class="c">●</td><td>컨텍스트 바 프로젝트</td><td>관리자·멤버 역할 프로젝트</td><td class="c">MVP</td></tr>
+  <tr><td>유형</td><td class="c">●</td><td>작업</td><td>공통코드 사용 값</td><td class="c">MVP</td></tr>
+  <tr><td>요약</td><td class="c">●</td><td>-</td><td>1~255자</td><td class="c">MVP</td></tr>
+  <tr><td>설명</td><td></td><td>-</td><td>정제 후 64KB 이하</td><td class="c">MVP</td></tr>
+  <tr><td>담당자</td><td></td><td>프로젝트 기본 담당자</td><td>프로젝트 관리자·멤버</td><td class="c">MVP</td></tr>
+  <tr><td>우선순위</td><td></td><td>보통</td><td>공통코드</td><td class="c">MVP</td></tr>
+  <tr><td>기한</td><td></td><td>-</td><td>날짜 형식</td><td class="c">MVP</td></tr>
+  <tr><td>상위 이슈</td><td class="c">하위 작업만 ●</td><td>호출 위치에서 전달</td><td>계층 규칙(6번), 같은 프로젝트</td><td class="c">MVP</td></tr>
+  <tr><td>레이블·구성요소·수정 버전·시작일·스토리 포인트·최초 예상</td><td></td><td>-</td><td>시작일 ≤ 기한</td><td class="c">2차</td></tr>
+  <tr><td>첨부</td><td></td><td>-</td><td>허용 확장자·최대 크기</td><td class="c">2차</td></tr>
+</table>
+
+<h2>처리 규칙</h2>
+<ul>
+  <li>필수 누락은 저장하지 않고 해당 칸 아래 빨간 안내, 첫 오류 칸으로 포커스(<code>winiCom.isValidCheck</code>).</li>
+  <li>이슈 상세의 "하위 이슈 추가"로 열면 프로젝트(잠금)·유형(하위 작업)·상위 이슈가 채워진다.</li>
+  <li>보드에서 열면 그 보드 프로젝트가 고정되고, 생성 위치 열(예: 할 일)과 무관하게 워크플로 초기 상태(할 일)로 만든다.</li>
+  <li>생성 이벤트는 이력(issueHistory) 첫 줄 "이슈를 만들었습니다"로 남고, 3차 알림·자동화가 구독할 이벤트로 발행한다.</li>
+</ul>
+
+</div>
+<script src="frame.js"></script>
+</body>
+</html>
