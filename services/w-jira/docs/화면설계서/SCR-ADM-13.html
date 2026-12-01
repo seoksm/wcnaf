@@ -12,16 +12,17 @@
 
 <h1>SCR-ADM-13 자동화 규칙 편집 <span class="stage s2">2차</span></h1>
 <table class="doc-head">
-  <tr><th>호출 위치</th><td>자동화 규칙 목록(<a href="SCR-ADM-12.html">SCR-ADM-12</a>) "규칙 만들기"·규칙 이름 · 프로젝트 자동화(<a href="SCR-PAD-08.html">SCR-PAD-08</a>) · 템플릿(3차)</td><th>화면 유형</th><td>숨김 페이지 (program: automation-rule, <code>?ruleId=</code>)</td></tr>
+  <tr><th>호출 위치</th><td>자동화 규칙 목록(<a href="SCR-ADM-12.html">SCR-ADM-12</a>) "규칙 만들기"·규칙 이름 · 프로젝트 자동화(<a href="SCR-PAD-08.html">SCR-PAD-08</a>) · 템플릿(3차)</td><th>화면 유형</th><td>편집 보기 — 부른 페이지 안에서 목록 ↔ 편집으로 전환(별도 메뉴·프로그램 없음, index C-3)</td></tr>
   <tr><th>관련 기능ID</th><td colspan="3">SAD-AUT-001 자동화 규칙 빌더, SAD-AUT-002 분기·스마트 값, SAD-AUT-003 적용 범위·실행 주체, PAD-CFG-011 프로젝트 자동화</td></tr>
-  <tr><th>FE 배치(안)</th><td colspan="3">pages/automation-rule · features/automation/rule-editor(RuleInfoForm·RuleFlow·ComponentPicker·ComponentConfigPanel·SmartValueHelper·useRuleEditor) · entities/automation(구성 요소 정의)</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">pages/automation(자동화)·pages/project-management(자동화 탭)이 같은 편집 컴포넌트를 본문에 띄운다 · features/automation/rule-editor(RuleInfoForm·RuleFlow·ComponentPicker·ComponentConfigPanel·SmartValueHelper·useRuleEditor) · entities/automation(구성 요소 정의)</td></tr>
   <tr><th>접근 권한</th><td colspan="3">wini-work 관리자: 모든 범위. 프로젝트 관리자(프로젝트 관리에서 진입): 범위가 자기 프로젝트로 고정되고 실행 주체는 "이벤트를 일으킨 사용자" 또는 "wini-work 자동화" 중 선택.</td></tr>
-  <tr><th>화면 개요</th><td colspan="3">Jira 자동화 빌더처럼 위에서 아래로 "트리거 → 조건 → 액션"을 쌓고, 분기로 상위·하위 이슈를 대상으로 바꾼다. 왼쪽은 규칙 흐름, 오른쪽은 선택한 구성 요소 설정. 예시는 WW 규칙 "하위 작업이 모두 완료되면 상위를 검토 요청"(WW의 "검토 요청" 전환 조건과 같은 기준).</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 자동화 빌더처럼 위에서 아래로 "트리거 → 조건 → 액션"을 쌓고, 분기로 상위·하위 이슈를 대상으로 바꾼다. 왼쪽은 규칙 흐름, 오른쪽은 선택한 구성 요소 설정. 예시는 WW 규칙 "하위 작업이 모두 완료되면 상위를 검토 요청"(WW의 "검토 요청" 전환 조건과 같은 기준). 편집 보기는 부른 페이지의 메뉴 권한으로 API를 부르므로 규칙 편집 API 액션은 자동화·프로젝트 관리 프로그램에 모두 등록한다.</td></tr>
 </table>
 
-<div class="view-title">화면 A. 규칙 편집 <small>예시: 액션 "이슈 전환" 선택</small></div>
+<div class="view-title">화면 A. 규칙 편집 — 자동화 페이지 안의 편집 보기 <small>예시: 액션 "이슈 전환" 선택. 페이지 헤더는 메뉴명 그대로, "← 규칙 목록"으로 목록 보기로 돌아간다. 프로젝트 관리 자동화 탭에서는 범위가 프로젝트로 고정된 같은 보기</small></div>
 <div class="sheet">
-  <div class="screen" data-menu="automation" data-title="자동화 규칙 편집" data-path="wini-work 관리 > 자동화 > 규칙 편집">
+  <div class="screen" data-menu="automation">
+    <div class="h2 row" style="justify-content:space-between"><span>규칙 편집</span><span class="btn sm gray">← 규칙 목록</span></div>
     <div class="box-form" style="--cols:4">
       <div class="fld req span2"><span><i class="mk">1</i>규칙 이름</span><span class="ip">하위 작업이 모두 완료되면 상위를 검토 요청</span></div>
       <div class="fld"><span><i class="mk">2</i>범위</span><span class="sel">단일 프로젝트 — WW</span></div>

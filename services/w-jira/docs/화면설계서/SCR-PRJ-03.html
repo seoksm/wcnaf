@@ -12,16 +12,18 @@
 
 <h1>SCR-PRJ-03 프로젝트 요약 <span class="stage s3">3차</span></h1>
 <table class="doc-head">
-  <tr><th>메뉴 경로</th><td>wini-work › 프로젝트 › (프로젝트 행 클릭) — 숨김 페이지 (program: project-summary, <code>?project=WW</code>)</td><th>화면 유형</th><td>숨김 페이지</td></tr>
+  <tr><th>메뉴 경로</th><td>메뉴·프로그램 없음(index C-3). 프로젝트 목록(<a href="SCR-PRJ-01.html">SCR-PRJ-01</a>)에서 프로젝트 이름을 누르거나 전사 프로젝트 현황(<a href="SCR-DSH-02.html">SCR-DSH-02</a>)에서 프로젝트를 누르면 연다</td><th>화면 유형</th><td>다이얼로그</td></tr>
   <tr><th>관련 기능ID</th><td colspan="3">USR-PRJ-003 프로젝트 요약, USR-PRJ-004 프로젝트 바로가기, USR-COL-007 활동 피드(2차 기능 재사용)</td></tr>
-  <tr><th>FE 배치(안)</th><td colspan="3">pages/project-summary · features/project/summary(StatusChart·PriorityChart·TypeChart·DueSoonList·useProjectSummary) · features/project/shortcut · features/activity/feed · entities/project</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">features/project/summary(ProjectSummaryDialog — 프로젝트 목록·전사 현황 페이지가 연다 ·StatusChart·PriorityChart·TypeChart·DueSoonList·useProjectSummary) · features/project/shortcut · features/activity/feed · entities/project</td></tr>
   <tr><th>접근 권한</th><td colspan="3">해당 프로젝트 역할(관리자·멤버·뷰어) 보유자. 바로가기 추가·편집·삭제는 프로젝트 관리자만.</td></tr>
-  <tr><th>화면 개요</th><td colspan="3">Jira 프로젝트 "요약(Summary)" 화면. 프로젝트 상태를 한눈에 보는 카드 모음과 외부 문서 바로가기. 3차부터 프로젝트 목록·최근 프로젝트의 기본 진입 화면이 된다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 프로젝트 "요약(Summary)" 화면. 프로젝트 상태를 한눈에 보는 카드 모음과 외부 문서 바로가기. 별도 페이지가 아니라 큰 다이얼로그로 연다. 다이얼로그는 연 화면의 메뉴 권한으로 API를 부르므로 요약 API 액션은 프로젝트 목록·전사 현황 프로그램에 모두 등록한다.</td></tr>
 </table>
 
-<div class="view-title">화면 A. 프로젝트 요약 <small>예시: WW, 오늘 2026-11-30. 집계 기준은 에픽 제외 16건</small></div>
+<div class="view-title">화면 A. 프로젝트 요약 — 다이얼로그 <small>예시: WW, 오늘 2026-11-30. 집계 기준은 에픽 제외 16건. WiniDialog(maxWidth="xl")</small></div>
 <div class="sheet">
-  <div class="screen" data-menu="project-list" data-title="프로젝트 요약" data-path="wini-work > 프로젝트 > WW 요약" data-ctx="project">
+  <div class="screen bare"><div class="overlay"><div class="dlg" style="--w:1100px">
+    <div class="dlg-t"><span>WW wini-work 구축 — 프로젝트 요약</span><span class="dlg-x">✕</span></div>
+    <div class="dlg-c">
     <div class="cols" style="--tpl:repeat(4,minmax(0,1fr))">
       <div class="box-line"><i class="mk">1</i><span class="muted">미해결</span><br><b style="font-size:20px">13</b> <span class="muted">/ 16</span></div>
       <div class="box-line"><span class="muted">진척률(완료 범주)</span><br><b style="font-size:20px">19%</b> <span class="muted">3 / 16</span></div>
@@ -74,7 +76,8 @@
         </div>
       </div>
     </div>
-  </div>
+    </div>
+  </div></div></div>
 
   <aside class="desc">
     <h4>설명</h4>

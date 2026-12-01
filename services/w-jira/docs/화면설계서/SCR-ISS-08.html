@@ -12,16 +12,17 @@
 
 <h1>SCR-ISS-08 요청 폼 제출 <span class="stage s3">3차</span></h1>
 <table class="doc-head">
-  <tr><th>메뉴 경로</th><td>숨김 페이지 (program: request-form, <code>?form=…</code>) — 프로젝트 관리자가 배포한 폼 공유 링크로 진입</td><th>화면 유형</th><td>숨김 페이지</td></tr>
+  <tr><th>메뉴 경로</th><td>메뉴·프로그램 없음(index C-3). 프로젝트 관리자가 배포한 폼 공유 링크 <code>/request-form/{폼ID}</code>로 진입</td><th>화면 유형</th><td>단독 라우트</td></tr>
   <tr><th>관련 기능ID</th><td colspan="3"><span class="stage s3">3차</span> USR-ISS-020 폼 제출(Forms) · 폼 정의 PAD-CFG-012(<a href="SCR-PAD-09.html">SCR-PAD-09</a>)</td></tr>
-  <tr><th>FE 배치(안)</th><td colspan="3">pages/request-form · features/request/submit(RequestForm·SubmitDone·useRequestSubmit) — 폼 정의(필드·매핑)를 받아 동적으로 그린다</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">단독 라우트 pages/request-form(app/router에 <code>/request-form/:formId</code> 등록, 공통 프레임 없음) · features/request/submit(RequestForm·SubmitDone·useRequestSubmit) — 폼 정의(필드·매핑)를 받아 동적으로 그린다</td></tr>
   <tr><th>접근 권한</th><td colspan="3">로그인한 사용자(시스템서비스 인증). 폼의 "제출 가능 대상" 설정(전체 사용자 / 지정 부서·그룹)을 서버가 검사한다. 프로젝트 역할이 없어도 제출할 수 있다.</td></tr>
   <tr><th>화면 개요</th><td colspan="3">프로젝트 밖의 사람이 정해진 양식으로 요청을 내면 이슈가 자동으로 만들어진다(Jira Forms). 폼 항목은 이슈 필드에 매핑된다. 예시 폼 "WW 기능 개선 요청" → WW 프로젝트 "작업" 이슈.</td></tr>
 </table>
 
 <div class="view-title">화면 A. 요청 폼 작성 <small>예시: WW 기능 개선 요청</small></div>
 <div class="sheet">
-  <div class="screen" data-menu="issue-list" data-title="요청 폼" data-path="wini-work > 요청 폼">
+  <div class="screen solo">
+    <div class="solo-bar"><span><b>wini-work</b> <span class="muted">› 요청 폼</span></span><span class="muted">홍길동</span></div>
     <div class="box-info"><i class="mk">1</i><b>WW 기능 개선 요청</b><br><span class="muted">wini-work 구축 프로젝트에 기능 개선을 요청합니다. 접수 후 담당자가 배정되면 진행 상황을 확인할 수 있습니다.</span></div>
     <div class="box-form gap-top" style="--cols:2">
       <label class="fld req span-all"><span><i class="mk">2</i>요청 제목</span><span class="ip">이슈 목록 엑셀 내보내기</span></label>
@@ -46,7 +47,8 @@
 
 <div class="view-title">화면 B. 제출 완료</div>
 <div class="sheet">
-  <div class="screen" data-menu="issue-list" data-title="요청 폼" data-path="wini-work > 요청 폼">
+  <div class="screen solo">
+    <div class="solo-bar"><span><b>wini-work</b> <span class="muted">› 요청 폼</span></span><span class="muted">홍길동</span></div>
     <div class="box-line" style="text-align:center;padding:30px">
       <div style="font-size:18px;font-weight:700">요청이 접수되었습니다</div>
       <p><i class="mk">1</i>접수 번호 <span class="key">WW-131</span> · 처리 상태 <span class="lz todo">할 일</span></p>
@@ -65,6 +67,7 @@
 <h2>확인 필요</h2>
 <ul>
   <li>역할이 없는 요청자에게 처리 상태를 보여 줄 방법(요청자 전용 "내 요청" 목록 또는 알림 메일 — 3차 알림과 함께 결정).</li>
+  <li>제출 API 권한: 요청자는 wini-work 메뉴 권한이 없을 수 있어 다른 메뉴 권한을 빌리는 방식(<code>useStandaloneMenuContext</code>)을 쓸 수 없다. "요청하기" 메뉴를 새로 두고 제출 대상 부서·그룹에 권한을 줄지, 다른 방법을 쓸지 3차 착수 시 결정한다(index C-3).</li>
 </ul>
 
 </div>

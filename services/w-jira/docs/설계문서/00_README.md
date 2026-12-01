@@ -144,6 +144,11 @@
 entities/  project/  issue/  sprint/
 features/  project/{list,manage}/  issue/{list,detail,manage,board}/  sprint/{list,manage}/
 pages/     project-management/  issue-board/  issue-list/  my-issue/  sprint-management/
+           issue-view/   ← 단독 라우트 /issue/:issueKey (메뉴 아님, app/router에 등록)
 ```
+
+숨김 프로그램은 두지 않는다(화면설계서 C-3, smart-asset과 같은 방식).
+- 이슈 상세는 `features/issue/detail`의 다이얼로그로 만들고, 이슈 목록·보드·내 이슈가 각각 연다.
+- 이슈 공유 링크는 단독 라우트 `issue-view`로 연다. 이 페이지는 `useStandaloneMenuContext`로 이슈 목록 메뉴의 권한을 빌려 쓴다.
 
 화면 노출을 위해 system 서비스의 메뉴·프로그램·권한그룹 등록이 필요하다(메뉴명은 표시명 기준). 공통코드 조회를 위한 DEFAULT 프로그램 액션 등록도 함께 한다(D-7).

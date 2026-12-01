@@ -12,16 +12,17 @@
 
 <h1>SCR-ISS-03 이슈 상세 <span class="stage mvp">MVP</span></h1>
 <table class="doc-head">
-  <tr><th>메뉴 경로</th><td>숨김 페이지 (program: issue-detail, <code>?key=WW-110</code>) — 이슈 키 링크로 진입. 보드·백로그·타임라인에서는 같은 화면을 다이얼로그로 연다</td><th>화면 유형</th><td>숨김 페이지 · 다이얼로그</td></tr>
+  <tr><th>메뉴 경로</th><td>메뉴·프로그램 없음(index C-3). 이슈를 보여 주는 화면(이슈 목록·이슈 보드·내 이슈, 2차부터 백로그·타임라인·캘린더·릴리스 등)이 다이얼로그로 연다. 공유 링크는 단독 라우트 <code>/issue/WW-110</code></td><th>화면 유형</th><td>다이얼로그 · 단독 라우트</td></tr>
   <tr><th>관련 기능ID</th><td colspan="3">USR-ISS-003 상세 보기, USR-ISS-004 편집, USR-ISS-005 상태 전환, USR-ISS-006 담당자, USR-ISS-007 계층, USR-ISS-010 댓글, USR-ISS-011 활동 이력 · <span class="stage s2">2차</span> USR-ISS-008 링크, USR-ISS-009 첨부, USR-ISS-013 시간 추적, USR-ISS-014 복제·이동 진입, USR-ISS-016 레이블·구성요소·버전, USR-ISS-018 삭제·보관, USR-AGL-006 추정 · <span class="stage s3">3차</span> USR-ISS-012 워처·투표, USR-ISS-017 공유·내보내기, USR-ISS-019 보안 수준, USR-ISS-022 AI 보조, USR-AGL-010 개발 정보, USR-COL-003 멘션 알림, USR-COL-008 댓글 반응</td></tr>
-  <tr><th>FE 배치(안)</th><td colspan="3">pages/issue-detail · features/issue/detail(IssueHeader·IssueDescription·ChildIssueList·IssueSidePanel·useIssueDetail) · features/issue/transition(StatusButton·<a href="SCR-ISS-04.html">SCR-ISS-04</a>) · features/issue/comment · features/issue/history · features/issue/link·attachment·worklog(2차) · entities/issue</td></tr>
-  <tr><th>접근 권한</th><td colspan="3">프로젝트 역할 보유자 조회 가능. 편집·전환·담당자 지정·하위 이슈 추가는 관리자·멤버. 댓글 작성은 뷰어 포함 전원. 다른 사람 댓글 삭제와 삭제·보관(2차)은 관리자만(index 4.1). 권한 없는 키로 들어오면 "이슈가 없거나 볼 권한이 없습니다."</td></tr>
-  <tr><th>화면 개요</th><td colspan="3">Jira 이슈 화면 구성 — 왼쪽 본문(요약·설명·하위 이슈·링크·첨부·활동), 오른쪽 상태 버튼과 세부 정보. 모든 필드는 그 자리에서 고친다(인라인 편집). 페이지와 다이얼로그가 같은 feature 컴포넌트를 쓴다.</td></tr>
+  <tr><th>FE 배치(안)</th><td colspan="3">features/issue/detail(IssueDetailDialog — 각 페이지가 연다) · 단독 라우트 pages/issue-view(app/router에 <code>/issue/:issueKey</code> 등록, <code>useStandaloneMenuContext(userId, '/issue-list')</code>로 이슈 목록 메뉴 권한 사용) · features/issue/detail(IssueHeader·IssueDescription·ChildIssueList·IssueSidePanel·useIssueDetail) · features/issue/transition(StatusButton·<a href="SCR-ISS-04.html">SCR-ISS-04</a>) · features/issue/comment · features/issue/history · features/issue/link·attachment·worklog(2차) · entities/issue</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">프로젝트 역할 보유자 조회 가능. 편집·전환·담당자 지정·하위 이슈 추가는 관리자·멤버. 댓글 작성은 뷰어 포함 전원. 다른 사람 댓글 삭제와 삭제·보관(2차)은 관리자만(index 4.1). 권한 없는 키로 들어오면 "이슈가 없거나 볼 권한이 없습니다." 단독 라우트는 이슈 목록 메뉴 조회 권한이 있어야 열린다.</td></tr>
+  <tr><th>화면 개요</th><td colspan="3">Jira 이슈 화면 구성 — 왼쪽 본문(요약·설명·하위 이슈·링크·첨부·활동), 오른쪽 상태 버튼과 세부 정보. 모든 필드는 그 자리에서 고친다(인라인 편집). 다이얼로그와 단독 라우트가 같은 feature 컴포넌트를 쓴다. 별도 프로그램으로 등록하지 않는 것은 smart-asset 서비스데스크(TicketDetailDialog)·QR 스캔 상세와 같은 방식이다.</td></tr>
 </table>
 
-<div class="view-title">화면 A. 이슈 상세 <small>예시: WW-110, 로그인 홍길동(WW 관리자), 활동 "전체" 탭</small></div>
+<div class="view-title">화면 A. 이슈 상세 — 단독 라우트 <code>/issue/WW-110</code> <small>예시: WW-110, 로그인 홍길동(WW 관리자), 활동 "전체" 탭. 다이얼로그(화면 B)도 같은 본문·세부 정보를 그린다</small></div>
 <div class="sheet">
-  <div class="screen" data-menu="issue-list" data-title="이슈 상세" data-path="wini-work > 이슈 목록 > WW-110" data-ctx="project">
+  <div class="screen solo">
+    <div class="solo-bar"><span class="row"><i class="mk">19</i><b>wini-work</b> <span class="muted">› WW wini-work 구축 › WW-110</span></span><span class="row"><span class="btn sm line">이슈 목록으로</span></span></div>
     <div class="cols" style="--tpl:minmax(0,1fr) 290px">
       <!-- 본문 -->
       <div>
@@ -150,11 +151,12 @@
       <li data-m="16"><b>개발 정보 (3차)</b>이슈 키로 연결된 브랜치·커밋·PR·빌드 요약(<a href="SCR-ADM-25.html">SCR-ADM-25</a> 연동). 누르면 목록 다이얼로그.<span class="fn">USR-AGL-010 (3차)</span></li>
       <li data-m="17"><b>보안 수준 (3차)</b>이슈 보안 스킴(<a href="SCR-ADM-16.html">SCR-ADM-16</a>)의 수준을 골라 열람 대상을 제한. 하위 작업은 상위 수준을 따른다.<span class="fn">USR-ISS-019 (3차)</span></li>
       <li data-m="18"><b>생성·수정 일시</b>수정 일시는 필드 변경·댓글 중 마지막 시각.</li>
+      <li data-m="19"><b>단독 라우트 상단 바</b>공통 프레임(드로어·페이지 헤더·컨텍스트 바) 없이 열리므로 서비스명·프로젝트·이슈 키만 보인다. "이슈 목록으로"는 <code>/issue-list?project=WW</code>로 이동. 메뉴 권한을 불러오는 동안 "권한 정보를 확인하는 중..."을 보인다.<span class="cp">pages/issue-view · useStandaloneMenuContext</span><span class="fn">USR-ISS-003</span></li>
     </ol>
   </aside>
 </div>
 
-<div class="view-title">화면 B. 보드에서 열 때 — 다이얼로그 <small>같은 feature를 WiniDialog(maxWidth="lg") 안에 그린다</small></div>
+<div class="view-title">화면 B. 목록·보드·내 이슈에서 열 때 — 다이얼로그 <small>같은 feature를 WiniDialog(maxWidth="lg") 안에 그린다</small></div>
 <div class="sheet">
   <div class="screen bare">
     <div class="overlay">
@@ -167,8 +169,8 @@
   <aside class="desc">
     <h4>설명</h4>
     <ol>
-      <li data-m="1"><b>다이얼로그 제목</b>이슈 키·요약. 다이얼로그 안에서 고친 값은 닫을 때 보드 카드에 바로 반영한다.<span class="cp">WiniDialog · features/issue/detail</span></li>
-      <li data-m="2"><b>전체 화면</b>숨김 페이지(<code>issue-detail?key=WW-110</code>)로 이동. URL을 복사하면 같은 이슈가 열린다.</li>
+      <li data-m="1"><b>다이얼로그 제목</b>이슈 키·요약. 다이얼로그 안에서 고친 값은 닫을 때 연 화면(보드 카드·목록 행)에 바로 반영한다.<span class="cp">WiniDialog · features/issue/detail</span></li>
+      <li data-m="2"><b>전체 화면</b>단독 라우트(<code>/issue/WW-110</code>, 화면 A)를 새 탭으로 연다. 이 주소를 복사하면 같은 이슈가 열린다.</li>
     </ol>
   </aside>
 </div>
@@ -189,6 +191,7 @@
   <li>모든 변경은 서버에서 프로젝트 역할을 다시 검사한다. 화면의 버튼 숨김은 편의일 뿐이다.</li>
   <li>설명·댓글은 서버에서 허용 목록 기반으로 정제한 HTML만 저장·표시한다.</li>
   <li>이슈를 열 때 열람 기록을 남긴다(내 이슈 "최근 본 이슈" 탭).</li>
+  <li>다이얼로그는 연 화면의 메뉴 ID(<code>X-Menu-Id</code>)로 API를 부른다. 그래서 이슈 상세·전환·댓글·이력 API 액션은 이 다이얼로그를 여는 모든 프로그램(MVP: 이슈 목록·이슈 보드·내 이슈)에 등록한다. 단독 라우트는 이슈 목록 프로그램의 액션으로 검사된다.</li>
   <li>삭제(2차)는 하위 작업도 함께 삭제됨을 확인창에 표시. 보관은 검색·보드에서 빠지고 상세에서 "복원" 버튼이 생긴다.</li>
 </ul>
 

@@ -27,7 +27,7 @@
     <h4>설명</h4>
     <ol>
       <li data-m="1"><b>드로어 (시스템서비스)</b>wini-work 메뉴 그룹과 wini-work 관리 그룹이 시스템서비스 메뉴로 내려온다. 권한 없는 메뉴는 공통 로직이 숨긴다. 2·3차 메뉴는 해당 단계에 등록한다(그림의 2차·3차 표시는 설계서 표기).<span class="cp">NavigationDrawer — 수정 없음</span></li>
-      <li data-m="2"><b>페이지 헤더 (시스템서비스)</b>제목 = 메뉴명, 브레드크럼 = HOME › wini-work › 메뉴명. 숨김 페이지(이슈 상세 등)는 이동해 온 메뉴 경로 뒤에 대상(예: WW-110)을 붙인다.<span class="cp">PageHeader — 수정 없음</span></li>
+      <li data-m="2"><b>페이지 헤더 (시스템서비스)</b>제목 = 메뉴명, 브레드크럼 = HOME › wini-work › 메뉴명. 이슈 상세·프로젝트 요약 같은 다이얼로그와 자동화 규칙 편집 보기는 연 화면의 제목·브레드크럼을 그대로 둔다. 공유 링크로 여는 단독 라우트(<code>/issue/WW-110</code>, 요청 폼)는 공통 프레임 없이 열린다(index C-3).<span class="cp">PageHeader — 수정 없음</span></li>
       <li data-m="3"><b>본문</b>WiniFormNormal 안에 컨텍스트 바 → 화면별 영역 순서로 배치.<span class="cp">WiniFormNormal</span></li>
       <li data-m="4"><b>프로젝트 선택</b>프로젝트 화면(보드·백로그·타임라인·캘린더·릴리스·보고서·프로젝트 관리·요약)에서만 표시. 선택값은 화면 사이에 유지(전역 store + URL <code>?project=WW</code>). 펼치면 화면 B.<span class="cp">WiniSelect + WiniPopover</span></li>
       <li data-m="5"><b>별표</b>현재 프로젝트 즐겨찾기 켜기·끄기. 별표 프로젝트는 선택 목록·프로젝트 목록 위쪽에 나온다.<span class="cp">WiniIconButton</span><span class="fn">USR-PRJ-001</span></li>

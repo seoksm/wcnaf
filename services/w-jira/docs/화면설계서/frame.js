@@ -8,7 +8,8 @@
  *   <div class="screen" data-menu="issue-list" data-title="이슈 목록" data-path="wini-work > 이슈 목록"
  *        data-ctx="project|global" data-ctx-mk="1" data-ctx-project="WW · wini-work 구축">본문</div>
  *
- *   data-menu      드로어에서 선택 표시할 메뉴 id(MENU 참고). 숨김 프로그램이면 부모 메뉴 id
+ *   data-menu      드로어에서 선택 표시할 메뉴 id(MENU 참고). 다이얼로그·편집 보기는 연 화면의 메뉴 id.
+ *                  단독 라우트(공통 프레임 없음)는 data-menu 없이 class="screen solo" + .solo-bar로 그린다
  *   data-title     페이지 헤더 제목(생략 시 메뉴명)
  *   data-path      브레드크럼(생략 시 "메뉴그룹 > 메뉴명")
  *   data-ctx       wini-work 컨텍스트 바(SCR-COM-01). project=프로젝트 선택 포함, global=선택 없음

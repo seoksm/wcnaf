@@ -56,6 +56,10 @@ code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }   /
 /* ───────── 공통 프레임(시스템서비스 레이아웃) — frame.js가 생성 ───────── */
 .screen { display: grid; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: auto 1fr; background: #fff; border: 1px solid var(--line-dark); min-height: 560px; overflow: hidden; }
 .screen.bare { display: block; min-height: 0; border: 0; background: transparent; }  /* 프레임 없이 다이얼로그만 */
+/* 단독 라우트(app/router 직접 등록, 공통 프레임 없음 — smart-asset QR 스캔 상세와 같은 방식) */
+.screen.solo { display: block; min-height: 0; }
+.screen.solo > :not(.solo-bar) { margin: 14px 20px; }
+.solo-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--off); }
 .fr-drawer { grid-row: 1 / span 2; border-right: 1px solid var(--line); background: #fff; font-size: 12px; }
 .fr-logo { text-align: center; font-weight: 800; color: var(--primary); font-size: 19px; letter-spacing: 1px; padding: 14px 0 4px; }
 .fr-user { text-align: center; color: #3c3c3c; padding: 2px 0 8px; }

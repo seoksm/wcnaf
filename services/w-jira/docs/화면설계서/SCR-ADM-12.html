@@ -48,7 +48,7 @@
     <ol>
       <li data-m="1"><b>사용량</b>이번 달 실행 횟수 / 월 실행 한도(설치형이라 관리자가 정하는 값, 기본 10,000회), 실패 수, 활성 규칙 수. 한도 80%에서 경고, 100%면 다음 달까지 규칙 실행을 멈추고 관리자에게 표시.<span class="cp">WiniBox ui=line · 진행 막대</span><span class="fn">SAD-AUT-004(한도)</span></li>
       <li data-m="2"><b>검색</b>범위(전역 / 여러 프로젝트 / 단일 프로젝트), 프로젝트, 상태(활성/비활성), 이름.<span class="cp">WiniBox ui=search</span></li>
-      <li data-m="3"><b>규칙 만들기·복사</b>규칙 편집(<a href="SCR-ADM-13.html">SCR-ADM-13</a>)으로 이동. 복사는 "○○ 복사본"을 비활성 상태로 만든다.<span class="cp">WiniButton</span></li>
+      <li data-m="3"><b>규칙 만들기·복사</b>같은 페이지에서 규칙 편집 보기(<a href="SCR-ADM-13.html">SCR-ADM-13</a>)로 전환. 복사는 "○○ 복사본"을 비활성 상태로 만든다.<span class="cp">WiniButton</span></li>
       <li data-m="4"><b>규칙 그리드</b>이름(클릭 → 편집), 범위, 트리거, 소유자, 실행 주체, 상태, 최근 실행 일시·결과. 실행 주체는 "wini-work 자동화"(시스템 계정, 이력에 "자동화"로 표시) 또는 "이벤트를 일으킨 사용자"(그 사람 권한으로 실행).<span class="cp">WiniAgGridReact</span><span class="fn">SAD-AUT-003</span></li>
       <li data-m="5"><b>활성 토글</b>바로 켜기·끄기(확인 없이), 스낵바 안내, 감사 로그 기록.<span class="cp">WiniSwitch · winiMsg.showSnackbar</span></li>
       <li data-m="6"><b>삭제</b>선택 규칙 삭제(확인). 실행 이력은 90일간 남긴다.<span class="cp">WiniButton(삭제) · winiMsg.showConfirm</span></li>
