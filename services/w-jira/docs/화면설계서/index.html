@@ -114,6 +114,7 @@
   <tr><td>연동 관리</td><td>integration</td><td class="c">3차</td><td>SCR-ADM-24, 25 (탭)</td></tr>
 </table>
 <p class="muted">※ 백로그·타임라인 등 프로젝트 화면은 메뉴는 전역에 두고, 대상 프로젝트는 컨텍스트 바에서 고른다. 2차 PAD-07(기능 설정)에서 끈 기능은 해당 프로젝트를 골랐을 때 "이 프로젝트에서 사용하지 않는 기능입니다." 안내를 보인다.</p>
+<p class="muted">※ 메뉴 외 등록: DEFAULT 프로그램에 <code>system/code</code> 조회(RESTAPI·SELECT) 액션을 추가하고 MEMBER 권한그룹에 조회 권한을 준다. wini-work 서버가 사용자 토큰으로 공통코드(이슈 유형·우선순위·해결 상태)를 읽는 데 쓴다(설계문서 D-7).</p>
 
 <h2 id="role">4. 권한 기준</h2>
 <h3>4.1 프로젝트 역할 (SAD-PRM-003 — MVP는 3종 고정, 권한은 코드로 정의)</h3>
