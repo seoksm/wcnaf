@@ -1,71 +1,261 @@
-%% wini-work(w-jira) MVP 도메인 관계 초안 - 구현 전 설계 참고용
+%% wini-work(w-jira) MVP 도메인 모델 - 2026-12-01 MVP 화면설계서 기준으로 보완
 %% 자세한 문법은 https://mermaid.js.org/syntax/classDiagram.html 참조
-%% ProjectMember 투입 필드 규칙, Issue.issueType 공통코드 구조: docs/설계문서/00_README.md 참조
+%% 필드 규칙·결정 근거: docs/설계문서/00_README.md "MVP 데이터 모델", 화면설계서 index 9장(C-7~C-14)
+%% 공통 감사 필드(createdAt·createdBy·updatedAt·updatedBy)는 표기를 생략했다 - 모든 엔티티에 둔다.
+%% 사용자 ID는 시스템서비스 CDC 사본(common_user.id)을 가리킨다. 공통코드 값은 코드값 문자열로 저장한다(D-7).
 classDiagram
+    direction LR
+
     class Project {
         +UUID projectId
-        +String projectKey
-        +String name
-        +String status
+        +String projectKey  "영대문자 2~10자, 휴지통 포함 유일, 변경 불가"
+        +String name  "2~80자, 휴지통 제외 유일 · C-8"
+        +String description  "2,000자"
+        +String iconColor  "기본 색 8개 중 · C-12"
+        +ProjectTemplate template
+        +UUID leadUserId
+        +DefaultAssigneeType defaultAssigneeType
+        +LocalDate startDate  "선택, 종료와 함께 · C-8"
+        +LocalDate endDate
+        +ProjectStatus status
+        +Long version
+    }
+    class ProjectTemplate {
+        <<enumeration>>
+        KANBAN
+        BUG_TRACKING
+        BUSINESS
+    }
+    class ProjectStatus {
+        <<enumeration>>
+        ACTIVE  "진행"
+        CLOSED  "종료 · C-7"
+    }
+    class DefaultAssigneeType {
+        <<enumeration>>
+        LEAD
+        UNASSIGNED
+    }
+
+    class IssueNumberSequence {
+        +UUID projectId  "PK"
+        +int lastSeq  "INSERT ON CONFLICT DO UPDATE RETURNING"
     }
 
     class ProjectMember {
+        +UUID memberId
         +UUID projectId
-        +UUID userId
-        +String role
+        +UUID userId  "projectId+userId 유일"
+        +ProjectRole role
         +LocalDate startDate
         +LocalDate endDate
-        +Integer allocationRate
-        +String overAllocationReason
+        +Integer allocationRate  "1~100"
+        +String overAllocationReason  "C-6"
+    }
+    class ProjectRole {
+        <<enumeration>>
+        ADMIN
+        MEMBER
+        VIEWER
+    }
+    class ProjectMemberHistory {
+        +UUID historyId
+        +UUID projectId
+        +UUID userId
+        +MemberChangeType changeType
+        +String beforeValue  "JSON"
+        +String afterValue  "JSON"
+        +String reason
+        +UUID changedBy
+        +OffsetDateTime changedAt
+    }
+    class MemberChangeType {
+        <<enumeration>>
+        ADD
+        ROLE
+        ALLOCATION
+        REMOVE
+    }
+    class ProjectFavorite {
+        +UUID userId
+        +UUID projectId
+    }
+    class ProjectRecentVisit {
+        +UUID userId
+        +UUID projectId
+        +OffsetDateTime visitedAt  "사용자별 최근 5개 표시"
     }
 
     class Workflow {
         +UUID workflowId
-        +UUID projectId
+        +UUID projectId  "프로젝트당 1개"
     }
-
     class WorkflowStatus {
-        +String statusCode
-        +String name
+        +UUID statusId
+        +UUID workflowId
+        +String name  "20자, 워크플로 안에서 유일"
+        +StatusCategory category
+        +boolean initial  "워크플로당 정확히 1개"
         +int sortSeq
     }
-
-    class Issue {
-        +UUID issueId
-        +String issueKey
-        +String issueType
-        +String title
-        +String statusCode
-        +String priority
-        +UUID assigneeId
-        +UUID reporterId
-        +UUID parentIssueId
+    class StatusCategory {
+        <<enumeration>>
+        TODO
+        IN_PROGRESS
+        DONE
     }
-
-    class IssueComment {
-        +UUID commentId
-        +UUID issueId
-        +String content
-    }
-
-    class IssueHistory {
-        +UUID historyId
-        +UUID issueId
-        +String field
-        +String beforeValue
-        +String afterValue
+    class WorkflowTransition {
+        +UUID transitionId
+        +UUID workflowId
+        +String name
+        +UUID fromStatusId
+        +UUID toStatusId  "from+to 유일"
+        +int sortSeq
     }
 
     class Board {
         +UUID boardId
         +UUID projectId
+        +String name
+        +int doneDisplayDays  "7·14·30, 기본 14"
+        +boolean showSubtasks
+    }
+    class BoardColumn {
+        +UUID columnId
+        +UUID boardId
+        +String name
+        +int sortSeq
+        +Integer wipMin
+        +Integer wipMax  "비우면 제한 없음, max >= min"
+    }
+    class BoardColumnStatus {
+        +UUID columnId
+        +UUID statusId  "보드 안에서 상태당 1열"
     }
 
+    class Issue {
+        +UUID issueId
+        +UUID projectId
+        +int issueNumber
+        +String issueKey  "WW-110, 유일, 재사용 안 함"
+        +String issueType  "WORK_ISSUE_TYPE 3단계 코드값 · D-4"
+        +String summary  "1~255자"
+        +String description  "정제한 HTML, 64KB"
+        +UUID statusId
+        +String priority  "WORK_PRIORITY 코드값"
+        +String resolution  "WORK_RESOLUTION, 완료 범주일 때만"
+        +OffsetDateTime resolvedAt
+        +UUID assigneeId
+        +UUID reporterId
+        +UUID parentIssueId
+        +LocalDate dueDate
+        +boolean deleted  "관리자 소프트 삭제 · C-14"
+        +OffsetDateTime deletedAt
+        +UUID deletedBy
+        +Long version  "낙관적 잠금"
+    }
+    class IssueComment {
+        +UUID commentId
+        +UUID issueId
+        +UUID authorId
+        +String content  "정제한 HTML, @멘션은 본문 링크"
+        +CommentVisibility visibility
+        +boolean edited
+        +OffsetDateTime deletedAt  "삭제 시 숨기고 이력에 남김"
+    }
+    class CommentVisibility {
+        <<enumeration>>
+        ALL
+        ADMIN_MEMBER
+        ADMIN
+    }
+    class IssueHistory {
+        +UUID historyId
+        +UUID issueId
+        +UUID actorId  "null = 시스템"
+        +HistoryType changeType
+        +String field
+        +String beforeValue
+        +String afterValue
+        +String beforeDisplay
+        +String afterDisplay
+        +String transitionName
+        +OffsetDateTime createdAt
+    }
+    class HistoryType {
+        <<enumeration>>
+        CREATE
+        FIELD
+        TRANSITION
+        WORKFLOW_CHANGE
+        COMMENT_DELETE
+        DELETE
+    }
+    class IssueView {
+        +UUID userId
+        +UUID issueId
+        +OffsetDateTime viewedAt  "이슈당 최신 1건, 30일·20건 표시"
+    }
+
+    class MigrationRun {
+        +UUID runId
+        +MigrationMode mode
+        +String fileName
+        +MigrationRunStatus status
+        +int createdCount
+        +int updatedCount
+        +int skippedCount
+        +int failedCount
+        +UUID executedBy
+        +OffsetDateTime executedAt
+    }
+    class MigrationMode {
+        <<enumeration>>
+        UPSERT
+        INSERT_ONLY
+    }
+    class MigrationRunStatus {
+        <<enumeration>>
+        VALIDATED
+        COMPLETED
+        FAILED
+    }
+    class MigrationRunError {
+        +UUID runId
+        +String sheet
+        +int rowNo
+        +String field
+        +String value
+        +String reason
+    }
+
+    Project "1" --> "1" IssueNumberSequence
     Project "1" --> "*" ProjectMember
+    Project "1" --> "*" ProjectMemberHistory
+    Project "1" --> "*" ProjectFavorite
+    Project "1" --> "*" ProjectRecentVisit
     Project "1" --> "1" Workflow
     Workflow "1" --> "*" WorkflowStatus
+    Workflow "1" --> "*" WorkflowTransition
+    WorkflowTransition "*" --> "1" WorkflowStatus : from·to
+    Project "1" --> "1" Board
+    Board "1" --> "*" BoardColumn
+    BoardColumn "1" --> "*" BoardColumnStatus
+    BoardColumnStatus "*" --> "1" WorkflowStatus
     Project "1" --> "*" Issue
-    Project "1" --> "*" Board
+    Issue "*" --> "1" WorkflowStatus
+    Issue "0..1" --> "*" Issue : 상위·하위
     Issue "1" --> "*" IssueComment
     Issue "1" --> "*" IssueHistory
-    Issue "0..1" --> "*" Issue : 하위이슈
+    Issue "1" --> "*" IssueView
+    MigrationRun "1" --> "*" MigrationRunError
+    Project ..> ProjectStatus
+    Project ..> ProjectTemplate
+    Project ..> DefaultAssigneeType
+    ProjectMember ..> ProjectRole
+    ProjectMemberHistory ..> MemberChangeType
+    WorkflowStatus ..> StatusCategory
+    IssueComment ..> CommentVisibility
+    IssueHistory ..> HistoryType
+    MigrationRun ..> MigrationMode
+    MigrationRun ..> MigrationRunStatus
