@@ -70,7 +70,7 @@
       <li data-m="1"><b>안내</b>역할·권한은 읽기 전용임을 알리고 멤버 관리 화면(<a href="SCR-PAD-02.html">SCR-PAD-02</a>)을 안내한다.<span class="cp">WiniBox ui=info</span></li>
       <li data-m="2"><b>역할 정의</b>관리자·멤버·뷰어 3종 고정(SAD-PRM-003). 역할 이름·설명은 서버 상수에서 내려받아 그대로 보여준다.<span class="cp">WiniBox ui=line × 3 (WiniGridLayout)</span><span class="fn">SAD-PRM-003</span></li>
       <li data-m="3"><b>역할별 권한표</b>index 4.1과 같은 표. 서버의 권한 정의(코드)를 조회 API로 받아 그린다 — 화면과 서버 규칙이 어긋나지 않게 상수를 하드코딩하지 않는다. 단계 열은 아직 기능이 없는 동작을 구분한다.<span class="cp">WiniAgGridReact(읽기 전용)</span><span class="fn">SAD-PRM-003</span></li>
-      <li data-m="4"><b>검색</b>프로젝트 키·이름, 상태(진행/보관됨/전체). "관리자가 없는 프로젝트만"은 이관·퇴사 등으로 관리자가 비게 된 프로젝트 점검용.<span class="cp">WiniBox ui=search · WiniText · WiniSelect · WiniCheckbox</span></li>
+      <li data-m="4"><b>검색</b>프로젝트 키·이름, 상태(진행/종료/전체, 2차부터 보관됨 — index C-7). "관리자가 없는 프로젝트만"은 이관·퇴사 등으로 관리자가 비게 된 프로젝트 점검용. 리드가 사용 중지된 프로젝트는 이 체크와 관계없이 프로젝트 이름 옆에 ⚠ "리드 사용 중지"를 붙인다(index C-10).<span class="cp">WiniBox ui=search · WiniText · WiniSelect · WiniCheckbox</span></li>
       <li data-m="5"><b>프로젝트별 역할 인원</b>역할별 인원 수와 합계. 본인이 역할을 갖지 않은 프로젝트(예: HR)도 관리자는 모두 본다. 기본 정렬 키 오름차순.<span class="cp">WiniAgGridReact</span></li>
       <li data-m="6"><b>인원 수 클릭</b>해당 프로젝트·역할로 걸러진 구성원 목록 팝업(이름·부서·투입 상태). 구성원 변경은 프로젝트 관리 화면에서만 한다(그 프로젝트의 관리자 역할이 있어야 함. wini-work 관리자 권한그룹이어도 같다 — index C-4 결정).<span class="cp">WiniDialog + WiniAgGridReact</span></li>
       <li data-m="7"><b>3차 안내</b>권한 스킴 도입 시 이 화면은 "기본 권한 스킴" 보기로 대체한다.<span class="fn">SAD-PRM-002 (3차)</span></li>

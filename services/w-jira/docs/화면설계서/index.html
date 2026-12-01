@@ -125,7 +125,8 @@
   <tr><td>이슈 생성·편집, 상태 전환, 담당자 지정</td><td class="c">●</td><td class="c">●</td><td class="c">－</td></tr>
   <tr><td>댓글 작성, 본인 댓글 수정·삭제</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
   <tr><td>다른 사람 댓글 삭제</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
-  <tr><td>이슈 삭제·보관 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>이슈 삭제 (C-14)</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>이슈 보관·복원 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
   <tr><td>스프린트 만들기·시작·완료 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">●</td><td class="c">－</td></tr>
   <tr><td>프로젝트 관리(정보·멤버·워크플로·보드·구성요소·버전·기능·자동화)</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
 </table>
@@ -191,6 +192,13 @@
   <tr><td>다시 열기</td><td>완료 → 할 일</td><td>해결 상태 비움</td></tr>
 </table>
 <p class="muted">진행 중 → 완료 직행 전환은 없다. 해결 상태(공통코드): 완료·중복·수정 안 함·재현 불가. SA는 칸반 템플릿(기본 4단계)으로 만든 뒤 검토 상태를 지워 3단계(할 일·진행 중·완료)로 쓴다(템플릿은 생성 시점에 복사되므로 SCR-ADM-05 사용처에는 "기본 4단계"로 남는다).</p>
+<p><b>프로젝트 템플릿별 초기 워크플로</b> (C-9 확정) — 프로젝트를 만들 때 복사된다. 보드 열은 상태와 1:1이고 WIP 제한은 없다. 위 WW의 WIP는 프로젝트에서 따로 정한 값이다.</p>
+<table class="t">
+  <tr><th style="width:90px">템플릿</th><th style="width:300px">상태 (범주)</th><th style="width:70px">초기 상태</th><th>전환</th></tr>
+  <tr><td>칸반</td><td>할 일(할 일) · 진행 중(진행 중) · 검토(진행 중) · 완료(완료)</td><td>할 일</td><td>위 WW 표의 6개와 같다</td></tr>
+  <tr><td>버그 추적</td><td>열림(할 일) · 진행 중(진행 중) · 해결됨(완료) · 종료(완료)</td><td>열림</td><td>작업 시작(열림 → 진행 중) · 작업 중단(진행 중 → 열림) · 해결(진행 중 → 해결됨, 해결 상태 입력) · 종료(해결됨 → 종료) · 다시 열기(해결됨 → 열림) · 다시 열기(종료 → 열림). 다시 열기는 해결 상태를 비운다</td></tr>
+  <tr><td>업무용</td><td>할 일(할 일) · 진행 중(진행 중) · 완료(완료)</td><td>할 일</td><td>작업 시작(할 일 → 진행 중) · 작업 중단(진행 중 → 할 일) · 완료 처리(진행 중 → 완료) · 바로 완료(할 일 → 완료) · 다시 열기(완료 → 할 일). 완료로 가는 전환은 해결 상태 입력</td></tr>
+</table>
 
 <h3>5.5 WW 이슈 (18건)</h3>
 <table class="t">
@@ -324,7 +332,7 @@
   <tr><td>USR-ISS-015</td><td>일괄 변경</td><td class="c">2차</td><td>SCR-ISS-02, SCR-ISS-07</td></tr>
   <tr><td>USR-ISS-016</td><td>레이블·구성요소·버전 지정</td><td class="c">2차</td><td>SCR-ISS-03, SCR-ISS-01</td></tr>
   <tr><td>USR-ISS-017</td><td>이슈 공유·내보내기</td><td class="c">3차</td><td>SCR-ISS-03</td></tr>
-  <tr><td>USR-ISS-018</td><td>이슈 삭제·보관</td><td class="c">2차</td><td>SCR-ISS-03, SCR-ISS-02</td></tr>
+  <tr><td>USR-ISS-018</td><td>이슈 삭제·보관</td><td class="c">2차</td><td>SCR-ISS-03, SCR-ISS-02 — 관리자 삭제는 MVP로 앞당김(C-14), 보관·복원은 2차</td></tr>
   <tr><td>USR-ISS-019</td><td>이슈 보안 수준 지정</td><td class="c">3차</td><td>SCR-ISS-03, SCR-ADM-16</td></tr>
   <tr><td>USR-ISS-020</td><td>폼 제출(Forms)</td><td class="c">3차</td><td>SCR-ISS-08, SCR-PAD-09</td></tr>
   <tr><td>USR-ISS-021</td><td>이메일로 이슈 생성</td><td class="c">3차</td><td>SCR-PAD-09 (수신 설정). 메일 수신·이슈 등록은 서버 처리</td></tr>
@@ -473,10 +481,10 @@
   <tr><td>C-6</td><td>투입률 합계 100% 초과 시 저장 허용(사유 입력 후 저장)으로 설계했다. 저장 차단이 필요하면 SCR-PAD-02를 바꾼다.</td><td><b>결정(2026-12-01)</b>: 현재 설계 유지 — 사유를 입력하면 저장 허용</td></tr>
 </table>
 
-<h3 id="proposal">9.1 개발 착수 전 기본안 (확인 대기, 2026-12-01)</h3>
-<p>착수 전 점검에서 나온 화면 간 규칙 충돌·미정 항목에 대한 기본안이다. 확정되면 "바뀌는 화면"을 고친다. 그 전까지 각 화면은 지금 문구 그대로다.</p>
+<h3 id="proposal">9.1 개발 착수 전 기본안 — <b>확정(2026-12-01)</b></h3>
+<p>착수 전 점검에서 나온 화면 간 규칙 충돌·미정 항목에 대한 기본안이다. 2026-12-01에 기본안대로 확정했고, 아래 화면에 반영했다.</p>
 <table class="t">
-  <tr><th style="width:52px">번호</th><th style="width:220px">항목 · 현재 상태</th><th>기본안</th><th style="width:200px">바뀌는 화면</th></tr>
+  <tr><th style="width:52px">번호</th><th style="width:220px">항목 · 현재 상태</th><th>기본안</th><th style="width:200px">반영한 화면</th></tr>
   <tr><td>C-7</td><td><b>프로젝트 진행 상태 값</b><br>프로젝트 목록 "진행·완료", 프로젝트 정보 "진행·종료", 전사 현황 "진행·완료·보관 제외"로 서로 다름</td>
     <td>진행 상태는 <b>진행 · 종료</b> 두 값(ACTIVE·CLOSED)으로 통일한다. "완료"는 이슈 상태 범주와 헷갈려 쓰지 않는다. 종료는 표시·집계 구분용이고 기능 제한은 없다. 보관(2차, SCR-ADM-10)은 진행 상태와 별개인 보관 여부로 두고 "보관됨"으로 표시하며, 보관된 프로젝트만 읽기 전용이다.</td>
     <td>PRJ-01(완료→종료), DSH-02(조건 문구)</td></tr>

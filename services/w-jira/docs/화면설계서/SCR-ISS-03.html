@@ -13,7 +13,7 @@
 <h1>SCR-ISS-03 이슈 상세 <span class="stage mvp">MVP</span></h1>
 <table class="doc-head">
   <tr><th>메뉴 경로</th><td>메뉴·프로그램 없음(index C-3). 이슈를 보여 주는 화면(이슈 목록·이슈 보드·내 이슈, 2차부터 백로그·타임라인·캘린더·릴리스 등)이 다이얼로그로 연다. 공유 링크는 단독 라우트 <code>/issue/WW-110</code></td><th>화면 유형</th><td>다이얼로그 · 단독 라우트</td></tr>
-  <tr><th>관련 기능ID</th><td colspan="3">USR-ISS-003 상세 보기, USR-ISS-004 편집, USR-ISS-005 상태 전환, USR-ISS-006 담당자, USR-ISS-007 계층, USR-ISS-010 댓글, USR-ISS-011 활동 이력 · <span class="stage s2">2차</span> USR-ISS-008 링크, USR-ISS-009 첨부, USR-ISS-013 시간 추적, USR-ISS-014 복제·이동 진입, USR-ISS-016 레이블·구성요소·버전, USR-ISS-018 삭제·보관, USR-AGL-006 추정 · <span class="stage s3">3차</span> USR-ISS-012 워처·투표, USR-ISS-017 공유·내보내기, USR-ISS-019 보안 수준, USR-ISS-022 AI 보조, USR-AGL-010 개발 정보, USR-COL-003 멘션 알림, USR-COL-008 댓글 반응</td></tr>
+  <tr><th>관련 기능ID</th><td colspan="3">USR-ISS-003 상세 보기, USR-ISS-004 편집, USR-ISS-005 상태 전환, USR-ISS-006 담당자, USR-ISS-007 계층, USR-ISS-010 댓글, USR-ISS-011 활동 이력, USR-ISS-018 삭제(관리자, index C-14) · <span class="stage s2">2차</span> USR-ISS-008 링크, USR-ISS-009 첨부, USR-ISS-013 시간 추적, USR-ISS-014 복제·이동 진입, USR-ISS-016 레이블·구성요소·버전, USR-ISS-018 보관·복원, USR-AGL-006 추정 · <span class="stage s3">3차</span> USR-ISS-012 워처·투표, USR-ISS-017 공유·내보내기, USR-ISS-019 보안 수준, USR-ISS-022 AI 보조, USR-AGL-010 개발 정보, USR-COL-003 멘션 알림, USR-COL-008 댓글 반응</td></tr>
   <tr><th>FE 배치(안)</th><td colspan="3">features/issue/detail(IssueDetailDialog — 각 페이지가 연다) · 단독 라우트 pages/issue-view(app/router에 <code>/issue/:issueKey</code> 등록, <code>useStandaloneMenuContext(userId, '/issue-list')</code>로 이슈 목록 메뉴 권한 사용) · features/issue/detail(IssueHeader·IssueDescription·ChildIssueList·IssueSidePanel·useIssueDetail) · features/issue/transition(StatusButton·<a href="SCR-ISS-04.html">SCR-ISS-04</a>) · features/issue/comment · features/issue/history · features/issue/link·attachment·worklog(2차) · entities/issue</td></tr>
   <tr><th>접근 권한</th><td colspan="3">프로젝트 역할 보유자 조회 가능. 편집·전환·담당자 지정·하위 이슈 추가는 관리자·멤버. 댓글 작성은 뷰어 포함 전원. 다른 사람 댓글 삭제와 삭제·보관(2차)은 관리자만(index 4.1). 권한 없는 키로 들어오면 "이슈가 없거나 볼 권한이 없습니다." 단독 라우트는 이슈 목록 메뉴 조회 권한이 있어야 열린다.</td></tr>
   <tr><th>화면 개요</th><td colspan="3">Jira 이슈 화면 구성 — 왼쪽 본문(요약·설명·하위 이슈·링크·첨부·활동), 오른쪽 상태 버튼과 세부 정보. 모든 필드는 그 자리에서 고친다(인라인 편집). 다이얼로그와 단독 라우트가 같은 feature 컴포넌트를 쓴다. 별도 프로그램으로 등록하지 않는 것은 smart-asset 서비스데스크(TicketDetailDialog)·QR 스캔 상세와 같은 방식이다.</td></tr>
@@ -39,7 +39,7 @@
             <div>이동 <span class="muted">2차</span></div>
             <hr>
             <div>보관 <span class="muted">2차</span></div>
-            <div class="warn">삭제 <span class="muted">2차</span></div>
+            <div class="warn">삭제</div>
             <hr>
             <div>링크 복사·공유 <span class="muted">3차</span></div>
             <div>인쇄·Word·XML 내보내기 <span class="muted">3차</span></div>
@@ -135,7 +135,7 @@
     <ol>
       <li data-m="1"><b>상위 경로</b>에픽 › 이슈(› 하위 작업). 각 키는 해당 이슈로 이동. 관리자·멤버는 상위 이슈를 여기서 바꾼다(계층 규칙은 <a href="SCR-ISS-01.html">SCR-ISS-01</a> 6번과 같음).<span class="cp">WiniBreadcrumbs</span><span class="fn">USR-ISS-007</span></li>
       <li data-m="2"><b>요약</b>누르면 입력칸으로 바뀌고 Enter·포커스 이동 시 저장, Esc 취소. 1~255자.<span class="cp">WiniText(인라인)</span><span class="fn">USR-ISS-004</span></li>
-      <li data-m="3"><b>도구 모음</b>하위 이슈 추가(MVP, 하위 작업이 아닌 이슈에만) · 링크·첨부(2차) · ⋯ 더보기: 작업 로그(<a href="SCR-ISS-05.html">SCR-ISS-05</a>)·복제·이동(<a href="SCR-ISS-06.html">SCR-ISS-06</a>)·보관·삭제(2차, 관리자, <code>showConfirm</code>) · 링크 복사·공유·내보내기(3차). 권한 없는 항목은 메뉴에서 뺀다.<span class="cp">WiniButton · WiniPopover</span><span class="fn">USR-ISS-007 · 008·009·013·014·018 (2차) · 017 (3차)</span></li>
+      <li data-m="3"><b>도구 모음</b>하위 이슈 추가(MVP, 하위 작업이 아닌 이슈에만) · 링크·첨부(2차) · ⋯ 더보기: 작업 로그(<a href="SCR-ISS-05.html">SCR-ISS-05</a>)·복제·이동(<a href="SCR-ISS-06.html">SCR-ISS-06</a>)·보관(2차) · 삭제(MVP, 관리자, <code>showConfirm</code>, index C-14) · 링크 복사·공유·내보내기(3차). 권한 없는 항목은 메뉴에서 뺀다.<span class="cp">WiniButton · WiniPopover</span><span class="fn">USR-ISS-007 · 018 삭제 · 008·009·013·014·018 보관 (2차) · 017 (3차)</span></li>
       <li data-m="4"><b>설명</b>누르면 리치 텍스트 편집기로 바뀌고 저장·취소 버튼. 저장 시 서버에서 허용 목록 정제. 3차 AI: 설명·댓글 요약, 하위 작업 분해 제안(사용자가 골라서 생성).<span class="cp">WiniEditor</span><span class="fn">USR-ISS-004 · USR-ISS-022 (3차)</span></li>
       <li data-m="5"><b>하위 이슈</b>하위 이슈 목록과 완료 비율(완료 범주 건수 / 전체, 예: 1/3). 맨 아래 한 줄로 바로 만들기(유형 하위 작업, 상위 WW-110 고정). 에픽에서는 이 영역이 "에픽의 이슈" 목록이 된다. 행의 상태는 클릭해 바로 전환 가능.<span class="cp">WiniAgGridReact · features/issue/quick-create</span><span class="fn">USR-ISS-007 · USR-ISS-002</span></li>
       <li data-m="6"><b>연결된 이슈 (2차)</b>링크 유형(차단함/차단됨·관련·중복·복제, <a href="SCR-ADM-07.html">SCR-ADM-07</a>)별로 묶어 표시. 추가는 유형 + 이슈 검색, 웹 링크(URL·제목)도 가능. ✕로 링크 해제.<span class="fn">USR-ISS-008 (2차)</span></li>
@@ -182,7 +182,8 @@
   <tr><td>댓글 작성 · 본인 댓글 편집·삭제</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
   <tr><td>다른 사람 댓글 삭제</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
   <tr><td>보고자 변경</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
-  <tr><td>보관·삭제 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>삭제</td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
+  <tr><td>보관 <span class="stage s2">2차</span></td><td class="c">●</td><td class="c">－</td><td class="c">－</td></tr>
 </table>
 
 <h2>처리 규칙</h2>
@@ -192,7 +193,14 @@
   <li>설명·댓글은 서버에서 허용 목록 기반으로 정제한 HTML만 저장·표시한다.</li>
   <li>이슈를 열 때 열람 기록을 남긴다(내 이슈 "최근 본 이슈" 탭).</li>
   <li>다이얼로그는 연 화면의 메뉴 ID(<code>X-Menu-Id</code>)로 API를 부른다. 그래서 이슈 상세·전환·댓글·이력 API 액션은 이 다이얼로그를 여는 모든 프로그램(MVP: 이슈 목록·이슈 보드·내 이슈)에 등록한다. 단독 라우트는 이슈 목록 프로그램의 액션으로 검사된다.</li>
-  <li>삭제(2차)는 하위 작업도 함께 삭제됨을 확인창에 표시. 보관은 검색·보드에서 빠지고 상세에서 "복원" 버튼이 생긴다.</li>
+  <li>삭제(MVP, 관리자 전용, index C-14)는 소프트 삭제다.
+    <ul>
+      <li>목록·보드·검색·집계에서 빠진다.</li>
+      <li>이슈 키는 재사용하지 않는다. 삭제된 키로 들어오면 "이슈가 없거나 볼 권한이 없습니다."</li>
+      <li>하위 작업도 함께 삭제되며, 확인창에 하위 작업 수를 표시한다.</li>
+      <li>복원 화면은 2차다.</li>
+    </ul></li>
+  <li>보관(2차)은 검색·보드에서 빠지고 상세에서 "복원" 버튼이 생긴다.</li>
 </ul>
 
 </div>

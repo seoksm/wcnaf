@@ -28,14 +28,14 @@
     <div class="h2">프로젝트 정보</div>
     <div class="box-form" style="--cols:2">
       <div class="fld"><span><i class="mk">3</i>아이콘</span>
-        <span class="row"><span class="ico" style="width:44px;height:44px;font-weight:800;color:var(--primary)">WW</span><span class="btn gray sm">이미지 변경</span><span class="btn gray sm">기본 아이콘</span></span></div>
+        <span class="row"><span class="ico" style="width:44px;height:44px;font-weight:800;color:var(--primary)">WW</span><span class="btn gray sm">색 변경</span><span class="st2"><span class="btn gray sm">이미지 변경</span></span></span></div>
       <label class="fld req"><span>이름</span><span class="ip">wini-work 구축</span></label>
       <label class="fld"><span><i class="mk">4</i>키</span><span class="ip ro">WW</span><span class="hint">생성 후 바꿀 수 없습니다. 이슈 키 접두어(예: WW-110)</span></label>
       <label class="fld"><span>템플릿</span><span class="ip ro">칸반 (기본 4단계)</span><span class="hint">워크플로·보드 초기값. 이후 변경은 워크플로·보드 탭에서</span></label>
       <label class="fld req"><span><i class="mk">5</i>프로젝트 리드</span><span class="sel">홍길동 (플랫폼개발팀)</span></label>
       <div class="fld"><span><i class="mk">6</i>기본 담당자</span>
         <span class="row" style="min-height:30px"><span class="rdo on">프로젝트 리드</span><span class="rdo">미배정</span><span class="st2"><span class="rdo">구성요소 리드 우선</span></span></span></div>
-      <label class="fld req"><span><i class="mk">7</i>기간</span><span class="ip">2026-11-02 📅 ~ 2027-03-31 📅</span></label>
+      <label class="fld"><span><i class="mk">7</i>기간</span><span class="ip">2026-11-02 📅 ~ 2027-03-31 📅</span></label>
       <label class="fld"><span>진행 상태</span><span class="sel">진행</span></label>
       <div class="fld"><span><i class="mk">8</i>카테고리</span><span class="st2"><span class="sel">사내시스템</span></span></div>
       <div class="fld"></div>
@@ -53,11 +53,11 @@
     <ol>
       <li data-m="1"><b>컨텍스트 바 — 대상 프로젝트</b>프로젝트 관리 탭 전체가 여기서 고른 프로젝트를 대상으로 한다. 선택 목록에는 본인 역할이 있는 프로젝트가 모두 나오지만, 관리자가 아닌 프로젝트를 고르면 탭 영역 대신 안내 문구를 보인다. 공통 동작은 <a href="SCR-COM-01.html">SCR-COM-01</a>.<span class="cp">widgets/work-context-bar</span></li>
       <li data-m="2"><b>설정 탭</b>정보 · 멤버·투입인력 · 워크플로 · 보드(MVP), 구성요소 · 버전 · 기능 · 자동화(2차), 요청 접수 · 스킴(3차). 후속 단계 탭은 해당 단계에 노출한다. 2차부터는 기능 설정(<a href="SCR-PAD-07.html">SCR-PAD-07</a>)에서 끈 기능의 탭을 숨긴다. 선택한 탭은 URL(<code>?tab=info</code>)에 남겨 새로 고침 후에도 유지.<span class="cp">WiniTabs · WiniTab · WiniTabPanel</span></li>
-      <li data-m="3"><b>아이콘</b>이미지(png·jpg, 1MB 이하, 정사각형으로 잘라 저장) 또는 기본 아이콘(키 글자). 프로젝트 목록·컨텍스트 바에 표시.<span class="cp">UploadButton · WiniIconButton</span><span class="fn">PAD-CFG-001</span></li>
+      <li data-m="3"><b>아이콘</b>MVP는 기본 아이콘(키 글자)과 배경색 선택(기본 색 8개 중)만. 이미지 업로드(png·jpg, 1MB 이하, 정사각형으로 잘라 저장)는 2차 — 첨부와 함께 파일 저장을 들일 때 연다(index C-12). 프로젝트 목록·컨텍스트 바에 표시.<span class="cp">WiniIconButton · UploadButton(2차)</span><span class="fn">PAD-CFG-001</span></li>
       <li data-m="4"><b>키·템플릿 (읽기 전용)</b>키는 이슈 번호의 접두어라 생성 후 바꾸지 않는다. 템플릿은 생성 시 워크플로·보드를 만든 기준을 보여주기만 한다.<span class="cp">WiniText(readOnly)</span></li>
-      <li data-m="5"><b>프로젝트 리드</b>필수. 후보는 이 프로젝트의 관리자·멤버. 리드는 프로젝트 목록·요약에 책임자로 표시되고, 기본 담당자 규칙에 쓰인다.<span class="cp">WiniSelect(검색형)</span><span class="fn">PAD-CFG-001</span></li>
-      <li data-m="6"><b>기본 담당자</b>이슈를 만들 때 담당자를 비워 두면 서버가 넣는 값. 프로젝트 리드(기본) 또는 미배정. 2차: "구성요소 리드 우선"을 고르면 이슈에 구성요소가 있고 그 구성요소의 기본 담당자 규칙이 "구성요소 리드"일 때 그 리드를 먼저 쓴다(<a href="SCR-PAD-05.html">SCR-PAD-05</a>).<span class="cp">WiniRadioGroup</span><span class="fn">PAD-CFG-001 · PAD-CFG-003 (2차)</span></li>
-      <li data-m="7"><b>기간·진행 상태</b>기간은 시작 ≤ 종료. 진행 상태는 진행·종료(보관은 관리자 기능). 투입인력 기간을 프로젝트 기간 밖으로 잡으면 멤버 탭에서 경고한다.<span class="cp">WiniDateTimePicker · WiniSelect</span></li>
+      <li data-m="5"><b>프로젝트 리드</b>필수. 후보는 이 프로젝트의 관리자·멤버. 리드는 프로젝트 목록·요약에 책임자로 표시되고, 기본 담당자 규칙에 쓰인다. 리드인 사람은 멤버 탭에서 뷰어로 바꾸거나 제거할 수 없으므로 먼저 여기서 리드를 바꾼다(index C-10). 리드가 시스템서비스에서 사용 중지되면 이 칸 아래에 "리드가 사용 중지되었습니다. 리드를 바꾸세요." 경고를 보인다.<span class="cp">WiniSelect(검색형)</span><span class="fn">PAD-CFG-001</span></li>
+      <li data-m="6"><b>기본 담당자</b>이슈를 만들 때 담당자를 비워 두면 서버가 넣는 값. 프로젝트 리드(기본) 또는 미배정. "프로젝트 리드"인데 리드가 사용 중지 상태면 미배정으로 넣는다. 2차: "구성요소 리드 우선"을 고르면 이슈에 구성요소가 있고 그 구성요소의 기본 담당자 규칙이 "구성요소 리드"일 때 그 리드를 먼저 쓴다(<a href="SCR-PAD-05.html">SCR-PAD-05</a>).<span class="cp">WiniRadioGroup</span><span class="fn">PAD-CFG-001 · PAD-CFG-003 (2차)</span></li>
+      <li data-m="7"><b>기간·진행 상태</b>기간은 선택. 시작·종료를 함께 넣거나 둘 다 비운다(시작 ≤ 종료). 비우면 "-"로 표시하고 전사 현황의 "종료일 경과 → 지연" 판정에서 뺀다(index C-8). 진행 상태는 진행·종료 두 값(index C-7). 보관(2차)은 진행 상태와 별개인 관리자 기능이다. 투입인력 기간을 프로젝트 기간 밖으로 잡으면 멤버 탭에서 경고한다.<span class="cp">WiniDateTimePicker · WiniSelect</span></li>
       <li data-m="8"><b>카테고리 (2차)</b>wini-work 관리자가 만든 카테고리(<a href="SCR-ADM-09.html">SCR-ADM-09</a>) 중 하나. 프로젝트 목록 필터와 전사 현황(3차) 집계 기준.<span class="cp">WiniSelect</span><span class="fn">SAD-SYS-005 (2차)</span></li>
       <li data-m="9"><b>초기화·저장</b>초기화는 마지막 저장값으로 되돌림. 저장 성공 시 스낵바 "프로젝트 정보를 저장했습니다." 바뀐 값이 있는 채로 다른 탭·프로젝트로 옮기면 확인(<code>showConfirm</code>).<span class="cp">WiniBox ui=btnbox · WiniButton · winiMsg</span></li>
       <li data-m="10"><b>보관·삭제 안내</b>프로젝트 관리자는 보관·삭제할 수 없다. wini-work 관리자 화면(<a href="SCR-ADM-10.html">SCR-ADM-10</a>, 2차)으로 안내만 한다.<span class="cp">WiniBox ui=info</span></li>
@@ -68,12 +68,13 @@
 <h2>입력 항목</h2>
 <table class="t">
   <tr><th>항목</th><th class="c">필수</th><th>컴포넌트</th><th>검증</th><th class="c">단계</th></tr>
-  <tr><td>아이콘</td><td></td><td>UploadButton</td><td>png·jpg, 1MB 이하</td><td class="c">MVP</td></tr>
-  <tr><td>이름</td><td class="c">●</td><td>WiniText</td><td>1~50자, 다른 프로젝트 이름과 중복 불가</td><td class="c">MVP</td></tr>
+  <tr><td>아이콘(키 글자·배경색)</td><td></td><td>WiniIconButton</td><td>기본 색 8개 중 선택</td><td class="c">MVP</td></tr>
+  <tr><td>아이콘 이미지</td><td></td><td>UploadButton</td><td>png·jpg, 1MB 이하</td><td class="c">2차</td></tr>
+  <tr><td>이름</td><td class="c">●</td><td>WiniText</td><td>2~80자, 휴지통을 뺀 모든 프로젝트 이름과 중복 불가(앞뒤 공백 제거, 대소문자 무시)</td><td class="c">MVP</td></tr>
   <tr><td>키 · 템플릿</td><td></td><td>WiniText(readOnly)</td><td>변경 불가</td><td class="c">MVP</td></tr>
   <tr><td>프로젝트 리드</td><td class="c">●</td><td>WiniSelect</td><td>이 프로젝트의 관리자·멤버</td><td class="c">MVP</td></tr>
   <tr><td>기본 담당자</td><td class="c">●</td><td>WiniRadioGroup</td><td>프로젝트 리드 · 미배정 (2차: 구성요소 리드 우선)</td><td class="c">MVP</td></tr>
-  <tr><td>기간</td><td class="c">●</td><td>WiniDateTimePicker 2개</td><td>시작 ≤ 종료</td><td class="c">MVP</td></tr>
+  <tr><td>기간</td><td></td><td>WiniDateTimePicker 2개</td><td>시작·종료 함께 입력 또는 둘 다 비움, 시작 ≤ 종료</td><td class="c">MVP</td></tr>
   <tr><td>진행 상태</td><td class="c">●</td><td>WiniSelect</td><td>진행 · 종료</td><td class="c">MVP</td></tr>
   <tr><td>카테고리</td><td></td><td>WiniSelect</td><td>관리자 정의 카테고리</td><td class="c">2차</td></tr>
   <tr><td>설명</td><td></td><td>WiniText(multiline)</td><td>2,000자</td><td class="c">MVP</td></tr>
@@ -82,6 +83,7 @@
 <h2>처리 규칙</h2>
 <ul>
   <li>리드를 바꿔도 기존 이슈의 담당자는 바뀌지 않는다. 저장 이후 만드는 이슈부터 새 기본 담당자 규칙을 적용한다.</li>
+  <li>리드 보호: 리드인 사람을 뷰어로 바꾸거나 멤버에서 제거하려 하면 "먼저 프로젝트 정보에서 리드를 바꾸세요."(<a href="SCR-PAD-02.html">SCR-PAD-02</a>). 그래서 기본 담당자 "프로젝트 리드"는 항상 관리자·멤버를 가리킨다(index C-10).</li>
   <li>진행 상태를 "종료"로 바꾸면 이슈 조회·댓글은 그대로 되고, 프로젝트 목록 기본 필터(진행)에서 빠진다. 읽기 전용이 필요하면 관리자 보관을 쓴다.</li>
   <li>모든 변경은 2차 감사 로그(<a href="SCR-ADM-14.html">SCR-ADM-14</a>)에 변경 전·후 값으로 남긴다. 변경 이벤트는 MVP부터 발행한다.</li>
 </ul>
