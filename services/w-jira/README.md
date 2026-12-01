@@ -64,8 +64,13 @@ export한 뒤 `./gradlew test`. 나머지 필수 시크릿은 `src/test/resource
   이후 system에서 사용자·권한·메뉴가 변경되면 그때부터 반영된다.
 - `spring.kafka.consumer.auto-offset-reset=earliest`로 두어, 커밋된 오프셋이 없는 경우(신규 환경)에는 보존 중인 이벤트를 처음부터 받는다.
 - 초기 적재는 system 서비스의 전체 동기화 API 4종(`syncAllCommonUser`, 권한그룹 사용자·메뉴 권한·프로그램 액션 `syncAll`)으로
-  재발행해 채운다(설계문서 D-6). 호출하려면 이 API들이 시스템서비스 프로그램 액션으로 등록돼 있어야 한다.
-  2026-12-01 기준 개발 환경의 w-jira 사본은 아직 0건이다.
+  재발행해 채운다(설계문서 D-6). 절차는 [docs/운영/시스템서비스_등록_동기화.md](docs/운영/시스템서비스_등록_동기화.md).
+  2026-12-01 개발 환경에 적재 완료(메뉴 액션 406건, 권한 108건, 사용자 4건).
+- `spring.kafka.listener.ack-mode=manual`이 필수다. common 모듈의 권한 CDC 컨슈머 3종은 `Acknowledgment` 인자로 직접
+  커밋하는데, 이 설정이 없으면 매 메시지가 `No Acknowledgment available`로 실패하고 **건너뛰어진다**(오프셋은 커밋됨).
+  2026-12-01까지 이 설정이 빠져 있어 동기화 메시지를 한 번 잃었고, 오프셋을 되돌려 재처리했다.
+- 사용자 컨슈머(`CommonUserEventHandlerImpl`)는 `Acknowledgment`를 받지 않아 MANUAL 모드에서 오프셋을 커밋하지 않는다.
+  재기동할 때마다 마지막 커밋 이후 사용자 메시지를 순서대로 다시 처리하므로 결과는 같지만, common 모듈에서 고쳐야 할 부분이다.
 
 ### 설계 문서
 
