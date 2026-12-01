@@ -25,7 +25,7 @@ export const InfoStep = ({ form, availability, onChange, onDateChange, onPickLea
   const keyExample = form.projectKey ? ` 이슈 키 예: ${form.projectKey}-1` : '';
 
   return (
-    <WiniGridLayout container ui="form" columnSpacing={2} rowSpacing={2}>
+    <WiniGridLayout container ui="form" columnSpacing={2} rowSpacing={2} sx={{ alignItems: 'flex-start' }}>
       <WiniGridItem size={{ xs: 12 }}>
         <WiniTypography variant="span" className="text-sm text-text-sub">
           템플릿: {PROJECT_TEMPLATE_LABEL[form.template] || form.template}

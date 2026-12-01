@@ -32,7 +32,7 @@ export const ProjectListPage = () => {
 
       <ProjectListRecent projects={list.recentProjects} onOpenProject={list.onOpenProject} />
 
-      <WiniBox ui="noAutoGap" className="flex items-center justify-between">
+      <WiniBox className="flex items-center justify-between">
         <WiniTypography variant="span" className="font-semibold">
           프로젝트 목록 <WiniTypography variant="span" className="text-text-sub">총 {list.pageInfo.totalElements}건</WiniTypography>
         </WiniTypography>

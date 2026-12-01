@@ -35,7 +35,7 @@ export const TemplateStep = ({ templates, selected, onSelect }) => {
       </WiniBox>
 
       {current && (
-        <WiniBox ui="info">
+        <WiniBox ui="info noAutoGap">
           <WiniTypography variant="span" className="block text-sm font-semibold">미리보기 — 상태와 보드 열</WiniTypography>
           <WiniBox ui="noAutoGap" className="mt-2 flex flex-wrap items-center gap-2">
             {current.statuses.map((status) => (

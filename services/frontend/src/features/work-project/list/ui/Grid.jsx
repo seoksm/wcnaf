@@ -19,7 +19,8 @@ export const Grid = ({ rowData, isLoading, onToggleFavorite, onOpenProject, onOp
     {
       headerName: '★',
       field: 'favorite',
-      width: 64,
+      width: 76,
+      minWidth: 76,
       ...CENTER,
       cellRenderer: ({ data }) => (
         <WiniIconButton

@@ -5,7 +5,7 @@ import { ProjectIcon } from '@/entities/work-project';
 export const RecentProjects = ({ projects, onOpenProject }) => {
   if (!projects?.length) return null;
   return (
-    <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
+    <WiniBox className="flex flex-wrap items-center gap-2">
       <WiniTypography variant="span" className="text-sm text-text-sub">최근 방문</WiniTypography>
       {projects.map((project) => (
         <WiniChip

@@ -55,7 +55,7 @@ export const ProjectManagementPage = () => {
       )}
 
       {project && isAdmin && (
-        <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
+        <WiniBox>
           <WiniTabs value={tab} onChange={onTabChange}>
             {TABS.map((item) => <WiniTab key={item.value} value={item.value} label={item.label} />)}
           </WiniTabs>
