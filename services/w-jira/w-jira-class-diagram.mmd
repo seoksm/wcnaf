@@ -1,7 +1,8 @@
 %% wini-work(w-jira) MVP 도메인 모델 - 2026-12-01 MVP 화면설계서 기준으로 보완
 %% 자세한 문법은 https://mermaid.js.org/syntax/classDiagram.html 참조
 %% 필드 규칙·결정 근거: docs/설계문서/00_README.md "MVP 데이터 모델", 화면설계서 index 9장(C-7~C-14)
-%% 공통 감사 필드(createdAt·createdBy·updatedAt·updatedBy)는 표기를 생략했다 - 모든 엔티티에 둔다.
+%% 표기 생략: createAt·updateAt은 모든 엔티티에, createdBy·updatedBy는 바뀌는 엔티티(Project·ProjectMember·WorkflowStatus·WorkflowTransition·Board·BoardColumn·Issue)에 둔다.
+%% 추가만 하는 이력(ProjectMemberHistory·IssueHistory)은 createAt이 기록 시각이다. 스키마: src/main/resources/db/migration/V1__mvp_schema.sql
 %% 사용자 ID는 시스템서비스 CDC 사본(common_user.id)을 가리킨다. 공통코드 값은 코드값 문자열로 저장한다(D-7).
 classDiagram
     direction LR
@@ -67,7 +68,6 @@ classDiagram
         +String afterValue  "JSON"
         +String reason
         +UUID changedBy
-        +OffsetDateTime changedAt
     }
     class MemberChangeType {
         <<enumeration>>
@@ -130,7 +130,8 @@ classDiagram
     }
     class BoardColumnStatus {
         +UUID columnId
-        +UUID statusId  "보드 안에서 상태당 1열"
+        +UUID statusId
+        +UUID boardId  "boardId+statusId 유일 - 보드 안에서 상태당 1열"
     }
 
     class Issue {
@@ -180,7 +181,6 @@ classDiagram
         +String beforeDisplay
         +String afterDisplay
         +String transitionName
-        +OffsetDateTime createdAt
     }
     class HistoryType {
         <<enumeration>>
@@ -221,6 +221,7 @@ classDiagram
         FAILED
     }
     class MigrationRunError {
+        +UUID errorId
         +UUID runId
         +String sheet
         +int rowNo
