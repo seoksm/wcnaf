@@ -22,4 +22,9 @@ public class ProjectMemberStoreImpl implements ProjectMemberStore {
     public ProjectMemberHistory storeHistory(ProjectMemberHistory history) {
         return projectMemberHistoryRepository.save(history);
     }
+
+    @Override
+    public void delete(ProjectMember member) {
+        projectMemberRepository.delete(member);
+    }
 }

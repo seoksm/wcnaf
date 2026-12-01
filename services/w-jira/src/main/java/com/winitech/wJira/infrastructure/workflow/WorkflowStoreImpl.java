@@ -23,6 +23,11 @@ public class WorkflowStoreImpl implements WorkflowStore {
     }
 
     @Override
+    public WorkflowStatus storeStatus(WorkflowStatus status) {
+        return workflowStatusRepository.save(status);
+    }
+
+    @Override
     public List<WorkflowStatus> storeStatuses(List<WorkflowStatus> statuses) {
         return workflowStatusRepository.saveAll(statuses);
     }
@@ -30,5 +35,22 @@ public class WorkflowStoreImpl implements WorkflowStore {
     @Override
     public List<WorkflowTransition> storeTransitions(List<WorkflowTransition> transitions) {
         return workflowTransitionRepository.saveAll(transitions);
+    }
+
+    @Override
+    public void deleteTransitions(List<WorkflowTransition> transitions) {
+        workflowTransitionRepository.deleteAll(transitions);
+        // 상태 삭제(DB 연쇄 삭제)보다 먼저 지워지도록 바로 내보낸다
+        workflowTransitionRepository.flush();
+    }
+
+    @Override
+    public void deleteStatus(WorkflowStatus status) {
+        workflowStatusRepository.delete(status);
+    }
+
+    @Override
+    public void flush() {
+        workflowStatusRepository.flush();
     }
 }

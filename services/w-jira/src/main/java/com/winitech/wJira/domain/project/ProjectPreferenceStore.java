@@ -10,4 +10,7 @@ public interface ProjectPreferenceStore {
     void removeFavorite(UUID userId, UUID projectId);
 
     void recordVisit(UUID userId, UUID projectId);
+
+    /** 멤버에서 제거된 사용자의 별표·최근 방문을 지운다 */
+    void removeUserPreferences(UUID userId, UUID projectId);
 }

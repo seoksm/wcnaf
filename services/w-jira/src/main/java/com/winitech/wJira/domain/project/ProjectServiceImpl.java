@@ -1,7 +1,6 @@
 package com.winitech.wJira.domain.project;
 
 import com.winitech.common.bean.LoginUserContext;
-import com.winitech.common.exception.EntityNotFoundException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
 import com.winitech.wJira.domain.board.Board;
@@ -16,6 +15,7 @@ import com.winitech.wJira.domain.workflow.Workflow;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
 import com.winitech.wJira.domain.workflow.WorkflowStore;
 import com.winitech.wJira.domain.workflow.WorkflowTransition;
+import com.winitech.wJira.domain.project.ProjectAccess.Membership;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
@@ -43,7 +43,7 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 public class ProjectServiceImpl extends EgovAbstractServiceImpl implements ProjectService {
 
-    static final String NOT_FOUND_MESSAGE = "프로젝트가 없거나 볼 권한이 없습니다.";
+    static final String NOT_FOUND_MESSAGE = ProjectAccess.NOT_FOUND_MESSAGE;
     private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int MAX_PAGE_SIZE = 100;
     private static final int RECENT_LIMIT = 5;
@@ -60,6 +60,7 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
     private final BoardStore boardStore;
     private final ApplicationEventPublisher eventPublisher;
     private final LoginUserContext loginUserContext;
+    private final ProjectAccess projectAccess;
 
     // ───────────────────────── 조회 ─────────────────────────
 
@@ -348,21 +349,12 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
 
     // ───────────────────────── 공통 ─────────────────────────
 
-    /** 역할이 없으면 프로젝트가 있는지도 알리지 않는다 */
     private Membership requireMember(String projectKey, UUID userId) {
-        Project project = projectReader.findByProjectKey(projectKey)
-                .orElseThrow(() -> new EntityNotFoundException(NOT_FOUND_MESSAGE));
-        ProjectMember member = projectMemberReader.findByProjectIdAndUserId(project.getId(), userId)
-                .orElseThrow(() -> new EntityNotFoundException(NOT_FOUND_MESSAGE));
-        return new Membership(project, member);
+        return projectAccess.requireMember(projectKey, userId);
     }
 
     private Membership requireAdmin(String projectKey, UUID userId) {
-        Membership membership = requireMember(projectKey, userId);
-        if (!membership.member().isAdmin()) {
-            throw new UnauthorizedException("프로젝트 관리자만 할 수 있습니다.");
-        }
-        return membership;
+        return projectAccess.requireAdmin(projectKey, userId);
     }
 
     private void requireActiveUser(UUID userId, String message) {
@@ -376,8 +368,5 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
         int safePage = (page == null || page < 0) ? 0 : page;
         int safeSize = (size == null) ? DEFAULT_PAGE_SIZE : Math.max(1, Math.min(size, MAX_PAGE_SIZE));
         return PageRequest.of(safePage, safeSize);
-    }
-
-    private record Membership(Project project, ProjectMember member) {
     }
 }

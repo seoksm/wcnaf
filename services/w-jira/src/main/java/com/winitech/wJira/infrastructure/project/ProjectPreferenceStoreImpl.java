@@ -40,4 +40,10 @@ public class ProjectPreferenceStoreImpl implements ProjectPreferenceStore {
                 do update set visited_at = excluded.visited_at, update_at = excluded.update_at
                 """, userId, projectId, now, now, now);
     }
+
+    @Override
+    public void removeUserPreferences(UUID userId, UUID projectId) {
+        jdbcTemplate.update("delete from project_favorite where user_id = ? and project_id = ?", userId, projectId);
+        jdbcTemplate.update("delete from project_recent_visit where user_id = ? and project_id = ?", userId, projectId);
+    }
 }

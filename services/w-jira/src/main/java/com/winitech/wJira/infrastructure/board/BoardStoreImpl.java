@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -23,6 +24,11 @@ public class BoardStoreImpl implements BoardStore {
     }
 
     @Override
+    public BoardColumn storeColumn(BoardColumn column) {
+        return boardColumnRepository.save(column);
+    }
+
+    @Override
     public List<BoardColumn> storeColumns(List<BoardColumn> columns) {
         return boardColumnRepository.saveAll(columns);
     }
@@ -30,5 +36,15 @@ public class BoardStoreImpl implements BoardStore {
     @Override
     public List<BoardColumnStatus> storeColumnStatuses(List<BoardColumnStatus> columnStatuses) {
         return boardColumnStatusRepository.saveAll(columnStatuses);
+    }
+
+    @Override
+    public void deleteColumnStatuses(UUID boardId) {
+        boardColumnStatusRepository.deleteAllByBoardIdInBulk(boardId);
+    }
+
+    @Override
+    public void deleteColumns(List<BoardColumn> columns) {
+        boardColumnRepository.deleteAll(columns);
     }
 }

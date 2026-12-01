@@ -69,7 +69,8 @@ class ProjectServiceImplTest {
     void setUp() {
         service = new ProjectServiceImpl(projectReader, projectStore, projectQueryReader, projectPreferenceStore,
                 projectPermissionReader, issueNumberSequenceStore, projectMemberReader, projectMemberStore,
-                workflowStore, boardStore, eventPublisher, loginUserContext);
+                workflowStore, boardStore, eventPublisher, loginUserContext,
+                new ProjectAccess(projectReader, projectMemberReader));
         when(loginUserContext.getUserId()).thenReturn(ME);
         when(projectPermissionReader.canCreateProject(ME)).thenReturn(true);
         when(projectQueryReader.findUser(any())).thenAnswer(inv -> Optional.of(activeUser(inv.getArgument(0))));
