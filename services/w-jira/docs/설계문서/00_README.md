@@ -241,13 +241,20 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
 ## 프론트엔드 배치 계획
 
 기존 FSD 구조(`services/frontend/src`)에 추가한다. API 호출 경로는 `/api/v1/w-jira/...`.
+슬라이스 이름에는 `work-` 접두어를 붙인다. project·issue처럼 흔한 이름이 다른 모듈(smart-asset 등)과 겹치지 않게 하기 위해서다.
 
 ```
-entities/  project/  issue/  sprint/
-features/  project/{list,manage}/  issue/{list,detail,manage,board}/  sprint/{list,manage}/
-pages/     project-management/  issue-board/  issue-list/  my-issue/  sprint-management/
+entities/  work-project/  work-issue/
+features/  work-project/{list,create,info,member,workflow,board-setting}/  work-issue/{list,detail,create,board}/
+widgets/   work-context-bar/   ← 컨텍스트 바(현재 프로젝트, SCR-COM-01). 여러 페이지가 쓰는 조합 UI
+pages/     project-list/  project-management/  issue-board/  issue-list/  my-issue/  project-role/  data-admin/
            issue-view/   ← 단독 라우트 /issue/:issueKey (메뉴 아님, app/router에 등록)
 ```
+
+- 페이지 폴더 이름은 시스템서비스 프로그램 매핑(`project-list/ui/ProjectListPage` 등, D-8)과 같아야 한다.
+  메뉴 URL은 매핑의 첫 단어(`/project-list`)로 만들어진다.
+- 현재 프로젝트는 전역 store(`entities/work-project` `currentWorkProjectStore`, 브라우저 저장소)와 URL `?project=`로 화면 사이에 유지한다.
+- 프로젝트 만들기 버튼은 메뉴 권한 기타1로 보인다. 이를 위해 공통 `winiCom.checkMenuAut`가 `custom1~3`을 받도록 넓혔다(2026-12-01).
 
 숨김 프로그램은 두지 않는다(화면설계서 C-3, smart-asset과 같은 방식).
 - 이슈 상세는 `features/issue/detail`의 다이얼로그로 만들고, 이슈 목록·보드·내 이슈가 각각 연다.

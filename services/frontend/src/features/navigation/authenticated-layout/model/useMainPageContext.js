@@ -34,6 +34,10 @@ export const useMainPageContext = (selectedMenu, menuAuthInfo) => {
         print: menuAuthInfo ? menuAuthInfo.printStatus : 'NONE',
         down: menuAuthInfo ? menuAuthInfo.downStatus : 'NONE',
         manage: menuAuthInfo ? menuAuthInfo.manageStatus : 'NONE',
+        // 메뉴 권한 기타1~3 - winiCom.checkMenuAut('custom1', ...)로 쓴다
+        custom1: menuAuthInfo?.custom1Status || 'NONE',
+        custom2: menuAuthInfo?.custom2Status || 'NONE',
+        custom3: menuAuthInfo?.custom3Status || 'NONE',
       },
     });
   }, [selectedMenu, menuAuthInfo]);

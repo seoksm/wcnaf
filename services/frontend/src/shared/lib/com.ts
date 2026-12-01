@@ -13,7 +13,10 @@ type enumsAut =
   | 'delete'
   | 'print'
   | 'down'
-  | 'manage';
+  | 'manage'
+  | 'custom1'
+  | 'custom2'
+  | 'custom3';
 
 //-----------------------------------------------------------------  형변환,형 체크 시작 --//
 /**
@@ -450,7 +453,8 @@ export function getConnector(): Communicator {
 
 /**
  * 권한 체크하여 dom 생성 또는 미생성 체크 함수
- * @param aut 권한 enums 정보 ['select','insert','update','delete','print','down','manage','s','i','u','d','p','dw','m']
+ * @param aut 권한 enums 정보 ['select','insert','update','delete','print','down','manage','custom1','custom2','custom3','s','i','u','d','p','dw','m']
+ *            custom1~3은 메뉴 권한의 기타1~3(custom1Status 등). 예: wini-work "프로젝트" 메뉴 기타1 = 프로젝트 만들기
  * @param dom 버튼또는 권한에따라 존재해야하는 jsx 형태의 tag
  * @returns null 또는 dom
  */
@@ -463,6 +467,9 @@ export function checkMenuAut(aut: enumsAut | enumsAut[], dom: Element): any {
     'print',
     'down',
     'manage',
+    'custom1',
+    'custom2',
+    'custom3',
     's',
     'i',
     'u',

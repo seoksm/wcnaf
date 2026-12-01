@@ -1,0 +1,61 @@
+/** wini-work 프로젝트 표시값·규칙. 서버(w-jira domain/project)와 같은 값이어야 한다 */
+
+/** 아이콘 배경색 - 기본 색 8개(C-12). 서버 ProjectIconColor.COLORS와 같은 순서·값 */
+export const PROJECT_ICON_COLORS = ['#00407F', '#2563EB', '#0891B2', '#059669', '#CA8A04', '#EA580C', '#DC2626', '#7C3AED'];
+
+export const PROJECT_TEMPLATE_LABEL = {
+  KANBAN: '칸반',
+  BUG_TRACKING: '버그 추적',
+  BUSINESS: '업무용',
+};
+
+export const PROJECT_STATUS_LABEL = {
+  ACTIVE: '진행',
+  CLOSED: '종료',
+};
+
+export const PROJECT_ROLE_LABEL = {
+  ADMIN: '관리자',
+  MEMBER: '멤버',
+  VIEWER: '뷰어',
+};
+
+export const DEFAULT_ASSIGNEE_LABEL = {
+  LEAD: '프로젝트 리드',
+  UNASSIGNED: '미배정',
+};
+
+/** 상태 범주 - 표시명과 색(TODO 회색 · IN_PROGRESS 파랑 · DONE 초록) */
+export const STATUS_CATEGORY = {
+  TODO: { label: '할 일', color: '#6B7280' },
+  IN_PROGRESS: { label: '진행 중', color: '#2563EB' },
+  DONE: { label: '완료', color: '#059669' },
+};
+
+export const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}$/;
+export const PROJECT_NAME_MIN = 2;
+export const PROJECT_NAME_MAX = 80;
+export const PROJECT_DESCRIPTION_MAX = 2000;
+
+/**
+ * 이름에서 키를 제안한다(PRJ-02). 영문·숫자 단어가 2개 이상이면 단어 첫 글자(최대 4자),
+ * 1개면 그 단어 앞 4자. 영문으로 시작하지 않거나 2자가 안 되면 제안하지 않는다(한글 이름).
+ */
+export const suggestProjectKey = (name) => {
+  const words = String(name || '').match(/[A-Za-z][A-Za-z0-9]*/g) || [];
+  if (words.length === 0) return '';
+  const candidate = words.length >= 2
+    ? words.slice(0, 4).map((word) => word[0]).join('')
+    : words[0].slice(0, 4);
+  const key = candidate.toUpperCase();
+  return PROJECT_KEY_PATTERN.test(key) ? key : '';
+};
+
+/** 서버 날짜(OffsetDateTime 문자열)를 화면용 YYYY-MM-DD로 */
+export const toDateOnly = (value) => (value ? String(value).slice(0, 10) : '');
+
+export const formatProjectPeriod = (startDate, endDate) => {
+  const start = toDateOnly(startDate);
+  const end = toDateOnly(endDate);
+  return start && end ? `${start} ~ ${end}` : '-';
+};
