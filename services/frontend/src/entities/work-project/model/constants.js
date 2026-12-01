@@ -32,6 +32,27 @@ export const STATUS_CATEGORY = {
   DONE: { label: '완료', color: '#059669' },
 };
 
+/** 투입 상태 - 오늘 기준으로 서버가 계산(PAD-02) */
+export const ALLOCATION_STATE_LABEL = {
+  PLANNED: '예정',
+  ACTIVE: '투입 중',
+  ENDED: '종료',
+  NONE: '투입 정보 없음',
+};
+
+/** 미해결 담당 이슈 처리(C-10) */
+export const ISSUE_HANDLING_LABEL = {
+  UNASSIGN: '담당자를 미배정으로 변경',
+  TRANSFER: '다른 관리자·멤버에게 넘기기',
+};
+
+export const ALLOCATION_LIMIT = 100;
+export const OVER_ALLOCATION_REASON_MAX = 500;
+export const STATUS_NAME_MAX = 20;
+export const TRANSITION_NAME_MAX = 30;
+export const COLUMN_NAME_MAX = 30;
+export const DONE_DISPLAY_DAYS = [7, 14, 30];
+
 export const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}$/;
 export const PROJECT_NAME_MIN = 2;
 export const PROJECT_NAME_MAX = 80;

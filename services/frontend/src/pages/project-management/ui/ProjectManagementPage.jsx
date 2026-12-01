@@ -1,35 +1,44 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { WiniFormNormal } from '@/shared/ui/blocks/form-layout';
 import { WiniBox, WiniTab, WiniTabs, WiniTypography } from '@/shared/ui/wini';
+import { UserHelp } from '@/features/help/panels';
 import { useWorkContextBar, WorkContextBar } from '@/widgets/work-context-bar';
-import { ProjectInfoForm, useProjectInfo } from '@/features/work-project/info';
+import { InfoTab } from './tabs/InfoTab';
+import { MemberTab } from './tabs/MemberTab';
+import { WorkflowTab } from './tabs/WorkflowTab';
+import { BoardTab } from './tabs/BoardTab';
 
 /**
- * 설정 탭. MVP 탭은 정보·멤버·투입인력·워크플로·보드이고, 멤버·워크플로·보드는 슬라이스 3에서 붙인다.
+ * 설정 탭 - MVP는 정보·멤버·투입인력·워크플로·보드(PAD-01~04). 2차 탭은 해당 단계에 붙인다.
  * 고른 탭은 URL(?tab=)에 남겨 새로 고침 후에도 유지한다(PAD-01 2번).
  */
-const TABS = [{ value: 'info', label: '정보' }];
+const TABS = [
+  { value: 'info', label: '정보' },
+  { value: 'member', label: '멤버·투입인력' },
+  { value: 'workflow', label: '워크플로' },
+  { value: 'board', label: '보드' },
+];
 
 /** SCR-PAD-01~04 프로젝트 관리 (wini-work › 프로젝트 관리, program: project-management) */
 export const ProjectManagementPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = TABS.some((item) => item.value === searchParams.get('tab')) ? searchParams.get('tab') : TABS[0].value;
+  const userHelpElement = useMemo(() => <UserHelp />, []);
 
-  // 컨텍스트 바와 정보 탭이 서로를 참조하므로, 저장 안 한 변경 확인은 ref로 넘긴다
-  const confirmLeaveRef = useRef(null);
-  const bar = useWorkContextBar({ beforeChange: () => confirmLeaveRef.current?.() ?? true });
-  const info = useProjectInfo({ project: bar.project, onSaved: bar.reload });
-  confirmLeaveRef.current = info.confirmLeave;
+  // 활성 탭이 "저장하지 않은 변경" 확인 함수를 등록한다(정보·보드 탭). 탭·프로젝트를 옮기기 전에 부른다
+  const leaveGuardRef = useRef(null);
+  const confirmLeave = useCallback(async () => (leaveGuardRef.current ? leaveGuardRef.current() : true), []);
+  const bar = useWorkContextBar({ beforeChange: confirmLeave });
 
   const onTabChange = useCallback(async (_, value) => {
-    if (value === tab || !(await info.confirmLeave())) return;
+    if (value === tab || !(await confirmLeave())) return;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('tab', value);
       return next;
     });
-  }, [info, setSearchParams, tab]);
+  }, [confirmLeave, setSearchParams, tab]);
 
   const project = bar.project;
   const isAdmin = project?.myRole === 'ADMIN';
@@ -59,7 +68,10 @@ export const ProjectManagementPage = () => {
           <WiniTabs value={tab} onChange={onTabChange}>
             {TABS.map((item) => <WiniTab key={item.value} value={item.value} label={item.label} />)}
           </WiniTabs>
-          {tab === 'info' && <ProjectInfoForm project={project} info={info} />}
+          {tab === 'info' && <InfoTab project={project} onSaved={bar.reload} leaveGuardRef={leaveGuardRef} />}
+          {tab === 'member' && <MemberTab key={project.projectKey} project={project} userHelpElement={userHelpElement} />}
+          {tab === 'workflow' && <WorkflowTab key={project.projectKey} projectKey={project.projectKey} />}
+          {tab === 'board' && <BoardTab key={project.projectKey} projectKey={project.projectKey} leaveGuardRef={leaveGuardRef} />}
         </WiniBox>
       )}
     </WiniFormNormal>
