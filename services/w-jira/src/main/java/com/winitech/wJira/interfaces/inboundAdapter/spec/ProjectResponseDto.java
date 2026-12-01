@@ -55,6 +55,10 @@ public class ProjectResponseDto {
 
   private ProjectStatus status;
 
+  private OffsetDateTime startDate;
+
+  private OffsetDateTime endDate;
+
   private ProjectRole myRole;
 
   private Boolean favorite;
@@ -207,6 +211,46 @@ public class ProjectResponseDto {
     this.status = status;
   }
 
+  public ProjectResponseDto startDate(OffsetDateTime startDate) {
+    this.startDate = startDate;
+    return this;
+  }
+
+  /**
+   * 프로젝트 기간(목록 \"기간\" 열, PRJ-01). 없으면 null
+   * @return startDate
+  */
+  @Valid 
+  @ApiModelProperty(value = "프로젝트 기간(목록 \"기간\" 열, PRJ-01). 없으면 null")
+  @JsonProperty("startDate")
+  public OffsetDateTime getStartDate() {
+    return startDate;
+  }
+
+  public void setStartDate(OffsetDateTime startDate) {
+    this.startDate = startDate;
+  }
+
+  public ProjectResponseDto endDate(OffsetDateTime endDate) {
+    this.endDate = endDate;
+    return this;
+  }
+
+  /**
+   * Get endDate
+   * @return endDate
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("endDate")
+  public OffsetDateTime getEndDate() {
+    return endDate;
+  }
+
+  public void setEndDate(OffsetDateTime endDate) {
+    this.endDate = endDate;
+  }
+
   public ProjectResponseDto myRole(ProjectRole myRole) {
     this.myRole = myRole;
     return this;
@@ -343,6 +387,8 @@ public class ProjectResponseDto {
         Objects.equals(this.template, projectResponseDto.template) &&
         Objects.equals(this.lead, projectResponseDto.lead) &&
         Objects.equals(this.status, projectResponseDto.status) &&
+        Objects.equals(this.startDate, projectResponseDto.startDate) &&
+        Objects.equals(this.endDate, projectResponseDto.endDate) &&
         Objects.equals(this.myRole, projectResponseDto.myRole) &&
         Objects.equals(this.favorite, projectResponseDto.favorite) &&
         Objects.equals(this.unresolvedIssueCount, projectResponseDto.unresolvedIssueCount) &&
@@ -353,7 +399,7 @@ public class ProjectResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectId, projectKey, name, iconColor, template, lead, status, myRole, favorite, unresolvedIssueCount, totalIssueCount, assignedToMeCount, lastVisitedAt);
+    return Objects.hash(projectId, projectKey, name, iconColor, template, lead, status, startDate, endDate, myRole, favorite, unresolvedIssueCount, totalIssueCount, assignedToMeCount, lastVisitedAt);
   }
 
   @Override
@@ -367,6 +413,8 @@ public class ProjectResponseDto {
     sb.append("    template: ").append(toIndentedString(template)).append("\n");
     sb.append("    lead: ").append(toIndentedString(lead)).append("\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
+    sb.append("    startDate: ").append(toIndentedString(startDate)).append("\n");
+    sb.append("    endDate: ").append(toIndentedString(endDate)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    favorite: ").append(toIndentedString(favorite)).append("\n");
     sb.append("    unresolvedIssueCount: ").append(toIndentedString(unresolvedIssueCount)).append("\n");

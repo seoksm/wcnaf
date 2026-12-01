@@ -80,6 +80,8 @@ public class ProjectInfo {
         private final Project.Template template;
         private final User lead;
         private final Project.Status status;
+        private final LocalDate startDate;
+        private final LocalDate endDate;
         private final ProjectMember.Role myRole;
         private final boolean favorite;
         private final int unresolvedIssueCount;

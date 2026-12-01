@@ -1510,6 +1510,13 @@ components:
           $ref: '#/components/schemas/UserSummaryResponseDto'
         status:
           $ref: '#/components/schemas/ProjectStatus'
+        startDate:
+          type: string
+          format: date
+          description: 프로젝트 기간(목록 "기간" 열, PRJ-01). 없으면 null
+        endDate:
+          type: string
+          format: date
         myRole:
           $ref: '#/components/schemas/ProjectRole'
         favorite:

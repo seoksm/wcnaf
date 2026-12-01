@@ -17,6 +17,7 @@ import org.springframework.util.StringUtils;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -35,6 +36,7 @@ public class ProjectQueryReaderImpl implements ProjectQueryReader {
 
     private static final String SELECT_COLUMNS = """
             select p.project_id, p.project_key, p.name, p.icon_color, p.template, p.status, p.lead_user_id,
+                   p.start_date, p.end_date,
                    m.role as my_role,
                    (f.user_id is not null) as favorite,
                    v.visited_at,
@@ -169,6 +171,8 @@ public class ProjectQueryReaderImpl implements ProjectQueryReader {
             .iconColor(rs.getString("icon_color"))
             .template(Project.Template.valueOf(rs.getString("template")))
             .status(Project.Status.valueOf(rs.getString("status")))
+            .startDate(rs.getObject("start_date", LocalDate.class))
+            .endDate(rs.getObject("end_date", LocalDate.class))
             .lead(ProjectInfo.User.builder()
                     .userId(rs.getObject("lead_user_id", UUID.class))
                     .name(rs.getString("lead_name"))
