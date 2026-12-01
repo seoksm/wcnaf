@@ -19,7 +19,7 @@
 
 <h2>1. 작성 기준</h2>
 <ul>
-  <li><b>범위</b> — 기능분석서 150개 기능 중 <b>사용자·인증 관련 기능(시스템서비스)</b>과 분석서의 <b>제외</b> 기능을 뺀 나머지를 화면으로 설계했다. MVP·2차·3차를 모두 그리되 단계를 표기한다(<a href="#exclude">7장</a>).</li>
+  <li><b>범위</b> — 기능분석서 150개 기능 중 <b>사용자·인증 관련 기능(시스템서비스)</b>과 분석서의 <b>제외</b> 기능을 뺀 나머지를 화면으로 설계했다. MVP·2차·3차를 모두 그리되 단계를 표기한다(제외 기능은 <a href="#exclude">8장</a>).</li>
   <li><b>공통 프레임</b> — 좌측 드로어·상단 페이지 헤더는 시스템서비스 공통 레이아웃을 그대로 쓴다. 각 화면은 본문(<code>WiniFormNormal</code> 안쪽)만 설계한다. 메뉴는 시스템서비스 메뉴 관리에 등록한다(<a href="#menu">3장</a>).</li>
   <li><b>스타일</b> — 레이아웃(영역 배치·구성 요소)만 정의한다. 색·간격·폰트는 UI/UX 보정 대상이며 공통 컴포넌트 테마로 일괄 반영된다.</li>
   <li><b>화면 구성 패턴</b> — FE 규칙(services/frontend/CLAUDE.md)에 맞춰 화면을 영역(Area)으로 나누고 영역마다 feature로 분리할 수 있게 그렸다. 검색 영역은 <code>WiniBox ui="search"</code>, 입력은 <code>ui="form"</code>, 버튼은 <code>ui="btnbox/btnitem"</code>, 목록은 <code>WiniAgGridReact</code>, 팝업은 <code>WiniDialog</code>, 탭은 <code>WiniTabs</code>.</li>
