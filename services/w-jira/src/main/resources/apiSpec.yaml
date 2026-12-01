@@ -1,11 +1,2767 @@
 openapi: "3.0.3"
 info:
   title: wini-work API
-  description: wini-work(이슈·프로젝트 관리) 서비스 API. 내부 서비스 코드명은 w-jira이며 경로는 /api/v1/w-jira 로 시작한다.
+  description: >-
+    wini-work(이슈·프로젝트 관리) 서비스 API. 내부 서비스 코드명은 w-jira이며 경로는 /api/v1/w-jira 로 시작한다.
+    MVP 화면 15개(SCR-COM-01, MY-01, PRJ-01·02, ISS-01~04, AGL-01, PAD-01~04, ADM-01·02) 기준.
+    HTTP 메서드는 GET·POST·PATCH·DELETE만 쓴다(설계문서 D-8 — 게이트웨이가 AUTHTYPE 없는 PUT을 거부).
+    파일 업로드·내려받기(기준정보 이관 양식·검증·리포트)는 smart-asset 엑셀 컨트롤러처럼 이 명세 밖 컨트롤러로 만든다
+    (docs/설계문서/01_API_프로그램_액션.md 참고). 담당자·멤버 후보의 원본은 common 모듈 /commonUser API다.
   version: "1.0"
 servers:
   - url: https://api.server.test/api/v1
 tags:
-  - name: w-jira
-    description: wini-work(이슈·프로젝트 관리) 서비스
-paths: {}
+  - name: WorkCode
+    description: 공통코드 조회 — 이슈 유형·우선순위·해결 상태 (D-4·D-7)
+  - name: Project
+    description: 프로젝트 목록·만들기·정보·즐겨찾기·최근 방문 (SCR-COM-01, PRJ-01·02, PAD-01)
+  - name: ProjectMember
+    description: 멤버·투입인력 (SCR-PAD-02)
+  - name: ProjectRole
+    description: 프로젝트 역할·권한 (SCR-PAD-02, ADM-01)
+  - name: Workflow
+    description: 프로젝트 워크플로 — 상태·전환 (SCR-PAD-03)
+  - name: Board
+    description: 칸반 보드·보드 설정 (SCR-AGL-01, PAD-04)
+  - name: Issue
+    description: 이슈 검색·만들기·상세·편집·전환·삭제 (SCR-ISS-01~04, AGL-01)
+  - name: IssueComment
+    description: 이슈 댓글·활동 (SCR-ISS-03·04)
+  - name: MyIssue
+    description: 내 이슈 (SCR-MY-01)
+  - name: Migration
+    description: 기준정보 이관 (SCR-ADM-02) — 파일 업로드·내려받기는 명세 밖 컨트롤러
+
+paths:
+  # ───────────────────────── WorkCode ─────────────────────────
+  /code/{groupCode}:
+    get:
+      tags:
+        - WorkCode
+      summary: 공통코드 목록 조회
+      operationId: searchAllWorkCode
+      description: >-
+        시스템서비스 공통코드를 서버 캐시(D-7)에서 내려준다. 화면 선택 목록과 서버 검증이 같은 값을 쓴다.
+        이슈 유형은 계층(LEVEL_EPIC·LEVEL_STANDARD·LEVEL_SUB)을 함께 준다. 미사용 코드도 포함하며 used=false로 표시한다.
+        (SCR-ISS-01·02·03·04, AGL-01)
+      parameters:
+        - name: groupCode
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/WorkCodeGroup'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkCodeResponseDto'
+
+  # ───────────────────────── Project ─────────────────────────
+  /project:
+    get:
+      tags:
+        - Project
+      summary: 프로젝트 목록 조회
+      operationId: searchAllProject
+      description: >-
+        본인이 역할을 가진 프로젝트만 조회한다. 별표 프로젝트가 먼저, 그다음 키 오름차순. 미해결·전체 이슈 수를 함께 준다.
+        이슈 만들기의 프로젝트 선택은 editableOnly=true(관리자·멤버 역할)로 부른다. (SCR-PRJ-01, COM-01, ISS-01·02)
+      parameters:
+        - name: keyword
+          in: query
+          required: false
+          description: 키·이름 포함 검색
+          schema:
+            type: string
+        - name: template
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ProjectTemplate'
+        - name: leadUserId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: UUID
+        - name: myRole
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ProjectRole'
+        - name: editableOnly
+          in: query
+          required: false
+          description: true면 관리자·멤버 역할 프로젝트만
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          required: false
+          description: 기본 ACTIVE(진행). ALL이면 종료 포함 (C-7)
+          schema:
+            type: string
+            enum: [ACTIVE, CLOSED, ALL]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPageResponseDto'
+    post:
+      tags:
+        - Project
+      summary: 프로젝트 만들기
+      operationId: registerProject
+      description: >-
+        템플릿 워크플로·보드, 이슈 번호 시퀀스(1부터), 멤버(만든 사람·리드 = 관리자)를 함께 만들고 프로젝트 생성 이벤트를 발행한다.
+        게이트웨이는 INSERT로 검사하고, 프로젝트 만들기 권한("프로젝트" 메뉴 기타1 custom1Status=ALLOW, index 4.2)은 서버가
+        메뉴 권한 사본(common_authorization_group_permission)으로 다시 검사한다. (SCR-PRJ-02)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRegisterRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectKeyResponseDto'
+  /project/availability:
+    get:
+      tags:
+        - Project
+      summary: 프로젝트 키·이름 사용 가능 여부
+      operationId: checkProjectAvailability
+      description: >-
+        키는 보관·휴지통 프로젝트까지, 이름은 휴지통을 뺀 프로젝트에서(공백·대소문자 무시) 중복을 검사한다. (SCR-PRJ-02, C-8)
+      parameters:
+        - name: projectKey
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectAvailabilityResponseDto'
+  /project/template:
+    get:
+      tags:
+        - Project
+      summary: 프로젝트 템플릿 목록
+      operationId: searchAllProjectTemplate
+      description: 템플릿별 상태(범주·초기 상태)·전환·보드 열 미리보기. 화면설계서 index 5.4 템플릿 표(C-9). (SCR-PRJ-02)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectTemplateResponseDto'
+  /project/recent:
+    get:
+      tags:
+        - Project
+      summary: 최근 방문 프로젝트
+      operationId: searchAllRecentProject
+      description: 사용자별 최근 방문 프로젝트 최대 5개(역할이 남아 있는 프로젝트만). (SCR-COM-01, PRJ-01, MY-01)
+      parameters:
+        - name: excludeFavorite
+          in: query
+          required: false
+          description: true면 별표 프로젝트 제외(컨텍스트 바 펼침)
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectResponseDto'
+  /project/{projectKey}:
+    get:
+      tags:
+        - Project
+      summary: 프로젝트 정보 조회
+      operationId: searchProject
+      description: 프로젝트 정보와 내 역할. 리드가 사용 중지면 leadDeactivated=true (C-10). (SCR-PAD-01, COM-01)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetailResponseDto'
+    patch:
+      tags:
+        - Project
+      summary: 프로젝트 정보 수정
+      operationId: modifyProject
+      description: >-
+        프로젝트 관리자만. 키·템플릿은 바꿀 수 없다. 리드는 이 프로젝트의 관리자·멤버 중에서. 기간은 시작·종료를 함께 넣거나 clearPeriod=true로 둘 다 비운다(C-8).
+        version 불일치면 거부. 변경 이벤트를 발행한다. (SCR-PAD-01)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectModifyRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+  /project/{projectKey}/favorite:
+    post:
+      tags:
+        - Project
+      summary: 프로젝트 별표 켜기
+      operationId: registerProjectFavorite
+      description: (SCR-PRJ-01, COM-01)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+    delete:
+      tags:
+        - Project
+      summary: 프로젝트 별표 끄기
+      operationId: removeProjectFavorite
+      description: (SCR-PRJ-01, COM-01)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/visit:
+    post:
+      tags:
+        - Project
+      summary: 프로젝트 방문 기록
+      operationId: registerProjectVisit
+      description: 컨텍스트 바에서 프로젝트를 고르거나 프로젝트로 이동할 때 남긴다(사용자·프로젝트별 최신 1건). (SCR-COM-01)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/assignee-candidate:
+    get:
+      tags:
+        - Project
+      summary: 담당자 후보 조회
+      operationId: searchAllAssigneeCandidate
+      description: >-
+        그 프로젝트의 관리자·멤버 중 사용 중 계정. 이름·부서 포함 검색. 멤버 제거·뷰어 전환 시 담당 이슈 넘길 대상으로도 쓴다.
+        (SCR-ISS-01·02·03, PAD-02)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserSummaryResponseDto'
+  /project/{projectKey}/parent-candidate:
+    get:
+      tags:
+        - Project
+      summary: 상위 이슈 후보 조회
+      operationId: searchAllParentCandidate
+      description: >-
+        계층 규칙(D-4) — 표준 계층 유형이면 같은 프로젝트의 에픽, 하위 계층(하위 작업)이면 같은 프로젝트의 표준 계층 이슈. 키·요약 검색, 최대 20건.
+        (SCR-ISS-01 6번, ISS-03 1번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: childIssueType
+          in: query
+          required: true
+          description: 상위를 고를 이슈의 유형 코드값(WORK_ISSUE_TYPE)
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: excludeIssueKey
+          in: query
+          required: false
+          description: 자기 자신·하위 제외용(이슈 상세에서 상위 변경 시)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueSummaryResponseDto'
+
+  # ───────────────────────── ProjectMember ─────────────────────────
+  /project/{projectKey}/member:
+    get:
+      tags:
+        - ProjectMember
+      summary: 프로젝트 멤버 목록
+      operationId: searchAllProjectMember
+      description: >-
+        투입 상태(예정·투입 중·종료·없음)는 조회 시 오늘 기준으로 계산한다. 전체 투입률은 겹치는 구간 합계의 최댓값.
+        미해결 담당 이슈 수를 함께 준다(수정·제거 다이얼로그 안내용). 프로젝트 관리자만. (SCR-PAD-02)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: keyword
+          in: query
+          required: false
+          description: 이름·부서 포함 검색
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ProjectRole'
+        - name: allocationState
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/AllocationState'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectMemberResponseDto'
+    post:
+      tags:
+        - ProjectMember
+      summary: 멤버 등록
+      operationId: registerProjectMember
+      description: >-
+        사용 중 계정이고 아직 멤버가 아니어야 한다. 투입 기간·투입률은 함께 넣거나 둘 다 비운다(1~100). 합계 100% 초과면 overAllocationReason 필수(C-6).
+        멤버 이력을 남기고 변경 이벤트를 발행한다. (SCR-PAD-02 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectMemberRegisterRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectMemberIdResponseDto'
+    delete:
+      tags:
+        - ProjectMember
+      summary: 멤버 제거
+      operationId: removeProjectMember
+      description: >-
+        여러 명 제거. 마지막 관리자·프로젝트 리드가 포함되면 거부(C-10). 미해결 담당 이슈는 issueHandling에 따라 미배정 또는 다른 관리자·멤버에게 넘기고
+        이슈 이력에 남긴다. 완료 범주 이슈의 담당자는 그대로 둔다. (SCR-PAD-02 화면 D)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: memberIds
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: UUID
+        - name: issueHandling
+          in: query
+          required: false
+          description: 기본 UNASSIGN
+          schema:
+            $ref: '#/components/schemas/AssignedIssueHandling'
+        - name: transferToUserId
+          in: query
+          required: false
+          description: issueHandling=TRANSFER일 때 필수(관리자·멤버)
+          schema:
+            type: string
+            format: UUID
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/member/{memberId}:
+    patch:
+      tags:
+        - ProjectMember
+      summary: 멤버 수정
+      operationId: modifyProjectMember
+      description: >-
+        역할·투입 정보 수정. 마지막 관리자 강등·리드를 뷰어로 변경은 거부(C-10). 뷰어로 바꿀 때 미해결 담당 이슈가 있으면 issueHandling 필수.
+        투입 정보 검증·초과 사유는 등록과 같다. (SCR-PAD-02 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: UUID
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectMemberModifyRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/member/allocation-check:
+    get:
+      tags:
+        - ProjectMember
+      summary: 투입률 합계 검사
+      operationId: checkProjectMemberAllocation
+      description: >-
+        같은 사용자의 다른 프로젝트 투입 중 기간이 겹치는 항목과 겹치는 구간 합계의 최댓값. 다른 프로젝트는 키·투입률·기간만 준다.
+        (SCR-PAD-02 화면 B·C 5번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: UUID
+        - name: startDate
+          in: query
+          required: true
+          description: YYYY-MM-DD
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          required: true
+          description: YYYY-MM-DD
+          schema:
+            type: string
+        - name: allocationRate
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: excludeMemberId
+          in: query
+          required: false
+          description: 수정 중인 멤버 행 제외
+          schema:
+            type: string
+            format: UUID
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationCheckResponseDto'
+
+  # ───────────────────────── ProjectRole ─────────────────────────
+  /project-role:
+    get:
+      tags:
+        - ProjectRole
+      summary: 프로젝트 역할·권한표
+      operationId: searchAllProjectRole
+      description: 역할 3종(관리자·멤버·뷰어)과 동작별 권한. 서버 상수를 그대로 내려준다(화면 하드코딩 금지). (SCR-ADM-01 2·3번, PAD-02 2번)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectRoleResponseDto'
+  /admin/project:
+    get:
+      tags:
+        - ProjectRole
+      summary: 프로젝트별 역할 인원
+      operationId: searchAllProjectRoleSummary
+      description: >-
+        wini-work 관리자용. 본인이 역할을 갖지 않은 프로젝트도 모두 본다. 관리자가 없는 프로젝트만 거르기, 리드 사용 중지 표시(C-10).
+        (SCR-ADM-01 4·5번)
+      parameters:
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIVE, CLOSED, ALL]
+        - name: noAdminOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectRoleSummaryPageResponseDto'
+  /admin/project/{projectKey}/member:
+    get:
+      tags:
+        - ProjectRole
+      summary: 프로젝트·역할별 구성원
+      operationId: searchAllProjectRoleMember
+      description: wini-work 관리자용 읽기 전용 구성원 목록(이름·부서·투입 상태). (SCR-ADM-01 6번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: role
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ProjectRole'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectMemberResponseDto'
+
+  # ───────────────────────── Workflow ─────────────────────────
+  /project/{projectKey}/workflow:
+    get:
+      tags:
+        - Workflow
+      summary: 워크플로 조회
+      operationId: searchWorkflow
+      description: 상태(범주·초기·순서·사용 이슈 수)와 전환 목록. 프로젝트 관리자만. (SCR-PAD-03 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowResponseDto'
+  /project/{projectKey}/workflow/status:
+    post:
+      tags:
+        - Workflow
+      summary: 상태 추가
+      operationId: registerWorkflowStatus
+      description: >-
+        이름 20자·워크플로 안에서 유일, 범주 필수. 함께 만들 전환을 체크로 고를 수 있다. 추가한 상태는 보드의 "매핑 안 된 상태"로 들어간다.
+        (SCR-PAD-03 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowStatusRegisterRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowStatusIdResponseDto'
+  /project/{projectKey}/workflow/status-order:
+    patch:
+      tags:
+        - Workflow
+      summary: 상태 순서 변경
+      operationId: changeWorkflowStatusOrder
+      description: 끌어 놓은 순서를 바로 저장한다. (SCR-PAD-03 1번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowStatusOrderRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/workflow/status/{statusId}:
+    patch:
+      tags:
+        - Workflow
+      summary: 상태 수정
+      operationId: modifyWorkflowStatus
+      description: >-
+        이름·범주·초기 여부. 범주가 바뀌어 이슈가 완료 범주에 들어오면 해결 상태 DONE·해결 일시를 넣고, 나가면 비운다.
+        이슈마다 이력 "워크플로 변경", 이벤트는 워크플로 변경 1건만(C-11). (SCR-PAD-03 2·3번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/StatusId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowStatusModifyRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+    delete:
+      tags:
+        - Workflow
+      summary: 상태 삭제
+      operationId: removeWorkflowStatus
+      description: >-
+        초기 상태는 삭제할 수 없다. 사용 이슈가 있으면 targetStatusId 필수 — 이슈를 옮기고 이력 "상태 삭제"를 남기며, 범주가 바뀌면 C-11 규칙을 적용한다.
+        이 상태를 쓰는 전환도 함께 삭제. 삭제 후 도달할 수 없는 상태가 생기면 거부. (SCR-PAD-03 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/StatusId'
+        - name: targetStatusId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: UUID
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/workflow/status/{statusId}/deletion-check:
+    get:
+      tags:
+        - Workflow
+      summary: 상태 삭제 사전 검사
+      operationId: checkWorkflowStatusDeletion
+      description: 사용 이슈 수, 함께 삭제되는 전환, 도달성 검사, 보드 영향(빈 열이 되는 열). (SCR-PAD-03 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/StatusId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowStatusDeletionCheckResponseDto'
+  /project/{projectKey}/workflow/transition:
+    post:
+      tags:
+        - Workflow
+      summary: 전환 추가
+      operationId: registerWorkflowTransition
+      description: >-
+        출발 상태를 여러 개 고르면 상태마다 전환을 만든다. (출발, 도착) 쌍이 이미 있으면 거부. 저장 후 초기 상태에서 도달 못 하는 상태를 경고로 돌려준다.
+        (SCR-PAD-03 9번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowTransitionRegisterRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowTransitionRegisterResponseDto'
+  /project/{projectKey}/workflow/transition/{transitionId}:
+    patch:
+      tags:
+        - Workflow
+      summary: 전환 이름 수정
+      operationId: modifyWorkflowTransition
+      description: 출발·도착은 바꿀 수 없다(새 전환을 만든다). (SCR-PAD-03 7번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/TransitionId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowTransitionModifyRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+    delete:
+      tags:
+        - Workflow
+      summary: 전환 삭제
+      operationId: removeWorkflowTransition
+      description: 삭제 후 도달할 수 없는 상태가 생기면 거부. (SCR-PAD-03 7번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/TransitionId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+
+  # ───────────────────────── Board ─────────────────────────
+  /project/{projectKey}/board:
+    get:
+      tags:
+        - Board
+      summary: 칸반 보드 조회
+      operationId: searchBoard
+      description: >-
+        에픽을 뺀 이슈 중 열에 매핑된 상태의 이슈를 열별 카드로 준다. 완료 범주 열은 표시 기간 안에 완료된 이슈만.
+        카드 이동 가능 열 계산용으로 워크플로 전환 목록을 함께 준다. 키·요약 필터는 클라이언트에서 한다. (SCR-AGL-01)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardResponseDto'
+  /project/{projectKey}/board/setting:
+    get:
+      tags:
+        - Board
+      summary: 보드 설정 조회
+      operationId: searchBoardSetting
+      description: 열·열-상태 매핑·WIP·완료 열 표시 기간·하위 작업 표시와 매핑 안 된 상태. 프로젝트 관리자만. (SCR-PAD-04)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardSettingResponseDto'
+    patch:
+      tags:
+        - Board
+      summary: 보드 설정 저장
+      operationId: modifyBoardSetting
+      description: >-
+        열 순서·이름·WIP·매핑과 표시 설정을 한 번에 저장한다. 열은 최소 1개, 상태는 보드 안에서 한 열에만, WIP 최대 ≥ 최소.
+        columnId가 없으면 새 열, 목록에 없는 기존 열은 삭제. (SCR-PAD-04 9번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardSettingModifyRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+
+  # ───────────────────────── Issue ─────────────────────────
+  /issue:
+    get:
+      tags:
+        - Issue
+      summary: 이슈 검색
+      operationId: searchAllIssue
+      description: >-
+        본인이 역할을 가진 프로젝트의 이슈만. 삭제된 이슈 제외. 키워드는 이슈 키 정확히 일치 또는 요약 포함.
+        상태는 statusFilter(미해결·완료 범주)와 statusNames(개별 상태 이름, 프로젝트 공통 이름)로 거른다. 기본 정렬 키 내림차순.
+        우선순위 정렬은 공통코드 정렬순서 기준(C-13). (SCR-ISS-02)
+      parameters:
+        - name: projectKeys
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: issueTypes
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: statusFilter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ALL, UNRESOLVED, DONE]
+        - name: statusNames
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: assigneeFilter
+          in: query
+          required: false
+          description: 기본 ALL. USER면 assigneeIds 사용
+          schema:
+            type: string
+            enum: [ALL, ME, UNASSIGNED, USER]
+        - name: assigneeIds
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: UUID
+        - name: priorities
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: dueFrom
+          in: query
+          required: false
+          description: YYYY-MM-DD
+          schema:
+            type: string
+        - name: dueTo
+          in: query
+          required: false
+          description: YYYY-MM-DD
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sort
+          in: query
+          required: false
+          description: 기본 KEY
+          schema:
+            type: string
+            enum: [KEY, SUMMARY, STATUS, ASSIGNEE, REPORTER, PRIORITY, DUE_DATE, PARENT, UPDATED_AT]
+        - name: direction
+          in: query
+          required: false
+          description: 기본 DESC
+          schema:
+            type: string
+            enum: [ASC, DESC]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuePageResponseDto'
+    post:
+      tags:
+        - Issue
+      summary: 이슈 만들기
+      operationId: registerIssue
+      description: >-
+        관리자·멤버 역할 프로젝트에서만. 항상 워크플로 초기 상태로 만든다. 담당자를 비우면 프로젝트 기본 담당자(리드가 사용 중지면 미배정, C-10).
+        유형·우선순위 기본값 TASK·MEDIUM(C-13). 계층 규칙(D-4) 검사. 이력 "이슈를 만들었습니다"와 이슈 생성 이벤트.
+        빠른 생성(목록·보드·하위 이슈 한 줄)도 이 API를 쓴다. (SCR-ISS-01, ISS-02 9번, ISS-03 5번, AGL-01 9번)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueRegisterRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueKeyResponseDto'
+  /issue/status-option:
+    get:
+      tags:
+        - Issue
+      summary: 검색용 상태 목록
+      operationId: searchAllIssueStatusOption
+      description: 대상 프로젝트들의 상태 이름(중복 제거)과 범주. 이슈 검색의 상태 다중 선택에 쓴다. (SCR-ISS-02 3번)
+      parameters:
+        - name: projectKeys
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueStatusOptionResponseDto'
+  /issue/{issueKey}:
+    get:
+      tags:
+        - Issue
+      summary: 이슈 상세 조회
+      operationId: searchIssue
+      description: >-
+        프로젝트 역할이 있어야 한다. 삭제·권한 없음은 같은 오류("이슈가 없거나 볼 권한이 없습니다."). 상위 경로·하위 이슈·진행률·가능한 동작을 함께 준다.
+        조회 시 열람 기록(사용자·이슈별 최신 1건)을 남긴다. (SCR-ISS-03 화면 A·B, 단독 라우트 /issue/:issueKey)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueDetailResponseDto'
+    patch:
+      tags:
+        - Issue
+      summary: 이슈 필드 수정
+      operationId: modifyIssue
+      description: >-
+        필드 단위 인라인 저장. 보낸 필드만 바꾸고, 비우려면 clearFields에 넣는다. version 불일치면 거부("다른 사용자가 이 이슈를 수정했습니다.").
+        보고자 변경은 관리자만, 뷰어는 거부. 필드마다 이력을 남긴다. (SCR-ISS-02 7번, ISS-03 1·2·3·13번)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueModifyRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+    delete:
+      tags:
+        - Issue
+      summary: 이슈 삭제
+      operationId: removeIssue
+      description: >-
+        관리자 전용 소프트 삭제(C-14). 하위 작업도 함께 삭제하고 목록·보드·검색·집계에서 뺀다. 키는 재사용하지 않는다. 이력 DELETE를 남긴다.
+        (SCR-ISS-03 3번)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueDeleteResponseDto'
+  /issue/{issueKey}/transition:
+    get:
+      tags:
+        - Issue
+      summary: 가능한 전환 목록
+      operationId: searchAllIssueTransition
+      description: >-
+        현재 상태에서 출발하는 전환(이름 → 도착 상태). 도착 범주가 완료면 requiresScreen=true(해결 상태 입력 다이얼로그). 뷰어는 빈 목록.
+        (SCR-ISS-02 8번, ISS-03 12번, ISS-04)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueTransitionResponseDto'
+  /issue/{issueKey}/status:
+    patch:
+      tags:
+        - Issue
+      summary: 상태 전환 실행
+      operationId: changeIssueStatus
+      description: >-
+        서버가 전환 존재 → 역할 → (2차 조건·검증) 순으로 다시 검사한다. expectedStatusId와 현재 상태가 다르면 거부("이미 다른 상태로 바뀌었습니다").
+        완료 범주로 가면 resolution 필수(기본 DONE), 완료 범주에서 나오면 해결 상태를 비운다. comment가 있으면 전환과 함께 댓글로 저장.
+        상태·해결 상태 이력과 전환 이벤트를 남긴다. (SCR-ISS-04, ISS-02 8번, ISS-03 12번, AGL-01 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatusChangeRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatusChangeResponseDto'
+  /issue/{issueKey}/activity:
+    get:
+      tags:
+        - IssueComment
+      summary: 이슈 활동 조회
+      operationId: searchAllIssueActivity
+      description: >-
+        댓글과 이력을 시간순으로 합친 타임라인. 댓글 공개 범위를 적용하고, 삭제된 댓글은 이력(COMMENT_DELETE)으로만 보인다. 20건씩.
+        (SCR-ISS-03 8·10·11번)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - name: type
+          in: query
+          required: false
+          description: 기본 ALL
+          schema:
+            type: string
+            enum: [ALL, COMMENT, HISTORY]
+        - name: direction
+          in: query
+          required: false
+          description: 기본 DESC(최신순)
+          schema:
+            type: string
+            enum: [ASC, DESC]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueActivityPageResponseDto'
+  /issue/{issueKey}/comment:
+    post:
+      tags:
+        - IssueComment
+      summary: 댓글 작성
+      operationId: registerIssueComment
+      description: 뷰어 포함 역할 보유자. 본문은 서버에서 허용 목록 정제. (SCR-ISS-03 9번)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueCommentRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueCommentIdResponseDto'
+  /issue/{issueKey}/comment/{commentId}:
+    patch:
+      tags:
+        - IssueComment
+      summary: 댓글 수정
+      operationId: modifyIssueComment
+      description: 본인 댓글만. 편집 표시(edited=true). (SCR-ISS-03 10번)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueCommentRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+    delete:
+      tags:
+        - IssueComment
+      summary: 댓글 삭제
+      operationId: removeIssueComment
+      description: 본인 댓글 또는 프로젝트 관리자. deletedAt으로 숨기고 이력 COMMENT_DELETE를 남긴다. (SCR-ISS-03 10번)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+
+  # ───────────────────────── MyIssue ─────────────────────────
+  /my-issue:
+    get:
+      tags:
+        - MyIssue
+      summary: 내 이슈 목록
+      operationId: searchAllMyIssue
+      description: >-
+        ASSIGNED(담당자=나, 미해결) · REPORTED(보고자=나, 미해결) · RECENT(최근 30일 안에 연 이슈 20건, 연 시각 내림차순).
+        includeDone=true면 최근 14일 안에 완료된 이슈도 포함. 기한 그룹은 화면에서 나눈다. (SCR-MY-01)
+      parameters:
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ASSIGNED, REPORTED, RECENT]
+        - name: includeDone
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyIssueResponseDto'
+  /my-issue/count:
+    get:
+      tags:
+        - MyIssue
+      summary: 내 이슈 탭 건수
+      operationId: searchMyIssueCount
+      description: 탭 옆 미해결 건수. (SCR-MY-01 1번)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyIssueCountResponseDto'
+
+  # ───────────────────────── Migration ─────────────────────────
+  /migration/precondition:
+    get:
+      tags:
+        - Migration
+      summary: 이관 선행 조건
+      operationId: searchMigrationPrecondition
+      description: >-
+        사용자 사본 건수와 마지막 CDC 수신 시각(common_user.update_at 최댓값, 설계문서 MVP 데이터 모델), 실행 중인 이관 여부.
+        사본이 0건이면 업로드를 막는다. (SCR-ADM-02 2번)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MigrationPreconditionResponseDto'
+  /migration/run:
+    get:
+      tags:
+        - Migration
+      summary: 이관 실행 이력
+      operationId: searchAllMigrationRun
+      description: 최근 실행 순. 검증만 하고 실행하지 않은 건도 포함. (SCR-ADM-02 화면 B 3번)
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MigrationRunPageResponseDto'
+  /migration/run/{runId}:
+    get:
+      tags:
+        - Migration
+      summary: 이관 실행 상세
+      operationId: searchMigrationRun
+      description: 파일별 전체·등록·갱신·건너뜀·오류(실패) 건수와 상태. (SCR-ADM-02 화면 A 6번, 화면 B 1번)
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MigrationRunDetailResponseDto'
+  /migration/run/{runId}/error:
+    get:
+      tags:
+        - Migration
+      summary: 이관 오류 행
+      operationId: searchAllMigrationRunError
+      description: 파일·행 번호·항목·값·사유. 검증 오류와 실행 실패 행을 함께 준다. (SCR-ADM-02 7번)
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MigrationRunErrorPageResponseDto'
+  /migration/run/{runId}/execute:
+    post:
+      tags:
+        - Migration
+      summary: 이관 실행
+      operationId: executeMigrationRun
+      description: >-
+        검증을 통과한(VALIDATED) 실행만. 오류 행이 있으면 excludeErrorRows=true여야 한다. 동시 실행 1건. 실패 행만 롤백하고 나머지는 반영.
+        신규 프로젝트는 템플릿 워크플로·보드·이슈 번호 시퀀스로 만들고 리드는 관리자로 등록. (SCR-ADM-02 8번)
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MigrationExecuteRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MigrationRunDetailResponseDto'
+
+components:
+  parameters:
+    ProjectKey:
+      name: projectKey
+      in: path
+      required: true
+      description: 프로젝트 키(예 WW)
+      schema:
+        type: string
+    IssueKey:
+      name: issueKey
+      in: path
+      required: true
+      description: 이슈 키(예 WW-110)
+      schema:
+        type: string
+    StatusId:
+      name: statusId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: UUID
+    TransitionId:
+      name: transitionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: UUID
+    CommentId:
+      name: commentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: UUID
+    RunId:
+      name: runId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: UUID
+    Page:
+      name: page
+      in: query
+      required: false
+      description: 0부터
+      schema:
+        type: integer
+    Size:
+      name: size
+      in: query
+      required: false
+      description: 기본 20 (20·50·100)
+      schema:
+        type: integer
+
+  schemas:
+    # ───── 공통 값 ─────
+    WorkCodeGroup:
+      type: string
+      enum: [WORK_ISSUE_TYPE, WORK_PRIORITY, WORK_RESOLUTION]
+    ProjectTemplate:
+      type: string
+      enum: [KANBAN, BUG_TRACKING, BUSINESS]
+    ProjectStatus:
+      type: string
+      description: 진행·종료 (C-7)
+      enum: [ACTIVE, CLOSED]
+    ProjectRole:
+      type: string
+      enum: [ADMIN, MEMBER, VIEWER]
+    DefaultAssigneeType:
+      type: string
+      enum: [LEAD, UNASSIGNED]
+    StatusCategory:
+      type: string
+      enum: [TODO, IN_PROGRESS, DONE]
+    AllocationState:
+      type: string
+      description: 투입 상태 — 예정·투입 중·종료·정보 없음
+      enum: [PLANNED, ACTIVE, ENDED, NONE]
+    AssignedIssueHandling:
+      type: string
+      description: 미해결 담당 이슈 처리 — 미배정 / 다른 관리자·멤버에게 넘김 (C-10)
+      enum: [UNASSIGN, TRANSFER]
+    CommentVisibility:
+      type: string
+      enum: [ALL, ADMIN_MEMBER, ADMIN]
+    VersionResponseDto:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        updatedAt:
+          type: string
+          format: date-time
+    UserSummaryResponseDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: UUID
+        name:
+          type: string
+          example: 홍길동
+        departmentName:
+          type: string
+          example: 플랫폼개발팀
+        deactivated:
+          type: boolean
+          description: 시스템서비스에서 사용 중지(D-5) — 화면에 "(사용 중지)" 표시
+
+    # ───── WorkCode ─────
+    WorkCodeResponseDto:
+      type: object
+      properties:
+        code:
+          type: string
+          example: STORY
+        name:
+          type: string
+          example: 스토리
+        sortOrder:
+          type: integer
+        used:
+          type: boolean
+          description: false(미사용)면 새로 고를 수 없음
+        levelCode:
+          type: string
+          description: 이슈 유형만 — LEVEL_EPIC·LEVEL_STANDARD·LEVEL_SUB
+          example: LEVEL_STANDARD
+
+    # ───── Project ─────
+    ProjectResponseDto:
+      type: object
+      properties:
+        projectId:
+          type: string
+          format: UUID
+        projectKey:
+          type: string
+          example: WW
+        name:
+          type: string
+          example: wini-work 구축
+        iconColor:
+          type: string
+          example: "#00407F"
+        template:
+          $ref: '#/components/schemas/ProjectTemplate'
+        lead:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        myRole:
+          $ref: '#/components/schemas/ProjectRole'
+        favorite:
+          type: boolean
+        unresolvedIssueCount:
+          type: integer
+          description: 상태 범주가 완료가 아닌 이슈 수(에픽 포함)
+        totalIssueCount:
+          type: integer
+        assignedToMeCount:
+          type: integer
+          description: 나에게 할당된 미해결 이슈 수(최근 프로젝트 표시용)
+        lastVisitedAt:
+          type: string
+          format: date-time
+    ProjectPageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectResponseDto'
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    ProjectDetailResponseDto:
+      type: object
+      properties:
+        projectId:
+          type: string
+          format: UUID
+        projectKey:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        iconColor:
+          type: string
+        template:
+          $ref: '#/components/schemas/ProjectTemplate'
+        lead:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        leadDeactivated:
+          type: boolean
+          description: 리드가 사용 중지됨(C-10 경고)
+        defaultAssigneeType:
+          $ref: '#/components/schemas/DefaultAssigneeType'
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        myRole:
+          $ref: '#/components/schemas/ProjectRole'
+        favorite:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProjectRegisterRequestDto:
+      required:
+        - template
+        - name
+        - projectKey
+        - leadUserId
+      type: object
+      properties:
+        template:
+          $ref: '#/components/schemas/ProjectTemplate'
+        name:
+          type: string
+          description: 2~80자, 휴지통 제외 중복 불가(C-8)
+          example: 교육 운영
+        projectKey:
+          type: string
+          description: ^[A-Z][A-Z0-9]{1,9}$, 휴지통 포함 중복 불가
+          example: EDU
+        leadUserId:
+          type: string
+          format: UUID
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        defaultAssigneeType:
+          $ref: '#/components/schemas/DefaultAssigneeType'
+        description:
+          type: string
+          description: 2,000자
+    ProjectModifyRequestDto:
+      required:
+        - version
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        name:
+          type: string
+        iconColor:
+          type: string
+          description: 기본 색 8개 중(C-12)
+        leadUserId:
+          type: string
+          format: UUID
+        defaultAssigneeType:
+          $ref: '#/components/schemas/DefaultAssigneeType'
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        clearPeriod:
+          type: boolean
+          description: true면 기간을 비운다
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        description:
+          type: string
+    ProjectKeyResponseDto:
+      type: object
+      properties:
+        projectId:
+          type: string
+          format: UUID
+        projectKey:
+          type: string
+    ProjectAvailabilityResponseDto:
+      type: object
+      properties:
+        projectKeyAvailable:
+          type: boolean
+        projectKeyMessage:
+          type: string
+          example: 이미 사용 중인 키입니다(WW).
+        nameAvailable:
+          type: boolean
+        nameMessage:
+          type: string
+    ProjectTemplateResponseDto:
+      type: object
+      properties:
+        template:
+          $ref: '#/components/schemas/ProjectTemplate'
+        name:
+          type: string
+          example: 칸반
+        description:
+          type: string
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateStatusResponseDto'
+        transitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateTransitionResponseDto'
+    TemplateStatusResponseDto:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        initial:
+          type: boolean
+        sortSeq:
+          type: integer
+    TemplateTransitionResponseDto:
+      type: object
+      properties:
+        name:
+          type: string
+        fromStatusName:
+          type: string
+        toStatusName:
+          type: string
+
+    # ───── ProjectMember ─────
+    ProjectMemberResponseDto:
+      type: object
+      properties:
+        memberId:
+          type: string
+          format: UUID
+        user:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        role:
+          $ref: '#/components/schemas/ProjectRole'
+        lead:
+          type: boolean
+          description: 프로젝트 리드 여부(뷰어 변경·제거 불가, C-10)
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        allocationRate:
+          type: integer
+        allocationState:
+          $ref: '#/components/schemas/AllocationState'
+        totalAllocationRate:
+          type: integer
+          description: 겹치는 구간 합계의 최댓값
+        overAllocationReason:
+          type: string
+        unresolvedAssignedIssueCount:
+          type: integer
+    ProjectMemberRegisterRequestDto:
+      required:
+        - userId
+        - role
+      type: object
+      properties:
+        userId:
+          type: string
+          format: UUID
+        role:
+          $ref: '#/components/schemas/ProjectRole'
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        allocationRate:
+          type: integer
+          description: 1~100. 기간과 함께 입력
+        overAllocationReason:
+          type: string
+          description: 합계 100% 초과 시 필수, 500자(C-6)
+    ProjectMemberModifyRequestDto:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/ProjectRole'
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        allocationRate:
+          type: integer
+        clearAllocation:
+          type: boolean
+          description: true면 투입 기간·투입률을 비운다
+        overAllocationReason:
+          type: string
+        issueHandling:
+          $ref: '#/components/schemas/AssignedIssueHandling'
+        transferToUserId:
+          type: string
+          format: UUID
+    ProjectMemberIdResponseDto:
+      type: object
+      properties:
+        memberId:
+          type: string
+          format: UUID
+    AllocationCheckResponseDto:
+      type: object
+      properties:
+        totalAllocationRate:
+          type: integer
+          description: 겹치는 구간 합계의 최댓값(이번 입력 포함)
+        overLimit:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllocationItemResponseDto'
+    AllocationItemResponseDto:
+      type: object
+      properties:
+        projectKey:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        allocationRate:
+          type: integer
+
+    # ───── ProjectRole ─────
+    ProjectRoleResponseDto:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/ProjectRole'
+        name:
+          type: string
+          example: 관리자
+        description:
+          type: string
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectRolePermissionResponseDto'
+    ProjectRolePermissionResponseDto:
+      type: object
+      properties:
+        action:
+          type: string
+          example: ISSUE_DELETE
+        actionName:
+          type: string
+          example: 이슈 삭제
+        allowed:
+          type: boolean
+        stage:
+          type: string
+          description: MVP·2차·3차
+          example: MVP
+    ProjectRoleSummaryResponseDto:
+      type: object
+      properties:
+        projectKey:
+          type: string
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        lead:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        leadDeactivated:
+          type: boolean
+        adminCount:
+          type: integer
+        memberCount:
+          type: integer
+        viewerCount:
+          type: integer
+        totalCount:
+          type: integer
+    ProjectRoleSummaryPageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectRoleSummaryResponseDto'
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    # ───── Workflow ─────
+    WorkflowResponseDto:
+      type: object
+      properties:
+        workflowId:
+          type: string
+          format: UUID
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowStatusResponseDto'
+        transitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowTransitionResponseDto'
+    WorkflowStatusResponseDto:
+      type: object
+      properties:
+        statusId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        initial:
+          type: boolean
+        sortSeq:
+          type: integer
+        issueCount:
+          type: integer
+          description: 그 상태인 이슈 수(에픽 포함, 삭제 제외)
+    WorkflowTransitionResponseDto:
+      type: object
+      properties:
+        transitionId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        fromStatusId:
+          type: string
+          format: UUID
+        toStatusId:
+          type: string
+          format: UUID
+        toCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        sortSeq:
+          type: integer
+    WorkflowStatusRegisterRequestDto:
+      required:
+        - name
+        - category
+      type: object
+      properties:
+        name:
+          type: string
+          description: 20자, 워크플로 안에서 유일
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        transitionFromStatusId:
+          type: string
+          format: UUID
+          description: 값이 있으면 이 상태 → 새 상태 전환을 함께 만든다
+        transitionToDone:
+          type: boolean
+          description: true면 새 상태 → 완료 범주 상태 전환을 함께 만든다
+    WorkflowStatusModifyRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        initial:
+          type: boolean
+          description: true로 바꾸면 기존 초기 상태는 해제
+    WorkflowStatusOrderRequestDto:
+      required:
+        - statusIds
+      type: object
+      properties:
+        statusIds:
+          type: array
+          items:
+            type: string
+            format: UUID
+    WorkflowStatusIdResponseDto:
+      type: object
+      properties:
+        statusId:
+          type: string
+          format: UUID
+    WorkflowStatusDeletionCheckResponseDto:
+      type: object
+      properties:
+        deletable:
+          type: boolean
+        reason:
+          type: string
+          example: 삭제하면 "완료"로 가는 전환이 없어집니다.
+        initialStatus:
+          type: boolean
+        issueCount:
+          type: integer
+        removedTransitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowTransitionResponseDto'
+        unreachableStatusNames:
+          type: array
+          items:
+            type: string
+        emptiedColumnNames:
+          type: array
+          description: 이 상태가 마지막 매핑이라 빈 열이 되는 보드 열
+          items:
+            type: string
+    WorkflowTransitionRegisterRequestDto:
+      required:
+        - name
+        - fromStatusIds
+        - toStatusId
+      type: object
+      properties:
+        name:
+          type: string
+        fromStatusIds:
+          type: array
+          items:
+            type: string
+            format: UUID
+        toStatusId:
+          type: string
+          format: UUID
+    WorkflowTransitionRegisterResponseDto:
+      type: object
+      properties:
+        transitionIds:
+          type: array
+          items:
+            type: string
+            format: UUID
+        unreachableStatusNames:
+          type: array
+          description: 초기 상태에서 도달할 수 없는 상태(경고)
+          items:
+            type: string
+    WorkflowTransitionModifyRequestDto:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+
+    # ───── Board ─────
+    BoardResponseDto:
+      type: object
+      properties:
+        boardId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        doneDisplayDays:
+          type: integer
+        showSubtasks:
+          type: boolean
+        initialStatusId:
+          type: string
+          format: UUID
+        myRole:
+          $ref: '#/components/schemas/ProjectRole'
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardColumnResponseDto'
+        transitions:
+          type: array
+          description: 카드 이동 가능 열 계산용
+          items:
+            $ref: '#/components/schemas/WorkflowTransitionResponseDto'
+        hasOlderDoneIssue:
+          type: boolean
+          description: 표시 기간보다 오래된 완료 이슈가 있으면 "이전 완료 이슈 보기" 링크
+    BoardColumnResponseDto:
+      type: object
+      properties:
+        columnId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        sortSeq:
+          type: integer
+        wipMin:
+          type: integer
+        wipMax:
+          type: integer
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardColumnStatusResponseDto'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardCardResponseDto'
+    BoardColumnStatusResponseDto:
+      type: object
+      properties:
+        statusId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        issueCount:
+          type: integer
+    BoardCardResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        summary:
+          type: string
+        issueType:
+          type: string
+        priority:
+          type: string
+        statusId:
+          type: string
+          format: UUID
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        dueDate:
+          type: string
+          format: date
+        parentIssueKey:
+          type: string
+        parentSummary:
+          type: string
+        resolvedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+    BoardSettingResponseDto:
+      type: object
+      properties:
+        boardId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        doneDisplayDays:
+          type: integer
+          description: 7·14·30
+        showSubtasks:
+          type: boolean
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardColumnResponseDto'
+        unmappedStatuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardColumnStatusResponseDto'
+    BoardSettingModifyRequestDto:
+      required:
+        - columns
+      type: object
+      properties:
+        name:
+          type: string
+        doneDisplayDays:
+          type: integer
+          description: 7·14·30 중 하나
+        showSubtasks:
+          type: boolean
+        columns:
+          type: array
+          description: 순서대로. 목록에 없는 기존 열은 삭제
+          items:
+            $ref: '#/components/schemas/BoardColumnRequestDto'
+    BoardColumnRequestDto:
+      required:
+        - name
+      type: object
+      properties:
+        columnId:
+          type: string
+          format: UUID
+          description: 비우면 새 열
+        name:
+          type: string
+        wipMin:
+          type: integer
+        wipMax:
+          type: integer
+        statusIds:
+          type: array
+          items:
+            type: string
+            format: UUID
+
+    # ───── Issue ─────
+    IssueSummaryResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        summary:
+          type: string
+        issueType:
+          type: string
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+    IssueResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+          example: WW-110
+        projectKey:
+          type: string
+        projectName:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        statusId:
+          type: string
+          format: UUID
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        reporter:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        priority:
+          type: string
+        resolution:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        parentIssueKey:
+          type: string
+        parentSummary:
+          type: string
+        editable:
+          type: boolean
+          description: 관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠)
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    IssuePageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueResponseDto'
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    IssueStatusOptionResponseDto:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        projectKeys:
+          type: array
+          items:
+            type: string
+    IssueRegisterRequestDto:
+      required:
+        - projectKey
+        - summary
+      type: object
+      properties:
+        projectKey:
+          type: string
+        issueType:
+          type: string
+          description: WORK_ISSUE_TYPE 3단계 코드값. 비우면 TASK(C-13)
+        summary:
+          type: string
+          description: 1~255자(앞뒤 공백 제거)
+        description:
+          type: string
+          description: HTML, 서버 정제 후 64KB 이하
+        assigneeId:
+          type: string
+          format: UUID
+          description: 비우면 프로젝트 기본 담당자
+        priority:
+          type: string
+          description: WORK_PRIORITY 코드값. 비우면 MEDIUM
+        dueDate:
+          type: string
+          format: date
+        parentIssueKey:
+          type: string
+          description: 하위 계층 유형이면 필수
+    IssueKeyResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+    IssueDetailResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+        projectKey:
+          type: string
+        projectName:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+        statusId:
+          type: string
+          format: UUID
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        resolution:
+          type: string
+        resolvedAt:
+          type: string
+          format: date-time
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        reporter:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        parentPath:
+          type: array
+          description: 상위 경로(에픽 › 이슈) — 바로 위 상위가 마지막
+          items:
+            $ref: '#/components/schemas/IssueSummaryResponseDto'
+        children:
+          type: array
+          description: 하위 이슈(에픽이면 에픽의 이슈)
+          items:
+            $ref: '#/components/schemas/IssueChildResponseDto'
+        childDoneCount:
+          type: integer
+        childTotalCount:
+          type: integer
+        myRole:
+          $ref: '#/components/schemas/ProjectRole'
+        permissions:
+          $ref: '#/components/schemas/IssuePermissionResponseDto'
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+          description: 필드 변경·댓글 중 마지막 시각
+    IssueChildResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        summary:
+          type: string
+        issueType:
+          type: string
+        statusId:
+          type: string
+          format: UUID
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+    IssuePermissionResponseDto:
+      type: object
+      description: 서버가 역할로 계산한 가능한 동작(화면은 버튼 표시용, 실제 통제는 서버)
+      properties:
+        canEdit:
+          type: boolean
+        canTransition:
+          type: boolean
+        canChangeReporter:
+          type: boolean
+        canAddChild:
+          type: boolean
+        canComment:
+          type: boolean
+        canDeleteOthersComment:
+          type: boolean
+        canDelete:
+          type: boolean
+          description: 관리자 소프트 삭제(C-14)
+    IssueModifyRequestDto:
+      required:
+        - version
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        summary:
+          type: string
+        description:
+          type: string
+        assigneeId:
+          type: string
+          format: UUID
+        reporterId:
+          type: string
+          format: UUID
+          description: 관리자만
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        parentIssueKey:
+          type: string
+        clearFields:
+          type: array
+          description: 값을 비울 필드
+          items:
+            type: string
+            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION]
+    IssueDeleteResponseDto:
+      type: object
+      properties:
+        deletedCount:
+          type: integer
+          description: 하위 작업 포함 삭제 건수
+    IssueTransitionResponseDto:
+      type: object
+      properties:
+        transitionId:
+          type: string
+          format: UUID
+        name:
+          type: string
+          example: 검토 요청
+        toStatusId:
+          type: string
+          format: UUID
+        toStatusName:
+          type: string
+        toCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        requiresScreen:
+          type: boolean
+          description: 도착 범주가 완료면 true — 해결 상태 입력 다이얼로그(SCR-ISS-04)
+    IssueStatusChangeRequestDto:
+      required:
+        - transitionId
+        - expectedStatusId
+      type: object
+      properties:
+        transitionId:
+          type: string
+          format: UUID
+        expectedStatusId:
+          type: string
+          format: UUID
+          description: 화면이 알고 있는 현재 상태(다르면 거부)
+        resolution:
+          type: string
+          description: 완료 범주로 갈 때 필수, WORK_RESOLUTION 코드값(기본 DONE)
+        comment:
+          type: string
+          description: 전환과 함께 저장할 댓글(선택)
+        commentVisibility:
+          $ref: '#/components/schemas/CommentVisibility'
+    IssueStatusChangeResponseDto:
+      type: object
+      properties:
+        statusId:
+          type: string
+          format: UUID
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        resolution:
+          type: string
+        version:
+          type: integer
+          format: int64
+
+    # ───── IssueComment ─────
+    IssueCommentRequestDto:
+      required:
+        - content
+      type: object
+      properties:
+        content:
+          type: string
+          description: HTML, 서버 정제. @멘션은 본문 링크
+        visibility:
+          $ref: '#/components/schemas/CommentVisibility'
+    IssueCommentIdResponseDto:
+      type: object
+      properties:
+        commentId:
+          type: string
+          format: UUID
+    IssueActivityResponseDto:
+      type: object
+      properties:
+        activityType:
+          type: string
+          enum: [COMMENT, HISTORY]
+        occurredAt:
+          type: string
+          format: date-time
+        actor:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        commentId:
+          type: string
+          format: UUID
+        content:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/CommentVisibility'
+        edited:
+          type: boolean
+        canEdit:
+          type: boolean
+        canDelete:
+          type: boolean
+        historyType:
+          type: string
+          enum: [CREATE, FIELD, TRANSITION, WORKFLOW_CHANGE, COMMENT_DELETE, DELETE]
+        field:
+          type: string
+        beforeDisplay:
+          type: string
+        afterDisplay:
+          type: string
+        transitionName:
+          type: string
+    IssueActivityPageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueActivityResponseDto'
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    # ───── MyIssue ─────
+    MyIssueResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        projectKey:
+          type: string
+        projectName:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        parentIssueKey:
+          type: string
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        priority:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        resolvedAt:
+          type: string
+          format: date-time
+        viewedAt:
+          type: string
+          format: date-time
+          description: RECENT 탭에서만
+    MyIssueCountResponseDto:
+      type: object
+      properties:
+        assignedCount:
+          type: integer
+        reportedCount:
+          type: integer
+        recentCount:
+          type: integer
+
+    # ───── Migration ─────
+    MigrationMode:
+      type: string
+      description: 키 기준 갱신 / 신규만
+      enum: [UPSERT, INSERT_ONLY]
+    MigrationRunStatus:
+      type: string
+      enum: [VALIDATED, RUNNING, COMPLETED, FAILED]
+    MigrationPreconditionResponseDto:
+      type: object
+      properties:
+        userCopyCount:
+          type: integer
+          format: int64
+        lastReceivedAt:
+          type: string
+          format: date-time
+        running:
+          type: boolean
+          description: 실행 중인 이관이 있으면 true(동시 실행 1건)
+    MigrationRunResponseDto:
+      type: object
+      properties:
+        runId:
+          type: string
+          format: UUID
+        mode:
+          $ref: '#/components/schemas/MigrationMode'
+        fileNames:
+          type: array
+          items:
+            type: string
+        status:
+          $ref: '#/components/schemas/MigrationRunStatus'
+        createdCount:
+          type: integer
+        updatedCount:
+          type: integer
+        skippedCount:
+          type: integer
+        failedCount:
+          type: integer
+        errorCount:
+          type: integer
+        executedBy:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        executedAt:
+          type: string
+          format: date-time
+        reportAvailable:
+          type: boolean
+          description: 리포트 보관 90일이 지나면 false
+    MigrationRunPageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MigrationRunResponseDto'
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    MigrationRunDetailResponseDto:
+      type: object
+      properties:
+        run:
+          $ref: '#/components/schemas/MigrationRunResponseDto'
+        sheets:
+          type: array
+          description: 파일(프로젝트·멤버)별 건수
+          items:
+            $ref: '#/components/schemas/MigrationSheetSummaryResponseDto'
+    MigrationSheetSummaryResponseDto:
+      type: object
+      properties:
+        sheet:
+          type: string
+          enum: [PROJECT, MEMBER]
+        totalCount:
+          type: integer
+        createCount:
+          type: integer
+          description: 검증 단계는 등록 예정, 실행 후는 등록
+        updateCount:
+          type: integer
+        skipCount:
+          type: integer
+        errorCount:
+          type: integer
+        failedCount:
+          type: integer
+    MigrationRunErrorResponseDto:
+      type: object
+      properties:
+        sheet:
+          type: string
+          enum: [PROJECT, MEMBER]
+        rowNo:
+          type: integer
+        field:
+          type: string
+        value:
+          type: string
+        reason:
+          type: string
+    MigrationRunErrorPageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MigrationRunErrorResponseDto'
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    MigrationExecuteRequestDto:
+      type: object
+      properties:
+        excludeErrorRows:
+          type: boolean
+          description: 오류 행이 있으면 true여야 실행된다

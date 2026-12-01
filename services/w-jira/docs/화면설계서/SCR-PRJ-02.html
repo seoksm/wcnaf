@@ -15,7 +15,7 @@
   <tr><th>호출 위치</th><td>프로젝트 목록(<a href="SCR-PRJ-01.html">SCR-PRJ-01</a>) "+ 프로젝트 만들기"</td><th>화면 유형</th><td>다이얼로그(2단계)</td></tr>
   <tr><th>관련 기능ID</th><td colspan="3">USR-PRJ-002 프로젝트 생성(템플릿) · <span class="stage s2">2차</span> SAD-WFL-006 워크플로 템플릿 선택, SAD-SYS-005 카테고리, 스크럼 템플릿 · <span class="stage s3">3차</span> PAD-CFG-010 표준 스킴형(회사 관리형)</td></tr>
   <tr><th>FE 배치(안)</th><td colspan="3">features/project/create(ProjectCreateDialog·TemplateStep·InfoStep·useProjectCreate) · entities/project(키 규칙·템플릿 목록)</td></tr>
-  <tr><th>접근 권한</th><td colspan="3">"프로젝트" 메뉴 등록 권한(insertStatus=ALLOW). 만든 사람은 새 프로젝트의 관리자 역할로 자동 등록된다.</td></tr>
+  <tr><th>접근 권한</th><td colspan="3">"프로젝트" 메뉴의 기타1 권한(custom1Status=ALLOW, "프로젝트 만들기"). w-jira 서버가 권한 사본(common_authorization_group_permission)으로 다시 검사한다(설계문서 D-8). 만든 사람은 새 프로젝트의 관리자 역할로 자동 등록된다.</td></tr>
   <tr><th>화면 개요</th><td colspan="3">Jira 프로젝트 만들기처럼 ① 템플릿 → ② 프로젝트 정보 2단계. 템플릿이 초기 워크플로(상태·전환)와 보드 열을 정한다. 이슈 유형·우선순위는 공통코드라 템플릿과 무관하게 같다.</td></tr>
 </table>
 

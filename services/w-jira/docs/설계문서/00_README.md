@@ -66,6 +66,23 @@ MVP 화면설계서 15개 화면과 확정 사항(C-1~C-14, D-1~D-8)을 기준�
 - **CDC 마지막 수신 시각**(SCR-ADM-02): 공통 모듈 핸들러는 수신 시각을 따로 기록하지 않는다. 그래서 사용자 사본의 `update_at` 최댓값으로 표시한다.
 - **2차 이후에 붙일 것**: 스프린트·버전·구성요소·레이블·링크·첨부·작업 로그, Issue의 보관·Rank, Project의 카테고리·보관·휴지통.
 
+### 이벤트 (2026-12-01)
+
+기능분석서 10.2에 따라 이벤트 발행 지점을 MVP부터 둔다. MVP에는 이 이벤트를 받는 쪽이 없다. 받는 쪽은 2차의 자동화·감사 로그와 3차의 알림·대시보드다. 정의는 [`eventSpec.yml`](../../src/main/resources/eventSpec.yml)에 있고, 빌드할 때 Producer·DTO가 생성된다(`eventSpec.md`도 자동 생성).
+
+| 이벤트 | 토픽 | 발행 시점 |
+|---|---|---|
+| ProjectChanged | `wini.fct.w-jira.v1.project-changed` | 프로젝트 생성(PRJ-02)·정보 변경(PAD-01) |
+| ProjectMemberChanged | `wini.fct.w-jira.v1.project-member-changed` | 멤버 등록·역할 변경·투입 변경·제거(PAD-02, 이관 포함) |
+| IssueChanged | `wini.fct.w-jira.v1.issue-changed` | 이슈 생성·필드 수정·상태 전환·삭제(ISS-01·03·04, 보드 이동) |
+| IssueCommentChanged | `wini.fct.w-jira.v1.issue-comment-changed` | 댓글 작성·수정·삭제(멘션 대상 포함 — 3차 알림용) |
+| WorkflowChanged | `wini.fct.w-jira.v1.workflow-changed` | 상태·전환·범주 변경. 이슈가 일괄로 바뀌어도 이 1건만 낸다(C-11) |
+
+- **페이로드**: 식별자와 변경 종류만 담는다(바뀐 필드 이름 목록 포함). 자세한 값은 받는 쪽이 API로 다시 읽는다. 권한이 있는 사람만 값을 보게 하려는 것이다.
+- **발행 시점**: DB 커밋이 끝난 뒤(`@TransactionalEventListener(phase = AFTER_COMMIT)`). 커밋 전에 내면 롤백된 변경이 이벤트로 나갈 수 있다.
+- **유실**: MVP는 받는 쪽이 없으므로 발행 실패는 로그만 남긴다. 2차 자동화를 만들 때 유실이 허용되는지 보고, 아웃박스 테이블 도입을 다시 검토한다.
+- **토픽**: 운영 Kafka는 토픽 자동 생성이 꺼져 있다(`docker-compose.yml`의 `KAFKA_AUTO_CREATE_TOPICS_ENABLE`). 그래서 운영에 올리기 전에 위 5개 토픽을 미리 만든다.
+
 ### 프로젝트 멤버의 투입 정보 (2026-12-01 추가)
 
 | 필드 | 형식 | 규칙 |
@@ -181,8 +198,14 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
 
 - **방식**
   - 시스템서비스 Flyway 버전 마이그레이션으로 등록한다(예: `services/system/.../db/migration/V6__wini_work_menu.sql`).
-  - 게이트웨이 라우트를 등록한 `api-gateway` V4 마이그레이션처럼, 이미 있으면 건너뛰게 쓴다(`WHERE NOT EXISTS`, 고정 UUID).
+  - 게이트웨이 라우트를 등록한 `api-gateway` V4 마이그레이션처럼, 이미 있으면 건너뛰게 쓴다(`WHERE NOT EXISTS`).
+    - 권한그룹·메뉴·프로그램은 고정 UUID로 넣는다.
+    - 메뉴 권한·프로그램 액션·공통코드는 자연 키로 중복을 확인한다. 자연 키는 각각 (그룹, 메뉴), (프로그램, 권한 종류, URI), (상위코드, 코드)다.
   - 화면이나 API가 늘어나면 다음 버전 파일로 추가한다.
+- **산출물 (2026-12-01)**
+  - 등록 목록: [`01_API_프로그램_액션.md`](01_API_프로그램_액션.md). MVP 프로그램 7개, 액션 124개, 메뉴 권한
+  - 등록 SQL: `services/system/src/main/resources/db/migration/V6__wini_work_menu.sql`
+  - API 명세: [`apiSpec.yaml`](../../src/main/resources/apiSpec.yaml). MVP API 52개
 - **대상**
   - 메뉴 그룹: wini-work, wini-work 관리
   - 메뉴와 프로그램: 화면설계서 3장 목록. 숨김 프로그램은 없다(C-3)
@@ -192,6 +215,10 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
 - **표기 규칙**
   - 프로그램 코드는 `WINIWORK_*`로 쓴다. smart-asset의 `SMARTASSET_*`와 같은 방식이다.
   - 권한그룹 코드는 `WINIWORK_USER`, `WINIWORK_ADMIN`으로 쓴다.
+  - 프로젝트 만들기 권한은 "프로젝트" 메뉴의 기타1(`custom1Status`)로 준다.
+    - 이 메뉴의 등록(insert) 권한은 즐겨찾기·이슈 만들기 같은 다른 등록 API에도 필요하다. 그래서 프로젝트 만들기만 따로 구분하는 데 쓸 수 없다.
+    - w-jira 서버는 권한 사본(`common_authorization_group_permission.custom1status`)으로 이 권한을 검사한다.
+    - smart-asset이 유형자산 메뉴의 기타1을 "가치조회"로 쓰는 것과 같은 방식이다.
   - 액션 URI는 `/api/v1/` 뒤 경로를 서비스명부터 적는다(예: `w-jira/issue/*`). 게이트웨이와 시스템서비스가 이 형식으로 줄여 대조하고(앞뒤 `/`는 무시), smart-asset 액션 151건도 같은 형식이다.
 - **API 설계 제약**
   - HTTP 메서드는 GET·POST·PATCH·DELETE만 쓴다. 각각 조회·등록·수정·삭제 권한으로 검사된다.
