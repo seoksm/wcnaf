@@ -1,5 +1,6 @@
 %% wini-work(w-jira) MVP 도메인 관계 초안 - 구현 전 설계 참고용
 %% 자세한 문법은 https://mermaid.js.org/syntax/classDiagram.html 참조
+%% ProjectMember 투입 필드 규칙, Issue.issueType 공통코드 구조: docs/설계문서/00_README.md 참조
 classDiagram
     class Project {
         +UUID projectId
@@ -12,6 +13,10 @@ classDiagram
         +UUID projectId
         +UUID userId
         +String role
+        +LocalDate startDate
+        +LocalDate endDate
+        +Integer allocationRate
+        +String overAllocationReason
     }
 
     class Workflow {

@@ -68,7 +68,7 @@
     <h4>설명</h4>
     <ol>
       <li data-m="1"><b>진행 단계</b>파일 업로드 → 사전 검증 → 실행 → 결과. 검증을 통과(또는 오류 제외 선택)해야 실행할 수 있다. 실행 중에는 다른 이관을 시작할 수 없다(동시 실행 1건).<span class="cp">WiniBox + Tailwind(스텝 표시)</span></li>
-      <li data-m="2"><b>선행 조건</b>사용자 사본 건수와 마지막 CDC 수신 시각. 0명이면 업로드를 막고 "사용자 초기 적재가 필요합니다"를 보인다(index 확인 필요 C-5).<span class="cp">WiniBox ui=info</span><span class="fn">SAD-DAT-005</span></li>
+      <li data-m="2"><b>선행 조건</b>사용자 사본 건수와 마지막 CDC 수신 시각. 0명이면 업로드를 막고 "사용자 초기 적재가 필요합니다"를 보인다(적재 방법은 index C-5).<span class="cp">WiniBox ui=info</span><span class="fn">SAD-DAT-005</span></li>
       <li data-m="3"><b>템플릿 내려받기</b>열 정의·예시 행·코드 값(역할: 관리자/멤버/뷰어, 템플릿: 칸반/버그 추적/업무용) 시트를 포함한 양식.<span class="cp">shared/ui/blocks/file-download</span></li>
       <li data-m="4"><b>처리 방식</b>키 기준 갱신: 프로젝트는 키, 멤버는 (프로젝트 키 + 사용자 ID)가 같으면 갱신. 신규만: 이미 있으면 건너뜀. 둘 다 삭제는 하지 않는다.<span class="cp">WiniRadioGroup</span></li>
       <li data-m="5"><b>파일 업로드</b>xlsx·csv, 파일당 10MB·5,000행 이하. 올리면 바로 사전 검증을 돌린다. 프로젝트만 또는 멤버만 올려도 된다(멤버 파일의 프로젝트는 시스템에 이미 있어야 함).<span class="cp">shared/ui/blocks/file-upload</span></li>
@@ -124,12 +124,17 @@
   <tr><td>사용자 ID</td><td class="c">●</td><td>사용자 사본에 있어야 함</td></tr>
   <tr><td>역할</td><td class="c">●</td><td>관리자·멤버·뷰어</td></tr>
   <tr><td>투입 시작·종료일</td><td></td><td>시작 ≤ 종료. 비우면 투입 정보 없음</td></tr>
-  <tr><td>투입률(%)</td><td></td><td>0~100 정수. 겹치는 기간 합계 100% 초과는 오류가 아니라 결과 리포트에 경고로 표시</td></tr>
+  <tr><td>투입률(%)</td><td></td><td>1~100 정수(멤버·투입인력 화면과 같음). 겹치는 기간 합계 100% 초과는 오류가 아니라 결과 리포트에 경고로 표시</td></tr>
 </table>
+
+<h2>사용자 사본 선행 조건</h2>
+<ul>
+  <li>CDC 사용자 초기 적재(index C-5 확인): wini-work 첫 기동 후 시스템서비스 전체 동기화 API를 실행해 사용자·권한 사본을 채운다. 적재 전에는 이 화면을 쓸 수 없다(2번 안내).</li>
+  <li>전체 동기화는 사용 중(ENABLE) 계정만 다시 보낸다. 이미 사용 중지된 사용자가 이관 파일에 있으면 "사용자 사본에 없음" 오류로 걸러진다.</li>
+</ul>
 
 <h2>확인 필요</h2>
 <ul>
-  <li>CDC 사용자 초기 적재 방법(index C-5) — 정해지기 전에는 이 화면을 쓸 수 없다.</li>
   <li>기존 시스템 파일의 사용자 식별자가 시스템서비스 사용자 ID와 같은지(다르면 매핑 열 추가 필요).</li>
 </ul>
 
