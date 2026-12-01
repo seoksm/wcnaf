@@ -53,7 +53,7 @@
       <tr><th>파일</th><th>행</th><th>항목</th><th class="l">값</th><th class="l">사유</th></tr>
       <tr><td>프로젝트</td><td>17</td><td>리드</td><td class="l">kim.cs2</td><td class="l warn">사용자 사본에 없는 사용자입니다.</td></tr>
       <tr><td>프로젝트</td><td>29</td><td>키</td><td class="l">ERP</td><td class="l warn">파일 안에서 키가 중복됩니다(25행).</td></tr>
-      <tr><td>프로젝트 멤버</td><td>88</td><td>투입률</td><td class="l">120</td><td class="l warn">0~100 사이여야 합니다.</td></tr>
+      <tr><td>프로젝트 멤버</td><td>88</td><td>투입률</td><td class="l">120</td><td class="l warn">1~100 사이여야 합니다.</td></tr>
       <tr><td>프로젝트 멤버</td><td>131</td><td>투입 기간</td><td class="l">2027-03-31 ~ 2026-12-01</td><td class="l warn">시작일이 종료일보다 늦습니다.</td></tr>
       <tr><td>프로젝트 멤버</td><td>140</td><td>프로젝트 키</td><td class="l">ERP2</td><td class="l warn">파일과 시스템 어디에도 없는 프로젝트입니다.</td></tr>
     </table>
@@ -73,7 +73,7 @@
       <li data-m="4"><b>처리 방식</b>키 기준 갱신: 프로젝트는 키, 멤버는 (프로젝트 키 + 사용자 ID)가 같으면 갱신. 신규만: 이미 있으면 건너뜀. 둘 다 삭제는 하지 않는다.<span class="cp">WiniRadioGroup</span></li>
       <li data-m="5"><b>파일 업로드</b>xlsx·csv, 파일당 10MB·5,000행 이하. 올리면 바로 사전 검증을 돌린다. 프로젝트만 또는 멤버만 올려도 된다(멤버 파일의 프로젝트는 시스템에 이미 있어야 함).<span class="cp">shared/ui/blocks/file-upload</span></li>
       <li data-m="6"><b>검증 결과 요약</b>파일별 전체·등록 예정·갱신 예정·오류 건수. 이 단계까지는 DB에 아무것도 쓰지 않는다.<span class="cp">WiniAgGridReact</span><span class="fn">SAD-DAT-005(사전 검증)</span></li>
-      <li data-m="7"><b>오류 행</b>파일·행 번호·항목·값·사유. 검증 규칙: 필수값(키·이름·리드 / 프로젝트 키·사용자 ID·역할), 키 형식(영대문자 2~10자), 파일 안 중복, 참조 무결성(사용자 사본·프로젝트 존재), 투입률 0~100, 투입 기간 시작 ≤ 종료. "오류 행 내려받기"는 원본 열 + 사유 열.<span class="cp">WiniAgGridReact · file-download</span></li>
+      <li data-m="7"><b>오류 행</b>파일·행 번호·항목·값·사유. 검증 규칙: 필수값(키·이름·리드 / 프로젝트 키·사용자 ID·역할), 키 형식(영대문자 2~10자), 파일 안 중복, 참조 무결성(사용자 사본·프로젝트 존재), 투입률 1~100, 투입 기간 시작 ≤ 종료. "오류 행 내려받기"는 원본 열 + 사유 열.<span class="cp">WiniAgGridReact · file-download</span></li>
       <li data-m="8"><b>실행</b>오류가 있으면 "오류 행 제외하고 실행" 체크가 있어야 활성. 실행 전 확인(<code>showConfirm</code> "프로젝트 36건, 멤버 211건을 반영합니다."). 실행 후 화면 B로 이동.<span class="cp">WiniCheckbox · WiniButton · winiMsg.showConfirm</span></li>
     </ol>
   </aside>

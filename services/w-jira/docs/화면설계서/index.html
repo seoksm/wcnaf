@@ -77,7 +77,7 @@
 </table>
 
 <h2 id="menu">3. 메뉴 구성 (시스템서비스 메뉴 등록 대상)</h2>
-<p>메뉴명은 표시명 기준. 프로그램 매핑은 FE <code>pages</code> 슬라이스 이름. 숨김 페이지는 메뉴 유형 PROGRAM·미표시로 등록하고 다른 화면에서 파라미터와 함께 이동한다(C-3: 공통 라우팅에서 지원될 것으로 예상, 구현 착수 시 확인).</p>
+<p>메뉴명은 표시명 기준. 프로그램 매핑은 FE <code>pages</code> 슬라이스 이름. 숨김 페이지는 메뉴 유형 PROGRAM·미표시로 등록하고 다른 화면에서 파라미터와 함께 이동한다(C-3: 현재 공통 프레임으로는 지원되지 않음 — 대응 방식 결정 필요, 9장).</p>
 <table class="t">
   <tr><th>메뉴 그룹</th><th>메뉴명</th><th>프로그램(pages)</th><th class="c">단계</th><th>화면</th></tr>
   <tr><td rowspan="19">wini-work</td><td>내 이슈</td><td>my-issue</td><td class="c">MVP</td><td>SCR-MY-01</td></tr>
@@ -461,7 +461,7 @@
   <tr><th style="width:60px">번호</th><th>내용</th><th style="width:300px">상태</th></tr>
   <tr><td>C-1</td><td>인증·공통 프레임 판단으로 제외한 7개 기능(8장)을 그대로 제외할지.</td><td><b>결정(2026-11-30)</b>: 7개 모두 제외</td></tr>
   <tr><td>C-2</td><td>컨텍스트 바를 본문 위젯으로 둔다(공통 PageHeader는 수정하지 않음).</td><td><b>결정(2026-11-30)</b>: 본문 위젯 그대로 유지</td></tr>
-  <tr><td>C-3</td><td>숨김 페이지(이슈 상세·프로젝트 요약·요청 폼·자동화 규칙 편집)를 시스템서비스 메뉴에 미표시 프로그램으로 등록해 파라미터(예: <code>?key=WW-110</code>)로 여는 방식이 공통 라우팅(DynamicRouteContent)에서 지원되는지.</td><td><b>유지(2026-12-01)</b>: 지원될 것으로 예상 — 구현 착수 시 확인</td></tr>
+  <tr><td>C-3</td><td>숨김 페이지(이슈 상세·프로젝트 요약·요청 폼·자동화 규칙 편집)를 시스템서비스 메뉴에 미표시 프로그램으로 등록해 파라미터(예: <code>?key=WW-110</code>)로 여는 방식이 공통 라우팅(DynamicRouteContent)에서 지원되는지.</td><td><b>확인(2026-12-01): 현재 공통 프레임으로는 지원되지 않음</b> — "메뉴 아님"으로 등록한 프로그램은 사용자 메뉴 트리에서 빠져 이동할 수 없고(MenuPermissionQueryRepository), <code>navigateToProgram</code>은 파라미터를 넘기지 않는다. 공통 프레임 수정(드로어에서 메뉴 미표시 처리·파라미터 전달) 또는 숨김 페이지를 다이얼로그·패널로 바꾸는 것 중 결정 필요</td></tr>
   <tr><td>C-4</td><td>wini-work 관리자 권한그룹이 모든 프로젝트에 관리자 권한을 갖는지. 투입 종료 멤버(예: 정수진)의 역할을 자동으로 바꿀지(현재 설계: 역할 유지, 관리자가 직접 조정).</td><td><b>결정(2026-12-01)</b>: 현재 설계 유지 — wini-work 관리자 권한그룹도 프로젝트 안의 동작은 그 프로젝트 역할로 판단(모든 프로젝트 관리자 권한을 자동으로 주지 않음), 투입 종료 멤버의 역할은 유지하고 관리자가 직접 조정</td></tr>
   <tr><td>C-5</td><td>CDC 초기 적재 방법(토픽 보존 7일) — 담당자 선택·멤버 등록·기준정보 이관의 선행 조건.</td><td><b>확인(2026-12-01)</b>: 시스템서비스 전체 동기화 API로 재발행해 적재. wini-work 첫 기동 후 4개 호출 — 사용자 <code>GET /api/v1/system/user/syncAllCommonUser</code>, 권한그룹 사용자 <code>…/authorization-group/user/syncAll</code>, 메뉴 권한 <code>…/authorization-group/menu-permission/syncAll</code>, 프로그램 액션 <code>…/program/action/syncAll</code>. 사용자는 사용 중(ENABLE) 계정만 재발행된다. 상세는 설계문서 D-6</td></tr>
   <tr><td>C-6</td><td>투입률 합계 100% 초과 시 저장 허용(사유 입력 후 저장)으로 설계했다. 저장 차단이 필요하면 SCR-PAD-02를 바꾼다.</td><td><b>결정(2026-12-01)</b>: 현재 설계 유지 — 사유를 입력하면 저장 허용</td></tr>
