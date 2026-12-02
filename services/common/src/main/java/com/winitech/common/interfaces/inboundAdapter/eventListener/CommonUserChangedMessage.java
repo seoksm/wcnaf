@@ -1,5 +1,6 @@
 package com.winitech.common.interfaces.inboundAdapter.eventListener;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import lombok.*;
 
 import java.util.UUID;
@@ -52,7 +53,9 @@ public class CommonUserChangedMessage {
 		private String dutyName;
 		private String departmentName;
 
-		private String systemStatus;
+		/** 시스템서비스 UserCdcInfo의 status(ENABLE/DISABLE). 예전 이름 systemStatus로 와도 받는다 */
+		@JsonAlias("systemStatus")
+		private String status;
 
 		private String[] organizationIds;
 		private String[] organizationCodes;

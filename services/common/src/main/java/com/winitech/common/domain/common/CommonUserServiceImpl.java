@@ -41,7 +41,7 @@ public class CommonUserServiceImpl extends EgovAbstractServiceImpl implements Co
 				.employeeNo(commonUserCommand.getEmployeeNo())
 				.dutyName(commonUserCommand.getDutyName())
 				.departmentName(commonUserCommand.getDepartmentName())
-				.status(CommonUser.Status.ENABLE)
+				.status(statusOf(commonUserCommand))
 				.build();
 		CommonUser commonUser = commonUserStore.store(initCommonUser);
 		return new CommonUserInfo(commonUser);
@@ -59,10 +59,18 @@ public class CommonUserServiceImpl extends EgovAbstractServiceImpl implements Co
 		modifyCommonUser.setEmployeeNo(commonUserCommand.getEmployeeNo());
 		modifyCommonUser.setDutyName(commonUserCommand.getDutyName());
 		modifyCommonUser.setDepartmentName(commonUserCommand.getDepartmentName());
-		modifyCommonUser.setStatus(CommonUser.Status.ENABLE);
-		
+		modifyCommonUser.setStatus(statusOf(commonUserCommand));
+
 		CommonUser commonUser = commonUserStore.store(modifyCommonUser);
 		return new CommonUserInfo(commonUser);
+	}
+
+	/**
+	 * 메시지의 상태를 그대로 쓴다. 사용 중지된 사용자의 정보 수정(op=u)이 사본을 다시 사용으로 바꾸지 않게 한다.
+	 * 상태가 없는 메시지(예전 형식)는 이전과 같이 사용(ENABLE)으로 둔다.
+	 */
+	private static CommonUser.Status statusOf(CommonUserCommand commonUserCommand) {
+		return commonUserCommand.getStatus() == null ? CommonUser.Status.ENABLE : commonUserCommand.getStatus();
 	}
 
 	@Override

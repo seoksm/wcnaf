@@ -69,13 +69,13 @@ public class CommonUserEventHandlerForMultitenantImpl implements CommonUserEvent
 			CommonUser.Status status;
 
 			try {
-				if (cdcMessage.getAfter().getSystemStatus() == null) {
+				if (cdcMessage.getAfter().getStatus() == null) {
 					status = null;
 				} else {
-					status = CommonUser.Status.valueOf(cdcMessage.getAfter().getSystemStatus());
+					status = CommonUser.Status.valueOf(cdcMessage.getAfter().getStatus());
 				}
 			} catch (IllegalArgumentException e) {
-				log.debug("Unknown system status: " + cdcMessage.getAfter().getSystemStatus());
+				log.debug("Unknown user status: " + cdcMessage.getAfter().getStatus());
 				status = null;
 			}
 
