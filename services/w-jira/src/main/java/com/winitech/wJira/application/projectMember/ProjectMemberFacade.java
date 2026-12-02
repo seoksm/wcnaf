@@ -41,6 +41,14 @@ public class ProjectMemberFacade {
         projectMemberService.removeMembers(projectKey, command);
     }
 
+    public List<ProjectMemberInfo.History> getHistory(String projectKey, UUID memberId) {
+        return projectMemberService.loadHistory(projectKey, memberId);
+    }
+
+    public ProjectMemberInfo.AssignedIssues getAssignedIssues(String projectKey, UUID memberId) {
+        return projectMemberService.loadAssignedIssues(projectKey, memberId);
+    }
+
     public ProjectMemberInfo.AllocationCheck checkAllocation(String projectKey, ProjectMemberCommand.AllocationCheckCommand command) {
         return projectMemberService.checkAllocation(projectKey, command);
     }

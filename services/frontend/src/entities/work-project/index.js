@@ -20,6 +20,8 @@ export {
   modifyProjectMember,
   removeProjectMembers,
   checkProjectMemberAllocation,
+  fetchProjectMemberHistory,
+  fetchProjectMemberAssignedIssues,
   fetchProjectRoles,
   fetchProjectRoleSummaries,
   fetchProjectRoleMembers,
@@ -57,6 +59,8 @@ export {
   suggestProjectKey,
   toDateOnly,
   formatProjectPeriod,
+  MEMBER_CHANGE_TYPE_LABEL,
+  describeMemberHistory,
 } from './model/constants';
 export { currentWorkProjectStore } from './model/currentProjectStore';
 export { ProjectIcon } from './ui/ProjectIcon';

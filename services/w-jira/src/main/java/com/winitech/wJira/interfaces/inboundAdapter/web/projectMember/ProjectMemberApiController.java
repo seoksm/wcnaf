@@ -10,6 +10,8 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.AllocationCheckResponse
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AllocationState;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AssignedIssueHandling;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberApi;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberAssignedIssueResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberHistoryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberIdResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberModifyRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberRegisterRequestDto;
@@ -76,6 +78,18 @@ public class ProjectMemberApiController implements ProjectMemberApi {
                 .transferToUserId(transferToUserId)
                 .build());
         return CommonResponse.success("OK");
+    }
+
+    @Override
+    public CommonResponse<List<ProjectMemberHistoryResponseDto>> searchAllProjectMemberHistory(String projectKey, UUID memberId) {
+        return CommonResponse.success(projectMemberFacade.getHistory(projectKey, memberId).stream()
+                .map(MAPPER::toHistoryResponseDto)
+                .collect(Collectors.toList()));
+    }
+
+    @Override
+    public CommonResponse<ProjectMemberAssignedIssueResponseDto> searchAllProjectMemberAssignedIssue(String projectKey, UUID memberId) {
+        return CommonResponse.success(MAPPER.toAssignedIssueResponseDto(projectMemberFacade.getAssignedIssues(projectKey, memberId)));
     }
 
     @Override

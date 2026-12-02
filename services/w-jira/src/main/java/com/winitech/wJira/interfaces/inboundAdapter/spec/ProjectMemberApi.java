@@ -11,6 +11,8 @@ import com.winitech.common.response.CommonResponse;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AllocationCheckResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AllocationState;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AssignedIssueHandling;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberAssignedIssueResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberHistoryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberIdResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberModifyRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberRegisterRequestDto;
@@ -202,6 +204,65 @@ public interface ProjectMemberApi {
         @ApiParam(value = "이름·부서 포함 검색") @Valid @RequestParam(value = "keyword", required = false) String keyword,
         @ApiParam(value = "", allowableValues = "ADMIN, MEMBER, VIEWER") @Valid @RequestParam(value = "role", required = false) ProjectRole role,
         @ApiParam(value = "", allowableValues = "PLANNED, ACTIVE, ENDED, NONE") @Valid @RequestParam(value = "allocationState", required = false) AllocationState allocationState
+    );
+
+
+    /**
+     * GET /project/{projectKey}/member/{memberId}/assigned-issue : 멤버의 미해결 담당 이슈
+     * 완료 범주가 아니고 삭제되지 않은 담당 이슈. 이슈 번호 순 최대 20건과 전체 건수. 뷰어 변경·제거 때 처리할 이슈를 보여 준다. 프로젝트 관리자만. (SCR-PAD-02 화면 C·D 2번, 2026-12-02 추가 — 시스템서비스 V7)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param memberId  (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "ProjectMember" },
+        value = "멤버의 미해결 담당 이슈",
+        nickname = "searchAllProjectMemberAssignedIssue",
+        notes = "완료 범주가 아니고 삭제되지 않은 담당 이슈. 이슈 번호 순 최대 20건과 전체 건수. 뷰어 변경·제거 때 처리할 이슈를 보여 준다. 프로젝트 관리자만. (SCR-PAD-02 화면 C·D 2번, 2026-12-02 추가 — 시스템서비스 V7)",
+        response = ProjectMemberAssignedIssueResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = ProjectMemberAssignedIssueResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/member/{memberId}/assigned-issue",
+        produces = { "application/json" }
+    )
+    CommonResponse<ProjectMemberAssignedIssueResponseDto> searchAllProjectMemberAssignedIssue(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "", required = true) @PathVariable("memberId") UUID memberId
+    );
+
+
+    /**
+     * GET /project/{projectKey}/member/{memberId}/history : 멤버 변경 이력
+     * 이 사용자의 이 프로젝트 등록·역할·투입 변경·제거 이력(최근 순). 이력은 (프로젝트, 사용자) 기준이라 제거 후 다시 등록한 경우 이전 기간 이력도 함께 준다. 프로젝트 관리자만. (SCR-PAD-02 화면 C 3번, 2026-12-02 추가 — 시스템서비스 V7)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param memberId  (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "ProjectMember" },
+        value = "멤버 변경 이력",
+        nickname = "searchAllProjectMemberHistory",
+        notes = "이 사용자의 이 프로젝트 등록·역할·투입 변경·제거 이력(최근 순). 이력은 (프로젝트, 사용자) 기준이라 제거 후 다시 등록한 경우 이전 기간 이력도 함께 준다. 프로젝트 관리자만. (SCR-PAD-02 화면 C 3번, 2026-12-02 추가 — 시스템서비스 V7)",
+        response = ProjectMemberHistoryResponseDto.class,
+        responseContainer = "List"
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = ProjectMemberHistoryResponseDto.class, responseContainer = "List")
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/member/{memberId}/history",
+        produces = { "application/json" }
+    )
+    CommonResponse<List<ProjectMemberHistoryResponseDto>> searchAllProjectMemberHistory(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "", required = true) @PathVariable("memberId") UUID memberId
     );
 
 }

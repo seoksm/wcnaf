@@ -5,7 +5,11 @@ import com.winitech.wJira.domain.projectMember.ProjectMemberCommand;
 import com.winitech.wJira.domain.projectMember.ProjectMemberInfo;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AllocationCheckResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.AllocationItemResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberAssignedIssueItemResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberAssignedIssueResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberHistoryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberModifyRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberSnapshotResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberRegisterRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectMemberResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRoleSummaryResponseDto;
@@ -31,6 +35,14 @@ public interface ProjectMemberDtoMapper {
     AllocationCheckResponseDto toAllocationCheckResponseDto(ProjectMemberInfo.AllocationCheck check);
 
     AllocationItemResponseDto toAllocationItemResponseDto(ProjectMemberInfo.AllocationItem item);
+
+    ProjectMemberHistoryResponseDto toHistoryResponseDto(ProjectMemberInfo.History history);
+
+    ProjectMemberSnapshotResponseDto toSnapshotResponseDto(ProjectMemberInfo.Snapshot snapshot);
+
+    ProjectMemberAssignedIssueResponseDto toAssignedIssueResponseDto(ProjectMemberInfo.AssignedIssues issues);
+
+    ProjectMemberAssignedIssueItemResponseDto toAssignedIssueItemResponseDto(ProjectMemberInfo.AssignedIssue issue);
 
     ProjectRoleSummaryResponseDto toRoleSummaryResponseDto(ProjectMemberInfo.RoleSummary summary);
 

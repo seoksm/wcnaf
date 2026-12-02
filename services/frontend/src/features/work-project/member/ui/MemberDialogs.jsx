@@ -13,6 +13,7 @@ import {
 import { PROJECT_ROLE_LABEL } from '@/entities/work-project';
 import { AllocationFields } from './AllocationFields';
 import { IssueHandlingFields } from './IssueHandlingFields';
+import { MemberHistory } from './MemberHistory';
 
 const RoleField = ({ value, onChange, onOpenRoles }) => (
   <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-3">
@@ -82,6 +83,7 @@ export const MemberModifyDialog = ({ editor, onOpenRemove }) => {
         {editor.needsIssueHandling && (
           <IssueHandlingFields
             issueCount={target.unresolvedAssignedIssueCount}
+            groups={editor.issueGroups}
             form={editor.form}
             candidates={editor.transferCandidates}
             onChange={editor.onChange}
@@ -95,6 +97,7 @@ export const MemberModifyDialog = ({ editor, onOpenRemove }) => {
           onChange={editor.onChange}
           onDateChange={editor.onDateChange}
         />
+        <MemberHistory history={editor.history} isLoading={editor.isHistoryLoading} />
       </WiniDialogContent>
       <WiniDialogActions>
         <WiniButton ui="delete" onClick={() => onOpenRemove?.([target])} disabled={editor.isSubmitting}>제거</WiniButton>
@@ -127,6 +130,7 @@ export const MemberRemoveDialog = ({ editor, projectKey }) => {
         {!editor.removeBlockedReason && editor.removeIssueCount > 0 && (
           <IssueHandlingFields
             issueCount={editor.removeIssueCount}
+            groups={editor.issueGroups}
             form={editor.form}
             candidates={editor.transferCandidates}
             onChange={editor.onChange}

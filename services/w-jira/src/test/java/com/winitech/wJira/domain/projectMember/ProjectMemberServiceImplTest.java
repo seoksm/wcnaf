@@ -1,7 +1,9 @@
 package com.winitech.wJira.domain.projectMember;
 
 import com.winitech.common.bean.LoginUserContext;
+import com.winitech.common.exception.EntityNotFoundException;
 import com.winitech.common.exception.InvalidParamException;
+import com.winitech.common.exception.UnauthorizedException;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
 import com.winitech.wJira.domain.project.ProjectInfo;
@@ -205,6 +207,49 @@ class ProjectMemberServiceImplTest {
                 .userId(LEE).role(ProjectMember.Role.MEMBER).build()))
                 .isInstanceOf(InvalidParamException.class)
                 .hasMessageContaining("이미");
+    }
+
+    // ───────────────────────── 변경 이력·담당 이슈(V7) ─────────────────────────
+
+    @Test
+    void 변경_이력은_멤버행이_아니라_프로젝트_사용자_기준으로_읽는다() {
+        ProjectMember kim = member(KIM, ProjectMember.Role.MEMBER);
+        List<ProjectMemberInfo.History> history = List.of(ProjectMemberInfo.History.builder()
+                .changeType(ProjectMemberHistory.ChangeType.ADD).build());
+        when(projectMemberQueryReader.findHistory(project.getId(), KIM)).thenReturn(history);
+
+        assertThat(service.loadHistory("WW", kim.getId())).isSameAs(history);
+    }
+
+    @Test
+    void 미해결_담당_이슈는_20건까지_읽는다() {
+        ProjectMember kim = member(KIM, ProjectMember.Role.MEMBER);
+        ProjectMemberInfo.AssignedIssues issues = ProjectMemberInfo.AssignedIssues.builder().totalCount(3).issues(List.of()).build();
+        when(projectMemberQueryReader.findUnresolvedAssigned(project.getId(), KIM, ProjectMemberServiceImpl.ASSIGNED_ISSUE_LIMIT))
+                .thenReturn(issues);
+
+        assertThat(service.loadAssignedIssues("WW", kim.getId())).isSameAs(issues);
+        assertThat(ProjectMemberServiceImpl.ASSIGNED_ISSUE_LIMIT).isEqualTo(20);
+    }
+
+    @Test
+    void 다른_프로젝트의_멤버_ID로는_이력과_담당_이슈를_볼_수_없다() {
+        ProjectMember other = withId(ProjectMember.builder().projectId(UUID.randomUUID()).userId(LEE)
+                .role(ProjectMember.Role.MEMBER).createdBy(ME).build());
+        when(projectMemberReader.findById(other.getId())).thenReturn(Optional.of(other));
+
+        assertThatThrownBy(() -> service.loadHistory("WW", other.getId())).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> service.loadAssignedIssues("WW", other.getId())).isInstanceOf(EntityNotFoundException.class);
+        verify(projectMemberQueryReader, never()).findHistory(any(), any());
+    }
+
+    @Test
+    void 프로젝트_관리자가_아니면_이력을_볼_수_없다() {
+        when(projectAccess.requireAdmin("WW", ME)).thenThrow(new UnauthorizedException("프로젝트 관리자만 할 수 있습니다."));
+        ProjectMember kim = member(KIM, ProjectMember.Role.MEMBER);
+
+        assertThatThrownBy(() -> service.loadHistory("WW", kim.getId())).isInstanceOf(UnauthorizedException.class);
+        assertThatThrownBy(() -> service.loadAssignedIssues("WW", kim.getId())).isInstanceOf(UnauthorizedException.class);
     }
 
     private static <T> T withId(T entity) {

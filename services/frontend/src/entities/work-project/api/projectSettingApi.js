@@ -48,6 +48,18 @@ export const checkProjectMemberAllocation = async (connector, projectKey, params
   return response.data;
 };
 
+/** 멤버 변경 이력 - (프로젝트, 사용자) 기준 최근 순(PAD-02 화면 C) */
+export const fetchProjectMemberHistory = async (connector, projectKey, memberId) => {
+  const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/member/${memberId}/history`);
+  return response.data;
+};
+
+/** 멤버의 미해결 담당 이슈 - 이슈 번호 순 최대 20건과 전체 건수(PAD-02 화면 C·D) */
+export const fetchProjectMemberAssignedIssues = async (connector, projectKey, memberId) => {
+  const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/member/${memberId}/assigned-issue`);
+  return response.data;
+};
+
 // ───── 역할 ─────
 
 export const fetchProjectRoles = async (connector) => {

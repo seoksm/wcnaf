@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -78,5 +79,44 @@ public class ProjectMemberInfo {
         private final int memberCount;
         private final int viewerCount;
         private final int totalCount;
+    }
+
+    /** 이력 시점의 역할·투입 정보(이력 JSON 스냅샷). 투입 정보가 없던 시점이면 기간·투입률이 비어 있다 */
+    @Getter
+    @Builder
+    public static class Snapshot {
+        private final ProjectMember.Role role;
+        private final LocalDate startDate;
+        private final LocalDate endDate;
+        private final Integer allocationRate;
+    }
+
+    /** 멤버 변경 이력 한 건(PAD-02 화면 C 3번). changedBy가 비면 시스템이 남긴 이력이다 */
+    @Getter
+    @Builder
+    public static class History {
+        private final UUID historyId;
+        private final ProjectMemberHistory.ChangeType changeType;
+        private final OffsetDateTime changedAt;
+        private final ProjectInfo.User changedBy;
+        private final Snapshot before;
+        private final Snapshot after;
+        private final String reason;
+    }
+
+    /** 미해결 담당 이슈 한 건(PAD-02 화면 C·D 2번) */
+    @Getter
+    @Builder
+    public static class AssignedIssue {
+        private final String issueKey;
+        private final String summary;
+        private final String statusName;
+    }
+
+    @Getter
+    @Builder
+    public static class AssignedIssues {
+        private final int totalCount;
+        private final List<AssignedIssue> issues;
     }
 }

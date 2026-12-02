@@ -208,9 +208,10 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
     - 메뉴 권한·프로그램 액션·공통코드는 자연 키로 중복을 확인한다. 자연 키는 각각 (그룹, 메뉴), (프로그램, 권한 종류, URI), (상위코드, 코드)다.
   - 화면이나 API가 늘어나면 다음 버전 파일로 추가한다.
 - **산출물 (2026-12-01)**
-  - 등록 목록: [`01_API_프로그램_액션.md`](01_API_프로그램_액션.md). MVP 프로그램 7개, 액션 124개, 메뉴 권한
+  - 등록 목록: [`01_API_프로그램_액션.md`](01_API_프로그램_액션.md). MVP 프로그램 7개, 액션 126개(V6 124 + V7 2), 메뉴 권한
   - 등록 SQL: `services/system/src/main/resources/db/migration/V6__wini_work_menu.sql`
-  - API 명세: [`apiSpec.yaml`](../../src/main/resources/apiSpec.yaml). MVP API 52개
+  - 보완 SQL(2026-12-02): `services/system/src/main/resources/db/migration/V7__wini_work_member_history.sql` — 멤버 변경 이력·미해결 담당 이슈 API
+  - API 명세: [`apiSpec.yaml`](../../src/main/resources/apiSpec.yaml). MVP API 52개 + 2026-12-02 추가 2개
 - **대상**
   - 메뉴 그룹: wini-work, wini-work 관리
   - 메뉴와 프로그램: 화면설계서 3장 목록. 숨김 프로그램은 없다(C-3)
@@ -277,8 +278,6 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 |---|---|---|---|
 | PAD-03 상태 순서 | 끌어 놓기 | 위·아래 버튼(바로 저장) | 공통 컴포넌트에 행 끌기 패턴이 없다. 저장 규칙은 같다 |
 | PAD-04 열-상태 매핑 | 끌어 놓기 | 칩 ✕로 매핑 해제, "매핑 안 된 상태"에서 열 선택, 열은 ←·→ 버튼 | 위와 같음. 저장은 설계대로 한 번에 |
-| PAD-02 멤버 수정 "변경 이력" | 다이얼로그 안 이력 표 | 미구현 | 이력 조회 API가 명세에 없다. 이력은 `project_member_history`에 쌓이고 있다 |
-| PAD-02 멤버 제거 "담당 이슈 목록" | 이슈 키·요약 나열 | 건수만 표시 | 명세 응답에 건수만 있다 |
 | ISS-02 목록 도구 모음 "그룹" | 그룹 머리 행·건수 | 미구현("열 표시"는 구현) | AG Grid community에 행 그룹이 없고, 서버 페이지 단위라 그룹이 페이지마다 끊긴다 |
 | ISS-02 상태 조건 | 범주 그룹 + 개별 상태를 한 다중 선택에 | "상태 범주"(전체·미해결·완료)와 "개별 상태"(다중) 두 칸 | 명세 파라미터(statusFilter·statusNames)와 1:1로 맞췄다 |
 | ISS-02 담당자 "사용자" | 선택 프로젝트 멤버 중 선택 | 사용자 찾기(공통 사용자 도움창) | 명세 액션이 `w-jira/commonUser`다 |
@@ -300,4 +299,4 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 | ADM-02 투입률 경고 | 결과 리포트에 경고 | 실행할 때 계산해 결과 리포트 사유 칸에 "경고: …%" | 검증 시점과 실행 시점의 다른 투입이 다를 수 있다 |
 | ADM-02 실행 이력 건수 | 파일별 등록/갱신/건너뜀 | `MigrationRunResponseDto.sheets` 추가(명세 변경). 보관 기간이 지나 행이 지워진 실행은 합계만 | 명세 목록 응답에 파일별 건수가 없었다 |
 
-명세에 없는 API(멤버 이력 조회 등)는 다음 시스템서비스 등록 SQL(V7)에 모아 한 번에 등록하고 전체 동기화한다.
+명세에 없어 미뤘던 PAD-02 멤버 변경 이력과 제거·뷰어 전환 때의 담당 이슈 목록은 2026-12-02에 API를 추가하고 시스템서비스 V7로 등록했다. 남은 것은 @멘션·보고자 후보에 뷰어를 포함하는 일(사용자 API를 [CTX]·[DETAIL] 액션에 추가해야 함)이다.

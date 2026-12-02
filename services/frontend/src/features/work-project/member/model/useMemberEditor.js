@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALLOCATION_LIMIT,
   checkProjectMemberAllocation,
+  fetchProjectMemberAssignedIssues,
+  fetchProjectMemberHistory,
   fetchWorkProjectAssigneeCandidates,
   modifyProjectMember,
   removeProjectMembers,
@@ -36,6 +38,7 @@ const toRate = (value) => (value === '' || value == null ? null : Number(value))
  * SCR-PAD-02 화면 B·C·D - 멤버 등록·수정·제거.
  * 투입 기간·투입률을 바꾸면 0.3초 뒤 서버에 합계를 묻고, 100%를 넘으면 초과 사유를 받는다(C-6).
  * 뷰어 전환·제거 대상에게 미해결 담당 이슈가 있으면 처리 방법(미배정·넘기기)을 고른다(C-10).
+ * 수정 다이얼로그는 변경 이력을, 뷰어 전환·제거는 담당 이슈 목록(최대 20건)을 함께 보인다.
  */
 export const useMemberEditor = ({ project, members, onChanged, userHelpElement }) => {
   const projectKey = project?.projectKey;
@@ -47,6 +50,10 @@ export const useMemberEditor = ({ project, members, onChanged, userHelpElement }
   const [candidates, setCandidates] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const [history, setHistory] = useState({ items: [], isLoading: false });
+  const [assignedIssues, setAssignedIssues] = useState({}); // memberId → { totalCount, issues }
+  // 다이얼로그를 빨리 바꿔 열 때 앞 요청의 응답이 뒤 대상에 붙지 않게 한다
+  const openSeqRef = useRef(0);
 
   const { connector } = winiCom.getFormInfo('Y');
   const connectorRef = useRef(connector);
@@ -62,6 +69,34 @@ export const useMemberEditor = ({ project, members, onChanged, userHelpElement }
     } catch {
       setCandidates([]);
     }
+  }, [projectKey]);
+
+  const loadHistory = useCallback(async (member, seq) => {
+    if (!connectorRef.current || !projectKey) return;
+    setHistory({ items: [], isLoading: true });
+    try {
+      const data = await fetchProjectMemberHistory(connectorRef.current, projectKey, member.memberId);
+      if (seq !== openSeqRef.current) return;
+      setHistory({ items: data?.result === 'SUCCESS' && Array.isArray(data.data) ? data.data : [], isLoading: false });
+    } catch {
+      if (seq === openSeqRef.current) setHistory({ items: [], isLoading: false });
+    }
+  }, [projectKey]);
+
+  /** 미해결 담당 이슈가 있는 대상만 목록을 읽는다. 실패하면 건수만 보인다 */
+  const loadAssignedIssues = useCallback(async (targets, seq) => {
+    if (!connectorRef.current || !projectKey) return;
+    const withIssues = targets.filter((member) => member.unresolvedAssignedIssueCount > 0);
+    const results = await Promise.all(withIssues.map(async (member) => {
+      try {
+        const data = await fetchProjectMemberAssignedIssues(connectorRef.current, projectKey, member.memberId);
+        return data?.result === 'SUCCESS' ? [member.memberId, data.data] : null;
+      } catch {
+        return null;
+      }
+    }));
+    if (seq !== openSeqRef.current) return;
+    setAssignedIssues(Object.fromEntries(results.filter(Boolean)));
   }, [projectKey]);
 
   // ───── 열기·닫기 ─────
@@ -87,7 +122,11 @@ export const useMemberEditor = ({ project, members, onChanged, userHelpElement }
     setAllocation(null);
     setMode('modify');
     loadCandidates();
-  }, [loadCandidates]);
+    const seq = ++openSeqRef.current;
+    setAssignedIssues({});
+    loadHistory(member, seq);
+    loadAssignedIssues([member], seq);
+  }, [loadAssignedIssues, loadCandidates, loadHistory]);
 
   const openRemove = useCallback((targets) => {
     if (!targets?.length) {
@@ -98,13 +137,19 @@ export const useMemberEditor = ({ project, members, onChanged, userHelpElement }
     setForm({ issueHandling: 'UNASSIGN', transferToUserId: '' });
     setMode('remove');
     loadCandidates();
-  }, [loadCandidates]);
+    const seq = ++openSeqRef.current;
+    setAssignedIssues({});
+    loadAssignedIssues(targets, seq);
+  }, [loadAssignedIssues, loadCandidates]);
 
   const close = useCallback(() => {
     if (submittingRef.current) return;
+    openSeqRef.current += 1;
     setMode(null);
     setTarget(null);
     setRemoveTargets([]);
+    setHistory({ items: [], isLoading: false });
+    setAssignedIssues({});
   }, []);
 
   // ───── 입력 ─────
@@ -267,6 +312,19 @@ export const useMemberEditor = ({ project, members, onChanged, userHelpElement }
     return '';
   }, [adminCount, mode, removeTargets]);
 
+  /** 담당 이슈 목록 묶음 - [{ memberId, name, totalCount, issues }]. 목록을 못 읽은 대상은 건수만 */
+  const issueGroups = useMemo(() => {
+    const sources = mode === 'modify' && target ? [target] : mode === 'remove' ? removeTargets : [];
+    return sources
+      .filter((member) => member.unresolvedAssignedIssueCount > 0)
+      .map((member) => ({
+        memberId: member.memberId,
+        name: member.user?.name || '멤버',
+        totalCount: assignedIssues[member.memberId]?.totalCount ?? member.unresolvedAssignedIssueCount,
+        issues: assignedIssues[member.memberId]?.issues ?? [],
+      }));
+  }, [assignedIssues, mode, removeTargets, target]);
+
   const removeIssueCount = useMemo(
     () => removeTargets.reduce((sum, member) => sum + (member.unresolvedAssignedIssueCount || 0), 0),
     [removeTargets],
@@ -308,6 +366,9 @@ export const useMemberEditor = ({ project, members, onChanged, userHelpElement }
     needsIssueHandling,
     removeBlockedReason,
     removeIssueCount,
+    issueGroups,
+    history: history.items,
+    isHistoryLoading: history.isLoading,
     transferCandidates,
     isSubmitting,
     projectPeriod: { startDate: toDateOnly(project?.startDate), endDate: toDateOnly(project?.endDate) },

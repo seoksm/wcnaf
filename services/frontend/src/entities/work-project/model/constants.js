@@ -75,6 +75,38 @@ export const suggestProjectKey = (name) => {
 /** 서버 날짜(OffsetDateTime 문자열)를 화면용 YYYY-MM-DD로 */
 export const toDateOnly = (value) => (value ? String(value).slice(0, 10) : '');
 
+/** 멤버 변경 이력 종류(PAD-02 화면 C 3번) */
+export const MEMBER_CHANGE_TYPE_LABEL = {
+  ADD: '멤버 등록',
+  ROLE: '역할 변경',
+  ALLOCATION: '투입 변경',
+  REMOVE: '제거',
+};
+
+const describeAllocation = (snapshot) => (snapshot?.allocationRate != null
+  ? `${toDateOnly(snapshot.startDate)} ~ ${toDateOnly(snapshot.endDate)} · ${snapshot.allocationRate}%`
+  : '투입 정보 없음');
+
+/**
+ * 이력 한 건을 "멤버 등록 · 역할 멤버 · 2026-12-14 ~ 2027-03-31 · 30%"처럼 한 줄로 쓴다.
+ * 역할·투입 변경은 "전 → 후", 사유(초과 사유·등록 경위)가 있으면 뒤에 붙인다.
+ */
+export const describeMemberHistory = (history) => {
+  const { changeType, before, after, reason } = history || {};
+  const role = (snapshot) => PROJECT_ROLE_LABEL[snapshot?.role] || snapshot?.role || '-';
+  const parts = [MEMBER_CHANGE_TYPE_LABEL[changeType] || changeType];
+  if (changeType === 'ROLE') {
+    parts.push(`${role(before)} → ${role(after)}`);
+  } else if (changeType === 'ALLOCATION') {
+    parts.push(`${describeAllocation(before)} → ${describeAllocation(after)}`);
+  } else {
+    const snapshot = changeType === 'REMOVE' ? before : after;
+    if (snapshot) parts.push(`역할 ${role(snapshot)}`, describeAllocation(snapshot));
+  }
+  if (reason) parts.push(`사유: ${reason}`);
+  return parts.join(' · ');
+};
+
 export const formatProjectPeriod = (startDate, endDate) => {
   const start = toDateOnly(startDate);
   const end = toDateOnly(endDate);

@@ -43,6 +43,8 @@ public class ProjectMemberServiceImpl extends EgovAbstractServiceImpl implements
     static final String LAST_ADMIN_MESSAGE = "프로젝트에 관리자가 최소 1명 있어야 합니다.";
     static final String LEAD_PROTECTED_MESSAGE = "먼저 프로젝트 정보에서 리드를 바꾸세요.";
     static final int ALLOCATION_LIMIT = 100;
+    /** 뷰어 변경·제거 확인에 보여 줄 담당 이슈 수(나머지는 건수로) */
+    static final int ASSIGNED_ISSUE_LIMIT = 20;
 
     private final ProjectAccess projectAccess;
     private final ProjectMemberReader projectMemberReader;
@@ -115,6 +117,20 @@ public class ProjectMemberServiceImpl extends EgovAbstractServiceImpl implements
         if (total > ALLOCATION_LIMIT && !StringUtils.hasText(reason)) {
             throw new InvalidParamException("겹치는 기간의 투입률 합계가 " + total + "%입니다. 초과 사유를 입력하세요.");
         }
+    }
+
+    @Override
+    public List<ProjectMemberInfo.History> loadHistory(String projectKey, UUID memberId) {
+        Project project = projectAccess.requireAdmin(projectKey, loginUserContext.getUserId()).project();
+        ProjectMember member = requireMemberOf(project, memberId);
+        return projectMemberQueryReader.findHistory(project.getId(), member.getUserId());
+    }
+
+    @Override
+    public ProjectMemberInfo.AssignedIssues loadAssignedIssues(String projectKey, UUID memberId) {
+        Project project = projectAccess.requireAdmin(projectKey, loginUserContext.getUserId()).project();
+        ProjectMember member = requireMemberOf(project, memberId);
+        return projectMemberQueryReader.findUnresolvedAssigned(project.getId(), member.getUserId(), ASSIGNED_ISSUE_LIMIT);
     }
 
     // ───────────────────────── 등록 ─────────────────────────

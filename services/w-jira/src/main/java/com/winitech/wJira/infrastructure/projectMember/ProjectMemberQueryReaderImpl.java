@@ -3,6 +3,7 @@ package com.winitech.wJira.infrastructure.projectMember;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
+import com.winitech.wJira.domain.projectMember.ProjectMemberHistory;
 import com.winitech.wJira.domain.projectMember.ProjectMemberInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMemberQueryReader;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -140,6 +143,60 @@ public class ProjectMemberQueryReaderImpl implements ProjectMemberQueryReader {
                     .build();
         });
         return new PageImpl<>(content, pageable, total);
+    }
+
+    @Override
+    public List<ProjectMemberInfo.History> findHistory(UUID projectId, UUID userId) {
+        return jdbcTemplate.query("""
+                select h.history_id, h.change_type, h.create_at, h.before_value, h.after_value, h.reason, h.changed_by,
+                       u.full_name, u.department_name, u.status as user_status
+                from project_member_history h
+                left join common_user u on u.id = h.changed_by
+                where h.project_id = :projectId and h.user_id = :userId
+                order by h.create_at desc, h.history_id desc
+                """, new MapSqlParameterSource("projectId", projectId).addValue("userId", userId), (rs, rowNum) -> {
+            UUID changedBy = rs.getObject("changed_by", UUID.class);
+            LocalDateTime changedAt = rs.getObject("create_at", LocalDateTime.class);
+            return ProjectMemberInfo.History.builder()
+                    .historyId(rs.getObject("history_id", UUID.class))
+                    .changeType(ProjectMemberHistory.ChangeType.valueOf(rs.getString("change_type")))
+                    .changedAt(changedAt == null ? null : changedAt.atZone(ZoneId.systemDefault()).toOffsetDateTime())
+                    .changedBy(changedBy == null ? null : ProjectInfo.User.builder()
+                            .userId(changedBy)
+                            .name(rs.getString("full_name"))
+                            .departmentName(rs.getString("department_name"))
+                            .deactivated("DISABLE".equals(rs.getString("user_status")))
+                            .build())
+                    .before(MemberSnapshotParser.parse(rs.getString("before_value")))
+                    .after(MemberSnapshotParser.parse(rs.getString("after_value")))
+                    .reason(rs.getString("reason"))
+                    .build();
+        });
+    }
+
+    @Override
+    public ProjectMemberInfo.AssignedIssues findUnresolvedAssigned(UUID projectId, UUID userId, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource("projectId", projectId)
+                .addValue("userId", userId)
+                .addValue("limit", limit);
+        String from = """
+                from issue i
+                join workflow_status s on s.status_id = i.status_id
+                where i.project_id = :projectId and i.assignee_id = :userId
+                  and not i.deleted and s.category <> 'DONE'
+                """;
+        Integer total = jdbcTemplate.queryForObject("select count(*) " + from, params, Integer.class);
+        List<ProjectMemberInfo.AssignedIssue> issues = jdbcTemplate.query(
+                "select i.issue_key, i.summary, s.name as status_name " + from + " order by i.issue_number limit :limit",
+                params, (rs, rowNum) -> ProjectMemberInfo.AssignedIssue.builder()
+                        .issueKey(rs.getString("issue_key"))
+                        .summary(rs.getString("summary"))
+                        .statusName(rs.getString("status_name"))
+                        .build());
+        return ProjectMemberInfo.AssignedIssues.builder()
+                .totalCount(total == null ? 0 : total)
+                .issues(issues)
+                .build();
     }
 
     private static String likeContains(String keyword) {

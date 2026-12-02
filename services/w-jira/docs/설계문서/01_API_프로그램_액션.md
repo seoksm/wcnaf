@@ -122,6 +122,8 @@
 | DELETE | `w-jira/project/*/member` | 멤버 제거(여러 명, 담당 이슈 처리) | PAD-02 D |
 | UPDATE | `w-jira/project/*/member/*` | 멤버 수정(역할·투입) | PAD-02 C |
 | SELECT | `w-jira/project/*/member/allocation-check` | 투입률 합계 검사 | PAD-02 B·C 5번 |
+| SELECT | `w-jira/project/*/member/*/history` | 멤버 변경 이력 | PAD-02 C 3번 | V7(2026-12-02) |
+| SELECT | `w-jira/project/*/member/*/assigned-issue` | 미해결 담당 이슈 목록(최대 20건) | PAD-02 C·D 2번 | V7(2026-12-02) |
 | SELECT | `w-jira/project-role` | 역할별 권한 보기 | PAD-02 2번 |
 | SELECT | `w-jira/commonUser` | 멤버 등록 사용자 검색 | PAD-02 B1 |
 | SELECT | `w-jira/project/*/workflow` | 워크플로 조회 | PAD-03 A |
@@ -171,10 +173,10 @@
 | WINIWORK_PROJECT_LIST | 15 |
 | WINIWORK_ISSUE_LIST | 23 |
 | WINIWORK_ISSUE_BOARD | 21 |
-| WINIWORK_PROJECT_MANAGEMENT | 30 |
+| WINIWORK_PROJECT_MANAGEMENT | 32 (V7 +2) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| 합계 | 124 |
+| 합계 | 126 (V6 124 + V7 2) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
