@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   addWorkProjectFavorite,
   currentWorkProjectStore,
@@ -11,7 +11,7 @@ import {
 } from '@/entities/work-project';
 import { winiCom } from '@/shared/lib';
 import { useIssueCreate } from '@/features/work-issue/create';
-import { winiMsg } from '@/shared/model';
+import { menuStore, winiMsg } from '@/shared/model';
 
 const PROJECT_LIST_PATH = '/project-list';
 const OPTION_PAGE_SIZE = 100;
@@ -23,9 +23,13 @@ const OPTION_PAGE_SIZE = 100;
  *   오류 창을 띄우므로, 대체는 조용히 처리한다.
  * - beforeChange: 프로젝트를 바꾸기 전에 확인할 일(예: 저장하지 않은 변경). false를 돌려주면 바꾸지 않는다.
  * - onIssueCreated({ issueKey, projectKey }): "+ 이슈 만들기"로 만든 뒤(보드 다시 읽기 등)
+ * - 다른 메뉴로 옮기면 새 화면이 로드되는 동안 이 화면이 잠시 남아 있고, 그사이 URL(?project 없음)·공용 connector·
+ *   현재 메뉴가 먼저 새 메뉴로 바뀐다. 그때 다시 정하면 새 메뉴 권한으로 프로젝트 상세·방문 기록을 불러 거부되고
+ *   새 화면 URL에 ?project가 붙는다. 그래서 처음 열린 경로·메뉴가 아직 현재일 때만 다시 정한다(isActive).
  */
 export const useWorkContextBar = ({ beforeChange, onIssueCreated } = {}) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const storeKey = currentWorkProjectStore((state) => state.currentProjectKey);
   const setStoreKey = currentWorkProjectStore((state) => state.setCurrentProjectKey);
@@ -38,9 +42,16 @@ export const useWorkContextBar = ({ beforeChange, onIssueCreated } = {}) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [keyword, setKeyword] = useState('');
 
-  const { connector } = winiCom.getFormInfo('Y');
+  const { connector, id: formMenuId } = winiCom.getFormInfo('Y');
   const connectorRef = useRef(connector);
   connectorRef.current = connector;
+  const ownPathRef = useRef(location.pathname);
+  const ownMenuIdRef = useRef(null);
+  if (!ownMenuIdRef.current && formMenuId) ownMenuIdRef.current = formMenuId;
+  const pathRef = useRef(location.pathname);
+  pathRef.current = location.pathname;
+  const isActive = useCallback(() => pathRef.current === ownPathRef.current
+    && (!ownMenuIdRef.current || menuStore.getCurrentMenuId() === ownMenuIdRef.current), []);
   const visitedKeyRef = useRef(null);
   const resolvedKeyRef = useRef(null);
   const beforeChangeRef = useRef(beforeChange);
@@ -87,17 +98,15 @@ export const useWorkContextBar = ({ beforeChange, onIssueCreated } = {}) => {
   }, []);
 
   const resolve = useCallback(async () => {
-    if (!connectorRef.current) return;
+    if (!connectorRef.current || !isActive()) return;
     const candidate = urlKey || storeKey;
     // 대체 키를 store·URL에 넣으면 이 함수가 다시 불린다 - 이미 정한 키면 다시 읽지 않는다
     if (candidate && candidate === resolvedKeyRef.current && urlKey === storeKey) return;
     const { projects, recent } = await loadOptions();
-    let resolvedKey = null;
-    if (await isAccessible(candidate, projects)) {
-      resolvedKey = candidate;
-    } else {
-      resolvedKey = projects.find((row) => row.favorite)?.projectKey || recent[0]?.projectKey || null;
-    }
+    const accessible = await isAccessible(candidate, projects);
+    if (!isActive()) return;
+    const resolvedKey = accessible ? candidate
+      : projects.find((row) => row.favorite)?.projectKey || recent[0]?.projectKey || null;
 
     if (!resolvedKey) {
       resolvedKeyRef.current = null;
@@ -117,14 +126,15 @@ export const useWorkContextBar = ({ beforeChange, onIssueCreated } = {}) => {
     }
     await loadDetail(resolvedKey);
     setIsResolved(true);
+    if (!isActive()) return;
     if (visitedKeyRef.current !== resolvedKey) {
       visitedKeyRef.current = resolvedKey;
       recordWorkProjectVisit(connectorRef.current, resolvedKey).catch(() => {});
     }
-  }, [isAccessible, loadDetail, loadOptions, setSearchParams, setStoreKey, storeKey, urlKey]);
+  }, [isAccessible, isActive, loadDetail, loadOptions, setSearchParams, setStoreKey, storeKey, urlKey]);
 
   useEffect(() => {
-    if (!connector) return;
+    if (!connector || !isActive()) return;
     resolve();
     // URL·store 키가 바뀔 때만 다시 정한다
     // eslint-disable-next-line react-hooks/exhaustive-deps
