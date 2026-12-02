@@ -68,8 +68,9 @@ class ProjectServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new ProjectServiceImpl(projectReader, projectStore, projectQueryReader, projectPreferenceStore,
-                projectPermissionReader, issueNumberSequenceStore, projectMemberReader, projectMemberStore,
-                workflowStore, boardStore, eventPublisher, loginUserContext,
+                projectPermissionReader,
+                new ProjectProvisioner(projectStore, issueNumberSequenceStore, projectMemberStore, workflowStore, boardStore, eventPublisher),
+                projectMemberReader, eventPublisher, loginUserContext,
                 new ProjectAccess(projectReader, projectMemberReader));
         when(loginUserContext.getUserId()).thenReturn(ME);
         when(projectPermissionReader.canCreateProject(ME)).thenReturn(true);

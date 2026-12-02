@@ -38,6 +38,14 @@ configurations.all {
     exclude group: 'org.slf4j', module: 'jcl-over-slf4j'
     exclude group: 'org.slf4j', module: 'log4j-over-slf4j'
     exclude group: 'org.slf4j', module: 'jul-to-slf4j'
+
+    // 기준정보 이관(ADM-02) 엑셀 읽기·쓰기. POI 5.2+는 log4j2 API가 있어야 XSSF가 초기화되는데 위에서 log4j2를 모두 빼므로
+    // smart-asset과 같은 4.1.2로 고정한다(common의 jxls-poi가 끌어오는 버전도 함께 맞춘다)
+    resolutionStrategy {
+        force 'org.apache.poi:poi:4.1.2'
+        force 'org.apache.poi:poi-ooxml:4.1.2'
+        force 'org.apache.poi:poi-ooxml-schemas:4.1.2'
+    }
 }
 
 dependencies {
@@ -107,6 +115,8 @@ dependencies {
     
     // common 프로젝트 직접 참조 (기존 JAR 방식에서 변경)
     implementation project(':common')
+    // common의 jxls-poi는 implementation이라 전이되지 않는다. 이관 파일을 POI로 직접 읽고 쓰기 위해 같은 버전을 다시 선언한다
+    implementation 'org.jxls:jxls-poi:2.14.0'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation' // NotE

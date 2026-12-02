@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.MigrationMode;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.MigrationRunStatus;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.MigrationSheetSummaryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -66,6 +67,9 @@ public class MigrationRunResponseDto {
   private OffsetDateTime executedAt;
 
   private Boolean reportAvailable;
+
+  @Valid
+  private List<@Valid MigrationSheetSummaryResponseDto> sheets;
 
   public MigrationRunResponseDto runId(UUID runId) {
     this.runId = runId;
@@ -315,6 +319,34 @@ public class MigrationRunResponseDto {
     this.reportAvailable = reportAvailable;
   }
 
+  public MigrationRunResponseDto sheets(List<@Valid MigrationSheetSummaryResponseDto> sheets) {
+    this.sheets = sheets;
+    return this;
+  }
+
+  public MigrationRunResponseDto addSheetsItem(MigrationSheetSummaryResponseDto sheetsItem) {
+    if (this.sheets == null) {
+      this.sheets = new ArrayList<>();
+    }
+    this.sheets.add(sheetsItem);
+    return this;
+  }
+
+  /**
+   * 파일(프로젝트·멤버)별 건수. 실행 이력 표가 파일별로 보여 준다(보관 기간이 지나면 빈 배열)
+   * @return sheets
+  */
+  @Valid 
+  @ApiModelProperty(value = "파일(프로젝트·멤버)별 건수. 실행 이력 표가 파일별로 보여 준다(보관 기간이 지나면 빈 배열)")
+  @JsonProperty("sheets")
+  public List<@Valid MigrationSheetSummaryResponseDto> getSheets() {
+    return sheets;
+  }
+
+  public void setSheets(List<@Valid MigrationSheetSummaryResponseDto> sheets) {
+    this.sheets = sheets;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -335,12 +367,13 @@ public class MigrationRunResponseDto {
         Objects.equals(this.errorCount, migrationRunResponseDto.errorCount) &&
         Objects.equals(this.executedBy, migrationRunResponseDto.executedBy) &&
         Objects.equals(this.executedAt, migrationRunResponseDto.executedAt) &&
-        Objects.equals(this.reportAvailable, migrationRunResponseDto.reportAvailable);
+        Objects.equals(this.reportAvailable, migrationRunResponseDto.reportAvailable) &&
+        Objects.equals(this.sheets, migrationRunResponseDto.sheets);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(runId, mode, fileNames, status, createdCount, updatedCount, skippedCount, failedCount, errorCount, executedBy, executedAt, reportAvailable);
+    return Objects.hash(runId, mode, fileNames, status, createdCount, updatedCount, skippedCount, failedCount, errorCount, executedBy, executedAt, reportAvailable, sheets);
   }
 
   @Override
@@ -359,6 +392,7 @@ public class MigrationRunResponseDto {
     sb.append("    executedBy: ").append(toIndentedString(executedBy)).append("\n");
     sb.append("    executedAt: ").append(toIndentedString(executedAt)).append("\n");
     sb.append("    reportAvailable: ").append(toIndentedString(reportAvailable)).append("\n");
+    sb.append("    sheets: ").append(toIndentedString(sheets)).append("\n");
     sb.append("}");
     return sb.toString();
   }

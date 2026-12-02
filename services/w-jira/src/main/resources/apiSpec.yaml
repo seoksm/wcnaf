@@ -2691,6 +2691,11 @@ components:
         reportAvailable:
           type: boolean
           description: 리포트 보관 90일이 지나면 false
+        sheets:
+          type: array
+          description: 파일(프로젝트·멤버)별 건수. 실행 이력 표가 파일별로 보여 준다(보관 기간이 지나면 빈 배열)
+          items:
+            $ref: '#/components/schemas/MigrationSheetSummaryResponseDto'
     MigrationRunPageResponseDto:
       type: object
       properties:

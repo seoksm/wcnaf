@@ -3,18 +3,8 @@ package com.winitech.wJira.domain.project;
 import com.winitech.common.bean.LoginUserContext;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
-import com.winitech.wJira.domain.board.Board;
-import com.winitech.wJira.domain.board.BoardColumn;
-import com.winitech.wJira.domain.board.BoardColumnStatus;
-import com.winitech.wJira.domain.board.BoardStore;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
-import com.winitech.wJira.domain.projectMember.ProjectMemberHistory;
 import com.winitech.wJira.domain.projectMember.ProjectMemberReader;
-import com.winitech.wJira.domain.projectMember.ProjectMemberStore;
-import com.winitech.wJira.domain.workflow.Workflow;
-import com.winitech.wJira.domain.workflow.WorkflowStatus;
-import com.winitech.wJira.domain.workflow.WorkflowStore;
-import com.winitech.wJira.domain.workflow.WorkflowTransition;
 import com.winitech.wJira.domain.project.ProjectAccess.Membership;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,11 +21,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 @Slf4j
 @Service
@@ -53,11 +40,8 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
     private final ProjectQueryReader projectQueryReader;
     private final ProjectPreferenceStore projectPreferenceStore;
     private final ProjectPermissionReader projectPermissionReader;
-    private final IssueNumberSequenceStore issueNumberSequenceStore;
+    private final ProjectProvisioner projectProvisioner;
     private final ProjectMemberReader projectMemberReader;
-    private final ProjectMemberStore projectMemberStore;
-    private final WorkflowStore workflowStore;
-    private final BoardStore boardStore;
     private final ApplicationEventPublisher eventPublisher;
     private final LoginUserContext loginUserContext;
     private final ProjectAccess projectAccess;
@@ -168,7 +152,7 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
         UUID leadUserId = command.getLeadUserId() == null ? me : command.getLeadUserId();
         requireActiveUser(leadUserId, "리드로 지정할 수 없는 사용자입니다(사용 중지되었거나 없는 사용자).");
 
-        Project project = projectStore.store(Project.builder()
+        Project project = projectProvisioner.create(Project.builder()
                 .projectKey(key)
                 .name(name)
                 .description(command.getDescription())
@@ -178,82 +162,16 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
                 .startDate(command.getStartDate())
                 .endDate(command.getEndDate())
                 .createdBy(me)
-                .build());
-        // 이슈 번호 시퀀스는 JdbcTemplate으로 넣으므로(FK project) 프로젝트 INSERT를 먼저 내보낸다
-        projectStore.flush();
+                .build(), me);
 
-        issueNumberSequenceStore.initialize(project.getId());
-        createWorkflowAndBoard(project, me);
-
-        addAdminMember(project.getId(), me, me);
+        projectProvisioner.addAdminMember(project.getId(), me, me, "프로젝트 생성");
         if (!leadUserId.equals(me)) {
-            addAdminMember(project.getId(), leadUserId, me);
+            projectProvisioner.addAdminMember(project.getId(), leadUserId, me, "프로젝트 생성");
         }
 
         eventPublisher.publishEvent(new ProjectEvents.ProjectChanged(project.getId(), project.getProjectKey(),
                 ProjectEvents.ProjectChangeType.CREATED, List.of(), me));
         return new ProjectInfo.Key(project.getId(), project.getProjectKey());
-    }
-
-    /** 템플릿 상태·전환을 워크플로로, 상태마다 열 1개인 칸반 보드로 복사한다(C-9, 보드 열은 상태와 1:1·WIP 없음) */
-    private void createWorkflowAndBoard(Project project, UUID actor) {
-        ProjectTemplateDefinition definition = ProjectTemplateDefinition.of(project.getTemplate());
-        Workflow workflow = workflowStore.store(new Workflow(project.getId()));
-
-        List<ProjectTemplateDefinition.StatusDef> statusDefs = definition.getStatuses();
-        List<WorkflowStatus> statuses = workflowStore.storeStatuses(IntStream.range(0, statusDefs.size())
-                .mapToObj(i -> WorkflowStatus.builder()
-                        .workflowId(workflow.getId())
-                        .name(statusDefs.get(i).name())
-                        .category(statusDefs.get(i).category())
-                        .initial(statusDefs.get(i).initial())
-                        .sortSeq(i + 1)
-                        .createdBy(actor)
-                        .build())
-                .collect(Collectors.toList()));
-        Map<String, UUID> statusIdByName = statuses.stream()
-                .collect(Collectors.toMap(WorkflowStatus::getName, WorkflowStatus::getId));
-
-        List<ProjectTemplateDefinition.TransitionDef> transitionDefs = definition.getTransitions();
-        workflowStore.storeTransitions(IntStream.range(0, transitionDefs.size())
-                .mapToObj(i -> WorkflowTransition.builder()
-                        .workflowId(workflow.getId())
-                        .name(transitionDefs.get(i).name())
-                        .fromStatusId(statusIdByName.get(transitionDefs.get(i).fromStatusName()))
-                        .toStatusId(statusIdByName.get(transitionDefs.get(i).toStatusName()))
-                        .sortSeq(i + 1)
-                        .createdBy(actor)
-                        .build())
-                .collect(Collectors.toList()));
-
-        Board board = boardStore.store(new Board(project.getId(), project.getProjectKey() + " 보드", actor));
-        List<BoardColumn> columns = boardStore.storeColumns(statuses.stream()
-                .map(status -> new BoardColumn(board.getId(), status.getName(), status.getSortSeq(), actor))
-                .collect(Collectors.toList()));
-        Map<Integer, UUID> columnIdBySeq = columns.stream()
-                .collect(Collectors.toMap(BoardColumn::getSortSeq, BoardColumn::getId, (a, b) -> a));
-        boardStore.storeColumnStatuses(statuses.stream()
-                .map(status -> new BoardColumnStatus(columnIdBySeq.get(status.getSortSeq()), status.getId(), board.getId()))
-                .collect(Collectors.toList()));
-    }
-
-    private void addAdminMember(UUID projectId, UUID userId, UUID actor) {
-        projectMemberStore.store(ProjectMember.builder()
-                .projectId(projectId)
-                .userId(userId)
-                .role(ProjectMember.Role.ADMIN)
-                .createdBy(actor)
-                .build());
-        projectMemberStore.storeHistory(ProjectMemberHistory.builder()
-                .projectId(projectId)
-                .userId(userId)
-                .changeType(ProjectMemberHistory.ChangeType.ADD)
-                .afterValue("{\"role\":\"ADMIN\"}")
-                .reason("프로젝트 생성")
-                .changedBy(actor)
-                .build());
-        eventPublisher.publishEvent(new ProjectEvents.ProjectMemberChanged(projectId, userId,
-                ProjectMemberHistory.ChangeType.ADD, ProjectMember.Role.ADMIN, actor));
     }
 
     // ───────────────────────── 수정 ─────────────────────────
