@@ -18,6 +18,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkflowTransitionRegis
 import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkflowTransitionRegisterResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkflowTransitionResponseDto;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
@@ -45,6 +46,8 @@ public interface WorkflowDtoMapper {
 
     BoardSettingResponseDto toBoardSettingResponseDto(BoardInfo.Setting setting);
 
+    /** 보드 설정에는 카드가 없다(칸반 보드 조회는 BoardDtoMapper) */
+    @Mapping(target = "cards", ignore = true)
     BoardColumnResponseDto toBoardColumnResponseDto(BoardInfo.Column column);
 
     BoardColumnStatusResponseDto toBoardColumnStatusResponseDto(BoardInfo.ColumnStatus status);

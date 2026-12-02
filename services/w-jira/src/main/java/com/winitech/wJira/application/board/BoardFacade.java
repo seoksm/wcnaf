@@ -4,6 +4,7 @@ import com.winitech.common.exception.InvalidParamException;
 import com.winitech.wJira.domain.board.BoardCommand;
 import com.winitech.wJira.domain.board.BoardInfo;
 import com.winitech.wJira.domain.board.BoardService;
+import com.winitech.wJira.domain.board.BoardViewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,6 +17,11 @@ import org.springframework.stereotype.Service;
 public class BoardFacade {
 
     private final BoardService boardService;
+    private final BoardViewService boardViewService;
+
+    public BoardInfo.View getBoard(String projectKey) {
+        return boardViewService.loadBoard(projectKey);
+    }
 
     public BoardInfo.Setting getSetting(String projectKey) {
         return boardService.loadSetting(projectKey);

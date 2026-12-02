@@ -1,7 +1,6 @@
 package com.winitech.wJira.interfaces.inboundAdapter.web.board;
 
 import com.winitech.common.annotation.ForceDefaultTenant;
-import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.response.CommonResponse;
 import com.winitech.wJira.application.board.BoardFacade;
@@ -13,7 +12,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.web.workflow.WorkflowDtoMapp
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 보드 설정 (SCR-PAD-04). 칸반 보드 조회(SCR-AGL-01)는 슬라이스 5에서 구현한다 */
+/** 칸반 보드 조회(SCR-AGL-01)·보드 설정(SCR-PAD-04) */
 @RestController
 @ForceDefaultTenant
 @RequiredArgsConstructor
@@ -25,7 +24,7 @@ public class BoardApiController implements BoardApi {
 
     @Override
     public CommonResponse<BoardResponseDto> searchBoard(String projectKey) {
-        throw new IllegalStatusException("이슈 보드 조회는 아직 준비 중입니다.");
+        return CommonResponse.success(BoardDtoMapper.INSTANCE.toBoardResponseDto(boardFacade.getBoard(projectKey)));
     }
 
     @Override
