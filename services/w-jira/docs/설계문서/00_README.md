@@ -47,7 +47,7 @@
 
 MVP 화면설계서 15개 화면과 확정 사항(C-1~C-14, D-1~D-8)을 기준으로 엔티티와 필드를 채웠다. 필드 목록은 클래스 다이어그램에 있고, 여기에는 다이어그램만으로는 알 수 없는 규칙을 적는다.
 
-스키마는 [`V1__mvp_schema.sql`](../../src/main/resources/db/migration/V1__mvp_schema.sql)이다(18개 테이블).
+스키마는 [`V1__mvp_schema.sql`](../../src/main/resources/db/migration/V1__mvp_schema.sql)이다(18개 테이블). 기준정보 이관 보완은 [`V2__migration_run_row.sql`](../../src/main/resources/db/migration/V2__migration_run_row.sql)(검증 행 테이블, 파일 이름 2칸, 동시 실행 인덱스).
 - 형식·범위 규칙은 DB 제약으로도 막는다: 키 형식, 이름 유일, 기간 짝, 투입 정보 짝·범위, 초기 상태 1개, 해결 상태·일시 짝, 삭제 짝.
 - enum 칸은 smart-asset처럼 애플리케이션이 막는다.
 - 사용자 ID에는 FK를 걸지 않는다. CDC 사본이 늦게 들어올 수 있기 때문이다.
@@ -64,7 +64,7 @@ MVP 화면설계서 15개 화면과 확정 사항(C-1~C-14, D-1~D-8)을 기준�
 | IssueComment | 공개 범위는 ALL·ADMIN_MEMBER·ADMIN 세 가지다. 삭제하면 `deletedAt`으로 숨기고 이력에 COMMENT_DELETE로 남긴다. @멘션은 MVP에서 본문 링크로만 둔다(알림은 3차) | ISS-03 |
 | IssueHistory | 만들기·필드·전환·워크플로 변경·댓글 삭제·이슈 삭제를 남긴다. 표시용 값(`beforeDisplay`/`afterDisplay`)을 함께 저장해, 상태 이름이나 코드명이 바뀌어도 당시 값이 보이게 한다. 추가만 하고 수정하지 않는다 | ISS-03, PAD-03 |
 | IssueView | 사용자·이슈별 최신 열람 1건. 내 이슈 "최근 본 이슈"는 30일 이내 20건을 보인다 | ISS-03, MY-01 |
-| MigrationRun / Error | 기준정보 이관 실행 이력과 오류 행. 동시 실행은 1건만 허용한다. 결과 리포트와 "오류 행 내려받기"는 저장한 오류 행으로 그때 만들어서, MVP에 파일 저장소가 필요 없다 | ADM-02 |
+| MigrationRun / Row / Error | 기준정보 이관 실행 이력, 검증한 파일 행(V2), 오류 행. 실행 API가 파일을 다시 받지 않으므로 검증한 행을 DB에 두고 그 행으로 실행한다. 결과 리포트와 "오류 행 내려받기"도 저장한 행으로 그때 만들어서 MVP에 파일 저장소가 필요 없다. 행·오류는 90일 뒤 지운다(이력·건수는 남김). 동시 실행 1건은 RUNNING 부분 유일 인덱스로 막는다 | ADM-02 |
 
 - **우선순위 정렬**: 이슈에는 코드값만 저장하고, 서버가 캐시한 공통코드 정렬순서로 `CASE` 정렬한다(D-7, C-13).
 - **화면별 사용자 설정**: 마지막 검색 조건, 보이는 열, 마지막 탭은 MVP에서 브라우저 저장소에 사용자 ID별로 둔다. 서버에는 저장하지 않는다.
@@ -246,6 +246,7 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
 ```
 entities/  work-project/  work-issue/   ← 이슈 API·공통코드 훅(useWorkCodes)·유형/상태/우선순위 표시·리치 텍스트 편집기·뷰어
 features/  work-project/{list,create,info,member,workflow,board-setting,role}/  work-issue/{list,create,detail,transition,board,my-list}/
+           work-admin/migration/  ← 기준정보 이관(SCR-ADM-02). 이관 API는 이 화면만 쓰므로 feature의 api 세그먼트에 둔다
 widgets/   work-context-bar/   ← 컨텍스트 바(현재 프로젝트 + 이슈 만들기, SCR-COM-01). 여러 페이지가 쓰는 조합 UI
            work-issue-detail/  ← 이슈 상세 + 상태 전환 + 하위 이슈 추가 조합(목록·보드·내 이슈 다이얼로그, 단독 라우트가 같이 쓴다)
 pages/     project-list/  project-management/  issue-board/  issue-list/  my-issue/  project-role/  data-admin/
@@ -290,5 +291,13 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 | MY-01 기한 그룹에서 완료 포함 | 완료 이슈를 흐린 행으로 함께 | 흐린 행으로 "완료 (최근 14일)" 그룹에 따로 | 완료 이슈가 "기한 지남"에 섞이지 않게 |
 | MY-01 행 그룹 | AG Grid rowGroup | 그룹 머리 행(전체 폭 행) | AG Grid community에 행 그룹이 없다 |
 | MY-01 이슈 만들기 | 화면에 버튼 없음 | 탭 오른쪽 "+ 이슈 만들기" | 내 이슈 프로그램에 [CTX] 이슈 만들기 액션이 있다(컨텍스트 바 대신) |
+| ADM-02 탭 | 기준정보 이관·가져오기·백업·복원 | 기준정보 이관 탭만 | 가져오기·백업·복원은 MVP 범위가 아니다 |
+| ADM-02 실행 이력 | 화면 B(결과)에만 | 화면 A·B 모두 아래에 | 화면에 처음 들어와도 지난 실행과 리포트를 볼 수 있게 |
+| ADM-02 파일 항목 규칙 | 키 "영대문자 2~10자", 이름 100자 | 키 "영문 대문자로 시작하는 대문자·숫자 2~10자", 이름 2~80자 | 프로젝트 만들기(PRJ-02)·DB 제약과 같은 규칙이어야 이관한 프로젝트를 화면에서 고칠 수 있다 |
+| ADM-02 사용자 ID(확인 필요 항목) | 시스템서비스 사용자 ID | 시스템서비스 로그인 ID(`common_user.username`, 대소문자 무시) | 파일에 UUID를 쓸 수 없다. 대소문자만 다른 ID가 여럿이면 오류로 거른다 |
+| ADM-02 키 기준 갱신 | 같은 키면 갱신 | 빈 칸은 기존 값 유지(지우지 않음), 템플릿은 무시 | "둘 다 삭제는 하지 않는다"와 맞춘다. 리드를 멤버가 아닌 사람으로 바꾸면 관리자로 등록한다 |
+| ADM-02 리드 자동 등록 | 새 프로젝트 리드를 관리자로 | 같은 이관의 멤버 행에 리드가 있으면 그 행을 "등록"으로 합쳐 역할·투입 정보를 채운다(신규만 방식이어도) | 리드 행이 건너뜀으로 빠지면 투입 정보가 사라진다 |
+| ADM-02 투입률 경고 | 결과 리포트에 경고 | 실행할 때 계산해 결과 리포트 사유 칸에 "경고: …%" | 검증 시점과 실행 시점의 다른 투입이 다를 수 있다 |
+| ADM-02 실행 이력 건수 | 파일별 등록/갱신/건너뜀 | `MigrationRunResponseDto.sheets` 추가(명세 변경). 보관 기간이 지나 행이 지워진 실행은 합계만 | 명세 목록 응답에 파일별 건수가 없었다 |
 
 명세에 없는 API(멤버 이력 조회 등)는 다음 시스템서비스 등록 SQL(V7)에 모아 한 번에 등록하고 전체 동기화한다.
