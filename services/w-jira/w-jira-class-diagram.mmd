@@ -1,4 +1,4 @@
-%% wini-work(w-jira) MVP 도메인 모델 - 2026-12-01 MVP 화면설계서 기준으로 보완
+%% wini-work(w-jira) 도메인 모델 - 2026-12-01 MVP 화면설계서 기준으로 보완, 2026-12-02 2차 백로그·스프린트(V3) 추가
 %% 자세한 문법은 https://mermaid.js.org/syntax/classDiagram.html 참조
 %% 필드 규칙·결정 근거: docs/설계문서/00_README.md "MVP 데이터 모델", 화면설계서 index 9장(C-7~C-14)
 %% 표기 생략: createAt·updateAt은 모든 엔티티에, createdBy·updatedBy는 바뀌는 엔티티(Project·ProjectMember·WorkflowStatus·WorkflowTransition·Board·BoardColumn·Issue)에 둔다.
@@ -150,6 +150,9 @@ classDiagram
         +UUID reporterId
         +UUID parentIssueId
         +LocalDate dueDate
+        +UUID sprintId  "2차 · 하위 작업은 상위를 따름, 에픽은 없음"
+        +BigDecimal storyPoints  "2차 · 0~9999.9"
+        +long issueRank  "2차 · 프로젝트 안 하나의 순서(Rank)"
         +boolean deleted  "관리자 소프트 삭제 · C-14"
         +OffsetDateTime deletedAt
         +UUID deletedBy
@@ -230,6 +233,54 @@ classDiagram
         +String reason
     }
 
+    class ProjectFeatureSetting {
+        +UUID projectId
+        +ProjectFeature feature
+        +boolean enabled  "행이 없으면 기본값(SPRINT 끔)"
+    }
+    class ProjectFeature {
+        <<enumeration>>
+        SPRINT
+    }
+    class Sprint {
+        +UUID sprintId
+        +UUID projectId
+        +int sequenceNo  "만든 순서, 기본 이름 번호"
+        +String name  "1~50자, 프로젝트 안 유일"
+        +String goal  "500자"
+        +SprintStatus status
+        +OffsetDateTime startAt  "계획됨이면 선택"
+        +OffsetDateTime endAt
+        +OffsetDateTime startedAt
+        +OffsetDateTime completedAt
+        +Long version
+    }
+    class SprintStatus {
+        <<enumeration>>
+        PLANNED
+        ACTIVE  "프로젝트당 1개"
+        CLOSED
+    }
+    class SprintIssueLog {
+        +UUID logId
+        +UUID sprintId
+        +UUID issueId
+        +SprintLogType changeType
+        +BigDecimal storyPoints
+        +BigDecimal beforePoints
+        +UUID targetSprintId  "CARRY_OVER 도착, null = 백로그"
+        +UUID actorId
+    }
+    class SprintLogType {
+        <<enumeration>>
+        COMMIT
+        ADD
+        REMOVE
+        ESTIMATE
+        DONE
+        CARRY_OVER
+    }
+
     Project "1" --> "1" IssueNumberSequence
     Project "1" --> "*" ProjectMember
     Project "1" --> "*" ProjectMemberHistory
@@ -249,6 +300,11 @@ classDiagram
     Issue "1" --> "*" IssueComment
     Issue "1" --> "*" IssueHistory
     Issue "1" --> "*" IssueView
+    Project "1" --> "*" ProjectFeatureSetting
+    Project "1" --> "*" Sprint
+    Sprint "0..1" --> "*" Issue : 담긴 이슈
+    Sprint "1" --> "*" SprintIssueLog
+    SprintIssueLog "*" --> "1" Issue
     MigrationRun "1" --> "*" MigrationRunError
     Project ..> ProjectStatus
     Project ..> ProjectTemplate
@@ -260,3 +316,6 @@ classDiagram
     IssueHistory ..> HistoryType
     MigrationRun ..> MigrationMode
     MigrationRun ..> MigrationRunStatus
+    ProjectFeatureSetting ..> ProjectFeature
+    Sprint ..> SprintStatus
+    SprintIssueLog ..> SprintLogType

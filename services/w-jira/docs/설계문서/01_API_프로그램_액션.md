@@ -1,8 +1,9 @@
-# wini-work — 프로그램별 API 액션 목록 (MVP)
+# wini-work — 프로그램별 API 액션 목록 (MVP + 2차 백로그·스프린트)
 
 > 작성 2026-12-01 · 기준: `src/main/resources/apiSpec.yaml`(MVP API 52개), 화면설계서 MVP 15개, 설계문서 D-7·D-8, 화면설계서 C-3·index 4.2
 >
 > 이 문서를 바탕으로 시스템서비스 V6 마이그레이션 SQL(메뉴·프로그램·프로그램 액션·메뉴 권한)을 작성한다.
+> 2차 백로그·스프린트는 6장과 V8(`V8__wini_work_sprint.sql`, 2026-12-02)이다.
 
 ## 1. 등록 규칙
 
@@ -21,6 +22,7 @@
 | `WINIWORK_PROJECT_LIST` | 프로젝트 | `project-list/ui/ProjectListPage` | wini-work | 2 | 있음 |
 | `WINIWORK_ISSUE_LIST` | 이슈 목록 | `issue-list/ui/IssueListPage` | wini-work | 3 | 있음 |
 | `WINIWORK_ISSUE_BOARD` | 이슈 보드 | `issue-board/ui/IssueBoardPage` | wini-work | 4 | 있음 |
+| `WINIWORK_SPRINT_MANAGEMENT` (2차, V8) | 백로그 | `sprint-management/ui/SprintManagementPage` | wini-work | 5 | 있음 |
 | `WINIWORK_PROJECT_MANAGEMENT` | 프로젝트 관리 | `project-management/ui/ProjectManagementPage` | wini-work | 15 | 있음 |
 | `WINIWORK_PROJECT_ROLE` | 프로젝트 역할·권한 | `project-role/ui/ProjectRolePage` | wini-work 관리 | 1 | 없음 |
 | `WINIWORK_DATA_ADMIN` | 데이터 관리 | `data-admin/ui/DataAdminPage` | wini-work 관리 | 2 | 없음 |
@@ -169,14 +171,15 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 22 |
+| WINIWORK_MY_ISSUE | 23 (V8 +1) |
 | WINIWORK_PROJECT_LIST | 15 |
-| WINIWORK_ISSUE_LIST | 23 |
-| WINIWORK_ISSUE_BOARD | 21 |
-| WINIWORK_PROJECT_MANAGEMENT | 32 (V7 +2) |
+| WINIWORK_ISSUE_LIST | 24 (V8 +1) |
+| WINIWORK_ISSUE_BOARD | 25 (V8 +4) |
+| WINIWORK_PROJECT_MANAGEMENT | 33 (V7 +2, V8 +1) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| 합계 | 126 (V6 124 + V7 2) |
+| WINIWORK_SPRINT_MANAGEMENT | 29 (V8) |
+| 합계 | 162 (V6 124 + V7 2 + V8 36) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -192,3 +195,46 @@
 - **`WINIWORK_ADMIN`**: 일반 화면 권한까지 모두 포함하므로 `WINIWORK_USER`에 따로 넣지 않아도 된다.
 - **사용자 소속**: 사용자를 권한그룹에 넣는 일은 SQL에 넣지 않았다. 권한별사용자관리 화면에서 지정한다.
 - **적용 후 동기화**: SQL을 적용한 뒤에는 메뉴 권한·프로그램 액션 전체 동기화를 실행해야 게이트웨이와 각 서비스에 반영된다(설계문서 D-8).
+
+## 6. 2차 백로그·스프린트 (V8, 2026-12-02)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V8__wini_work_sprint.sql`이다. 적용한 뒤 메뉴 권한·프로그램 액션 전체 동기화를 실행해야 게이트웨이에 반영된다.
+
+**메뉴·메뉴 권한**: 백로그 메뉴를 wini-work 그룹 5번 자리(V6가 비워 둔 자리)에 추가했다. 메뉴 권한은 V6와 같다.
+- `ADMIN`·`WINIWORK_ADMIN`: 전체
+- `WINIWORK_USER`: 조회·등록·수정·삭제
+
+스프린트 쓰기는 서버가 프로젝트 역할(관리자·멤버)과 기능 설정으로 다시 막는다.
+
+### WINIWORK_SPRINT_MANAGEMENT — 백로그 (SCR-AGL-03·04) · 29건
+
+[CODE] 1 + [CTX] 10 + [DETAIL] 9 + 아래 9
+
+| authType | URI 패턴 | 용도 | 근거 화면 |
+|---|---|---|---|
+| SELECT | `w-jira/project/*/backlog` | 백로그(스프린트·이슈·에픽 진행·새 스프린트 기본값) | AGL-03 |
+| UPDATE | `w-jira/project/*/backlog/rank` | 이슈 이동·순위(끌어 놓기·이동 메뉴) | AGL-03 8·12번 |
+| SELECT | `w-jira/project/*/sprint` | 계획·진행 중 스프린트(이슈 상세 스프린트 칸) | ISS-03 2차 |
+| INSERT | `w-jira/project/*/sprint` | 스프린트 만들기 | AGL-04 화면 A |
+| UPDATE | `w-jira/project/*/sprint/*` | 스프린트 편집 | AGL-04 화면 A |
+| DELETE | `w-jira/project/*/sprint/*` | 계획 스프린트 삭제 | AGL-03 7번 |
+| UPDATE | `w-jira/project/*/sprint/*/start` | 스프린트 시작 | AGL-04 화면 B |
+| SELECT | `w-jira/project/*/sprint/*/completion` | 완료 요약 | AGL-04 화면 C |
+| UPDATE | `w-jira/project/*/sprint/*/complete` | 스프린트 완료 | AGL-04 화면 C |
+
+이슈 만들기(빠른 생성의 `sprintId`)와 추정 입력(`storyPoints`)은 [CTX]·[DETAIL]의 `w-jira/issue`·`w-jira/issue/*`를 쓴다.
+
+### 다른 프로그램에 더한 액션
+
+| 프로그램 | authType | URI 패턴 | 용도 |
+|---|---|---|---|
+| `WINIWORK_ISSUE_BOARD` | SELECT | `w-jira/project/*/sprint` | 이슈 상세 스프린트 칸 |
+| `WINIWORK_ISSUE_BOARD` | UPDATE | `w-jira/project/*/sprint/*` | 스크럼 보드 스프린트 편집(AGL-02 3번) |
+| `WINIWORK_ISSUE_BOARD` | SELECT | `w-jira/project/*/sprint/*/completion` | 스크럼 보드 스프린트 완료 요약 |
+| `WINIWORK_ISSUE_BOARD` | UPDATE | `w-jira/project/*/sprint/*/complete` | 스크럼 보드 스프린트 완료 |
+| `WINIWORK_MY_ISSUE` | SELECT | `w-jira/project/*/sprint` | 이슈 상세 스프린트 칸 |
+| `WINIWORK_ISSUE_LIST` | SELECT | `w-jira/project/*/sprint` | 이슈 상세 스프린트 칸(공유 링크 단독 라우트 포함) |
+| `WINIWORK_PROJECT_MANAGEMENT` | UPDATE | `w-jira/project/*/feature/*` | 기능 켜기·끄기(PAD-07) |
+
+- 켜진 기능 목록은 프로젝트 정보 조회(`w-jira/project/*`, 기존 [CTX])의 `enabledFeatures`로 받으므로 따로 등록하지 않는다.
+- 스크럼 보드는 기존 `w-jira/project/*/board`가 그대로 준다(`boardType`·`sprint`).
