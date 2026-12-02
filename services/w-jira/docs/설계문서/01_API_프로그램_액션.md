@@ -50,7 +50,7 @@
 | DELETE | `w-jira/project/*/favorite` | 별표 끄기 | COM-01 |
 | INSERT | `w-jira/project/*/visit` | 프로젝트 방문 기록 | COM-01 |
 | SELECT | `w-jira/code/*` | 유형·우선순위 선택 목록 | ISS-01 |
-| SELECT | `w-jira/project/*/assignee-candidate` | 담당자 후보 | ISS-01 |
+| SELECT | `w-jira/project/*/assignee-candidate` | 담당자 후보(관리자·멤버). `includeViewer=true`면 @멘션·보고자 후보(뷰어 포함) | ISS-01, ISS-03 |
 | SELECT | `w-jira/project/*/parent-candidate` | 상위 이슈 후보 | ISS-01 |
 | INSERT | `w-jira/issue` | 이슈 만들기(빠른 생성 포함) | ISS-01, ISS-02 9번, AGL-01 9번, ISS-03 5번 |
 

@@ -24,6 +24,6 @@ public interface ProjectQueryReader {
     /** 사용 중지 사용자도 돌려준다(deactivated=true) */
     Optional<ProjectInfo.User> findUser(UUID userId);
 
-    /** 관리자·멤버 역할의 사용 중 계정. 이름·부서 포함 검색 */
-    List<ProjectInfo.User> findAssigneeCandidates(UUID projectId, String keyword);
+    /** 관리자·멤버 역할의 사용 중 계정(includeViewer면 뷰어 포함 = 멤버 전원). 이름·부서 포함 검색 */
+    List<ProjectInfo.User> findAssigneeCandidates(UUID projectId, String keyword, boolean includeViewer);
 }

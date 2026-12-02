@@ -138,15 +138,17 @@ public class ProjectQueryReaderImpl implements ProjectQueryReader {
     }
 
     @Override
-    public List<ProjectInfo.User> findAssigneeCandidates(UUID projectId, String keyword) {
+    public List<ProjectInfo.User> findAssigneeCandidates(UUID projectId, String keyword, boolean includeViewer) {
         MapSqlParameterSource params = new MapSqlParameterSource("projectId", projectId);
         StringBuilder sql = new StringBuilder("select " + USER_COLUMNS + """
                  from project_member m
                  join common_user u on u.id = m.user_id
                  where m.project_id = :projectId
-                   and m.role in ('ADMIN', 'MEMBER')
                    and u.status is distinct from 'DISABLE'
                 """);
+        if (!includeViewer) {
+            sql.append(" and m.role in ('ADMIN', 'MEMBER')");
+        }
         if (StringUtils.hasText(keyword)) {
             sql.append(" and (u.full_name ilike :keyword escape '\\' or u.department_name ilike :keyword escape '\\')");
             params.addValue("keyword", likeContains(keyword));

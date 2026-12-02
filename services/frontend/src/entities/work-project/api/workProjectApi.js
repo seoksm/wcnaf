@@ -69,3 +69,11 @@ export const fetchWorkProjectAssigneeCandidates = async (connector, projectKey, 
   const response = await connector.client.get(`${BASE_URL}/${projectKey}/assignee-candidate`, { params: { keyword } });
   return response.data;
 };
+
+/** @멘션·보고자 후보 - 뷰어까지 프로젝트 멤버 전원(사용 중 계정) */
+export const fetchWorkProjectMemberCandidates = async (connector, projectKey, keyword) => {
+  const response = await connector.client.get(`${BASE_URL}/${projectKey}/assignee-candidate`, {
+    params: { keyword, includeViewer: true },
+  });
+  return response.data;
+};

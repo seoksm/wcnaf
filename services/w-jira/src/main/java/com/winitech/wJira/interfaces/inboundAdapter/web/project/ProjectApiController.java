@@ -138,8 +138,8 @@ public class ProjectApiController implements ProjectApi {
     }
 
     @Override
-    public CommonResponse<List<UserSummaryResponseDto>> searchAllAssigneeCandidate(String projectKey, String keyword) {
-        return CommonResponse.success(projectFacade.getAssigneeCandidates(projectKey, keyword).stream()
+    public CommonResponse<List<UserSummaryResponseDto>> searchAllAssigneeCandidate(String projectKey, String keyword, Boolean includeViewer) {
+        return CommonResponse.success(projectFacade.getAssigneeCandidates(projectKey, keyword, Boolean.TRUE.equals(includeViewer)).stream()
                 .map(MAPPER::toUserSummaryResponseDto)
                 .collect(Collectors.toList()));
     }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   currentWorkProjectStore,
-  fetchWorkProjectAssigneeCandidates,
   fetchWorkProjects,
+  useProjectUserCandidates,
 } from '@/entities/work-project';
 import {
   createIssue,
@@ -52,7 +52,6 @@ export const useIssueCreate = ({ onCreated } = {}) => {
   const [lockProject, setLockProject] = useState(false);
   const [continueMode, setContinueMode] = useState(false);
   const [projects, setProjects] = useState([]);
-  const [assigneeCandidates, setAssigneeCandidates] = useState([]);
   const [parentKeyword, setParentKeyword] = useState('');
   const [parentCandidates, setParentCandidates] = useState([]);
   const [presetParent, setPresetParent] = useState(null);
@@ -77,7 +76,6 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     setErrors({});
     setParentKeyword('');
     setParentCandidates([]);
-    setAssigneeCandidates([]);
     setLockProject(Boolean(preset.lockProject));
     setPresetParent(preset.parentIssueKey ? { issueKey: preset.parentIssueKey, summary: preset.parentSummary || '' } : null);
     let list = [];
@@ -100,21 +98,10 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     setOpen(true);
   }, []);
 
-  // 프로젝트가 정해지면 담당자 후보(관리자·멤버)를 읽는다
-  useEffect(() => {
-    if (!open || !form.projectKey || !connectorRef.current) return undefined;
-    let active = true;
-    fetchWorkProjectAssigneeCandidates(connectorRef.current, form.projectKey)
-      .then((data) => {
-        if (active) setAssigneeCandidates(data?.result === 'SUCCESS' ? data.data ?? [] : []);
-      })
-      .catch(() => {
-        if (active) setAssigneeCandidates([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [open, form.projectKey]);
+  // 프로젝트가 정해지면 담당자 후보(관리자·멤버)와 멘션 후보(뷰어 포함)를 읽는다
+  const { assignees: assigneeCandidates, members: memberCandidates } = useProjectUserCandidates(form.projectKey, {
+    enabled: open,
+  });
 
   // 상위 이슈 후보 - 계층에 맞는 유형만, 키·요약 검색(입력이 멈추고 0.3초 뒤)
   useEffect(() => {
@@ -233,6 +220,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     issueTypes: codes.selectableIssueTypes,
     priorities: codes.selectablePriorities,
     assigneeCandidates,
+    memberCandidates,
     parentLevel,
     parentKeyword,
     parentOptions,

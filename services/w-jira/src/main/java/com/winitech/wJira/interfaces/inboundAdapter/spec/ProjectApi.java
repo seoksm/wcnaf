@@ -214,17 +214,18 @@ public interface ProjectApi {
 
     /**
      * GET /project/{projectKey}/assignee-candidate : 담당자 후보 조회
-     * 그 프로젝트의 관리자·멤버 중 사용 중 계정. 이름·부서 포함 검색. 멤버 제거·뷰어 전환 시 담당 이슈 넘길 대상으로도 쓴다. (SCR-ISS-01·02·03, PAD-02)
+     * 그 프로젝트의 관리자·멤버 중 사용 중 계정. 이름·부서 포함 검색. 멤버 제거·뷰어 전환 시 담당 이슈 넘길 대상으로도 쓴다. includeViewer&#x3D;true면 뷰어까지 프로젝트 멤버 전원(사용 중 계정) — @멘션·보고자 후보(ISS-01·03). (SCR-ISS-01·02·03, PAD-02)
      *
      * @param projectKey 프로젝트 키(예 WW) (required)
      * @param keyword  (optional)
+     * @param includeViewer true면 뷰어도 포함(@멘션·보고자 후보). 기본 false &#x3D; 담당자가 될 수 있는 관리자·멤버만 (optional, default to false)
      * @return OK (status code 200)
      */
     @ApiOperation(
         tags = { "Project" },
         value = "담당자 후보 조회",
         nickname = "searchAllAssigneeCandidate",
-        notes = "그 프로젝트의 관리자·멤버 중 사용 중 계정. 이름·부서 포함 검색. 멤버 제거·뷰어 전환 시 담당 이슈 넘길 대상으로도 쓴다. (SCR-ISS-01·02·03, PAD-02)",
+        notes = "그 프로젝트의 관리자·멤버 중 사용 중 계정. 이름·부서 포함 검색. 멤버 제거·뷰어 전환 시 담당 이슈 넘길 대상으로도 쓴다. includeViewer=true면 뷰어까지 프로젝트 멤버 전원(사용 중 계정) — @멘션·보고자 후보(ISS-01·03). (SCR-ISS-01·02·03, PAD-02)",
         response = UserSummaryResponseDto.class,
         responseContainer = "List"
     )
@@ -238,7 +239,8 @@ public interface ProjectApi {
     )
     CommonResponse<List<UserSummaryResponseDto>> searchAllAssigneeCandidate(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
-        @ApiParam(value = "") @Valid @RequestParam(value = "keyword", required = false) String keyword
+        @ApiParam(value = "") @Valid @RequestParam(value = "keyword", required = false) String keyword,
+        @ApiParam(value = "true면 뷰어도 포함(@멘션·보고자 후보). 기본 false = 담당자가 될 수 있는 관리자·멤버만", defaultValue = "false") @Valid @RequestParam(value = "includeViewer", required = false, defaultValue = "false") Boolean includeViewer
     );
 
 

@@ -46,7 +46,7 @@ export const IssueDetailContent = ({ host }) => {
               key={`${detail.issueKey}-${detail.version}`}
               description={detail.description}
               canEdit={permissions.canEdit}
-              mentionCandidates={issue.assigneeCandidates}
+              mentionCandidates={issue.memberCandidates}
               isSaving={issue.isSaving}
               onSave={(html) => issue.saveField('description', html)}
             />
@@ -61,7 +61,7 @@ export const IssueDetailContent = ({ host }) => {
                 onQuickCreate={issue.quickCreateChild}
               />
             )}
-            <IssueActivity activity={activity} canComment={permissions.canComment} mentionCandidates={issue.assigneeCandidates} />
+            <IssueActivity activity={activity} canComment={permissions.canComment} mentionCandidates={issue.memberCandidates} />
           </WiniBox>
         </WiniGridItem>
         <WiniGridItem size={{ xs: 12, md: 4 }}>

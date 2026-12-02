@@ -63,5 +63,6 @@ export {
   describeMemberHistory,
 } from './model/constants';
 export { currentWorkProjectStore } from './model/currentProjectStore';
+export { useProjectUserCandidates } from './model/useProjectUserCandidates';
 export { ProjectIcon } from './ui/ProjectIcon';
 export { RolePermissionTable } from './ui/RolePermissionTable';

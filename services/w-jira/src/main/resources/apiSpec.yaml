@@ -297,6 +297,7 @@ paths:
       operationId: searchAllAssigneeCandidate
       description: >-
         그 프로젝트의 관리자·멤버 중 사용 중 계정. 이름·부서 포함 검색. 멤버 제거·뷰어 전환 시 담당 이슈 넘길 대상으로도 쓴다.
+        includeViewer=true면 뷰어까지 프로젝트 멤버 전원(사용 중 계정) — @멘션·보고자 후보(ISS-01·03).
         (SCR-ISS-01·02·03, PAD-02)
       parameters:
         - $ref: '#/components/parameters/ProjectKey'
@@ -305,6 +306,13 @@ paths:
           required: false
           schema:
             type: string
+        - name: includeViewer
+          in: query
+          required: false
+          description: true면 뷰어도 포함(@멘션·보고자 후보). 기본 false = 담당자가 될 수 있는 관리자·멤버만
+          schema:
+            type: boolean
+            default: false
       responses:
         "200":
           description: OK

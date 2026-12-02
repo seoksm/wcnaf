@@ -75,7 +75,7 @@ export const IssueCreateDialog = ({ create }) => {
           <WiniGridItem size={{ xs: 12 }}>
             <WiniTypography variant="span" className="mb-1 block text-sm font-semibold">설명</WiniTypography>
             <RichTextEditor ref={create.descriptionRef} height="200px" placeholder="무엇을, 왜 하는지 적어 주세요."
-              mentionCandidates={create.assigneeCandidates} />
+              mentionCandidates={create.memberCandidates} />
           </WiniGridItem>
 
           <WiniGridItem size={{ xs: 12, md: 6 }}>

@@ -47,7 +47,7 @@ const UserSelect = ({ label, value, current, candidates, allowEmpty, onChange, d
  * 값을 고르면 그 자리에서 저장한다. 뷰어에게는 읽기 전용.
  */
 export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
-  const { detail, assigneeCandidates, parentOptions, parentLevel, isSaving } = issue;
+  const { detail, assigneeCandidates, memberCandidates, parentOptions, parentLevel, isSaving } = issue;
   const permissions = detail.permissions || {};
   const canEdit = Boolean(permissions.canEdit);
   const parent = detail.parentPath?.[detail.parentPath.length - 1];
@@ -85,7 +85,7 @@ export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
         ) : <ReadOnlyField label="담당자">{userLabel(detail.assignee)}</ReadOnlyField>}
 
         {permissions.canChangeReporter ? (
-          <UserSelect label="보고자" value={detail.reporter?.userId} current={detail.reporter} candidates={assigneeCandidates}
+          <UserSelect label="보고자" value={detail.reporter?.userId} current={detail.reporter} candidates={memberCandidates}
             disabled={isSaving} onChange={(value) => issue.saveField('reporterId', value)} />
         ) : <ReadOnlyField label="보고자">{userLabel(detail.reporter, '-')}</ReadOnlyField>}
 

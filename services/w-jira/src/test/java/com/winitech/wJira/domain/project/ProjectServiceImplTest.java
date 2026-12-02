@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -212,6 +213,28 @@ class ProjectServiceImplTest {
         assertThatThrownBy(() -> service.updateProject("WW", modify(project.getVersion()).leadUserId(OTHER).build()))
                 .isInstanceOf(InvalidParamException.class)
                 .hasMessageContaining("뷰어");
+    }
+
+    @Test
+    void 뷰어도_멘션_보고자_후보를_읽을_수_있고_뷰어_포함_여부를_넘긴다() {
+        Project project = givenMember(ProjectMember.Role.VIEWER);
+        List<ProjectInfo.User> everyone = List.of(activeUser(ME), activeUser(OTHER));
+        when(projectQueryReader.findAssigneeCandidates(project.getId(), null, true)).thenReturn(everyone);
+
+        assertThat(service.loadAssigneeCandidates("WW", null, true)).isEqualTo(everyone);
+        service.loadAssigneeCandidates("WW", "홍", false);
+        verify(projectQueryReader).findAssigneeCandidates(project.getId(), "홍", false);
+    }
+
+    @Test
+    void 멤버가_아니면_후보도_읽을_수_없다() {
+        Project project = existingProject();
+        when(projectReader.findByProjectKey("WW")).thenReturn(Optional.of(project));
+        when(projectMemberReader.findByProjectIdAndUserId(project.getId(), ME)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.loadAssigneeCandidates("WW", null, true))
+                .isInstanceOf(EntityNotFoundException.class);
+        verify(projectQueryReader, never()).findAssigneeCandidates(any(), any(), anyBoolean());
     }
 
     @Test

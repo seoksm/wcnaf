@@ -119,9 +119,9 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
     }
 
     @Override
-    public List<ProjectInfo.User> loadAssigneeCandidates(String projectKey, String keyword) {
+    public List<ProjectInfo.User> loadAssigneeCandidates(String projectKey, String keyword, boolean includeViewer) {
         Membership membership = requireMember(projectKey, loginUserContext.getUserId());
-        return projectQueryReader.findAssigneeCandidates(membership.project().getId(), keyword);
+        return projectQueryReader.findAssigneeCandidates(membership.project().getId(), keyword, includeViewer);
     }
 
     // ───────────────────────── 만들기 ─────────────────────────

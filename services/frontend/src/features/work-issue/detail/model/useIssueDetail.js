@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchWorkProjectAssigneeCandidates } from '@/entities/work-project';
+import { useProjectUserCandidates } from '@/entities/work-project';
 import {
   createIssue,
   DEFAULT_ISSUE_TYPE,
@@ -34,7 +34,6 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [assigneeCandidates, setAssigneeCandidates] = useState([]);
   const [parentKeyword, setParentKeyword] = useState('');
   const [parentCandidates, setParentCandidates] = useState([]);
   const savingRef = useRef(false);
@@ -81,24 +80,10 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const projectKey = detail?.projectKey;
   const canEdit = Boolean(detail?.permissions?.canEdit);
 
-  // 담당자 후보는 고칠 수 있을 때만 읽는다(관리자·멤버)
-  useEffect(() => {
-    if (!projectKey || !canEdit || !connectorRef.current) {
-      setAssigneeCandidates([]);
-      return undefined;
-    }
-    let active = true;
-    fetchWorkProjectAssigneeCandidates(connectorRef.current, projectKey)
-      .then((data) => {
-        if (active) setAssigneeCandidates(data?.result === 'SUCCESS' ? data.data ?? [] : []);
-      })
-      .catch(() => {
-        if (active) setAssigneeCandidates([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [canEdit, projectKey]);
+  // 담당자 후보(관리자·멤버)는 고칠 수 있을 때만, 멘션·보고자 후보(뷰어 포함)는 댓글을 쓰는 모두에게
+  const { assignees: assigneeCandidates, members: memberCandidates } = useProjectUserCandidates(projectKey, {
+    withAssignees: canEdit,
+  });
 
   const level = detail ? codes.levelOf(detail.issueType) : null;
   const parentLevel = level ? parentLevelOf(level) : null;
@@ -235,6 +220,7 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     parentLevel,
     childIssueType,
     assigneeCandidates,
+    memberCandidates,
     parentKeyword,
     parentOptions,
     typeName: (code) => codes.codeName(WORK_CODE_GROUP.ISSUE_TYPE, code),

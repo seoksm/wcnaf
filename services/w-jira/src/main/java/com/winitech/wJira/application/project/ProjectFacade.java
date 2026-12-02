@@ -48,8 +48,8 @@ public class ProjectFacade {
         return projectService.loadTemplates();
     }
 
-    public List<ProjectInfo.User> getAssigneeCandidates(String projectKey, String keyword) {
-        return projectService.loadAssigneeCandidates(projectKey, keyword);
+    public List<ProjectInfo.User> getAssigneeCandidates(String projectKey, String keyword, boolean includeViewer) {
+        return projectService.loadAssigneeCandidates(projectKey, keyword, includeViewer);
     }
 
     public ProjectInfo.Key postProject(ProjectCommand.RegisterCommand command) {

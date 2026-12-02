@@ -26,5 +26,6 @@ public interface ProjectService {
 
     void recordVisit(String projectKey);
 
-    List<ProjectInfo.User> loadAssigneeCandidates(String projectKey, String keyword);
+    /** 담당자 후보(관리자·멤버). includeViewer면 뷰어까지 - @멘션·보고자 후보 */
+    List<ProjectInfo.User> loadAssigneeCandidates(String projectKey, String keyword, boolean includeViewer);
 }
