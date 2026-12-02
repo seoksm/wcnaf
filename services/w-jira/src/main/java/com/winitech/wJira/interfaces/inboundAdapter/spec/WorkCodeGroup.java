@@ -30,11 +30,11 @@ import com.fasterxml.jackson.annotation.JsonValue;
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
 public enum WorkCodeGroup {
   
-  ISSUE_TYPE("WORK_ISSUE_TYPE"),
+  WORK_ISSUE_TYPE("WORK_ISSUE_TYPE"),
   
-  PRIORITY("WORK_PRIORITY"),
+  WORK_PRIORITY("WORK_PRIORITY"),
   
-  RESOLUTION("WORK_RESOLUTION");
+  WORK_RESOLUTION("WORK_RESOLUTION");
 
   private String value;
 

@@ -25,8 +25,9 @@ public class WorkCodeApiController implements WorkCodeApi {
 
     @Override
     public CommonResponse<List<WorkCodeResponseDto>> searchAllWorkCode(WorkCodeGroup groupCode) {
+        // 명세 enum의 상수 이름이 아니라 값(WORK_PRIORITY 등)으로 도메인 enum을 찾는다
         com.winitech.wJira.domain.workCode.WorkCodeGroup group =
-                com.winitech.wJira.domain.workCode.WorkCodeGroup.valueOf(groupCode.name());
+                com.winitech.wJira.domain.workCode.WorkCodeGroup.valueOf(groupCode.getValue());
         return CommonResponse.success(workCodeCatalog.codes(group).stream()
                 .map(code -> WorkCodeResponseDto.builder()
                         .code(code.code())

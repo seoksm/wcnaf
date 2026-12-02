@@ -175,6 +175,9 @@ new File("$rootDir/src/main/resources/".toString()).eachFileRecurse(groovy.io.Fi
         additionalProperties = [
                 serviceName: serviceName,
                 useTags    : "true",
+                // enum 상수 이름을 값과 같게 둔다. 기본값(true)이면 WORK_PRIORITY가 PRIORITY로 생성되는데, Spring은 경로·쿼리
+                // 파라미터를 상수 이름(Enum.valueOf)으로 바꾸므로 /code/WORK_PRIORITY가 변환 오류(→ 공통 처리로 404)가 된다
+                removeEnumValuePrefix: "false",
         ]
     })
 
