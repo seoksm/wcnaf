@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { userStore } from '@/shared/model';
+import { normalizeIssueKey } from '@/entities/work-issue';
 import { useIssueActivity, useIssueDetail } from '@/features/work-issue/detail';
 import { useIssueTransition } from '@/features/work-issue/transition';
 import { useIssueCreate } from '@/features/work-issue/create';
@@ -10,9 +11,10 @@ import { useIssueCreate } from '@/features/work-issue/create';
  * - onOpenIssue(key): 상위·하위 키를 눌렀을 때. 주지 않으면 같은 창에서 그 이슈로 바꾼다
  * - onClosed({ changed }): 다이얼로그를 닫을 때 - 바뀐 값이 있으면 연 화면을 다시 읽는다
  * - onDeleted(key): 삭제한 뒤
+ * 여는 키는 형식을 확인한 뒤에만 쓴다(공유 링크처럼 밖에서 들어온 값이 API 경로에 그대로 들어가지 않게).
  */
 export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClosed, onDeleted } = {}) => {
-  const [issueKey, setIssueKey] = useState(initialIssueKey);
+  const [issueKey, setIssueKey] = useState(() => normalizeIssueKey(initialIssueKey));
   const changedRef = useRef(false);
   const myId = userStore((state) => state.userId?.toString());
   const reloadRef = useRef({ issue: null, activity: null });
@@ -57,14 +59,17 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
   reloadRef.current = { issue: issue.reload, activity: activity.reload };
 
   const open = useCallback((key) => {
-    if (!key) return;
+    const validKey = normalizeIssueKey(key);
+    if (!validKey) return;
     changedRef.current = false;
-    setIssueKey(key);
+    setIssueKey(validKey);
   }, []);
 
   const openIssue = useCallback((key) => {
-    if (onOpenIssue) onOpenIssue(key);
-    else setIssueKey(key);
+    const validKey = normalizeIssueKey(key);
+    if (!validKey) return;
+    if (onOpenIssue) onOpenIssue(validKey);
+    else setIssueKey(validKey);
   }, [onOpenIssue]);
 
   /** 하위 이슈 추가 - 프로젝트 잠금, 유형(에픽이면 작업·그 밖에는 하위 작업)·상위 채움(ISS-01 처리 규칙) */

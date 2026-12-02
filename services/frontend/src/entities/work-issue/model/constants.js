@@ -141,6 +141,19 @@ export const describeHistory = (activity) => {
   };
 };
 
+/**
+ * 이슈 키 형식 - 프로젝트 키(영문 대문자로 시작하는 대문자·숫자 2~10자) + "-" + 번호.
+ * 공유 링크(/issue/:issueKey)처럼 밖에서 들어온 키는 API 경로에 넣기 전에 확인한다.
+ * 확인하지 않으면 "../" 같은 값으로 브라우저가 다른 API 경로를 부르게 만들 수 있다.
+ */
+export const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}-[1-9]\d{0,9}$/;
+
+/** 형식이 맞으면 대문자로 맞춘 키, 아니면 null(주소창에 소문자로 쳐도 열리게) */
+export const normalizeIssueKey = (value) => {
+  const key = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  return ISSUE_KEY_PATTERN.test(key) ? key : null;
+};
+
 /** 서버 날짜(기한 - "YYYY-MM-DDT12:00:00Z")를 화면용 YYYY-MM-DD로 */
 export const toIssueDate = (value) => (value ? String(value).slice(0, 10) : '');
 

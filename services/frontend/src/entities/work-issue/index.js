@@ -39,6 +39,8 @@ export {
   COMMENT_VISIBILITY_LABEL,
   ACTIVITY_TYPE_LABEL,
   describeHistory,
+  ISSUE_KEY_PATTERN,
+  normalizeIssueKey,
   toIssueDate,
   formatIssueDateTime,
   todayText,

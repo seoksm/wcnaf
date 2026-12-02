@@ -6,6 +6,7 @@ import { WiniBox, WiniButton, WiniTypography } from '@/shared/ui/wini';
 import { userStore } from '@/shared/model';
 import { useStandaloneMenuContext } from '@/features/navigation/authenticated-layout';
 import { IssueDetailContent, useIssueDetailHost } from '@/widgets/work-issue-detail';
+import { normalizeIssueKey } from '@/entities/work-issue';
 
 /** 단독 라우트는 이슈 목록 메뉴의 ID·권한을 빌려 쓴다(설계문서 C-3) */
 const ISSUE_LIST_PATH = '/issue-list';
@@ -18,8 +19,7 @@ const StateMessage = ({ children }) => (
   <WiniTypography variant="span" className="block py-16 text-center text-text-sub">{children}</WiniTypography>
 );
 
-const IssueViewContent = () => {
-  const { issueKey } = useParams();
+const IssueViewContent = ({ issueKey }) => {
   const navigate = useNavigate();
   const goList = useCallback((projectKey) => {
     navigate(projectKey ? `${ISSUE_LIST_PATH}?project=${projectKey}` : ISSUE_LIST_PATH);
@@ -52,11 +52,19 @@ const IssueViewContent = () => {
   );
 };
 
-/** SCR-ISS-03 화면 A - 이슈 공유 링크 /issue/:issueKey (공통 프레임 없이 연다) */
+/**
+ * SCR-ISS-03 화면 A - 이슈 공유 링크 /issue/:issueKey (공통 프레임 없이 연다)
+ * 주소의 키는 형식(예: ERP-12)을 확인한 뒤에만 API에 쓴다. 형식이 틀리면 이슈 API를 부르지 않고 안내만 한다.
+ */
 export const IssueViewPage = () => {
+  const { issueKey: rawIssueKey } = useParams();
+  const issueKey = normalizeIssueKey(rawIssueKey);
   const userId = userStore((state) => state.userId?.toString());
   const { contextValue, isLoading, error } = useStandaloneMenuContext(userId, ISSUE_LIST_PATH, MENU_MESSAGES);
 
+  if (!issueKey) {
+    return <WiniFormEmpty><StateMessage>이슈를 찾을 수 없습니다. 주소의 이슈 키(예: ERP-12)를 확인하세요.</StateMessage></WiniFormEmpty>;
+  }
   if (isLoading) {
     return <WiniFormEmpty><StateMessage>권한 정보를 확인하는 중...</StateMessage></WiniFormEmpty>;
   }
@@ -66,7 +74,7 @@ export const IssueViewPage = () => {
   return (
     <WiniFormContextProvider value={contextValue}>
       <WiniFormEmpty>
-        <IssueViewContent />
+        <IssueViewContent issueKey={issueKey} />
       </WiniFormEmpty>
     </WiniFormContextProvider>
   );
