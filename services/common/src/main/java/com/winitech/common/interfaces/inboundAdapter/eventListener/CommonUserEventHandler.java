@@ -1,6 +1,7 @@
 package com.winitech.common.interfaces.inboundAdapter.eventListener;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.springframework.kafka.support.Acknowledgment;
 
 /**
  * <pre>
@@ -11,5 +12,5 @@ import com.fasterxml.jackson.core.JsonProcessingException;
  * @since : 2025-01-21 13:09
  **/
 public interface CommonUserEventHandler {
-	void wheneverCommonUserUpdated(String message) throws JsonProcessingException;
+	void wheneverCommonUserUpdated(String message, Acknowledgment ack) throws JsonProcessingException;
 }

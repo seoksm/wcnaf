@@ -22,6 +22,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
@@ -47,7 +48,19 @@ public class CommonUserEventHandlerImpl implements CommonUserEventHandler {
 	
 	@Override
 	@KafkaListener(topics = "${winitech.cdc.common.topic.prefix}common.v1.common-user", groupId = "common-user-${winitech.service-name}-consumer-group")
-	public void wheneverCommonUserUpdated(String message) throws JsonProcessingException {
+	public void wheneverCommonUserUpdated(String message, Acknowledgment ack) throws JsonProcessingException {
+		try {
+			apply(message);
+		} finally {
+			// ack-mode=manual인데 커밋하지 않으면 오프셋이 그대로라 LAG이 쌓이고, 재기동할 때마다
+			// 마지막 커밋 이후의 사용자 변경을 다시 처리한다. 다른 공통 핸들러와 같이 처리 후 커밋한다(2026-12-02).
+			if (ack != null) {
+				ack.acknowledge();
+			}
+		}
+	}
+
+	private void apply(String message) throws JsonProcessingException {
 		log.debug("|  SV  | RECV    | TOPIC | wini.cdc.common.v1.common-user - " + message);
 		ObjectMapper objectMapper = new ObjectMapper();
 		objectMapper.registerModule(new JavaTimeModule());

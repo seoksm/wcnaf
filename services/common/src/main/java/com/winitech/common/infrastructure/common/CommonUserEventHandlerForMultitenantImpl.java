@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
 
 import javax.sql.DataSource;
@@ -46,7 +47,18 @@ public class CommonUserEventHandlerForMultitenantImpl implements CommonUserEvent
 
 	@Override
 	@KafkaListener(topics = "${winitech.cdc.common.topic.prefix}common.v1.common-user", groupId = "common-user-multitenant-${winitech.service-name}-consumer-group")
-	public void wheneverCommonUserUpdated(String message) throws JsonProcessingException {
+	public void wheneverCommonUserUpdated(String message, Acknowledgment ack) throws JsonProcessingException {
+		try {
+			apply(message);
+		} finally {
+			// ack-mode=manual - 커밋하지 않으면 재기동할 때마다 다시 처리한다(CommonUserEventHandlerImpl과 같음)
+			if (ack != null) {
+				ack.acknowledge();
+			}
+		}
+	}
+
+	private void apply(String message) throws JsonProcessingException {
 		log.debug("|  SV  | RECV    | TOPIC | wini.cdc.common.v1.common-user - " + message);
 		ObjectMapper objectMapper = new ObjectMapper();
 		objectMapper.registerModule(new JavaTimeModule());
