@@ -11,6 +11,7 @@ import {
   useMenuActionList,
   useMenuActionEditor,
 } from '@/features/menu/manage-actions';
+import { winiCom } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 import React from 'react';
 
@@ -19,6 +20,8 @@ import React from 'react';
  */
 export const MenuRequestPermissionPage = (props) => {
   const formRef = React.useRef();
+  // 소스에서 가져오기는 클릭 때 부르는 일반 함수라 그 안에서 getFormInfo(useContext)를 부를 수 없다 - 렌더링 중에 받아 넘긴다
+  const { connector } = winiCom.getFormInfo('Y');
 
   // 프로그램 목록 관리
   const {
@@ -68,7 +71,7 @@ export const MenuRequestPermissionPage = (props) => {
         '@/features/menu/manage-actions/model/useSourceLoader'
       );
 
-      await loadActionsFromSource(selectedData, actionAllList, () => {
+      await loadActionsFromSource(connector, selectedData, actionAllList, () => {
         loadActionList();
       });
     } else {

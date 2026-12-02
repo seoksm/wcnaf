@@ -1,4 +1,4 @@
-import { winiCom, extractUrlPatterns } from '@/shared/lib';
+import { extractUrlPatterns } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 import { createProgramAction } from '../api/api';
 
@@ -10,14 +10,16 @@ import { createProgramAction } from '../api/api';
  * 로드되도록 해서(MenuRequestPermissionPage 참고), 운영 빌드 산출물에 전체 소스 원문이 별도
  * 청크로 포함되는 것을 막는다 - 정적으로 import되면 실행 여부와 무관하게 Vite가 glob을 번들에
  * 포함시킨다.
+ *
+ * 훅이 아니라 클릭 때 부르는 일반 함수이므로 안에서 winiCom.getFormInfo()(내부가 useContext)를
+ * 부르면 "Invalid hook call"이 난다. connector는 페이지가 렌더링 중에 받아 넘긴다.
  */
 export const loadActionsFromSource = async (
+  connector,
   selectedProgramData,
   actionAllList,
   onActionChanged,
 ) => {
-  const { connector } = winiCom.getFormInfo();
-
   {
     if (!selectedProgramData.mapping || !actionAllList) {
       return;
