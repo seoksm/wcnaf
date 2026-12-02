@@ -27,20 +27,25 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
 
     @Override
     public List<BoardInfo.Card> findCards(UUID projectId, Collection<UUID> statusIds, Collection<UUID> doneStatusIds,
-                                          Collection<String> excludedTypes, LocalDateTime doneSince) {
+                                          Collection<String> excludedTypes, LocalDateTime doneSince, UUID sprintId) {
         MapSqlParameterSource params = new MapSqlParameterSource("projectId", projectId)
                 .addValue("statusIds", statusIds)
                 .addValue("doneSince", doneSince);
         StringBuilder sql = new StringBuilder("""
                 select i.issue_key, i.issue_number, i.summary, i.issue_type, i.priority, i.status_id,
                        i.assignee_id, u.full_name, u.department_name, u.status as user_status,
-                       i.due_date, pi.issue_key as parent_key, pi.summary as parent_summary, i.resolved_at, i.version
+                       i.due_date, pi.issue_key as parent_key, pi.summary as parent_summary, i.resolved_at, i.version,
+                       i.story_points, i.issue_rank, pi.issue_rank as parent_rank
                 from issue i
                 left join common_user u on u.id = i.assignee_id
                 left join issue pi on pi.issue_id = i.parent_issue_id
                 where i.project_id = :projectId and not i.deleted and i.status_id in (:statusIds)
                 """);
         appendExcludedTypes(sql, params, excludedTypes);
+        if (sprintId != null) {
+            sql.append(" and i.sprint_id = :sprintId");
+            params.addValue("sprintId", sprintId);
+        }
         if (!doneStatusIds.isEmpty()) {
             sql.append(" and (i.status_id not in (:doneStatusIds) or coalesce(i.resolved_at, i.update_at) >= :doneSince)");
             params.addValue("doneStatusIds", doneStatusIds);
@@ -66,6 +71,9 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
                     .parentSummary(rs.getString("parent_summary"))
                     .resolvedAt(resolvedAt == null ? null : resolvedAt.atZone(ZoneId.systemDefault()).toOffsetDateTime())
                     .version(rs.getLong("version"))
+                    .storyPoints(rs.getBigDecimal("story_points"))
+                    .rank(rs.getLong("issue_rank"))
+                    .parentRank(rs.getObject("parent_rank", Long.class))
                     .build();
         });
     }

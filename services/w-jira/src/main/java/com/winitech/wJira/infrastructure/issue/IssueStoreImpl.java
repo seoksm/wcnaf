@@ -64,6 +64,12 @@ public class IssueStoreImpl implements IssueStore {
     }
 
     @Override
+    public long nextRank(UUID projectId) {
+        Long max = jdbcTemplate.queryForObject("select max(issue_rank) from issue where project_id = ?", Long.class, projectId);
+        return (max == null ? 0L : max) + Issue.RANK_STEP;
+    }
+
+    @Override
     public void touch(UUID issueId) {
         jdbcTemplate.update("update issue set update_at = ? where issue_id = ?", LocalDateTime.now(), issueId);
     }

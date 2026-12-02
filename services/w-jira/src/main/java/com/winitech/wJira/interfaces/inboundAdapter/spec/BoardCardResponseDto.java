@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -58,6 +59,8 @@ public class BoardCardResponseDto {
   private OffsetDateTime resolvedAt;
 
   private Long version;
+
+  private BigDecimal storyPoints;
 
   public BoardCardResponseDto issueKey(String issueKey) {
     this.issueKey = issueKey;
@@ -279,6 +282,26 @@ public class BoardCardResponseDto {
     this.version = version;
   }
 
+  public BoardCardResponseDto storyPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+    return this;
+  }
+
+  /**
+   * 스크럼 보드 카드 배지(2차). 추정이 없으면 비운다
+   * @return storyPoints
+  */
+  @Valid 
+  @ApiModelProperty(value = "스크럼 보드 카드 배지(2차). 추정이 없으면 비운다")
+  @JsonProperty("storyPoints")
+  public BigDecimal getStoryPoints() {
+    return storyPoints;
+  }
+
+  public void setStoryPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -298,12 +321,13 @@ public class BoardCardResponseDto {
         Objects.equals(this.parentIssueKey, boardCardResponseDto.parentIssueKey) &&
         Objects.equals(this.parentSummary, boardCardResponseDto.parentSummary) &&
         Objects.equals(this.resolvedAt, boardCardResponseDto.resolvedAt) &&
-        Objects.equals(this.version, boardCardResponseDto.version);
+        Objects.equals(this.version, boardCardResponseDto.version) &&
+        Objects.equals(this.storyPoints, boardCardResponseDto.storyPoints);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueKey, summary, issueType, priority, statusId, assignee, dueDate, parentIssueKey, parentSummary, resolvedAt, version);
+    return Objects.hash(issueKey, summary, issueType, priority, statusId, assignee, dueDate, parentIssueKey, parentSummary, resolvedAt, version, storyPoints);
   }
 
   @Override
@@ -321,6 +345,7 @@ public class BoardCardResponseDto {
     sb.append("    parentSummary: ").append(toIndentedString(parentSummary)).append("\n");
     sb.append("    resolvedAt: ").append(toIndentedString(resolvedAt)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
+    sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
     sb.append("}");
     return sb.toString();
   }

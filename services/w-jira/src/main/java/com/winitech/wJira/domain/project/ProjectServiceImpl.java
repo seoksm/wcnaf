@@ -45,6 +45,7 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
     private final ApplicationEventPublisher eventPublisher;
     private final LoginUserContext loginUserContext;
     private final ProjectAccess projectAccess;
+    private final ProjectFeatureReader projectFeatureReader;
 
     // ───────────────────────── 조회 ─────────────────────────
 
@@ -80,6 +81,7 @@ public class ProjectServiceImpl extends EgovAbstractServiceImpl implements Proje
                 .status(project.getStatus())
                 .myRole(membership.member().getRole())
                 .favorite(projectQueryReader.isFavorite(me, project.getId()))
+                .enabledFeatures(projectFeatureReader.enabledFeatures(project.getId()))
                 .version(project.getVersion())
                 .createdAt(project.getCreateAt())
                 .updatedAt(project.getUpdateAt())

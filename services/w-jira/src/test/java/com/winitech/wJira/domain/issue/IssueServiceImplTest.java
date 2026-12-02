@@ -1,14 +1,20 @@
 package com.winitech.wJira.domain.issue;
 
 import com.winitech.common.bean.LoginUserContext;
+import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
+import com.winitech.wJira.domain.project.ProjectFeature;
+import com.winitech.wJira.domain.project.ProjectFeatureReader;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.project.ProjectQueryReader;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.projectMember.ProjectMemberReader;
+import com.winitech.wJira.domain.sprint.Sprint;
+import com.winitech.wJira.domain.sprint.SprintInfo;
+import com.winitech.wJira.domain.sprint.SprintScope;
 import com.winitech.wJira.domain.workCode.WorkCode;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
 import com.winitech.wJira.domain.workCode.WorkCodeGroup;
@@ -28,6 +34,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +70,8 @@ class IssueServiceImplTest {
     @Mock private ProjectQueryReader projectQueryReader;
     @Mock private ApplicationEventPublisher eventPublisher;
     @Mock private LoginUserContext loginUserContext;
+    @Mock private ProjectFeatureReader projectFeatureReader;
+    @Mock private SprintScope sprintScope;
 
     private final List<IssueHistory> histories = new ArrayList<>();
     private final Set<UUID> deactivated = new java.util.HashSet<>();
@@ -95,7 +104,7 @@ class IssueServiceImplTest {
         });
         service = new IssueServiceImpl(projectAccess, issueReader, issueStore, issueQueryReader, new IssueHierarchy(catalog),
                 catalog, new RichTextSanitizer(), workflowReader, projectMemberReader, projectQueryReader, eventPublisher,
-                loginUserContext);
+                loginUserContext, projectFeatureReader, sprintScope);
         when(loginUserContext.getUserId()).thenReturn(ME);
 
         project = withId(Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN)
@@ -495,5 +504,136 @@ class IssueServiceImplTest {
 
         verify(issueQueryReader).search(eq(ME), any(), eq(Map.of("HIGH", 2, "MEDIUM", 3, "OLD", 9)),
                 eq(org.springframework.data.domain.PageRequest.of(0, 100)));
+    }
+
+    // ───── 2차: 스프린트·스토리 포인트 ─────
+
+    private void sprintFeature(boolean enabled) {
+        when(projectFeatureReader.isEnabled(project.getId(), ProjectFeature.SPRINT)).thenReturn(enabled);
+    }
+
+    private IssueCommand.ModifyCommand.ModifyCommandBuilder modify() {
+        return IssueCommand.ModifyCommand.builder().version(0L);
+    }
+
+    @Test
+    void 스토리_포인트를_바꾸면_이력을_남기고_스프린트_추정_변경으로_넘긴다() {
+        sprintFeature(true);
+        Issue task = issue(project, 3, "TASK", todo, null);
+
+        service.modifyIssue(task.getIssueKey(), modify().storyPoints(new BigDecimal("3")).build());
+
+        assertThat(task.getStoryPoints()).isEqualByComparingTo("3");
+        assertThat(histories).singleElement().satisfies(history -> {
+            assertThat(history.getField()).isEqualTo("storyPoints");
+            assertThat(history.getBeforeValue()).isNull();
+            assertThat(history.getAfterValue()).isEqualTo("3.0");
+        });
+        verify(sprintScope).recordEstimate(task, null, task.getStoryPoints(), ME);
+
+        histories.clear();
+        service.modifyIssue(task.getIssueKey(), modify().storyPoints(new BigDecimal("3.0")).build());
+        assertThat(histories).isEmpty();
+    }
+
+    @Test
+    void 스토리_포인트는_0_이상_소수_1자리까지다() {
+        sprintFeature(true);
+        Issue task = issue(project, 3, "TASK", todo, null);
+
+        assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().storyPoints(new BigDecimal("1.25")).build()))
+                .isInstanceOf(InvalidParamException.class);
+        assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().storyPoints(new BigDecimal("-1")).build()))
+                .isInstanceOf(InvalidParamException.class);
+    }
+
+    @Test
+    void 백로그_스프린트를_끈_프로젝트는_스프린트와_스토리_포인트를_바꿀_수_없다() {
+        Issue task = issue(project, 3, "TASK", todo, null);
+
+        assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().storyPoints(BigDecimal.ONE).build()))
+                .isInstanceOf(IllegalStatusException.class);
+        assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().sprintId(UUID.randomUUID()).build()))
+                .isInstanceOf(IllegalStatusException.class);
+        assertThatThrownBy(() -> service.createIssue(register("TASK").sprintId(UUID.randomUUID()).build()))
+                .isInstanceOf(IllegalStatusException.class);
+        verify(sprintScope, never()).reassign(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
+    }
+
+    @Test
+    void 하위_작업과_에픽은_상세에서_스프린트를_바꿀_수_없다() {
+        sprintFeature(true);
+        Issue story = issue(project, 3, "STORY", todo, null);
+        Issue sub = issue(project, 4, "SUBTASK", todo, story);
+        Issue epic = issue(project, 5, "EPIC", todo, null);
+
+        assertThatThrownBy(() -> service.modifyIssue(sub.getIssueKey(), modify().sprintId(UUID.randomUUID()).build()))
+                .hasMessageContaining("상위 이슈의 스프린트");
+        assertThatThrownBy(() -> service.modifyIssue(epic.getIssueKey(), modify().sprintId(UUID.randomUUID()).build()))
+                .hasMessageContaining("에픽은 스프린트");
+    }
+
+    @Test
+    void 상세에서_스프린트를_바꾸면_그_섹션_맨_아래에_둔다() {
+        sprintFeature(true);
+        Issue story = issue(project, 3, "STORY", todo, null);
+        Sprint sprint = withId(Sprint.builder().projectId(project.getId()).sequenceNo(1).name("WW 스프린트 1").createdBy(ME).build());
+        when(sprintScope.requireOpenSprint(project.getId(), sprint.getId())).thenReturn(sprint);
+        when(sprintScope.reassign(project.getId(), List.of(story), sprint, ME, true)).thenReturn(List.of(story));
+
+        service.modifyIssue(story.getIssueKey(), modify().sprintId(sprint.getId()).build());
+
+        verify(sprintScope).place(project.getId(), List.of(story.getId()), sprint.getId(), SprintScope.Position.BOTTOM, null);
+
+        service.modifyIssue(story.getIssueKey(), modify().clearFields(Set.of(IssueCommand.ClearField.SPRINT)).build());
+        verify(sprintScope).reassign(project.getId(), List.of(story), null, ME, true);
+    }
+
+    @Test
+    void 새_하위_작업은_상위의_스프린트로_만들고_맨_뒤_순위를_받는다() {
+        Issue story = issue(project, 3, "STORY", todo, null);
+        UUID sprintId = UUID.randomUUID();
+        when(sprintScope.sprintIdForNewIssue(project.getId(), IssueHierarchy.Level.SUB, story, null)).thenReturn(sprintId);
+        when(issueStore.nextRank(project.getId())).thenReturn(5 * Issue.RANK_STEP);
+
+        service.createIssue(register("SUBTASK").parentIssueKey(story.getIssueKey()).build());
+
+        Issue saved = storedIssue();
+        assertThat(saved.getSprintId()).isEqualTo(sprintId);
+        assertThat(saved.getIssueRank()).isEqualTo(5 * Issue.RANK_STEP);
+        verify(sprintScope).recordCreated(saved, ME);
+    }
+
+    @Test
+    void 하위_작업의_상위를_바꾸면_새_상위의_스프린트를_따른다() {
+        Issue story = issue(project, 3, "STORY", todo, null);
+        Issue other = issue(project, 4, "TASK", todo, null);
+        Issue sub = issue(project, 5, "SUBTASK", todo, story);
+
+        service.modifyIssue(sub.getIssueKey(), modify().parentIssueKey(other.getIssueKey()).build());
+
+        verify(sprintScope).followParent(sub, other, ME);
+    }
+
+    @Test
+    void 기능이_켜지면_상세에_스프린트_칸과_변경_가능_여부를_준다() {
+        sprintFeature(true);
+        Issue story = issue(project, 3, "STORY", todo, null);
+        Issue sub = issue(project, 4, "SUBTASK", todo, story);
+        SprintInfo.IssueSprint described = SprintInfo.IssueSprint.builder().name("WW 스프린트 2").carryOverCount(1).build();
+        when(sprintScope.describe(story)).thenReturn(described);
+
+        IssueInfo.Detail detail = service.loadIssue(story.getIssueKey());
+
+        assertThat(detail.isSprintEnabled()).isTrue();
+        assertThat(detail.getSprint()).isSameAs(described);
+        assertThat(detail.getPermissions().isCanChangeSprint()).isTrue();
+        assertThat(service.loadIssue(sub.getIssueKey()).getPermissions().isCanChangeSprint()).isFalse();
+
+        sprintFeature(false);
+        IssueInfo.Detail off = service.loadIssue(story.getIssueKey());
+        assertThat(off.isSprintEnabled()).isFalse();
+        assertThat(off.getSprint()).isNull();
+        assertThat(off.getPermissions().isCanChangeSprint()).isFalse();
     }
 }

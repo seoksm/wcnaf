@@ -16,6 +16,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Version;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -33,6 +35,8 @@ import java.util.UUID;
 public class Issue extends AbstractEntity {
 
     public static final int SUMMARY_MAX = 255;
+    /** 순위 간격(2^20). 끌어 놓을 때 두 이슈 사이 값을 쓰고, 바닥나면 프로젝트 순위를 이 간격으로 다시 매긴다 */
+    public static final long RANK_STEP = 1L << 20;
 
     @Id
     @GeneratedValue(generator = "UUID")
@@ -79,6 +83,20 @@ public class Issue extends AbstractEntity {
 
     private LocalDate dueDate;
 
+    /**
+     * 담긴 스프린트(2차, AGL-03). 만들 때만 JPA로 넣고, 이후 변경은 SprintScope가 SQL로 한다
+     * (끌어 놓기로 여러 건을 옮겨도 다른 사람이 열어 둔 이슈의 버전을 올리지 않게).
+     */
+    @Column(updatable = false)
+    private UUID sprintId;
+
+    /** 스토리 포인트(0 이상, 소수 1자리). 하위 작업 값은 합계에 넣지 않는다 */
+    private BigDecimal storyPoints;
+
+    /** 프로젝트 안 순서(Rank). sprintId와 같이 만들 때만 JPA로 넣는다 */
+    @Column(updatable = false)
+    private long issueRank;
+
     private boolean deleted;
 
     private OffsetDateTime deletedAt;
@@ -93,7 +111,7 @@ public class Issue extends AbstractEntity {
     public Issue(@NonNull UUID projectId, int issueNumber, @NonNull String projectKey, @NonNull String issueType,
                  @NonNull String summary, String description, @NonNull UUID statusId, String initialResolution,
                  @NonNull String priority, UUID assigneeId, @NonNull UUID reporterId, UUID parentIssueId,
-                 LocalDate dueDate, @NonNull UUID createdBy) {
+                 LocalDate dueDate, UUID sprintId, BigDecimal storyPoints, long issueRank, @NonNull UUID createdBy) {
         this.projectId = projectId;
         this.issueNumber = issueNumber;
         this.issueKey = projectKey + "-" + issueNumber;
@@ -108,8 +126,25 @@ public class Issue extends AbstractEntity {
         this.reporterId = reporterId;
         this.parentIssueId = parentIssueId;
         this.dueDate = dueDate;
+        this.sprintId = sprintId;
+        this.storyPoints = validateStoryPoints(storyPoints);
+        this.issueRank = issueRank;
         this.createdBy = createdBy;
         this.updatedBy = createdBy;
+    }
+
+    public static final BigDecimal STORY_POINTS_MAX = new BigDecimal("9999.9");
+
+    /** 0 이상 9999.9 이하, 소수 1자리까지(AGL-03 추정 인라인 입력). null은 추정 없음 */
+    public static BigDecimal validateStoryPoints(BigDecimal value) {
+        if (value == null) {
+            return null;
+        }
+        BigDecimal stripped = value.stripTrailingZeros();
+        if (value.signum() < 0 || value.compareTo(STORY_POINTS_MAX) > 0 || stripped.scale() > 1) {
+            throw new InvalidParamException("스토리 포인트는 0~9999.9 사이, 소수 1자리까지 입력하세요.");
+        }
+        return value.setScale(1, RoundingMode.UNNECESSARY);
     }
 
     public static String validateSummary(String summary) {
@@ -148,6 +183,10 @@ public class Issue extends AbstractEntity {
 
     void changeParent(UUID value) {
         this.parentIssueId = value;
+    }
+
+    void changeStoryPoints(BigDecimal value) {
+        this.storyPoints = value;
     }
 
     /** 상태 전환. resolution이 null이면 해결 상태·일시를 비운다. 이미 해결된 상태에서 완료 범주끼리 옮기면 해결 일시를 유지한다 */

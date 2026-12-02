@@ -2,11 +2,13 @@ package com.winitech.wJira.domain.issue;
 
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
+import com.winitech.wJira.domain.sprint.SprintInfo;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -90,6 +92,8 @@ public class IssueInfo {
         private final boolean canComment;
         private final boolean canDeleteOthersComment;
         private final boolean canDelete;
+        /** 스프린트 칸 변경 - 관리자·멤버, 표준 계층 이슈, 백로그·스프린트가 켜진 프로젝트(하위 작업은 상위를 따른다) */
+        private final boolean canChangeSprint;
     }
 
     @Getter
@@ -115,6 +119,10 @@ public class IssueInfo {
         private final List<Child> children;
         private final int childDoneCount;
         private final int childTotalCount;
+        /** 2차 - 백로그·스프린트 기능이 켜졌을 때만 화면에 스프린트·스토리 포인트 칸을 보인다(PAD-07) */
+        private final boolean sprintEnabled;
+        private final BigDecimal storyPoints;
+        private final SprintInfo.IssueSprint sprint;
         private final ProjectMember.Role myRole;
         private final Permissions permissions;
         private final Long version;

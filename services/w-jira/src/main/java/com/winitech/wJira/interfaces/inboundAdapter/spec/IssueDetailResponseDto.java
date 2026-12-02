@@ -13,12 +13,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueChildResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssuePermissionResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSprintResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSummaryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRole;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.StatusCategory;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +88,12 @@ public class IssueDetailResponseDto {
   private Integer childDoneCount;
 
   private Integer childTotalCount;
+
+  private Boolean sprintEnabled;
+
+  private BigDecimal storyPoints;
+
+  private IssueSprintResponseDto sprint;
 
   private ProjectRole myRole;
 
@@ -513,6 +521,66 @@ public class IssueDetailResponseDto {
     this.childTotalCount = childTotalCount;
   }
 
+  public IssueDetailResponseDto sprintEnabled(Boolean sprintEnabled) {
+    this.sprintEnabled = sprintEnabled;
+    return this;
+  }
+
+  /**
+   * 백로그·스프린트가 켜진 프로젝트면 스프린트·스토리 포인트 칸을 보인다(PAD-07)
+   * @return sprintEnabled
+  */
+  
+  @ApiModelProperty(value = "백로그·스프린트가 켜진 프로젝트면 스프린트·스토리 포인트 칸을 보인다(PAD-07)")
+  @JsonProperty("sprintEnabled")
+  public Boolean getSprintEnabled() {
+    return sprintEnabled;
+  }
+
+  public void setSprintEnabled(Boolean sprintEnabled) {
+    this.sprintEnabled = sprintEnabled;
+  }
+
+  public IssueDetailResponseDto storyPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+    return this;
+  }
+
+  /**
+   * Get storyPoints
+   * @return storyPoints
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("storyPoints")
+  public BigDecimal getStoryPoints() {
+    return storyPoints;
+  }
+
+  public void setStoryPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+  }
+
+  public IssueDetailResponseDto sprint(IssueSprintResponseDto sprint) {
+    this.sprint = sprint;
+    return this;
+  }
+
+  /**
+   * Get sprint
+   * @return sprint
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("sprint")
+  public IssueSprintResponseDto getSprint() {
+    return sprint;
+  }
+
+  public void setSprint(IssueSprintResponseDto sprint) {
+    this.sprint = sprint;
+  }
+
   public IssueDetailResponseDto myRole(ProjectRole myRole) {
     this.myRole = myRole;
     return this;
@@ -642,6 +710,9 @@ public class IssueDetailResponseDto {
         Objects.equals(this.children, issueDetailResponseDto.children) &&
         Objects.equals(this.childDoneCount, issueDetailResponseDto.childDoneCount) &&
         Objects.equals(this.childTotalCount, issueDetailResponseDto.childTotalCount) &&
+        Objects.equals(this.sprintEnabled, issueDetailResponseDto.sprintEnabled) &&
+        Objects.equals(this.storyPoints, issueDetailResponseDto.storyPoints) &&
+        Objects.equals(this.sprint, issueDetailResponseDto.sprint) &&
         Objects.equals(this.myRole, issueDetailResponseDto.myRole) &&
         Objects.equals(this.permissions, issueDetailResponseDto.permissions) &&
         Objects.equals(this.version, issueDetailResponseDto.version) &&
@@ -651,7 +722,7 @@ public class IssueDetailResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, myRole, permissions, version, createdAt, updatedAt);
+    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, myRole, permissions, version, createdAt, updatedAt);
   }
 
   @Override
@@ -678,6 +749,9 @@ public class IssueDetailResponseDto {
     sb.append("    children: ").append(toIndentedString(children)).append("\n");
     sb.append("    childDoneCount: ").append(toIndentedString(childDoneCount)).append("\n");
     sb.append("    childTotalCount: ").append(toIndentedString(childTotalCount)).append("\n");
+    sb.append("    sprintEnabled: ").append(toIndentedString(sprintEnabled)).append("\n");
+    sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
+    sb.append("    sprint: ").append(toIndentedString(sprint)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.DefaultAssigneeType;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectFeature;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRole;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectStatus;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectTemplate;
@@ -19,6 +20,8 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.OffsetDateTime;
@@ -69,6 +72,9 @@ public class ProjectDetailResponseDto {
   private ProjectRole myRole;
 
   private Boolean favorite;
+
+  @Valid
+  private List<ProjectFeature> enabledFeatures;
 
   private Long version;
 
@@ -356,6 +362,34 @@ public class ProjectDetailResponseDto {
     this.favorite = favorite;
   }
 
+  public ProjectDetailResponseDto enabledFeatures(List<ProjectFeature> enabledFeatures) {
+    this.enabledFeatures = enabledFeatures;
+    return this;
+  }
+
+  public ProjectDetailResponseDto addEnabledFeaturesItem(ProjectFeature enabledFeaturesItem) {
+    if (this.enabledFeatures == null) {
+      this.enabledFeatures = new ArrayList<>();
+    }
+    this.enabledFeatures.add(enabledFeaturesItem);
+    return this;
+  }
+
+  /**
+   * 켜진 2차 기능(PAD-07). 화면이 메뉴 본문·입력 칸 표시를 정한다
+   * @return enabledFeatures
+  */
+  @Valid 
+  @ApiModelProperty(value = "켜진 2차 기능(PAD-07). 화면이 메뉴 본문·입력 칸 표시를 정한다")
+  @JsonProperty("enabledFeatures")
+  public List<ProjectFeature> getEnabledFeatures() {
+    return enabledFeatures;
+  }
+
+  public void setEnabledFeatures(List<ProjectFeature> enabledFeatures) {
+    this.enabledFeatures = enabledFeatures;
+  }
+
   public ProjectDetailResponseDto version(Long version) {
     this.version = version;
     return this;
@@ -439,6 +473,7 @@ public class ProjectDetailResponseDto {
         Objects.equals(this.status, projectDetailResponseDto.status) &&
         Objects.equals(this.myRole, projectDetailResponseDto.myRole) &&
         Objects.equals(this.favorite, projectDetailResponseDto.favorite) &&
+        Objects.equals(this.enabledFeatures, projectDetailResponseDto.enabledFeatures) &&
         Objects.equals(this.version, projectDetailResponseDto.version) &&
         Objects.equals(this.createdAt, projectDetailResponseDto.createdAt) &&
         Objects.equals(this.updatedAt, projectDetailResponseDto.updatedAt);
@@ -446,7 +481,7 @@ public class ProjectDetailResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectId, projectKey, name, description, iconColor, template, lead, leadDeactivated, defaultAssigneeType, startDate, endDate, status, myRole, favorite, version, createdAt, updatedAt);
+    return Objects.hash(projectId, projectKey, name, description, iconColor, template, lead, leadDeactivated, defaultAssigneeType, startDate, endDate, status, myRole, favorite, enabledFeatures, version, createdAt, updatedAt);
   }
 
   @Override
@@ -467,6 +502,7 @@ public class ProjectDetailResponseDto {
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    favorite: ").append(toIndentedString(favorite)).append("\n");
+    sb.append("    enabledFeatures: ").append(toIndentedString(enabledFeatures)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");

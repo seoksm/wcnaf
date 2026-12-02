@@ -16,6 +16,9 @@ public interface IssueStore {
     /** 프로젝트별 이슈 번호 발급(INSERT ... ON CONFLICT ... RETURNING, smart-asset V6 방식). 삭제된 번호도 다시 쓰지 않는다 */
     int nextIssueNumber(UUID projectId);
 
+    /** 새 이슈 순위 - 프로젝트 맨 뒤(가장 큰 순위 + 간격). 새 이슈는 자기 섹션 맨 아래에 들어간다(AGL-03 11번) */
+    long nextRank(UUID projectId);
+
     /** 댓글을 달면 이슈 수정 시각을 갱신한다(버전은 올리지 않아 다른 사람의 필드 편집과 충돌하지 않게) */
     void touch(UUID issueId);
 

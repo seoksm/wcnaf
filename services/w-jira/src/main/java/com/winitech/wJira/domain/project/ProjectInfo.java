@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public class ProjectInfo {
@@ -64,6 +65,8 @@ public class ProjectInfo {
         private final Project.Status status;
         private final ProjectMember.Role myRole;
         private final boolean favorite;
+        /** 켜진 2차 기능(PAD-07). 화면이 메뉴 본문·입력 칸을 보일지 정한다 */
+        private final List<ProjectFeature> enabledFeatures;
         private final Long version;
         private final OffsetDateTime createdAt;
         private final OffsetDateTime updatedAt;

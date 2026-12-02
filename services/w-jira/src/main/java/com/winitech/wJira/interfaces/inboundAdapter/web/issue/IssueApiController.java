@@ -109,6 +109,8 @@ public class IssueApiController implements IssueApi {
                 .priority(dto.getPriority())
                 .dueDate(MAPPER.map(dto.getDueDate()))
                 .parentIssueKey(dto.getParentIssueKey())
+                .storyPoints(dto.getStoryPoints())
+                .sprintId(dto.getSprintId())
                 .clearFields(clearFields)
                 .build());
         return CommonResponse.success(VersionResponseDto.builder().version(version.getVersion()).updatedAt(version.getUpdatedAt()).build());

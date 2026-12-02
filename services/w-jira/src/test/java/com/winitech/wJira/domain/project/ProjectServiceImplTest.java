@@ -63,6 +63,7 @@ class ProjectServiceImplTest {
     @Mock private BoardStore boardStore;
     @Mock private ApplicationEventPublisher eventPublisher;
     @Mock private LoginUserContext loginUserContext;
+    @Mock private ProjectFeatureReader projectFeatureReader;
 
     private ProjectServiceImpl service;
 
@@ -72,7 +73,7 @@ class ProjectServiceImplTest {
                 projectPermissionReader,
                 new ProjectProvisioner(projectStore, issueNumberSequenceStore, projectMemberStore, workflowStore, boardStore, eventPublisher),
                 projectMemberReader, eventPublisher, loginUserContext,
-                new ProjectAccess(projectReader, projectMemberReader));
+                new ProjectAccess(projectReader, projectMemberReader), projectFeatureReader);
         when(loginUserContext.getUserId()).thenReturn(ME);
         when(projectPermissionReader.canCreateProject(ME)).thenReturn(true);
         when(projectQueryReader.findUser(any())).thenAnswer(inv -> Optional.of(activeUser(inv.getArgument(0))));

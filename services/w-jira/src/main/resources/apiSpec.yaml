@@ -3,7 +3,8 @@ info:
   title: wini-work API
   description: >-
     wini-work(이슈·프로젝트 관리) 서비스 API. 내부 서비스 코드명은 w-jira이며 경로는 /api/v1/w-jira 로 시작한다.
-    MVP 화면 15개(SCR-COM-01, MY-01, PRJ-01·02, ISS-01~04, AGL-01, PAD-01~04, ADM-01·02) 기준.
+    MVP 화면 15개(SCR-COM-01, MY-01, PRJ-01·02, ISS-01~04, AGL-01, PAD-01~04, ADM-01·02)와
+    2차 백로그·스프린트(SCR-PAD-07, AGL-02~04) 기준.
     HTTP 메서드는 GET·POST·PATCH·DELETE만 쓴다(설계문서 D-8 — 게이트웨이가 AUTHTYPE 없는 PUT을 거부).
     파일 업로드·내려받기(기준정보 이관 양식·검증·리포트)는 smart-asset 엑셀 컨트롤러처럼 이 명세 밖 컨트롤러로 만든다
     (docs/설계문서/01_API_프로그램_액션.md 참고). 담당자·멤버 후보의 원본은 common 모듈 /commonUser API다.
@@ -23,6 +24,8 @@ tags:
     description: 프로젝트 워크플로 — 상태·전환 (SCR-PAD-03)
   - name: Board
     description: 칸반 보드·보드 설정 (SCR-AGL-01, PAD-04)
+  - name: Sprint
+    description: 백로그·스프린트 — 만들기·시작·완료·이동 (SCR-AGL-02~04, 2차)
   - name: Issue
     description: 이슈 검색·만들기·상세·편집·전환·삭제 (SCR-ISS-01~04, AGL-01)
   - name: IssueComment
@@ -281,6 +284,35 @@ paths:
       description: 컨텍스트 바에서 프로젝트를 고르거나 프로젝트로 이동할 때 남긴다(사용자·프로젝트별 최신 1건). (SCR-COM-01)
       parameters:
         - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/feature/{feature}:
+    patch:
+      tags:
+        - Project
+      summary: 프로젝트 기능 켜기·끄기
+      operationId: modifyProjectFeature
+      description: >-
+        프로젝트 관리자만. 스위치마다 바로 저장하고, 끈 기능의 데이터는 지우지 않는다.
+        진행 중인 스프린트가 있으면 백로그·스프린트를 끌 수 없다(PAD-07 화면 B). 켜진 기능은 프로젝트 정보 조회의 enabledFeatures로 준다. (SCR-PAD-07)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: feature
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ProjectFeature'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectFeatureModifyRequestDto'
       responses:
         "200":
           description: OK
@@ -917,6 +949,200 @@ paths:
                 type: string
               example: OK
 
+  # ───────────────────────── Sprint ─────────────────────────
+  /project/{projectKey}/backlog:
+    get:
+      tags:
+        - Sprint
+      summary: 백로그 조회
+      operationId: searchBacklog
+      description: >-
+        계획·진행 중 스프린트와 백로그의 표준 계층 이슈(순위 순 — 화면이 sprintId로 섹션을 나눈다), 미완료 에픽 진행, 새 스프린트 기본값.
+        완료 범주 이슈는 계획·진행 중 스프린트에만 나오고 백로그에는 나오지 않는다. 검색·에픽·내 이슈 필터는 클라이언트에서 한다.
+        프로젝트 역할 전원. (SCR-AGL-03)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacklogResponseDto'
+  /project/{projectKey}/backlog/rank:
+    patch:
+      tags:
+        - Sprint
+      summary: 백로그 이슈 이동·순위 변경
+      operationId: moveBacklogIssue
+      description: >-
+        이슈들을 대상 섹션(sprintId, 비우면 백로그)의 afterIssueKey 바로 뒤에 보낸 순서대로 둔다. afterIssueKey가 없으면 맨 위, toBottom이면 맨 아래.
+        하위 작업은 상위를 따라 옮기고 에픽·하위 작업은 직접 옮기지 않는다. 진행 중 스프린트에 넣거나 빼면 범위 변경으로 기록한다.
+        관리자·멤버, 백로그·스프린트가 켜진 프로젝트. 한 번에 100건까지. (SCR-AGL-03 8·12번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogMoveRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/sprint:
+    get:
+      tags:
+        - Sprint
+      summary: 계획·진행 중 스프린트 목록
+      operationId: searchAllSprint
+      description: 진행 중 → 계획됨(만든 순서). 이슈 상세 스프린트 칸의 선택지. 프로젝트 역할 전원. (SCR-ISS-03 2차 필드)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SprintResponseDto'
+    post:
+      tags:
+        - Sprint
+      summary: 스프린트 만들기
+      operationId: registerSprint
+      description: >-
+        계획됨으로 만든다. 이름을 비우면 "키 스프린트 다음 번호". 이름은 50자, 프로젝트 안에서 유일(앞뒤 공백·대소문자 무시).
+        기간은 시작·종료를 함께 넣거나 둘 다 비운다. 관리자·멤버. (SCR-AGL-04 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintIdResponseDto'
+  /project/{projectKey}/sprint/{sprintId}:
+    patch:
+      tags:
+        - Sprint
+      summary: 스프린트 편집
+      operationId: modifySprint
+      description: >-
+        폼 전체를 저장한다. 계획됨은 이름·목표·기간, 진행 중은 이름·종료일·목표만(시작일은 무시). 완료된 스프린트는 거부.
+        version 불일치면 거부. 관리자·멤버. (SCR-AGL-04 화면 A 편집, AGL-02 3번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/SprintId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+    delete:
+      tags:
+        - Sprint
+      summary: 스프린트 삭제
+      operationId: removeSprint
+      description: 계획된 스프린트만. 담긴 이슈는 하위 작업과 함께 백로그 맨 위로 돌아간다. 관리자·멤버. (SCR-AGL-03 7번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/SprintId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/sprint/{sprintId}/start:
+    patch:
+      tags:
+        - Sprint
+      summary: 스프린트 시작
+      operationId: startSprint
+      description: >-
+        계획됨 → 진행 중. 이름·시작·종료 일시 필수(종료 > 시작), 이슈 1건 이상. 진행 중인 스프린트가 있으면 거부.
+        시작 시점의 이슈·추정을 약정으로 저장한다. version 불일치면 거부. 관리자·멤버. (SCR-AGL-04 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/SprintId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+  /project/{projectKey}/sprint/{sprintId}/completion:
+    get:
+      tags:
+        - Sprint
+      summary: 스프린트 완료 요약
+      operationId: searchSprintCompletion
+      description: >-
+        진행 중 스프린트의 약정·완료·미완료·중간 추가 건수와 점수(상위 이슈 추정만), 완료·미완료 이슈, 이동 대상 계획 스프린트.
+        (SCR-AGL-04 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/SprintId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintCompletionResponseDto'
+  /project/{projectKey}/sprint/{sprintId}/complete:
+    patch:
+      tags:
+        - Sprint
+      summary: 스프린트 완료
+      operationId: completeSprint
+      description: >-
+        진행 중 → 완료(다시 열 수 없다). 완료 범주 이슈는 스프린트에 남기고, 나머지는 하위 작업과 함께 target
+        (SPRINT 계획 스프린트·NEW_SPRINT 새 스프린트·BACKLOG) 맨 위로 옮기며 이월 이력을 남긴다. 관리자·멤버. (SCR-AGL-04 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/SprintId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintCompleteRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintCompletedResponseDto'
+
   # ───────────────────────── Issue ─────────────────────────
   /issue:
     get:
@@ -1433,6 +1659,13 @@ components:
       schema:
         type: string
         format: UUID
+    SprintId:
+      name: sprintId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: UUID
     TransitionId:
       name: transitionId
       in: path
@@ -1501,6 +1734,22 @@ components:
     CommentVisibility:
       type: string
       enum: [ALL, ADMIN_MEMBER, ADMIN]
+    ProjectFeature:
+      type: string
+      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트
+      enum: [SPRINT]
+    SprintStatus:
+      type: string
+      description: 계획됨·진행 중·완료
+      enum: [PLANNED, ACTIVE, CLOSED]
+    BoardType:
+      type: string
+      description: 칸반(AGL-01)·스크럼(AGL-02 — 백로그·스프린트를 켠 프로젝트)
+      enum: [KANBAN, SCRUM]
+    SprintCompleteTarget:
+      type: string
+      description: 미완료 이슈 이동 대상 — 계획 스프린트·새 스프린트·백로그
+      enum: [SPRINT, NEW_SPRINT, BACKLOG]
     VersionResponseDto:
       type: object
       properties:
@@ -1641,6 +1890,11 @@ components:
           $ref: '#/components/schemas/ProjectRole'
         favorite:
           type: boolean
+        enabledFeatures:
+          type: array
+          description: 켜진 2차 기능(PAD-07). 화면이 메뉴 본문·입력 칸 표시를 정한다
+          items:
+            $ref: '#/components/schemas/ProjectFeature'
         version:
           type: integer
           format: int64
@@ -1650,6 +1904,13 @@ components:
         updatedAt:
           type: string
           format: date-time
+    ProjectFeatureModifyRequestDto:
+      required:
+        - enabled
+      type: object
+      properties:
+        enabled:
+          type: boolean
     ProjectRegisterRequestDto:
       required:
         - template
@@ -2193,6 +2454,10 @@ components:
         hasOlderDoneIssue:
           type: boolean
           description: 표시 기간보다 오래된 완료 이슈가 있으면 "이전 완료 이슈 보기" 링크
+        boardType:
+          $ref: '#/components/schemas/BoardType'
+        sprint:
+          $ref: '#/components/schemas/SprintResponseDto'
     BoardColumnResponseDto:
       type: object
       properties:
@@ -2256,6 +2521,9 @@ components:
         version:
           type: integer
           format: int64
+        storyPoints:
+          type: number
+          description: 스크럼 보드 카드 배지(2차). 추정이 없으면 비운다
     BoardSettingResponseDto:
       type: object
       properties:
@@ -2314,6 +2582,251 @@ components:
           items:
             type: string
             format: UUID
+
+    # ───── Sprint ─────
+    SprintResponseDto:
+      type: object
+      properties:
+        sprintId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        goal:
+          type: string
+        status:
+          $ref: '#/components/schemas/SprintStatus'
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        sequenceNo:
+          type: integer
+          description: 프로젝트 안에서 만든 순서
+        version:
+          type: integer
+          format: int64
+    SprintIdResponseDto:
+      type: object
+      properties:
+        sprintId:
+          type: string
+          format: UUID
+    SprintFormRequestDto:
+      type: object
+      description: 만들기·편집·시작 다이얼로그 폼 전체(AGL-04 화면 A·B)
+      properties:
+        version:
+          type: integer
+          format: int64
+          description: 편집·시작에서 필수
+        name:
+          type: string
+          description: 1~50자. 만들 때 비우면 기본 이름
+        goal:
+          type: string
+          description: 500자 이내
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+    BacklogResponseDto:
+      type: object
+      properties:
+        sprintEnabled:
+          type: boolean
+        myRole:
+          $ref: '#/components/schemas/ProjectRole'
+        sprints:
+          type: array
+          description: 진행 중 → 계획됨(만든 순서)
+          items:
+            $ref: '#/components/schemas/SprintResponseDto'
+        issues:
+          type: array
+          description: 순위 순. sprintId가 없으면 백로그 섹션
+          items:
+            $ref: '#/components/schemas/BacklogIssueResponseDto'
+        epics:
+          type: array
+          items:
+            $ref: '#/components/schemas/BacklogEpicResponseDto'
+        nextSprintName:
+          type: string
+        defaultDurationWeeks:
+          type: integer
+          description: 직전 스프린트 길이(주), 없으면 2
+        lastEndAt:
+          type: string
+          format: date-time
+          description: 계획·진행 중 스프린트의 가장 늦은 종료 일시(새 스프린트 기본 시작일 계산용)
+    BacklogIssueResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+        issueNumber:
+          type: integer
+        issueType:
+          type: string
+        summary:
+          type: string
+        statusId:
+          type: string
+          format: UUID
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        priority:
+          type: string
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        storyPoints:
+          type: number
+        sprintId:
+          type: string
+          format: UUID
+        epicKey:
+          type: string
+        epicSummary:
+          type: string
+        subtaskCount:
+          type: integer
+        version:
+          type: integer
+          format: int64
+    BacklogEpicResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+        summary:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        issueCount:
+          type: integer
+        doneCount:
+          type: integer
+        points:
+          type: number
+        donePoints:
+          type: number
+    BacklogMoveRequestDto:
+      required:
+        - issueKeys
+      type: object
+      properties:
+        issueKeys:
+          type: array
+          description: 옮길 이슈(놓을 순서대로)
+          items:
+            type: string
+        sprintId:
+          type: string
+          format: UUID
+          description: 대상 스프린트. 비우면 백로그
+        afterIssueKey:
+          type: string
+          description: 대상 섹션에서 이 이슈 바로 뒤에 둔다. 비우면 맨 위
+        toBottom:
+          type: boolean
+          description: 맨 아래로
+    SprintIssueResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        storyPoints:
+          type: number
+        subtaskCount:
+          type: integer
+    SprintCompletionResponseDto:
+      type: object
+      properties:
+        sprint:
+          $ref: '#/components/schemas/SprintResponseDto'
+        committedCount:
+          type: integer
+        committedPoints:
+          type: number
+        doneCount:
+          type: integer
+        donePoints:
+          type: number
+        incompleteCount:
+          type: integer
+        incompletePoints:
+          type: number
+        addedCount:
+          type: integer
+          description: 스프린트 중 추가된 이슈 수
+        doneIssues:
+          type: array
+          items:
+            $ref: '#/components/schemas/SprintIssueResponseDto'
+        incompleteIssues:
+          type: array
+          items:
+            $ref: '#/components/schemas/SprintIssueResponseDto'
+        targetSprints:
+          type: array
+          description: 미완료 이슈를 옮길 수 있는 계획 스프린트(첫째가 기본)
+          items:
+            $ref: '#/components/schemas/SprintResponseDto'
+        newSprintName:
+          type: string
+    SprintCompleteRequestDto:
+      required:
+        - version
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        target:
+          $ref: '#/components/schemas/SprintCompleteTarget'
+        targetSprintId:
+          type: string
+          format: UUID
+          description: target이 SPRINT일 때
+    SprintCompletedResponseDto:
+      type: object
+      properties:
+        sprintId:
+          type: string
+          format: UUID
+        targetSprintId:
+          type: string
+          format: UUID
+          description: 미완료 이슈를 옮긴 스프린트. 비면 백로그(또는 옮긴 이슈 없음)
+        doneCount:
+          type: integer
+        carriedOverCount:
+          type: integer
 
     # ───── Issue ─────
     IssueSummaryResponseDto:
@@ -2437,6 +2950,13 @@ components:
         parentIssueKey:
           type: string
           description: 하위 계층 유형이면 필수
+        sprintId:
+          type: string
+          format: UUID
+          description: 2차 — 백로그 섹션 빠른 생성이 그 스프린트에 바로 담는다(표준 계층만)
+        storyPoints:
+          type: number
+          description: 2차 — 0~9999.9, 소수 1자리
     IssueKeyResponseDto:
       type: object
       properties:
@@ -2498,6 +3018,13 @@ components:
           type: integer
         childTotalCount:
           type: integer
+        sprintEnabled:
+          type: boolean
+          description: 백로그·스프린트가 켜진 프로젝트면 스프린트·스토리 포인트 칸을 보인다(PAD-07)
+        storyPoints:
+          type: number
+        sprint:
+          $ref: '#/components/schemas/IssueSprintResponseDto'
         myRole:
           $ref: '#/components/schemas/ProjectRole'
         permissions:
@@ -2512,6 +3039,19 @@ components:
           type: string
           format: date-time
           description: 필드 변경·댓글 중 마지막 시각
+    IssueSprintResponseDto:
+      type: object
+      description: 담긴 스프린트(완료된 스프린트 포함)와 이월 횟수(ISS-03 "+n 이월")
+      properties:
+        sprintId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/SprintStatus'
+        carryOverCount:
+          type: integer
     IssueChildResponseDto:
       type: object
       properties:
@@ -2549,6 +3089,9 @@ components:
         canDelete:
           type: boolean
           description: 관리자 소프트 삭제(C-14)
+        canChangeSprint:
+          type: boolean
+          description: 스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트
     IssueModifyRequestDto:
       required:
         - version
@@ -2575,12 +3118,19 @@ components:
           format: date
         parentIssueKey:
           type: string
+        storyPoints:
+          type: number
+          description: 2차 — 0~9999.9, 소수 1자리. 비우려면 clearFields STORY_POINTS
+        sprintId:
+          type: string
+          format: UUID
+          description: 2차 — 계획·진행 중 스프린트로 옮긴다(표준 계층만). 백로그로 빼려면 clearFields SPRINT
         clearFields:
           type: array
           description: 값을 비울 필드
           items:
             type: string
-            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION]
+            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT]
     IssueDeleteResponseDto:
       type: object
       properties:

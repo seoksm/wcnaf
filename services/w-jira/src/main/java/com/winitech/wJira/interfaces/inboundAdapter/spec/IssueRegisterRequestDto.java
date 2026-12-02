@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -51,6 +52,10 @@ public class IssueRegisterRequestDto {
   private OffsetDateTime dueDate;
 
   private String parentIssueKey;
+
+  private UUID sprintId;
+
+  private BigDecimal storyPoints;
 
 
   public IssueRegisterRequestDto projectKey(String projectKey) {
@@ -213,6 +218,46 @@ public class IssueRegisterRequestDto {
     this.parentIssueKey = parentIssueKey;
   }
 
+  public IssueRegisterRequestDto sprintId(UUID sprintId) {
+    this.sprintId = sprintId;
+    return this;
+  }
+
+  /**
+   * 2차 — 백로그 섹션 빠른 생성이 그 스프린트에 바로 담는다(표준 계층만)
+   * @return sprintId
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 백로그 섹션 빠른 생성이 그 스프린트에 바로 담는다(표준 계층만)")
+  @JsonProperty("sprintId")
+  public UUID getSprintId() {
+    return sprintId;
+  }
+
+  public void setSprintId(UUID sprintId) {
+    this.sprintId = sprintId;
+  }
+
+  public IssueRegisterRequestDto storyPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+    return this;
+  }
+
+  /**
+   * 2차 — 0~9999.9, 소수 1자리
+   * @return storyPoints
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 0~9999.9, 소수 1자리")
+  @JsonProperty("storyPoints")
+  public BigDecimal getStoryPoints() {
+    return storyPoints;
+  }
+
+  public void setStoryPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -229,12 +274,14 @@ public class IssueRegisterRequestDto {
         Objects.equals(this.assigneeId, issueRegisterRequestDto.assigneeId) &&
         Objects.equals(this.priority, issueRegisterRequestDto.priority) &&
         Objects.equals(this.dueDate, issueRegisterRequestDto.dueDate) &&
-        Objects.equals(this.parentIssueKey, issueRegisterRequestDto.parentIssueKey);
+        Objects.equals(this.parentIssueKey, issueRegisterRequestDto.parentIssueKey) &&
+        Objects.equals(this.sprintId, issueRegisterRequestDto.sprintId) &&
+        Objects.equals(this.storyPoints, issueRegisterRequestDto.storyPoints);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey);
+    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints);
   }
 
   @Override
@@ -249,6 +296,8 @@ public class IssueRegisterRequestDto {
     sb.append("    priority: ").append(toIndentedString(priority)).append("\n");
     sb.append("    dueDate: ").append(toIndentedString(dueDate)).append("\n");
     sb.append("    parentIssueKey: ").append(toIndentedString(parentIssueKey)).append("\n");
+    sb.append("    sprintId: ").append(toIndentedString(sprintId)).append("\n");
+    sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
     sb.append("}");
     return sb.toString();
   }

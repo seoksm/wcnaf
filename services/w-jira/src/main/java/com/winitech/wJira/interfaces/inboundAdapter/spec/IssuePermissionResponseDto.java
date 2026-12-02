@@ -48,6 +48,8 @@ public class IssuePermissionResponseDto {
 
   private Boolean canDelete;
 
+  private Boolean canChangeSprint;
+
   public IssuePermissionResponseDto canEdit(Boolean canEdit) {
     this.canEdit = canEdit;
     return this;
@@ -188,6 +190,26 @@ public class IssuePermissionResponseDto {
     this.canDelete = canDelete;
   }
 
+  public IssuePermissionResponseDto canChangeSprint(Boolean canChangeSprint) {
+    this.canChangeSprint = canChangeSprint;
+    return this;
+  }
+
+  /**
+   * 스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트
+   * @return canChangeSprint
+  */
+  
+  @ApiModelProperty(value = "스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트")
+  @JsonProperty("canChangeSprint")
+  public Boolean getCanChangeSprint() {
+    return canChangeSprint;
+  }
+
+  public void setCanChangeSprint(Boolean canChangeSprint) {
+    this.canChangeSprint = canChangeSprint;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -203,12 +225,13 @@ public class IssuePermissionResponseDto {
         Objects.equals(this.canAddChild, issuePermissionResponseDto.canAddChild) &&
         Objects.equals(this.canComment, issuePermissionResponseDto.canComment) &&
         Objects.equals(this.canDeleteOthersComment, issuePermissionResponseDto.canDeleteOthersComment) &&
-        Objects.equals(this.canDelete, issuePermissionResponseDto.canDelete);
+        Objects.equals(this.canDelete, issuePermissionResponseDto.canDelete) &&
+        Objects.equals(this.canChangeSprint, issuePermissionResponseDto.canChangeSprint);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete);
+    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canChangeSprint);
   }
 
   @Override
@@ -222,6 +245,7 @@ public class IssuePermissionResponseDto {
     sb.append("    canComment: ").append(toIndentedString(canComment)).append("\n");
     sb.append("    canDeleteOthersComment: ").append(toIndentedString(canDeleteOthersComment)).append("\n");
     sb.append("    canDelete: ").append(toIndentedString(canDelete)).append("\n");
+    sb.append("    canChangeSprint: ").append(toIndentedString(canChangeSprint)).append("\n");
     sb.append("}");
     return sb.toString();
   }

@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,10 @@ public class IssueModifyRequestDto {
 
   private String parentIssueKey;
 
+  private BigDecimal storyPoints;
+
+  private UUID sprintId;
+
   /**
    * Gets or Sets clearFields
    */
@@ -65,7 +70,11 @@ public class IssueModifyRequestDto {
     
     PARENT("PARENT"),
     
-    DESCRIPTION("DESCRIPTION");
+    DESCRIPTION("DESCRIPTION"),
+    
+    STORY_POINTS("STORY_POINTS"),
+    
+    SPRINT("SPRINT");
 
     private String value;
 
@@ -258,6 +267,46 @@ public class IssueModifyRequestDto {
     this.parentIssueKey = parentIssueKey;
   }
 
+  public IssueModifyRequestDto storyPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+    return this;
+  }
+
+  /**
+   * 2차 — 0~9999.9, 소수 1자리. 비우려면 clearFields STORY_POINTS
+   * @return storyPoints
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 0~9999.9, 소수 1자리. 비우려면 clearFields STORY_POINTS")
+  @JsonProperty("storyPoints")
+  public BigDecimal getStoryPoints() {
+    return storyPoints;
+  }
+
+  public void setStoryPoints(BigDecimal storyPoints) {
+    this.storyPoints = storyPoints;
+  }
+
+  public IssueModifyRequestDto sprintId(UUID sprintId) {
+    this.sprintId = sprintId;
+    return this;
+  }
+
+  /**
+   * 2차 — 계획·진행 중 스프린트로 옮긴다(표준 계층만). 백로그로 빼려면 clearFields SPRINT
+   * @return sprintId
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 계획·진행 중 스프린트로 옮긴다(표준 계층만). 백로그로 빼려면 clearFields SPRINT")
+  @JsonProperty("sprintId")
+  public UUID getSprintId() {
+    return sprintId;
+  }
+
+  public void setSprintId(UUID sprintId) {
+    this.sprintId = sprintId;
+  }
+
   public IssueModifyRequestDto clearFields(List<ClearFieldsEnum> clearFields) {
     this.clearFields = clearFields;
     return this;
@@ -303,12 +352,14 @@ public class IssueModifyRequestDto {
         Objects.equals(this.priority, issueModifyRequestDto.priority) &&
         Objects.equals(this.dueDate, issueModifyRequestDto.dueDate) &&
         Objects.equals(this.parentIssueKey, issueModifyRequestDto.parentIssueKey) &&
+        Objects.equals(this.storyPoints, issueModifyRequestDto.storyPoints) &&
+        Objects.equals(this.sprintId, issueModifyRequestDto.sprintId) &&
         Objects.equals(this.clearFields, issueModifyRequestDto.clearFields);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, clearFields);
+    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, clearFields);
   }
 
   @Override
@@ -323,6 +374,8 @@ public class IssueModifyRequestDto {
     sb.append("    priority: ").append(toIndentedString(priority)).append("\n");
     sb.append("    dueDate: ").append(toIndentedString(dueDate)).append("\n");
     sb.append("    parentIssueKey: ").append(toIndentedString(parentIssueKey)).append("\n");
+    sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
+    sb.append("    sprintId: ").append(toIndentedString(sprintId)).append("\n");
     sb.append("    clearFields: ").append(toIndentedString(clearFields)).append("\n");
     sb.append("}");
     return sb.toString();

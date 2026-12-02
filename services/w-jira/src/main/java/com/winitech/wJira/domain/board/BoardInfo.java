@@ -2,11 +2,13 @@ package com.winitech.wJira.domain.board;
 
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
+import com.winitech.wJira.domain.sprint.SprintInfo;
 import com.winitech.wJira.domain.workflow.WorkflowInfo;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -50,7 +52,12 @@ public class BoardInfo {
         private final int issueCount;
     }
 
-    /** 칸반 보드(SCR-AGL-01) */
+    /** 보드 유형 - 백로그·스프린트를 켠 프로젝트는 스크럼(AGL-02), 아니면 칸반(AGL-01) */
+    public enum BoardType {
+        KANBAN, SCRUM
+    }
+
+    /** 칸반 보드(SCR-AGL-01)·스크럼 보드(SCR-AGL-02) */
     @Getter
     @Builder
     public static class View {
@@ -63,6 +70,9 @@ public class BoardInfo {
         private final List<Column> columns;
         private final List<WorkflowInfo.Transition> transitions;
         private final boolean hasOlderDoneIssue;
+        private final BoardType boardType;
+        /** 스크럼 보드의 진행 중 스프린트. 없으면 null(AGL-02 화면 B 빈 상태) */
+        private final SprintInfo.Summary sprint;
     }
 
     @Getter
@@ -80,5 +90,9 @@ public class BoardInfo {
         private final String parentSummary;
         private final OffsetDateTime resolvedAt;
         private final Long version;
+        private final BigDecimal storyPoints;
+        /** 스크럼 보드 카드 순서(순위). 하위 작업은 상위 순위(parentRank) 바로 뒤 */
+        private final long rank;
+        private final Long parentRank;
     }
 }

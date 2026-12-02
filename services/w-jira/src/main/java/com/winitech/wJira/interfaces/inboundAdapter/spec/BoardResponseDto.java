@@ -12,7 +12,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardColumnResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardType;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRole;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.SprintResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkflowTransitionResponseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -59,6 +61,10 @@ public class BoardResponseDto {
   private List<@Valid WorkflowTransitionResponseDto> transitions;
 
   private Boolean hasOlderDoneIssue;
+
+  private BoardType boardType;
+
+  private SprintResponseDto sprint;
 
   public BoardResponseDto boardId(UUID boardId) {
     this.boardId = boardId;
@@ -256,6 +262,46 @@ public class BoardResponseDto {
     this.hasOlderDoneIssue = hasOlderDoneIssue;
   }
 
+  public BoardResponseDto boardType(BoardType boardType) {
+    this.boardType = boardType;
+    return this;
+  }
+
+  /**
+   * Get boardType
+   * @return boardType
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("boardType")
+  public BoardType getBoardType() {
+    return boardType;
+  }
+
+  public void setBoardType(BoardType boardType) {
+    this.boardType = boardType;
+  }
+
+  public BoardResponseDto sprint(SprintResponseDto sprint) {
+    this.sprint = sprint;
+    return this;
+  }
+
+  /**
+   * Get sprint
+   * @return sprint
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("sprint")
+  public SprintResponseDto getSprint() {
+    return sprint;
+  }
+
+  public void setSprint(SprintResponseDto sprint) {
+    this.sprint = sprint;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -273,12 +319,14 @@ public class BoardResponseDto {
         Objects.equals(this.myRole, boardResponseDto.myRole) &&
         Objects.equals(this.columns, boardResponseDto.columns) &&
         Objects.equals(this.transitions, boardResponseDto.transitions) &&
-        Objects.equals(this.hasOlderDoneIssue, boardResponseDto.hasOlderDoneIssue);
+        Objects.equals(this.hasOlderDoneIssue, boardResponseDto.hasOlderDoneIssue) &&
+        Objects.equals(this.boardType, boardResponseDto.boardType) &&
+        Objects.equals(this.sprint, boardResponseDto.sprint);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(boardId, name, doneDisplayDays, showSubtasks, initialStatusId, myRole, columns, transitions, hasOlderDoneIssue);
+    return Objects.hash(boardId, name, doneDisplayDays, showSubtasks, initialStatusId, myRole, columns, transitions, hasOlderDoneIssue, boardType, sprint);
   }
 
   @Override
@@ -294,6 +342,8 @@ public class BoardResponseDto {
     sb.append("    columns: ").append(toIndentedString(columns)).append("\n");
     sb.append("    transitions: ").append(toIndentedString(transitions)).append("\n");
     sb.append("    hasOlderDoneIssue: ").append(toIndentedString(hasOlderDoneIssue)).append("\n");
+    sb.append("    boardType: ").append(toIndentedString(boardType)).append("\n");
+    sb.append("    sprint: ").append(toIndentedString(sprint)).append("\n");
     sb.append("}");
     return sb.toString();
   }

@@ -5,6 +5,11 @@ import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.wJira.domain.issue.IssueHierarchy;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
+import com.winitech.wJira.domain.project.ProjectFeature;
+import com.winitech.wJira.domain.project.ProjectFeatureReader;
+import com.winitech.wJira.domain.sprint.Sprint;
+import com.winitech.wJira.domain.sprint.SprintInfo;
+import com.winitech.wJira.domain.sprint.SprintReader;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
 import com.winitech.wJira.domain.workCode.WorkCodeGroup;
 import com.winitech.wJira.domain.workflow.Workflow;
@@ -32,10 +37,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 칸반 보드(SCR-AGL-01). 열·매핑·WIP는 보드 설정(PAD-04)을 그대로 쓴다.
+ * 칸반 보드(SCR-AGL-01)·스크럼 보드(SCR-AGL-02). 열·매핑·WIP는 보드 설정(PAD-04)을 그대로 쓴다.
  * - 에픽은 올리지 않고, 하위 작업은 보드 설정(showSubtasks)이 켜져 있을 때만 독립 카드로 올린다.
- * - 완료 범주 상태의 이슈는 표시 기간(doneDisplayDays) 안에 완료된 것만.
- * - 열 안 정렬: 우선순위(공통코드 정렬순서) → 기한 빠른 순(없으면 뒤) → 번호.
+ * - 칸반: 완료 범주 상태의 이슈는 표시 기간(doneDisplayDays) 안에 완료된 것만.
+ *   열 안 정렬은 우선순위(공통코드 정렬순서) → 기한 빠른 순(없으면 뒤) → 번호.
+ * - 스크럼(백로그·스프린트를 켠 프로젝트): 진행 중 스프린트에 담긴 이슈만, 완료 열 기간 제한 없음.
+ *   열 안 정렬은 순위(하위 작업은 상위 바로 뒤). 진행 중 스프린트가 없으면 카드 없이 빈 상태(화면 B).
  */
 @Service
 @Transactional(readOnly = true)
@@ -49,6 +56,8 @@ public class BoardViewServiceImpl extends EgovAbstractServiceImpl implements Boa
     private final IssueHierarchy issueHierarchy;
     private final WorkCodeCatalog workCodeCatalog;
     private final LoginUserContext loginUserContext;
+    private final ProjectFeatureReader projectFeatureReader;
+    private final SprintReader sprintReader;
     private Clock clock = Clock.systemDefaultZone();
 
     void useClock(Clock clock) {
@@ -78,10 +87,20 @@ public class BoardViewServiceImpl extends EgovAbstractServiceImpl implements Boa
             excludedTypes.addAll(issueHierarchy.typesOf(IssueHierarchy.Level.SUB));
         }
         LocalDateTime doneSince = LocalDateTime.now(clock).minusDays(board.getDoneDisplayDays());
-        List<BoardInfo.Card> cards = mapped.isEmpty() ? List.of()
-                : boardQueryReader.findCards(project.getId(), mapped, doneMapped, excludedTypes, doneSince);
+        boolean scrum = projectFeatureReader.isEnabled(project.getId(), ProjectFeature.SPRINT);
+        Sprint activeSprint = scrum ? sprintReader.findActive(project.getId()).orElse(null) : null;
+        List<BoardInfo.Card> cards;
+        if (mapped.isEmpty() || (scrum && activeSprint == null)) {
+            cards = List.of();
+        } else if (scrum) {
+            cards = boardQueryReader.findCards(project.getId(), mapped, Set.of(), excludedTypes, null, activeSprint.getId());
+        } else {
+            cards = boardQueryReader.findCards(project.getId(), mapped, doneMapped, excludedTypes, doneSince, null);
+        }
         Map<UUID, List<BoardInfo.Card>> cardsByStatus = cards.stream().collect(Collectors.groupingBy(BoardInfo.Card::getStatusId));
-        Comparator<BoardInfo.Card> order = cardOrder(workCodeCatalog.sortOrders(WorkCodeGroup.WORK_PRIORITY));
+        Comparator<BoardInfo.Card> order = scrum
+                ? rankOrder(Set.copyOf(issueHierarchy.typesOf(IssueHierarchy.Level.SUB)))
+                : cardOrder(workCodeCatalog.sortOrders(WorkCodeGroup.WORK_PRIORITY));
 
         List<BoardInfo.Column> columns = boardReader.findColumns(board.getId()).stream()
                 .map(column -> {
@@ -131,9 +150,23 @@ public class BoardViewServiceImpl extends EgovAbstractServiceImpl implements Boa
                                 .sortSeq(transition.getSortSeq())
                                 .build())
                         .collect(Collectors.toList()))
-                .hasOlderDoneIssue(!doneMapped.isEmpty()
+                .hasOlderDoneIssue(!scrum && !doneMapped.isEmpty()
                         && boardQueryReader.existsDoneBefore(project.getId(), doneMapped, excludedTypes, doneSince))
+                .boardType(scrum ? BoardInfo.BoardType.SCRUM : BoardInfo.BoardType.KANBAN)
+                .sprint(activeSprint == null ? null : SprintInfo.Summary.of(activeSprint))
                 .build();
+    }
+
+    /** 스크럼 - 순위 순. 하위 작업은 상위 이슈 순위 바로 뒤(같은 열에 있을 때 상위 아래에 모인다) */
+    static Comparator<BoardInfo.Card> rankOrder(Set<String> subTypes) {
+        return Comparator.<BoardInfo.Card>comparingLong(card -> isSubOf(card, subTypes) ? card.getParentRank() : card.getRank())
+                .thenComparingInt(card -> isSubOf(card, subTypes) ? 1 : 0)
+                .thenComparingLong(BoardInfo.Card::getRank)
+                .thenComparingInt(BoardInfo.Card::getIssueNumber);
+    }
+
+    private static boolean isSubOf(BoardInfo.Card card, Set<String> subTypes) {
+        return card.getParentRank() != null && subTypes.contains(card.getIssueType());
     }
 
     /** 우선순위(공통코드 정렬순서, 모르는 코드는 뒤) → 기한(없으면 뒤) → 번호 */

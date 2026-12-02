@@ -14,6 +14,8 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSummaryResponseDto
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectApi;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectAvailabilityResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectDetailResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectFeature;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectFeatureModifyRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectKeyResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectModifyRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectPageResponseDto;
@@ -117,6 +119,17 @@ public class ProjectApiController implements ProjectApi {
                 .version(version.getVersion())
                 .updatedAt(version.getUpdatedAt())
                 .build());
+    }
+
+    @Override
+    public CommonResponse<String> modifyProjectFeature(String projectKey, ProjectFeature feature,
+                                                       ProjectFeatureModifyRequestDto projectFeatureModifyRequestDto) {
+        if (feature == null || projectFeatureModifyRequestDto == null || projectFeatureModifyRequestDto.getEnabled() == null) {
+            throw new InvalidParamException("켜거나 끌 기능을 고르세요.");
+        }
+        projectFacade.reviseFeature(projectKey, com.winitech.wJira.domain.project.ProjectFeature.valueOf(feature.name()),
+                projectFeatureModifyRequestDto.getEnabled());
+        return CommonResponse.success("OK");
     }
 
     @Override

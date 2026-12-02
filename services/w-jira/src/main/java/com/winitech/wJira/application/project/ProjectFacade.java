@@ -2,6 +2,8 @@ package com.winitech.wJira.application.project;
 
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.wJira.domain.project.ProjectCommand;
+import com.winitech.wJira.domain.project.ProjectFeature;
+import com.winitech.wJira.domain.project.ProjectFeatureService;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.project.ProjectService;
 import com.winitech.wJira.domain.project.ProjectTemplateDefinition;
@@ -27,6 +29,7 @@ public class ProjectFacade {
     static final String DUPLICATE_MESSAGE = "같은 키나 이름의 프로젝트가 방금 만들어졌습니다. 키·이름을 확인하세요.";
 
     private final ProjectService projectService;
+    private final ProjectFeatureService projectFeatureService;
 
     public Page<ProjectInfo.ListItem> getMyProjects(ProjectCommand.SearchCondition condition, Integer page, Integer size) {
         return projectService.loadMyProjects(condition, page, size);
@@ -38,6 +41,10 @@ public class ProjectFacade {
 
     public ProjectInfo.Detail getProject(String projectKey) {
         return projectService.loadProject(projectKey);
+    }
+
+    public void reviseFeature(String projectKey, ProjectFeature feature, boolean enabled) {
+        projectFeatureService.changeFeature(projectKey, feature, enabled);
     }
 
     public ProjectInfo.Availability checkAvailability(String projectKey, String name) {

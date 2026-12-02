@@ -7,10 +7,14 @@ import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
+import com.winitech.wJira.domain.project.ProjectFeature;
+import com.winitech.wJira.domain.project.ProjectFeatureReader;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.project.ProjectQueryReader;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.projectMember.ProjectMemberReader;
+import com.winitech.wJira.domain.sprint.Sprint;
+import com.winitech.wJira.domain.sprint.SprintScope;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
 import com.winitech.wJira.domain.workCode.WorkCodeGroup;
 import com.winitech.wJira.domain.workflow.Workflow;
@@ -28,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,6 +72,8 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     private final ProjectQueryReader projectQueryReader;
     private final ApplicationEventPublisher eventPublisher;
     private final LoginUserContext loginUserContext;
+    private final ProjectFeatureReader projectFeatureReader;
+    private final SprintScope sprintScope;
 
     /** 한 요청 안에서 읽은 이슈와 그 프로젝트·내 역할 */
     private record Context(Issue issue, Project project, ProjectMember member) {
@@ -103,6 +110,11 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         UUID assigneeId = command.getAssigneeId() != null
                 ? requireAssignable(project.getId(), command.getAssigneeId()).getUserId()
                 : defaultAssignee(project);
+        if (command.getSprintId() != null || command.getStoryPoints() != null) {
+            requireSprintFeature(project);
+        }
+        BigDecimal storyPoints = Issue.validateStoryPoints(command.getStoryPoints());
+        UUID sprintId = sprintScope.sprintIdForNewIssue(project.getId(), level, parent, command.getSprintId());
 
         List<WorkflowStatus> statuses = statuses(project);
         WorkflowStatus initial = statuses.stream().filter(WorkflowStatus::isInitial).findFirst()
@@ -123,9 +135,13 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .reporterId(me)
                 .parentIssueId(parent == null ? null : parent.getId())
                 .dueDate(command.getDueDate())
+                .sprintId(sprintId)
+                .storyPoints(storyPoints)
+                .issueRank(issueStore.nextRank(project.getId()))
                 .createdBy(me)
                 .build());
         issueStore.storeHistory(IssueHistory.builder().issueId(issue.getId()).actorId(me).changeType(IssueHistory.Type.CREATE).build());
+        sprintScope.recordCreated(issue, me);
         eventPublisher.publishEvent(new IssueEvents.IssueChanged(issue.getId(), issue.getIssueKey(), project.getId(),
                 IssueEvents.IssueChangeType.CREATED, List.of(), null, initial.getId(), initial.getCategory().name(), assigneeId, me));
         return new IssueInfo.Key(issue.getId(), issue.getIssueKey());
@@ -220,6 +236,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         WorkflowStatus status = statusById.get(issue.getStatusId());
         List<IssueInfo.Child> children = issueQueryReader.findChildren(issue.getId());
         IssueHierarchy.Level level = issueHierarchy.levelOf(issue.getIssueType());
+        boolean sprintEnabled = projectFeatureReader.isEnabled(ctx.project().getId(), ProjectFeature.SPRINT);
 
         return IssueInfo.Detail.builder()
                 .issueId(issue.getId())
@@ -242,6 +259,9 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .children(children)
                 .childDoneCount((int) children.stream().filter(child -> child.getStatusCategory() == WorkflowStatus.Category.DONE).count())
                 .childTotalCount(children.size())
+                .sprintEnabled(sprintEnabled)
+                .storyPoints(issue.getStoryPoints())
+                .sprint(sprintEnabled ? sprintScope.describe(issue) : null)
                 .myRole(ctx.member().getRole())
                 .permissions(IssueInfo.Permissions.builder()
                         .canEdit(ctx.canEdit())
@@ -251,6 +271,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                         .canComment(true)
                         .canDeleteOthersComment(ctx.isAdmin())
                         .canDelete(ctx.isAdmin())
+                        .canChangeSprint(ctx.canEdit() && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
                         .build())
                 .version(issue.getVersion())
                 .createdAt(issue.getCreateAt())
@@ -386,7 +407,24 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 String after = parent == null ? null : parent.getIssueKey();
                 histories.add(field(issue, me, "parent", before, after, before, after));
                 issue.changeParent(parentId);
+                if (level == IssueHierarchy.Level.SUB) {
+                    sprintScope.followParent(issue, parent, me);
+                }
             }
+        }
+        if (command.clears(IssueCommand.ClearField.STORY_POINTS) || command.getStoryPoints() != null) {
+            requireSprintFeature(ctx.project());
+            BigDecimal points = command.clears(IssueCommand.ClearField.STORY_POINTS) ? null
+                    : Issue.validateStoryPoints(command.getStoryPoints());
+            BigDecimal before = issue.getStoryPoints();
+            if (before == null ? points != null : points == null || before.compareTo(points) != 0) {
+                histories.add(field(issue, me, "storyPoints", text(before), text(points), text(before), text(points)));
+                issue.changeStoryPoints(points);
+                sprintScope.recordEstimate(issue, before, points, me);
+            }
+        }
+        if (command.clears(IssueCommand.ClearField.SPRINT) || command.getSprintId() != null) {
+            changeSprint(ctx, command.clears(IssueCommand.ClearField.SPRINT) ? null : command.getSprintId(), me);
         }
 
         if (!histories.isEmpty()) {
@@ -398,6 +436,33 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                     null, null, null, issue.getAssigneeId(), me));
         }
         return new IssueInfo.Version(issue.getVersion(), issue.getUpdateAt());
+    }
+
+    /**
+     * 이슈 상세 스프린트 칸(ISS-03 2차). 표준 계층 이슈만 - 하위 작업은 상위를 따르고 에픽은 담지 않는다.
+     * 다른 스프린트로 옮기면 그 섹션 맨 아래에 둔다. 이력·범위 기록은 SprintScope가 남기고, 이슈 버전은 올리지 않는다.
+     */
+    private void changeSprint(Context ctx, UUID sprintId, UUID me) {
+        requireSprintFeature(ctx.project());
+        Issue issue = ctx.issue();
+        IssueHierarchy.Level level = issueHierarchy.levelOf(issue.getIssueType());
+        if (level == IssueHierarchy.Level.SUB) {
+            throw new InvalidParamException("하위 작업은 상위 이슈의 스프린트를 따릅니다.");
+        }
+        if (level == IssueHierarchy.Level.EPIC) {
+            throw new InvalidParamException("에픽은 스프린트에 담지 않습니다.");
+        }
+        Sprint target = sprintId == null ? null : sprintScope.requireOpenSprint(issue.getProjectId(), sprintId);
+        if (!sprintScope.reassign(issue.getProjectId(), List.of(issue), target, me, true).isEmpty()) {
+            sprintScope.place(issue.getProjectId(), List.of(issue.getId()), sprintId, SprintScope.Position.BOTTOM, null);
+        }
+    }
+
+    /** 스프린트·스토리 포인트 칸은 백로그·스프린트가 켜진 프로젝트만 바꾼다(PAD-07) */
+    private void requireSprintFeature(Project project) {
+        if (!projectFeatureReader.isEnabled(project.getId(), ProjectFeature.SPRINT)) {
+            throw new IllegalStatusException("이 프로젝트에서 사용하지 않는 기능입니다(백로그·스프린트).");
+        }
     }
 
     // ───────────────────────── 상태 전환 ─────────────────────────

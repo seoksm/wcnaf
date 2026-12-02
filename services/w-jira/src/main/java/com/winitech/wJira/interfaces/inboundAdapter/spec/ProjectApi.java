@@ -11,6 +11,8 @@ import com.winitech.common.response.CommonResponse;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSummaryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectAvailabilityResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectDetailResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectFeature;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectFeatureModifyRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectKeyResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectModifyRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectPageResponseDto;
@@ -100,6 +102,38 @@ public interface ProjectApi {
     CommonResponse<VersionResponseDto> modifyProject(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
         @ApiParam(value = "") @Valid @RequestBody(required = false) ProjectModifyRequestDto projectModifyRequestDto
+    );
+
+
+    /**
+     * PATCH /project/{projectKey}/feature/{feature} : 프로젝트 기능 켜기·끄기
+     * 프로젝트 관리자만. 스위치마다 바로 저장하고, 끈 기능의 데이터는 지우지 않는다. 진행 중인 스프린트가 있으면 백로그·스프린트를 끌 수 없다(PAD-07 화면 B). 켜진 기능은 프로젝트 정보 조회의 enabledFeatures로 준다. (SCR-PAD-07)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param feature  (required)
+     * @param projectFeatureModifyRequestDto  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Project" },
+        value = "프로젝트 기능 켜기·끄기",
+        nickname = "modifyProjectFeature",
+        notes = "프로젝트 관리자만. 스위치마다 바로 저장하고, 끈 기능의 데이터는 지우지 않는다. 진행 중인 스프린트가 있으면 백로그·스프린트를 끌 수 없다(PAD-07 화면 B). 켜진 기능은 프로젝트 정보 조회의 enabledFeatures로 준다. (SCR-PAD-07)",
+        response = String.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = String.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.PATCH,
+        value = "/project/{projectKey}/feature/{feature}",
+        produces = { "application/json" },
+        consumes = { "application/json" }
+    )
+    CommonResponse<String> modifyProjectFeature(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "", required = true, allowableValues = "SPRINT") @PathVariable("feature") ProjectFeature feature,
+        @ApiParam(value = "") @Valid @RequestBody(required = false) ProjectFeatureModifyRequestDto projectFeatureModifyRequestDto
     );
 
 

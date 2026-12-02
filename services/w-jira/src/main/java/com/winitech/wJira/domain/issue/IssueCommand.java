@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.ToString;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -16,7 +17,9 @@ public class IssueCommand {
 
     /** 비울 수 있는 필드(ISS-03 인라인 편집) */
     public enum ClearField {
-        ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION
+        ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION,
+        /** 2차 - 스토리 포인트 비우기, 스프린트에서 빼기(백로그로) */
+        STORY_POINTS, SPRINT
     }
 
     @Getter
@@ -31,6 +34,9 @@ public class IssueCommand {
         private final String priority;
         private final LocalDate dueDate;
         private final String parentIssueKey;
+        /** 2차 - 백로그 섹션 빠른 생성(AGL-03 11번)이 그 스프린트에 바로 담는다 */
+        private final UUID sprintId;
+        private final BigDecimal storyPoints;
     }
 
     /** null인 칸은 바꾸지 않는다. 비우려면 clearFields에 넣는다 */
@@ -46,6 +52,8 @@ public class IssueCommand {
         private final String priority;
         private final LocalDate dueDate;
         private final String parentIssueKey;
+        private final BigDecimal storyPoints;
+        private final UUID sprintId;
         private final Set<ClearField> clearFields;
 
         public boolean clears(ClearField field) {
