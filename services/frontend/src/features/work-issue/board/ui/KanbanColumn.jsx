@@ -1,5 +1,6 @@
 import { WiniBox, WiniMenuItem, WiniSelect, WiniText, WiniTypography } from '@/shared/ui/wini';
 import { ISSUE_SUMMARY_MAX, LinkButton } from '@/entities/work-issue';
+import { formatPoints } from '@/entities/work-sprint';
 import { KanbanCard } from './KanbanCard';
 
 const COLUMN_TONE = {
@@ -39,7 +40,10 @@ const DropHint = ({ drop }) => {
   );
 };
 
-/** AGL-01 열 - 머리(이름·카드 수·WIP), 카드, 초기 상태 열의 빠른 생성, 완료 열의 표시 기간 안내 */
+/**
+ * AGL-01 열 - 머리(이름·카드 수·WIP), 카드, 초기 상태 열의 빠른 생성, 완료 열의 표시 기간 안내.
+ * 스크럼(AGL-02 5번)은 머리에 추정 합계를 붙이고, 빠른 생성·완료 표시 기간이 없다(스프린트 안 완료 이슈는 모두 표시).
+ */
 export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) => {
   const { drop } = column;
   const dropTone = drop?.state === 'allowed' ? (drop.overWip ? DROP_TONE.overWip : DROP_TONE.allowed) : DROP_TONE[drop?.state];
@@ -64,6 +68,7 @@ export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) =>
       <WiniBox ui="noAutoGap" className="flex items-center justify-between gap-2">
         <WiniTypography variant="span" className="truncate text-sm font-semibold">
           {column.name} <WiniTypography variant="span" className="font-normal text-text-sub">{column.count}</WiniTypography>
+          {board.isScrum && <WiniTypography variant="span" className="font-normal text-text-sub"> · {formatPoints(column.points) || 0}점</WiniTypography>}
         </WiniTypography>
         <WipLabel column={column} />
       </WiniBox>
@@ -78,6 +83,7 @@ export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) =>
             codeName={board.codeName}
             draggable={board.canEdit && !board.pendingKey}
             pending={board.pendingKey === card.issueKey}
+            showPoints={board.isScrum}
             onDragStart={board.startDrag}
             onDragEnd={board.endDrag}
             onOpen={onOpenIssue}
@@ -85,7 +91,7 @@ export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) =>
         ))}
       </WiniBox>
 
-      {column.isInitial && board.canEdit && (
+      {column.isInitial && board.canEdit && !board.isScrum && (
         <WiniBox ui="noAutoGap" className="flex flex-col gap-1 border-t border-gray-200 pt-2">
           <WiniSelect ui="row" label="유형" name="issueType" className="w-full"
             value={board.quickCreateTypes.length ? board.quickCreate.issueType : ''} onChange={board.onQuickCreateChange}>
@@ -100,7 +106,7 @@ export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) =>
         </WiniBox>
       )}
 
-      {column.hasDoneStatus && (
+      {column.hasDoneStatus && !board.isScrum && (
         <WiniTypography variant="span" className="text-xs text-text-sub">
           최근 {board.board.doneDisplayDays}일 완료만 표시
           {board.board.hasOlderDoneIssue && (

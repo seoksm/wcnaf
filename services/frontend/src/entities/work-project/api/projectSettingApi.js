@@ -137,3 +137,11 @@ export const modifyBoardSetting = async (connector, projectKey, body) => {
   const response = await connector.client.patch(`${PROJECT_URL}/${projectKey}/board/setting`, body);
   return response.data;
 };
+
+// ───── 기능 설정(PAD-07) ─────
+
+/** 기능 하나 켜기·끄기. 켜진 기능 목록은 프로젝트 정보(enabledFeatures)로 받는다 */
+export const changeProjectFeature = async (connector, projectKey, feature, enabled) => {
+  const response = await connector.client.patch(`${PROJECT_URL}/${projectKey}/feature/${feature}`, { enabled });
+  return response.data;
+};

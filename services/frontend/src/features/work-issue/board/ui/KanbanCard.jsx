@@ -7,12 +7,14 @@ import {
   UserAvatar,
   WORK_CODE_GROUP,
 } from '@/entities/work-issue';
+import { StoryPointsBadge } from '@/entities/work-sprint';
 
 /**
  * AGL-01 카드 - 요약·유형·키·우선순위·담당자(미배정은 ?). 하위 작업은 위에 상위 키·요약을 작게.
  * 기한이 3일 이내면 ⏰ 날짜를 빨갛게, 지났으면 "지남"을 붙인다(완료 범주 제외).
+ * 스크럼 보드(showPoints)는 스토리 포인트 배지를 붙인다(AGL-02 7번, 추정이 없으면 생략).
  */
-export const KanbanCard = ({ card, statusCategory, codeName, draggable, pending, onDragStart, onDragEnd, onOpen }) => {
+export const KanbanCard = ({ card, statusCategory, codeName, draggable, pending, showPoints, onDragStart, onDragEnd, onOpen }) => {
   const due = dueState(card.dueDate, statusCategory);
   const priority = PRIORITY_STYLE[card.priority];
   return (
@@ -50,6 +52,7 @@ export const KanbanCard = ({ card, statusCategory, codeName, draggable, pending,
           </WiniTypography>
         )}
         <WiniBox ui="noAutoGap" className="ml-auto flex items-center gap-1.5">
+          {showPoints && <StoryPointsBadge value={card.storyPoints} />}
           {priority && (
             <WiniTypography variant="span" className="font-bold" sx={{ color: priority.color }}
               title={codeName(WORK_CODE_GROUP.PRIORITY, card.priority)}>

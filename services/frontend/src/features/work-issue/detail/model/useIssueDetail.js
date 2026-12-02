@@ -13,6 +13,7 @@ import {
   useWorkCodes,
   WORK_CODE_GROUP,
 } from '@/entities/work-issue';
+import { fetchOpenSprints, formatPoints, parseStoryPoints, SPRINT_STATUS } from '@/entities/work-sprint';
 import { winiCom } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 
@@ -22,10 +23,15 @@ const CLEAR_FIELD = {
   assigneeId: 'ASSIGNEE',
   dueDate: 'DUE_DATE',
   parentIssueKey: 'PARENT',
+  storyPoints: 'STORY_POINTS',
+  sprintId: 'SPRINT',
 };
+
+const SCOPE_CONFIRM = '진행 중인 스프린트의 범위가 바뀝니다. 계속할까요?';
 
 /**
  * SCR-ISS-03 이슈 상세 - 열기(열람 기록)·필드 인라인 저장·삭제·하위 이슈 바로 만들기.
+ * 백로그·스프린트를 켠 프로젝트는 스프린트(계획·진행 중 중에서, 하위 작업은 상위를 따름)·스토리 포인트 칸을 더한다(2차).
  * 저장은 필드 단위로 보내고, 버전이 다르면 서버가 거부한다(공통 통신 모듈이 안내).
  * onChanged(issueKey) - 이 화면에서 값이 바뀌었을 때(목록 갱신용), onDeleted(issueKey)
  */
@@ -36,6 +42,8 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const [isSaving, setIsSaving] = useState(false);
   const [parentKeyword, setParentKeyword] = useState('');
   const [parentCandidates, setParentCandidates] = useState([]);
+  const [sprintOptions, setSprintOptions] = useState([]);
+  const [pointsDraft, setPointsDraft] = useState('');
   const savingRef = useRef(false);
   const codes = useWorkCodes();
 
@@ -84,6 +92,30 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const { assignees: assigneeCandidates, members: memberCandidates } = useProjectUserCandidates(projectKey, {
     withAssignees: canEdit,
   });
+
+  const canChangeSprint = Boolean(detail?.sprintEnabled && detail?.permissions?.canChangeSprint);
+
+  useEffect(() => {
+    setPointsDraft(formatPoints(detail?.storyPoints));
+  }, [detail?.storyPoints]);
+
+  useEffect(() => {
+    if (!projectKey || !canChangeSprint || !connectorRef.current) {
+      setSprintOptions([]);
+      return undefined;
+    }
+    let active = true;
+    fetchOpenSprints(connectorRef.current, projectKey)
+      .then((data) => {
+        if (active) setSprintOptions(data?.result === 'SUCCESS' ? data.data ?? [] : []);
+      })
+      .catch(() => {
+        if (active) setSprintOptions([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [canChangeSprint, projectKey]);
 
   const level = detail ? codes.levelOf(detail.issueType) : null;
   const parentLevel = level ? parentLevelOf(level) : null;
@@ -155,6 +187,30 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     return false;
   }, [load]);
 
+  /** 담긴 계획·진행 중 스프린트. 완료된 스프린트에 남은 이슈는 백로그로 본다 */
+  const currentSprintId = detail?.sprint && detail.sprint.status !== SPRINT_STATUS.CLOSED ? detail.sprint.sprintId : '';
+
+  /** 스프린트 칸 - 진행 중 스프린트에 넣거나 빼면 확인을 받는다(AGL-03 처리 규칙과 같음) */
+  const saveSprint = useCallback(async (sprintId) => {
+    if ((sprintId || '') === currentSprintId) return false;
+    const isActive = (id) => sprintOptions.some((sprint) => sprint.sprintId === id && sprint.status === SPRINT_STATUS.ACTIVE);
+    if ((isActive(currentSprintId) || isActive(sprintId)) && (await winiMsg.showConfirm(SCOPE_CONFIRM)) !== 'Y') return false;
+    return saveField('sprintId', sprintId || '');
+  }, [currentSprintId, saveField, sprintOptions]);
+
+  /** 스토리 포인트 - 0~9999.9, 소수 1자리. 비우면 추정 없음 */
+  const saveStoryPoints = useCallback(async () => {
+    const value = parseStoryPoints(pointsDraft);
+    if (value === undefined) {
+      winiMsg.showAlert('스토리 포인트는 0~9999.9 사이, 소수 1자리까지 입력하세요.');
+      setPointsDraft(formatPoints(detailRef.current?.storyPoints));
+      return false;
+    }
+    const before = detailRef.current?.storyPoints;
+    if ((before === null || before === undefined ? null : Number(before)) === value) return false;
+    return saveField('storyPoints', value === null ? '' : value);
+  }, [pointsDraft, saveField]);
+
   /** 관리자 소프트 삭제(C-14). 하위 작업 수를 확인창에 보여 준다 */
   const remove = useCallback(async () => {
     const current = detailRef.current;
@@ -223,6 +279,13 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     memberCandidates,
     parentKeyword,
     parentOptions,
+    canChangeSprint,
+    currentSprintId,
+    sprintOptions,
+    pointsDraft,
+    onPointsDraftChange: (event) => setPointsDraft(event.target.value),
+    saveSprint,
+    saveStoryPoints,
     typeName: (code) => codes.codeName(WORK_CODE_GROUP.ISSUE_TYPE, code),
     priorityName: (code) => codes.codeName(WORK_CODE_GROUP.PRIORITY, code),
     resolutionName: (code) => codes.codeName(WORK_CODE_GROUP.RESOLUTION, code),

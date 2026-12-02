@@ -111,6 +111,8 @@ const HISTORY_FIELD_LABEL = {
   dueDate: '기한',
   parent: '상위 이슈',
   comment: '댓글',
+  sprint: '스프린트',
+  storyPoints: '스토리 포인트',
 };
 
 /** 받침 있으면 "을", 없으면 "를" */

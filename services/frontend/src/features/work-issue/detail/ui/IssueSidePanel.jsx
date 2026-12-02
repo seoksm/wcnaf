@@ -17,6 +17,7 @@ import {
   toIssueDate,
   userLabel,
 } from '@/entities/work-issue';
+import { formatPoints, SPRINT_STATUS, SPRINT_STATUS_LABEL } from '@/entities/work-sprint';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -42,8 +43,52 @@ const UserSelect = ({ label, value, current, candidates, allowEmpty, onChange, d
   );
 };
 
+const sprintLabel = (sprint) => {
+  if (!sprint?.sprintId) return '백로그';
+  return sprint.status === SPRINT_STATUS.CLOSED ? `${sprint.name} (완료)` : sprint.name;
+};
+
+/** ISS-03 2차 필드 - 스프린트(이월 횟수)·스토리 포인트. 백로그·스프린트를 켠 프로젝트에서만 */
+const SprintFields = ({ issue, canEdit }) => {
+  const { detail } = issue;
+  const carryOver = detail.sprint?.carryOverCount || 0;
+  const carryOverNote = carryOver > 0 && (
+    <WiniTypography variant="span" className="text-xs text-text-sub">+{carryOver} 이월</WiniTypography>
+  );
+  return (
+    <>
+      {issue.canChangeSprint ? (
+        <WiniBox ui="noAutoGap" className="flex flex-col gap-0.5">
+          <WiniSelect ui="column" label="스프린트" className="w-full" displayEmpty value={issue.currentSprintId} disabled={issue.isSaving}
+            onChange={(event) => issue.saveSprint(event.target.value)}>
+            <WiniMenuItem value="">백로그(스프린트 없음)</WiniMenuItem>
+            {issue.sprintOptions.map((sprint) => (
+              <WiniMenuItem key={sprint.sprintId} value={sprint.sprintId}>
+                {sprint.name} ({SPRINT_STATUS_LABEL[sprint.status]})
+              </WiniMenuItem>
+            ))}
+          </WiniSelect>
+          {carryOverNote}
+        </WiniBox>
+      ) : (
+        <ReadOnlyField label="스프린트">
+          <WiniTypography variant="span">{sprintLabel(detail.sprint)}</WiniTypography> {carryOverNote}
+        </ReadOnlyField>
+      )}
+      {canEdit ? (
+        <WiniText ui="column" label="스토리 포인트" className="w-full" placeholder="예: 3 또는 2.5" value={issue.pointsDraft}
+          disabled={issue.isSaving} onChange={issue.onPointsDraftChange} onBlur={issue.saveStoryPoints}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') issue.saveStoryPoints();
+          }}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: 'decimal', maxLength: 6 } }} />
+      ) : <ReadOnlyField label="스토리 포인트">{formatPoints(detail.storyPoints) || '-'}</ReadOnlyField>}
+    </>
+  );
+};
+
 /**
- * ISS-03 12·14·18번 - 상태 버튼, 세부 정보(담당자·보고자·우선순위·기한·상위), 생성·수정 일시.
+ * ISS-03 12·14·18번 - 상태 버튼, 세부 정보(담당자·보고자·우선순위·기한·상위, 2차 스프린트·스토리 포인트), 생성·수정 일시.
  * 값을 고르면 그 자리에서 저장한다. 뷰어에게는 읽기 전용.
  */
 export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
@@ -130,6 +175,8 @@ export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
             {parent ? <LinkButton onClick={() => onOpenIssue(parent.issueKey)}>{parent.issueKey} {parent.summary}</LinkButton> : '-'}
           </ReadOnlyField>
         ))}
+
+        {detail.sprintEnabled && <SprintFields issue={issue} canEdit={canEdit} />}
       </WiniBox>
 
       <WiniTypography variant="span" className="text-xs text-text-sub">

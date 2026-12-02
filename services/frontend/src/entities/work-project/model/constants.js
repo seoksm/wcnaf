@@ -112,3 +112,20 @@ export const formatProjectPeriod = (startDate, endDate) => {
   const end = toDateOnly(endDate);
   return start && end ? `${start} ~ ${end}` : '-';
 };
+
+/** 프로젝트별로 켜고 끄는 2차 기능(PAD-07). 서버 ProjectFeature와 같은 코드. 만든 기능만 목록에 둔다 */
+export const PROJECT_FEATURE = {
+  SPRINT: 'SPRINT',
+};
+
+export const PROJECT_FEATURES = [
+  {
+    feature: PROJECT_FEATURE.SPRINT,
+    label: '백로그·스프린트',
+    gives: '백로그 메뉴, 이슈 보드가 스프린트 보드로 전환, 이슈 스프린트·스토리 포인트 칸',
+    note: '켜면 이슈 보드에는 진행 중 스프린트의 이슈만 보입니다. 진행 중인 스프린트가 있으면 끌 수 없습니다.',
+  },
+];
+
+/** 컨텍스트 바의 현재 프로젝트(enabledFeatures)로 기능이 켜졌는지 본다 */
+export const isProjectFeatureOn = (project, feature) => Boolean(project?.enabledFeatures?.includes(feature));

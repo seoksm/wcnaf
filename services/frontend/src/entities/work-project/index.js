@@ -36,6 +36,7 @@ export {
   removeWorkflowTransition,
   fetchBoardSetting,
   modifyBoardSetting,
+  changeProjectFeature,
 } from './api/projectSettingApi';
 export {
   ALLOCATION_STATE_LABEL,
@@ -61,6 +62,9 @@ export {
   formatProjectPeriod,
   MEMBER_CHANGE_TYPE_LABEL,
   describeMemberHistory,
+  PROJECT_FEATURE,
+  PROJECT_FEATURES,
+  isProjectFeatureOn,
 } from './model/constants';
 export { currentWorkProjectStore } from './model/currentProjectStore';
 export { useProjectUserCandidates } from './model/useProjectUserCandidates';

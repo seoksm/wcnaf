@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createIssue, DEFAULT_ISSUE_TYPE, fetchIssueBoard, ISSUE_LEVEL, ISSUE_SUMMARY_MAX, useWorkCodes } from '@/entities/work-issue';
+import { sumPoints } from '@/entities/work-sprint';
 import { winiCom } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 
@@ -13,6 +14,8 @@ const wipState = (count, column) => {
 
 /**
  * SCR-AGL-01 칸반 보드 - 조회(창 포커스 복귀 시 다시 조회), 키·요약 필터(화면에서만), 카드 끌어 놓기, 첫 열 빠른 생성.
+ * 백로그·스프린트를 켠 프로젝트는 서버가 스크럼 보드(AGL-02)를 준다 - 진행 중 스프린트 이슈만, 열 머리에 추정 합계(하위 작업 제외).
+ * 스크럼 보드는 빠른 생성을 두지 않는다(만든 이슈가 스프린트 밖이라 보드에 나오지 않으므로 백로그에서 만든다).
  * 끌기 시작하면 현재 상태에서 갈 수 있는 전환의 도착 상태가 매핑된 열만 놓을 수 있다(화면 B).
  * onMove({ target, transition }) - 놓은 카드의 전환 실행(완료 범주면 전환 화면). 페이지가 전환 feature에 잇는다.
  */
@@ -65,6 +68,8 @@ export const useIssueBoard = ({ projectKey, onMove } = {}) => {
   }, [load]);
 
   const canEdit = Boolean(board && board.myRole && board.myRole !== 'VIEWER');
+  const isScrum = board?.boardType === 'SCRUM';
+  const { levelOf } = codes;
 
   const statusById = useMemo(() => {
     const map = {};
@@ -96,6 +101,7 @@ export const useIssueBoard = ({ projectKey, onMove } = {}) => {
       return {
         ...column,
         count,
+        points: isScrum ? sumPoints(cards.filter((card) => levelOf(card.issueType) !== ISSUE_LEVEL.SUB)) : null,
         wip: wipState(count, column),
         isInitial: statusIds.has(board.initialStatusId),
         hasDoneStatus: (column.statuses || []).some((status) => status.category === 'DONE'),
@@ -105,7 +111,7 @@ export const useIssueBoard = ({ projectKey, onMove } = {}) => {
         drop,
       };
     });
-  }, [board, dragging, keyword]);
+  }, [board, dragging, isScrum, keyword, levelOf]);
 
   const totalCards = columns.reduce((sum, column) => sum + column.count, 0);
 
@@ -199,6 +205,8 @@ export const useIssueBoard = ({ projectKey, onMove } = {}) => {
     totalCards,
     isLoading,
     canEdit,
+    isScrum,
+    sprint: board?.sprint || null,
     keyword,
     dragging,
     picker,

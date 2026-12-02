@@ -4,3 +4,4 @@
 export { useIssueBoard } from './model/useIssueBoard';
 export { KanbanColumn } from './ui/KanbanColumn';
 export { BoardToolbar, StatusPicker, BoardEmptyState } from './ui/BoardParts';
+export { ScrumHeader, ScrumEmptyState } from './ui/ScrumParts';

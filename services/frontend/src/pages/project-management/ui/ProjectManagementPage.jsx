@@ -8,9 +8,10 @@ import { InfoTab } from './tabs/InfoTab';
 import { MemberTab } from './tabs/MemberTab';
 import { WorkflowTab } from './tabs/WorkflowTab';
 import { BoardTab } from './tabs/BoardTab';
+import { FeatureTab } from './tabs/FeatureTab';
 
 /**
- * 설정 탭 - MVP는 정보·멤버·투입인력·워크플로·보드(PAD-01~04). 2차 탭은 해당 단계에 붙인다.
+ * 설정 탭 - MVP는 정보·멤버·투입인력·워크플로·보드(PAD-01~04), 2차는 기능(PAD-07). 다른 2차 탭은 해당 기능을 만들 때 붙인다.
  * 고른 탭은 URL(?tab=)에 남겨 새로 고침 후에도 유지한다(PAD-01 2번).
  */
 const TABS = [
@@ -18,6 +19,7 @@ const TABS = [
   { value: 'member', label: '멤버·투입인력' },
   { value: 'workflow', label: '워크플로' },
   { value: 'board', label: '보드' },
+  { value: 'feature', label: '기능' },
 ];
 
 /** SCR-PAD-01~04 프로젝트 관리 (wini-work › 프로젝트 관리, program: project-management) */
@@ -72,6 +74,7 @@ export const ProjectManagementPage = () => {
           {tab === 'member' && <MemberTab key={project.projectKey} project={project} userHelpElement={userHelpElement} />}
           {tab === 'workflow' && <WorkflowTab key={project.projectKey} projectKey={project.projectKey} />}
           {tab === 'board' && <BoardTab key={project.projectKey} projectKey={project.projectKey} leaveGuardRef={leaveGuardRef} />}
+          {tab === 'feature' && <FeatureTab key={project.projectKey} project={project} onChanged={bar.reload} />}
         </WiniBox>
       )}
     </WiniFormNormal>
