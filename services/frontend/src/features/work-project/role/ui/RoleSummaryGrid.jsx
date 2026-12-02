@@ -13,7 +13,7 @@ const CountButton = ({ value, onClick, label }) => (
     onClick={onClick}
     disabled={!value}
     aria-label={label}
-    className="m-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-primary underline disabled:cursor-default disabled:text-text-sub disabled:no-underline"
+    className="m-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-primary-main underline disabled:cursor-default disabled:text-text-sub disabled:no-underline"
   >
     {value ?? 0}
   </WiniBox>

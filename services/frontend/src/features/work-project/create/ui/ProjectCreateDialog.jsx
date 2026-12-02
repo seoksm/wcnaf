@@ -12,9 +12,9 @@ import { InfoStep } from './InfoStep';
 
 const StepIndicator = ({ step }) => (
   <WiniBox ui="noAutoGap" className="mb-3 flex items-center gap-2 text-sm">
-    <WiniTypography variant="span" className={step === 1 ? 'font-semibold text-primary' : 'text-text-sub'}>① 템플릿</WiniTypography>
+    <WiniTypography variant="span" className={step === 1 ? 'font-semibold text-primary-main' : 'text-text-sub'}>① 템플릿</WiniTypography>
     <WiniTypography variant="span" className="text-text-sub">→</WiniTypography>
-    <WiniTypography variant="span" className={step === 2 ? 'font-semibold text-primary' : 'text-text-sub'}>② 프로젝트 정보</WiniTypography>
+    <WiniTypography variant="span" className={step === 2 ? 'font-semibold text-primary-main' : 'text-text-sub'}>② 프로젝트 정보</WiniTypography>
   </WiniBox>
 );
 

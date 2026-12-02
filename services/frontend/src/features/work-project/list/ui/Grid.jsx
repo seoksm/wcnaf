@@ -41,7 +41,7 @@ export const Grid = ({ rowData, isLoading, onToggleFavorite, onOpenProject, onOp
       width: 120,
       headerClass: 'ag-header-center',
       cellRenderer: ({ data }) => (
-        <WiniBox ui="noAutoGap" className="flex h-full cursor-pointer items-center gap-2 font-semibold text-primary">
+        <WiniBox ui="noAutoGap" className="flex h-full cursor-pointer items-center gap-2 font-semibold text-primary-main">
           <ProjectIcon projectKey={data.projectKey} color={data.iconColor} size={22} />
           {data.projectKey}
         </WiniBox>
