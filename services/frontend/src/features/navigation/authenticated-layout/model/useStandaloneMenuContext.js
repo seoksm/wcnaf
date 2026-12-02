@@ -33,8 +33,18 @@ const toWiniAuth = (permission) => ({
   valueView: permission?.custom1Status || 'NONE',
 });
 
-/** 사이드바 밖의 단독 라우트가 특정 메뉴의 실제 ID와 권한을 사용할 수 있게 한다. */
-export const useStandaloneMenuContext = (userId, menuPath) => {
+const DEFAULT_MESSAGES = {
+  noPermission: '유형자산 정보를 조회할 권한이 없습니다.',
+  menuNotFound: '유형자산 관리 메뉴를 찾을 수 없습니다.',
+};
+
+/**
+ * 사이드바 밖의 단독 라우트가 특정 메뉴의 실제 ID와 권한을 사용할 수 있게 한다.
+ * messages: { noPermission, menuNotFound } - 화면마다 안내 문구를 바꿀 때(기본값은 QR 스캔 상세용)
+ */
+export const useStandaloneMenuContext = (userId, menuPath, messages = DEFAULT_MESSAGES) => {
+  const noPermissionMessage = messages.noPermission || DEFAULT_MESSAGES.noPermission;
+  const menuNotFoundMessage = messages.menuNotFound || DEFAULT_MESSAGES.menuNotFound;
   const connector = useMemo(() => new Communicator(), []);
   const [contextValue, setContextValue] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,13 +81,13 @@ export const useStandaloneMenuContext = (userId, menuPath) => {
 
         if (!active) return;
         setContextValue({ id: menuId, winiEvent: {}, info: {}, connector, winiAut: winiAut || EMPTY_AUTH });
-        if (winiAut.select !== 'ALLOW') setError('유형자산 정보를 조회할 권한이 없습니다.');
+        if (winiAut.select !== 'ALLOW') setError(noPermissionMessage);
       } catch (requestError) {
         if (!active) return;
         setContextValue(null);
         setError(
           requestError?.message === 'MENU_NOT_FOUND'
-            ? '유형자산 관리 메뉴를 찾을 수 없습니다.'
+            ? menuNotFoundMessage
             : '메뉴 권한 정보를 불러오지 못했습니다.',
         );
       } finally {
@@ -89,7 +99,7 @@ export const useStandaloneMenuContext = (userId, menuPath) => {
     return () => {
       active = false;
     };
-  }, [connector, menuPath, userId]);
+  }, [connector, menuNotFoundMessage, menuPath, noPermissionMessage, userId]);
 
   return { contextValue, isLoading, error };
 };

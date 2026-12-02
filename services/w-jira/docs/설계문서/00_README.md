@@ -244,9 +244,10 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
 슬라이스 이름에는 `work-` 접두어를 붙인다. project·issue처럼 흔한 이름이 다른 모듈(smart-asset 등)과 겹치지 않게 하기 위해서다.
 
 ```
-entities/  work-project/  work-issue/
-features/  work-project/{list,create,info,member,workflow,board-setting}/  work-issue/{list,detail,create,board}/
-widgets/   work-context-bar/   ← 컨텍스트 바(현재 프로젝트, SCR-COM-01). 여러 페이지가 쓰는 조합 UI
+entities/  work-project/  work-issue/   ← 이슈 API·공통코드 훅(useWorkCodes)·유형/상태/우선순위 표시·리치 텍스트 편집기·뷰어
+features/  work-project/{list,create,info,member,workflow,board-setting,role}/  work-issue/{list,create,detail,transition}/
+widgets/   work-context-bar/   ← 컨텍스트 바(현재 프로젝트 + 이슈 만들기, SCR-COM-01). 여러 페이지가 쓰는 조합 UI
+           work-issue-detail/  ← 이슈 상세 + 상태 전환 + 하위 이슈 추가 조합(목록·보드·내 이슈 다이얼로그, 단독 라우트가 같이 쓴다)
 pages/     project-list/  project-management/  issue-board/  issue-list/  my-issue/  project-role/  data-admin/
            issue-view/   ← 단독 라우트 /issue/:issueKey (메뉴 아님, app/router에 등록)
 ```
@@ -257,8 +258,15 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 - 프로젝트 만들기 버튼은 메뉴 권한 기타1로 보인다. 이를 위해 공통 `winiCom.checkMenuAut`가 `custom1~3`을 받도록 넓혔다(2026-12-01).
 
 숨김 프로그램은 두지 않는다(화면설계서 C-3, smart-asset과 같은 방식).
-- 이슈 상세는 `features/issue/detail`의 다이얼로그로 만들고, 이슈 목록·보드·내 이슈가 각각 연다.
-- 이슈 공유 링크는 단독 라우트 `issue-view`로 연다. 이 페이지는 `useStandaloneMenuContext`로 이슈 목록 메뉴의 권한을 빌려 쓴다.
+- 이슈 상세는 `widgets/work-issue-detail`의 다이얼로그로 만들고, 이슈 목록·보드·내 이슈가 각각 연다.
+- 이슈 공유 링크는 단독 라우트 `issue-view`로 연다. 이 페이지는 `useStandaloneMenuContext`로 이슈 목록 메뉴의 권한을 빌려 쓴다
+  (안내 문구를 화면별로 줄 수 있게 세 번째 인자 `messages`를 추가했다. 기본값은 기존 QR 스캔 문구).
+
+이슈 설명·댓글은 서버가 허용 목록으로 정제한 HTML을 저장한다(SCR-ISS-01 3번).
+- 편집은 공통 `WiniEditor`(Toast UI, WYSIWYG)를 쓴다. HTML로 주고받도록 ref에 `getHtml`·`setHtml`·`getInstance`를 더하고,
+  `value`를 주지 않으면 비제어 모드로 동작하게 했다(기존 사용처는 `value`를 주므로 동작이 같다).
+- 표시는 `RichTextView`가 DOMPurify로 한 번 더 걸러 그린다.
+- @멘션은 본문 링크 `a[data-user-id]`로 저장한다. Toast UI가 data 속성을 지우므로 편집 중에는 `href="#mention-<userId>"`로 바꿔 둔다.
 
 화면 노출을 위해 system 서비스의 메뉴·프로그램·권한그룹 등록이 필요하다(메뉴명은 표시명 기준). 등록은 마이그레이션 SQL로 한다(D-8).
 
@@ -271,5 +279,14 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 | PAD-02 멤버 수정 "변경 이력" | 다이얼로그 안 이력 표 | 미구현 | 이력 조회 API가 명세에 없다. 이력은 `project_member_history`에 쌓이고 있다 |
 | PAD-02 멤버 제거 "담당 이슈 목록" | 이슈 키·요약 나열 | 건수만 표시 | 명세 응답에 건수만 있다 |
 | PRJ-01 행 선택 이동 | 이슈 보드 | 프로젝트 관리 | 이슈 보드(슬라이스 5) 전이라 임시 |
+| ISS-02 목록 도구 모음 "그룹" | 그룹 머리 행·건수 | 미구현("열 표시"는 구현) | AG Grid community에 행 그룹이 없고, 서버 페이지 단위라 그룹이 페이지마다 끊긴다 |
+| ISS-02 상태 조건 | 범주 그룹 + 개별 상태를 한 다중 선택에 | "상태 범주"(전체·미해결·완료)와 "개별 상태"(다중) 두 칸 | 명세 파라미터(statusFilter·statusNames)와 1:1로 맞췄다 |
+| ISS-02 담당자 "사용자" | 선택 프로젝트 멤버 중 선택 | 사용자 찾기(공통 사용자 도움창) | 명세 액션이 `w-jira/commonUser`다 |
+| ISS-02 컨텍스트 바 | "전체 프로젝트" 표시 | 컨텍스트 바 없이 목록 위 "+ 이슈 만들기" | 컨텍스트 바는 현재 프로젝트 하나를 정하는 위젯이라 여러 프로젝트를 보는 화면과 맞지 않는다 |
+| ISS-01·03 @멘션 | "@" 입력 위치 자동 완성, 프로젝트 멤버 전원 | "@" 입력·"@ 멘션" 버튼으로 멤버 고르기 팝업, 관리자·멤버만 | Toast UI에 커서 위치 팝업이 없다. 뷰어까지 주는 사용자 API가 [CTX]·[DETAIL] 액션에 없다(서버는 멤버 전원을 멘션으로 인정) |
+| ISS-03 보고자 변경 후보 | 프로젝트 멤버 | 관리자·멤버 | 위와 같음 |
+| ISS-03 하위 이슈 | AG Grid | 간단한 목록(상태 전환·바로 만들기 포함) | 건수가 적어 그리드가 과하다 |
+| ISS-03 ⋯ 더보기 | 메뉴 안 "삭제" | 삭제 버튼(관리자만) | MVP 메뉴 항목이 삭제 하나뿐이다 |
+| ISS-01 성공 스낵바 [보기] | 동작 버튼 | 문구만 | `winiMsg.showSnackbar`에 동작 버튼이 없다 |
 
 명세에 없는 API(멤버 이력 조회 등)는 다음 시스템서비스 등록 SQL(V7)에 모아 한 번에 등록하고 전체 동기화한다.

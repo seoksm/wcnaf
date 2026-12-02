@@ -10,6 +10,7 @@ import {
   removeWorkProjectFavorite,
 } from '@/entities/work-project';
 import { winiCom } from '@/shared/lib';
+import { useIssueCreate } from '@/features/work-issue/create';
 import { winiMsg } from '@/shared/model';
 
 const PROJECT_LIST_PATH = '/project-list';
@@ -170,6 +171,13 @@ export const useWorkContextBar = ({ beforeChange } = {}) => {
     navigate(PROJECT_LIST_PATH);
   }, [navigate]);
 
+  /** 관리자·멤버인 진행 중 프로젝트가 하나라도 있어야 이슈 만들기를 보인다(ISS-01 접근 권한) */
+  const canCreateIssue = useMemo(
+    () => myProjects.some((row) => row.myRole && row.myRole !== 'VIEWER' && row.status !== 'CLOSED'),
+    [myProjects],
+  );
+  const issueCreate = useIssueCreate();
+
   const filtered = useMemo(() => {
     const word = keyword.trim().toLowerCase();
     const match = (row) => !word || row.projectKey.toLowerCase().includes(word) || row.name.toLowerCase().includes(word);
@@ -197,5 +205,8 @@ export const useWorkContextBar = ({ beforeChange } = {}) => {
     toggleFavorite,
     reload,
     goProjectList,
+    canCreateIssue,
+    issueCreate,
+    openIssueCreate: () => issueCreate.openDialog({ projectKey: project?.projectKey }),
   };
 };

@@ -1,0 +1,107 @@
+import { useCallback, useRef, useState } from 'react';
+import { userStore } from '@/shared/model';
+import { useIssueActivity, useIssueDetail } from '@/features/work-issue/detail';
+import { useIssueTransition } from '@/features/work-issue/transition';
+import { useIssueCreate } from '@/features/work-issue/create';
+
+/**
+ * SCR-ISS-03 이슈 상세를 여는 화면(이슈 목록·보드·내 이슈, 단독 라우트)이 함께 쓰는 조합.
+ * 상세 + 상태 전환(ISS-04) + 하위 이슈 추가(ISS-01)를 한데 묶는다.
+ * - onOpenIssue(key): 상위·하위 키를 눌렀을 때. 주지 않으면 같은 창에서 그 이슈로 바꾼다
+ * - onClosed({ changed }): 다이얼로그를 닫을 때 - 바뀐 값이 있으면 연 화면을 다시 읽는다
+ * - onDeleted(key): 삭제한 뒤
+ */
+export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClosed, onDeleted } = {}) => {
+  const [issueKey, setIssueKey] = useState(initialIssueKey);
+  const changedRef = useRef(false);
+  const myId = userStore((state) => state.userId?.toString());
+  const reloadRef = useRef({ issue: null, activity: null });
+
+  const markChanged = useCallback(() => {
+    changedRef.current = true;
+  }, []);
+
+  const close = useCallback(() => {
+    const changed = changedRef.current;
+    changedRef.current = false;
+    setIssueKey(null);
+    onClosed?.({ changed });
+  }, [onClosed]);
+
+  const issue = useIssueDetail({
+    issueKey,
+    onChanged: markChanged,
+    onDeleted: (key) => {
+      changedRef.current = true;
+      if (onDeleted) onDeleted(key);
+      else close();
+    },
+  });
+  const activity = useIssueActivity({
+    issueKey,
+    onCommentChanged: () => reloadRef.current.issue?.(),
+  });
+  const transition = useIssueTransition({
+    onChanged: () => {
+      markChanged();
+      reloadRef.current.issue?.();
+      reloadRef.current.activity?.();
+    },
+  });
+  const create = useIssueCreate({
+    onCreated: () => {
+      markChanged();
+      reloadRef.current.issue?.();
+    },
+  });
+  reloadRef.current = { issue: issue.reload, activity: activity.reload };
+
+  const open = useCallback((key) => {
+    if (!key) return;
+    changedRef.current = false;
+    setIssueKey(key);
+  }, []);
+
+  const openIssue = useCallback((key) => {
+    if (onOpenIssue) onOpenIssue(key);
+    else setIssueKey(key);
+  }, [onOpenIssue]);
+
+  /** 하위 이슈 추가 - 프로젝트 잠금, 유형(에픽이면 작업·그 밖에는 하위 작업)·상위 채움(ISS-01 처리 규칙) */
+  const addChild = useCallback(() => {
+    const detail = issue.detail;
+    if (!detail) return;
+    create.openDialog({
+      projectKey: detail.projectKey,
+      issueType: issue.childIssueType,
+      parentIssueKey: detail.issueKey,
+      parentSummary: detail.summary,
+      lockProject: true,
+    });
+  }, [create, issue.childIssueType, issue.detail]);
+
+  /** 상태 버튼 → 전환 메뉴. 전환 대상은 이 이슈 또는 하위 이슈 행 */
+  const openTransition = useCallback((event, target) => {
+    transition.openMenu(event, {
+      issueKey: target.issueKey,
+      summary: target.summary,
+      statusId: target.statusId,
+      statusName: target.statusName,
+      statusCategory: target.statusCategory,
+    });
+  }, [transition]);
+
+  return {
+    issueKey,
+    myId,
+    issue,
+    activity,
+    transition,
+    create,
+    open,
+    close,
+    openIssue,
+    addChild,
+    openTransition,
+  };
+};

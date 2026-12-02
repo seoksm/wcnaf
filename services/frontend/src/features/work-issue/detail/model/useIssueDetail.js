@@ -1,0 +1,250 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchWorkProjectAssigneeCandidates } from '@/entities/work-project';
+import {
+  createIssue,
+  DEFAULT_ISSUE_TYPE,
+  deleteIssue,
+  fetchIssue,
+  fetchParentIssueCandidates,
+  ISSUE_LEVEL,
+  ISSUE_SUMMARY_MAX,
+  parentLevelOf,
+  updateIssue,
+  useWorkCodes,
+  WORK_CODE_GROUP,
+} from '@/entities/work-issue';
+import { winiCom } from '@/shared/lib';
+import { winiMsg } from '@/shared/model';
+
+/** 비울 수 있는 필드 → 서버 clearFields 값 */
+const CLEAR_FIELD = {
+  description: 'DESCRIPTION',
+  assigneeId: 'ASSIGNEE',
+  dueDate: 'DUE_DATE',
+  parentIssueKey: 'PARENT',
+};
+
+/**
+ * SCR-ISS-03 이슈 상세 - 열기(열람 기록)·필드 인라인 저장·삭제·하위 이슈 바로 만들기.
+ * 저장은 필드 단위로 보내고, 버전이 다르면 서버가 거부한다(공통 통신 모듈이 안내).
+ * onChanged(issueKey) - 이 화면에서 값이 바뀌었을 때(목록 갱신용), onDeleted(issueKey)
+ */
+export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
+  const [detail, setDetail] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [assigneeCandidates, setAssigneeCandidates] = useState([]);
+  const [parentKeyword, setParentKeyword] = useState('');
+  const [parentCandidates, setParentCandidates] = useState([]);
+  const savingRef = useRef(false);
+  const codes = useWorkCodes();
+
+  const { connector } = winiCom.getFormInfo('Y');
+  const connectorRef = useRef(connector);
+  connectorRef.current = connector;
+  const hasConnector = Boolean(connector);
+  const onChangedRef = useRef(onChanged);
+  onChangedRef.current = onChanged;
+  const onDeletedRef = useRef(onDeleted);
+  onDeletedRef.current = onDeleted;
+  const detailRef = useRef(detail);
+  detailRef.current = detail;
+
+  const load = useCallback(async (key = issueKey, { silent = false } = {}) => {
+    if (!key || !connectorRef.current) return null;
+    if (!silent) setIsLoading(true);
+    try {
+      const data = await fetchIssue(connectorRef.current, key);
+      if (data?.result === 'SUCCESS') {
+        setDetail(data.data);
+        setError('');
+        return data.data;
+      }
+      setError(data?.message || '이슈가 없거나 볼 권한이 없습니다.');
+    } catch (requestError) {
+      setError(requestError?.response?.data?.message || '이슈가 없거나 볼 권한이 없습니다.');
+      setDetail(null);
+    } finally {
+      if (!silent) setIsLoading(false);
+    }
+    return null;
+  }, [issueKey]);
+
+  useEffect(() => {
+    setDetail(null);
+    setError('');
+    setParentKeyword('');
+    if (hasConnector && issueKey) load(issueKey);
+  }, [hasConnector, issueKey, load]);
+
+  const projectKey = detail?.projectKey;
+  const canEdit = Boolean(detail?.permissions?.canEdit);
+
+  // 담당자 후보는 고칠 수 있을 때만 읽는다(관리자·멤버)
+  useEffect(() => {
+    if (!projectKey || !canEdit || !connectorRef.current) {
+      setAssigneeCandidates([]);
+      return undefined;
+    }
+    let active = true;
+    fetchWorkProjectAssigneeCandidates(connectorRef.current, projectKey)
+      .then((data) => {
+        if (active) setAssigneeCandidates(data?.result === 'SUCCESS' ? data.data ?? [] : []);
+      })
+      .catch(() => {
+        if (active) setAssigneeCandidates([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [canEdit, projectKey]);
+
+  const level = detail ? codes.levelOf(detail.issueType) : null;
+  const parentLevel = level ? parentLevelOf(level) : null;
+
+  useEffect(() => {
+    if (!projectKey || !canEdit || !parentLevel || !codes.isLoaded || !connectorRef.current) {
+      setParentCandidates([]);
+      return undefined;
+    }
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const data = await fetchParentIssueCandidates(connectorRef.current, projectKey, {
+          childIssueType: detailRef.current?.issueType,
+          keyword: parentKeyword.trim(),
+          excludeIssueKey: detailRef.current?.issueKey,
+        });
+        if (active) setParentCandidates(data?.result === 'SUCCESS' ? data.data ?? [] : []);
+      } catch {
+        if (active) setParentCandidates([]);
+      }
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [canEdit, codes.isLoaded, parentKeyword, parentLevel, projectKey]);
+
+  /** 지금 상위도 선택지에 보이게 한다 */
+  const parentOptions = useMemo(() => {
+    const current = detail?.parentPath?.[detail.parentPath.length - 1];
+    if (!current || parentCandidates.some((item) => item.issueKey === current.issueKey)) return parentCandidates;
+    return [current, ...parentCandidates];
+  }, [detail, parentCandidates]);
+
+  /** 필드 하나 저장. value가 빈 값이면 비우기(clearFields)로 보낸다 */
+  const saveField = useCallback(async (field, value) => {
+    const current = detailRef.current;
+    if (!current || savingRef.current || !connectorRef.current) return false;
+    const empty = value === null || value === undefined || value === '';
+    if (empty && !CLEAR_FIELD[field]) return false;
+    if (field === 'summary') {
+      const summary = String(value).trim();
+      if (!summary || summary.length > ISSUE_SUMMARY_MAX) {
+        winiMsg.showAlert(`요약은 1~${ISSUE_SUMMARY_MAX}자로 입력하세요.`);
+        return false;
+      }
+    }
+    const body = empty
+      ? { version: current.version, clearFields: [CLEAR_FIELD[field]] }
+      : { version: current.version, [field]: field === 'summary' ? String(value).trim() : value };
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      const data = await updateIssue(connectorRef.current, current.issueKey, body);
+      if (data?.result === 'SUCCESS') {
+        await load(current.issueKey, { silent: true });
+        onChangedRef.current?.(current.issueKey);
+        return true;
+      }
+      winiMsg.showSnackbar(data?.message || '저장하지 못했습니다.');
+    } catch {
+      // 동시 수정(버전 불일치)·권한 오류 안내는 공통 통신 모듈이 띄운다. 최신 값으로 다시 그린다
+      await load(current.issueKey, { silent: true });
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+    return false;
+  }, [load]);
+
+  /** 관리자 소프트 삭제(C-14). 하위 작업 수를 확인창에 보여 준다 */
+  const remove = useCallback(async () => {
+    const current = detailRef.current;
+    if (!current || !connectorRef.current) return;
+    const subTasks = (current.children || []).filter((child) => codes.levelOf(child.issueType) === ISSUE_LEVEL.SUB).length;
+    const epicIssues = (current.children || []).length - subTasks;
+    const notes = [
+      subTasks ? `하위 작업 ${subTasks}건도 함께 삭제됩니다.` : '',
+      epicIssues ? `이 에픽에 속한 이슈 ${epicIssues}건은 남고 상위만 비워집니다.` : '',
+    ].filter(Boolean).join(' ');
+    const answer = await winiMsg.showConfirm(`${current.issueKey} 이슈를 삭제할까요? ${notes}`.trim());
+    if (answer !== 'Y') return;
+    try {
+      const data = await deleteIssue(connectorRef.current, current.issueKey);
+      if (data?.result === 'SUCCESS') {
+        const count = data.data?.deletedCount ?? 1;
+        winiMsg.showSnackbar(count > 1 ? `${current.issueKey} 이슈를 삭제했습니다(하위 작업 포함 ${count}건).` : `${current.issueKey} 이슈를 삭제했습니다.`);
+        onDeletedRef.current?.(current.issueKey);
+      } else {
+        winiMsg.showSnackbar(data?.message || '삭제하지 못했습니다.');
+      }
+    } catch {
+      // 오류 안내는 공통 통신 모듈이 띄운다
+    }
+  }, [codes]);
+
+  /** 하위 이슈 바로 만들기(ISS-03 5번) - 에픽이면 기본 유형(작업), 그 밖에는 하위 작업 */
+  const childIssueType = useMemo(() => {
+    if (level === ISSUE_LEVEL.EPIC) return DEFAULT_ISSUE_TYPE;
+    return codes.selectableIssueTypes.find((type) => type.levelCode === ISSUE_LEVEL.SUB)?.code || '';
+  }, [codes.selectableIssueTypes, level]);
+
+  const quickCreateChild = useCallback(async (summary) => {
+    const current = detailRef.current;
+    const text = String(summary || '').trim();
+    if (!current || !text || !childIssueType || !connectorRef.current) return false;
+    try {
+      const data = await createIssue(connectorRef.current, {
+        projectKey: current.projectKey,
+        issueType: childIssueType,
+        summary: text,
+        parentIssueKey: current.issueKey,
+      });
+      if (data?.result === 'SUCCESS') {
+        winiMsg.showSnackbar(`${data.data?.issueKey} 이슈를 만들었습니다.`);
+        await load(current.issueKey, { silent: true });
+        onChangedRef.current?.(current.issueKey);
+        return true;
+      }
+      winiMsg.showSnackbar(data?.message || '이슈를 만들지 못했습니다.');
+    } catch {
+      // 오류 안내는 공통 통신 모듈이 띄운다
+    }
+    return false;
+  }, [childIssueType, load]);
+
+  return {
+    detail,
+    isLoading,
+    error,
+    isSaving,
+    level,
+    parentLevel,
+    childIssueType,
+    assigneeCandidates,
+    parentKeyword,
+    parentOptions,
+    typeName: (code) => codes.codeName(WORK_CODE_GROUP.ISSUE_TYPE, code),
+    priorityName: (code) => codes.codeName(WORK_CODE_GROUP.PRIORITY, code),
+    resolutionName: (code) => codes.codeName(WORK_CODE_GROUP.RESOLUTION, code),
+    priorities: codes.selectablePriorities,
+    reload: () => load(detailRef.current?.issueKey || issueKey, { silent: true }),
+    saveField,
+    remove,
+    quickCreateChild,
+    onParentKeywordChange: (event) => setParentKeyword(event.target.value),
+  };
+};

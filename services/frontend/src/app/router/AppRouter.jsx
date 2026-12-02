@@ -7,6 +7,7 @@ import { NotFoundPage } from '@/pages/not-found';
 
 import { AuthGuard, GuestGuard } from '@/features/auth/guard';
 import { QrScannerPage, AssetScanDetailPage } from '@/pages/asset-scan';
+import { IssueViewPage } from '@/pages/issue-view';
 import { ENV } from '@/shared/config';
 
 /** 동적 라우트 에러 시 폴백용. 참조 안정적으로 app에서 한 번만 정의 */
@@ -73,6 +74,9 @@ export function AppRouter() {
           {/* QR 스캔 - 사이드바 메뉴 밖의 단독 페이지 (S-216/217) */}
           <Route path="/asset-scan" element={<QrScannerPage />} />
           <Route path="/asset-scan/:tangibleAssetId" element={<AssetScanDetailPage />} />
+
+          {/* wini-work 이슈 공유 링크 - 이슈 목록 메뉴 권한을 빌려 쓰는 단독 페이지(SCR-ISS-03 화면 A) */}
+          <Route path="/issue/:issueKey" element={<IssueViewPage />} />
         </Route>
 
         <Route path="/*" element={<NotFoundPage mode="404" />} />

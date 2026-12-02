@@ -2,7 +2,9 @@ import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { WiniBox, WiniButton, WiniIconButton, WiniPopover, WiniText, WiniTypography } from '@/shared/ui/wini';
+import { winiCom } from '@/shared/lib';
 import { ProjectIcon, PROJECT_ROLE_LABEL } from '@/entities/work-project';
+import { IssueCreateDialog } from '@/features/work-issue/create';
 
 const OptionRow = ({ project, onSelect }) => (
   <WiniBox
@@ -36,7 +38,7 @@ const Section = ({ title, projects, onSelect }) => {
 
 /**
  * SCR-COM-01 컨텍스트 바. 프로젝트 화면 본문 맨 위에 둔다(공통 PageHeader는 바꾸지 않는다).
- * 빠른 검색(2차)·이슈 만들기(슬라이스 4)는 해당 단계에서 붙인다.
+ * 오른쪽 끝 "+ 이슈 만들기"(ISS-01)는 관리자·멤버 프로젝트가 있을 때만 보인다. 빠른 검색은 2차.
  */
 export const WorkContextBar = ({ bar }) => {
   const { project, isResolved, anchorEl, keyword, options } = bar;
@@ -71,6 +73,11 @@ export const WorkContextBar = ({ bar }) => {
           {project.favorite ? <StarIcon fontSize="small" sx={{ color: '#CA8A04' }} /> : <StarBorderIcon fontSize="small" />}
         </WiniIconButton>
       )}
+
+      {bar.canCreateIssue && winiCom.checkMenuAut('insert', (
+        <WiniButton className="ml-auto" onClick={bar.openIssueCreate}>+ 이슈 만들기</WiniButton>
+      ))}
+      <IssueCreateDialog create={bar.issueCreate} />
 
       <WiniPopover
         open={Boolean(anchorEl)}

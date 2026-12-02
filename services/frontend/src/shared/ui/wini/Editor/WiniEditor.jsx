@@ -214,6 +214,15 @@ const EditorComponent = forwardRef((props, ref) => {
 
           return '';
         },
+        // HTML로 주고받는 화면(wini-work 이슈 설명·댓글 - 서버가 허용 목록으로 정제한 HTML을 저장)
+        getHtml: () => (editorInst.current ? editorInst.current.getHTML() : ''),
+        setHtml: (html) => {
+          if (editorInst.current) {
+            editorInst.current.setHTML(html || '');
+          }
+        },
+        // 커서 위치에 링크 넣기 등 Toast UI 명령이 필요한 경우
+        getInstance: () => editorInst.current,
         getImageIdList: () => {
           const imageIdList = [];
           const imageIdSet = {};
@@ -300,13 +309,16 @@ const EditorComponent = forwardRef((props, ref) => {
     };
   }, []);
 
-  const trimedValue = props.value.trim();
+  // value를 주지 않으면 비제어 모드 - 내용은 ref(setHtml·setValue)로만 바꾼다
+  if (props.value !== undefined && props.value !== null) {
+    const trimedValue = props.value.trim();
 
-  if (editorInst.current && editorInst.current._md !== trimedValue) {
-    editorInst.current._md = trimedValue;
+    if (editorInst.current && editorInst.current._md !== trimedValue) {
+      editorInst.current._md = trimedValue;
 
-    if (editorInst.current.getMarkdown() !== props.value || '') {
-      editorInst.current.setMarkdown(props.value || '');
+      if (editorInst.current.getMarkdown() !== props.value || '') {
+        editorInst.current.setMarkdown(props.value || '');
+      }
     }
   }
 
