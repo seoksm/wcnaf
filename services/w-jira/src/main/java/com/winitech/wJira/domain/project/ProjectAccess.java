@@ -39,6 +39,15 @@ public class ProjectAccess {
         return membership;
     }
 
+    /** 이슈처럼 프로젝트 ID로 찾는 경우. notFoundMessage로 대상(이슈 등)에 맞는 문구를 쓴다 */
+    public Membership requireMemberOfProject(UUID projectId, UUID userId, String notFoundMessage) {
+        Project project = projectReader.findById(projectId)
+                .orElseThrow(() -> new EntityNotFoundException(notFoundMessage));
+        ProjectMember member = projectMemberReader.findByProjectIdAndUserId(projectId, userId)
+                .orElseThrow(() -> new EntityNotFoundException(notFoundMessage));
+        return new Membership(project, member);
+    }
+
     /** wini-work 관리자 화면(SCR-ADM-01)처럼 역할 없이 보는 경우. 권한은 게이트웨이 메뉴 권한이 막는다 */
     public Project requireProject(String projectKey) {
         return projectReader.findByProjectKey(projectKey)

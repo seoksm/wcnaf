@@ -1,0 +1,38 @@
+package com.winitech.wJira.domain.issue;
+
+import com.winitech.wJira.domain.projectMember.ProjectMember;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** 이슈 화면 조회(SQL) - 조건 조합·정렬이 많아 SQL로 조립한다 */
+public interface IssueQueryReader {
+
+    /**
+     * 내가 역할을 가진 프로젝트의 이슈 검색(ISS-02). 삭제 제외.
+     * priorityOrder는 공통코드 정렬순서(우선순위 정렬, C-13).
+     */
+    Page<IssueInfo.ListItem> search(UUID userId, IssueCommand.SearchCondition condition, Map<String, Integer> priorityOrder,
+                                    Pageable pageable);
+
+    /** 대상 프로젝트(내가 역할을 가진)의 상태 이름(중복 제거)·범주 */
+    List<IssueInfo.StatusOption> findStatusOptions(UUID userId, List<String> projectKeys);
+
+    /** 상위 이슈 후보 - 같은 프로젝트의 주어진 유형 이슈, 키 앞부분·요약 포함 검색, 최대 20건 */
+    List<IssueInfo.Summary> findParentCandidates(UUID projectId, Collection<String> issueTypes, String keyword, String excludeIssueKey);
+
+    /** 하위 이슈(삭제 제외) - 상태·담당자와 함께 */
+    List<IssueInfo.Child> findChildren(UUID parentIssueId);
+
+    /** 상위 경로용 요약 */
+    IssueInfo.Summary findSummary(UUID issueId);
+
+    /** 댓글(공개 범위 적용, 삭제 제외)과 이력을 시간순으로 합친 활동 */
+    org.springframework.data.domain.Page<IssueInfo.Activity> findActivities(UUID issueId, UUID userId, ProjectMember.Role myRole,
+                                                                             IssueCommand.ActivityType type, boolean ascending,
+                                                                             Pageable pageable);
+}

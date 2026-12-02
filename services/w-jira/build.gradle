@@ -97,6 +97,9 @@ dependencies {
     
     // QueryDsl
     implementation 'com.querydsl:querydsl-jpa:4.4.0'
+
+    // 이슈 설명·댓글(리치 텍스트) 허용 목록 정제 - XSS 방지(SCR-ISS-01·03)
+    implementation 'org.jsoup:jsoup:1.17.2'
     annotationProcessor("com.querydsl:querydsl-apt:4.4.0:jpa")
 
     implementation 'javax.annotation:javax.annotation-api:1.3.2'

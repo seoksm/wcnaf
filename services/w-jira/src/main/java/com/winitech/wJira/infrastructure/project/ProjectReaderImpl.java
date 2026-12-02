@@ -20,6 +20,11 @@ public class ProjectReaderImpl implements ProjectReader {
     }
 
     @Override
+    public Optional<Project> findById(UUID projectId) {
+        return projectRepository.findById(projectId);
+    }
+
+    @Override
     public boolean existsByProjectKey(String projectKey) {
         return projectRepository.existsByProjectKey(projectKey);
     }

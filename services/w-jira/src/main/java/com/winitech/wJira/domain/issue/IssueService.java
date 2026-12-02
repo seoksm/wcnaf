@@ -1,0 +1,35 @@
+package com.winitech.wJira.domain.issue;
+
+import org.springframework.data.domain.Page;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface IssueService {
+
+    IssueInfo.Key createIssue(IssueCommand.RegisterCommand command);
+
+    Page<IssueInfo.ListItem> searchIssues(IssueCommand.SearchCondition condition, Integer page, Integer size);
+
+    List<IssueInfo.StatusOption> loadStatusOptions(List<String> projectKeys);
+
+    IssueInfo.Detail loadIssue(String issueKey);
+
+    IssueInfo.Version modifyIssue(String issueKey, IssueCommand.ModifyCommand command);
+
+    List<IssueInfo.Transition> loadTransitions(String issueKey);
+
+    IssueInfo.StatusChanged changeStatus(String issueKey, IssueCommand.StatusChangeCommand command);
+
+    int deleteIssue(String issueKey);
+
+    List<IssueInfo.Summary> loadParentCandidates(String projectKey, String childIssueType, String keyword, String excludeIssueKey);
+
+    UUID addComment(String issueKey, String content, IssueComment.Visibility visibility);
+
+    void modifyComment(String issueKey, UUID commentId, String content, IssueComment.Visibility visibility);
+
+    void deleteComment(String issueKey, UUID commentId);
+
+    Page<IssueInfo.Activity> loadActivities(String issueKey, IssueCommand.ActivityType type, boolean ascending, Integer page, Integer size);
+}

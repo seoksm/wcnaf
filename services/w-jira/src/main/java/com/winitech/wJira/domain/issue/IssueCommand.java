@@ -1,0 +1,100 @@
+package com.winitech.wJira.domain.issue;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.ToString;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+public class IssueCommand {
+
+    private IssueCommand() {
+    }
+
+    /** 비울 수 있는 필드(ISS-03 인라인 편집) */
+    public enum ClearField {
+        ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION
+    }
+
+    @Getter
+    @Builder
+    @ToString
+    public static class RegisterCommand {
+        private final String projectKey;
+        private final String issueType;
+        private final String summary;
+        private final String description;
+        private final UUID assigneeId;
+        private final String priority;
+        private final LocalDate dueDate;
+        private final String parentIssueKey;
+    }
+
+    /** null인 칸은 바꾸지 않는다. 비우려면 clearFields에 넣는다 */
+    @Getter
+    @Builder
+    @ToString
+    public static class ModifyCommand {
+        private final Long version;
+        private final String summary;
+        private final String description;
+        private final UUID assigneeId;
+        private final UUID reporterId;
+        private final String priority;
+        private final LocalDate dueDate;
+        private final String parentIssueKey;
+        private final Set<ClearField> clearFields;
+
+        public boolean clears(ClearField field) {
+            return clearFields != null && clearFields.contains(field);
+        }
+    }
+
+    @Getter
+    @Builder
+    @ToString
+    public static class StatusChangeCommand {
+        private final UUID transitionId;
+        private final UUID expectedStatusId;
+        private final String resolution;
+        private final String comment;
+        private final IssueComment.Visibility commentVisibility;
+    }
+
+    public enum StatusFilter {
+        ALL, UNRESOLVED, DONE
+    }
+
+    public enum AssigneeFilter {
+        ALL, ME, UNASSIGNED, USER
+    }
+
+    public enum SortField {
+        KEY, SUMMARY, STATUS, ASSIGNEE, REPORTER, PRIORITY, DUE_DATE, PARENT, UPDATED_AT
+    }
+
+    @Getter
+    @Builder
+    @ToString
+    public static class SearchCondition {
+        private final List<String> projectKeys;
+        private final List<String> issueTypes;
+        private final StatusFilter statusFilter;
+        private final List<String> statusNames;
+        private final AssigneeFilter assigneeFilter;
+        private final List<UUID> assigneeIds;
+        private final List<String> priorities;
+        private final LocalDate dueFrom;
+        private final LocalDate dueTo;
+        private final String keyword;
+        private final SortField sort;
+        private final boolean ascending;
+    }
+
+    public enum ActivityType {
+        ALL, COMMENT, HISTORY
+    }
+}

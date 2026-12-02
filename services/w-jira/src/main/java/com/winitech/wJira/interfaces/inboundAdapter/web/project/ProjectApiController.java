@@ -1,9 +1,9 @@
 package com.winitech.wJira.interfaces.inboundAdapter.web.project;
 
 import com.winitech.common.annotation.ForceDefaultTenant;
-import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.response.CommonResponse;
+import com.winitech.wJira.application.issue.IssueFacade;
 import com.winitech.wJira.application.project.ProjectFacade;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectCommand;
@@ -27,6 +27,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.TemplateStatusResponseD
 import com.winitech.wJira.interfaces.inboundAdapter.spec.TemplateTransitionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.VersionResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.web.issue.IssueDtoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.util.StringUtils;
@@ -46,6 +47,7 @@ public class ProjectApiController implements ProjectApi {
     private static final ProjectDtoMapper MAPPER = ProjectDtoMapper.INSTANCE;
 
     private final ProjectFacade projectFacade;
+    private final IssueFacade issueFacade;
 
     @Override
     public CommonResponse<ProjectPageResponseDto> searchAllProject(String keyword, ProjectTemplate template, UUID leadUserId,
@@ -142,11 +144,13 @@ public class ProjectApiController implements ProjectApi {
                 .collect(Collectors.toList()));
     }
 
-    /** 이슈 도메인(슬라이스 4)에서 구현한다 */
+    /** ISS-01·03 상위 이슈 선택. 위계(D-4)에 맞는 유형만 키·요약으로 찾는다 */
     @Override
     public CommonResponse<List<IssueSummaryResponseDto>> searchAllParentCandidate(String projectKey, String childIssueType,
                                                                                   String keyword, String excludeIssueKey) {
-        throw new IllegalStatusException("상위 이슈 후보 조회는 아직 준비 중입니다.");
+        return CommonResponse.success(issueFacade.getParentCandidates(projectKey, childIssueType, keyword, excludeIssueKey).stream()
+                .map(IssueDtoMapper.INSTANCE::toSummaryResponseDto)
+                .collect(Collectors.toList()));
     }
 
     /** 기본은 진행(ACTIVE)만. ALL이면 종료 포함(C-7) */

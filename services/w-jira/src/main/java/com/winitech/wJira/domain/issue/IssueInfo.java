@@ -1,0 +1,173 @@
+package com.winitech.wJira.domain.issue;
+
+import com.winitech.wJira.domain.project.ProjectInfo;
+import com.winitech.wJira.domain.projectMember.ProjectMember;
+import com.winitech.wJira.domain.workflow.WorkflowStatus;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+public class IssueInfo {
+
+    private IssueInfo() {
+    }
+
+    @Getter
+    @RequiredArgsConstructor
+    public static class Key {
+        private final UUID issueId;
+        private final String issueKey;
+    }
+
+    @Getter
+    @RequiredArgsConstructor
+    public static class Version {
+        private final Long version;
+        private final OffsetDateTime updatedAt;
+    }
+
+    /** 이슈 목록 한 행(ISS-02) */
+    @Getter
+    @Builder
+    public static class ListItem {
+        private final UUID issueId;
+        private final String issueKey;
+        private final String projectKey;
+        private final String projectName;
+        private final String issueType;
+        private final String summary;
+        private final UUID statusId;
+        private final String statusName;
+        private final WorkflowStatus.Category statusCategory;
+        private final ProjectInfo.User assignee;
+        private final ProjectInfo.User reporter;
+        private final String priority;
+        private final String resolution;
+        private final LocalDate dueDate;
+        private final String parentIssueKey;
+        private final String parentSummary;
+        private final boolean editable;
+        private final Long version;
+        private final OffsetDateTime createdAt;
+        private final OffsetDateTime updatedAt;
+    }
+
+    @Getter
+    @Builder
+    public static class Summary {
+        private final UUID issueId;
+        private final String issueKey;
+        private final String summary;
+        private final String issueType;
+        private final String statusName;
+        private final WorkflowStatus.Category statusCategory;
+    }
+
+    @Getter
+    @Builder
+    public static class Child {
+        private final String issueKey;
+        private final String summary;
+        private final String issueType;
+        private final UUID statusId;
+        private final String statusName;
+        private final WorkflowStatus.Category statusCategory;
+        private final ProjectInfo.User assignee;
+    }
+
+    @Getter
+    @Builder
+    public static class Permissions {
+        private final boolean canEdit;
+        private final boolean canTransition;
+        private final boolean canChangeReporter;
+        private final boolean canAddChild;
+        private final boolean canComment;
+        private final boolean canDeleteOthersComment;
+        private final boolean canDelete;
+    }
+
+    @Getter
+    @Builder
+    public static class Detail {
+        private final UUID issueId;
+        private final String issueKey;
+        private final String projectKey;
+        private final String projectName;
+        private final String issueType;
+        private final String summary;
+        private final String description;
+        private final UUID statusId;
+        private final String statusName;
+        private final WorkflowStatus.Category statusCategory;
+        private final String resolution;
+        private final OffsetDateTime resolvedAt;
+        private final ProjectInfo.User assignee;
+        private final ProjectInfo.User reporter;
+        private final String priority;
+        private final LocalDate dueDate;
+        private final List<Summary> parentPath;
+        private final List<Child> children;
+        private final int childDoneCount;
+        private final int childTotalCount;
+        private final ProjectMember.Role myRole;
+        private final Permissions permissions;
+        private final Long version;
+        private final OffsetDateTime createdAt;
+        private final OffsetDateTime updatedAt;
+    }
+
+    @Getter
+    @Builder
+    public static class Transition {
+        private final UUID transitionId;
+        private final String name;
+        private final UUID toStatusId;
+        private final String toStatusName;
+        private final WorkflowStatus.Category toCategory;
+        private final boolean requiresScreen;
+    }
+
+    @Getter
+    @Builder
+    public static class StatusChanged {
+        private final UUID statusId;
+        private final String statusName;
+        private final WorkflowStatus.Category statusCategory;
+        private final String resolution;
+        private final Long version;
+    }
+
+    @Getter
+    @Builder
+    public static class StatusOption {
+        private final String name;
+        private final WorkflowStatus.Category category;
+        private final List<String> projectKeys;
+    }
+
+    /** 활동 타임라인 한 줄 - 댓글 또는 이력(ISS-03 8·10·11번) */
+    @Getter
+    @Builder
+    public static class Activity {
+        private final String activityType;
+        private final OffsetDateTime occurredAt;
+        private final ProjectInfo.User actor;
+        private final UUID commentId;
+        private final String content;
+        private final IssueComment.Visibility visibility;
+        private final boolean edited;
+        private final boolean canEdit;
+        private final boolean canDelete;
+        private final IssueHistory.Type historyType;
+        private final String field;
+        private final String beforeDisplay;
+        private final String afterDisplay;
+        private final String transitionName;
+    }
+}
