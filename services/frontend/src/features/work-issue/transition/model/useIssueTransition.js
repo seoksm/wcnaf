@@ -85,6 +85,23 @@ export const useIssueTransition = ({ onChanged } = {}) => {
     execute(issue, transition);
   }, [execute, issue]);
 
+  /**
+   * 전환을 바로 실행한다(보드에 카드를 놓을 때). 완료 범주로 가는 전환은 전환 화면을 연다.
+   * transition: { transitionId, name, toStatusId, toStatusName, toCategory }
+   * 실행했으면 true(전환 화면을 연 경우는 false - 결과는 onChanged로 알린다)
+   */
+  const startTransition = useCallback(async (target, transition) => {
+    if (!target?.issueKey || !transition) return false;
+    setIssue(target);
+    if (transition.requiresScreen ?? transition.toCategory === 'DONE') {
+      setResolution(DEFAULT_RESOLUTION);
+      setCommentVisibility('ALL');
+      setDialogTransition({ ...transition, requiresScreen: true });
+      return false;
+    }
+    return execute(target, transition);
+  }, [execute]);
+
   const closeDialog = useCallback(() => {
     if (submittingRef.current) return;
     setDialogTransition(null);
@@ -119,6 +136,7 @@ export const useIssueTransition = ({ onChanged } = {}) => {
     openMenu,
     closeMenu,
     selectTransition,
+    startTransition,
     closeDialog,
     submitDialog,
     onResolutionChange: (event) => setResolution(event.target.value),

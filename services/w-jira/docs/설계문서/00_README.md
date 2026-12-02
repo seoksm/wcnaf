@@ -245,7 +245,7 @@ smart-asset은 메뉴·프로그램·API 액션을 메뉴 관리 화면에서 �
 
 ```
 entities/  work-project/  work-issue/   ← 이슈 API·공통코드 훅(useWorkCodes)·유형/상태/우선순위 표시·리치 텍스트 편집기·뷰어
-features/  work-project/{list,create,info,member,workflow,board-setting,role}/  work-issue/{list,create,detail,transition}/
+features/  work-project/{list,create,info,member,workflow,board-setting,role}/  work-issue/{list,create,detail,transition,board,my-list}/
 widgets/   work-context-bar/   ← 컨텍스트 바(현재 프로젝트 + 이슈 만들기, SCR-COM-01). 여러 페이지가 쓰는 조합 UI
            work-issue-detail/  ← 이슈 상세 + 상태 전환 + 하위 이슈 추가 조합(목록·보드·내 이슈 다이얼로그, 단독 라우트가 같이 쓴다)
 pages/     project-list/  project-management/  issue-board/  issue-list/  my-issue/  project-role/  data-admin/
@@ -278,7 +278,6 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 | PAD-04 열-상태 매핑 | 끌어 놓기 | 칩 ✕로 매핑 해제, "매핑 안 된 상태"에서 열 선택, 열은 ←·→ 버튼 | 위와 같음. 저장은 설계대로 한 번에 |
 | PAD-02 멤버 수정 "변경 이력" | 다이얼로그 안 이력 표 | 미구현 | 이력 조회 API가 명세에 없다. 이력은 `project_member_history`에 쌓이고 있다 |
 | PAD-02 멤버 제거 "담당 이슈 목록" | 이슈 키·요약 나열 | 건수만 표시 | 명세 응답에 건수만 있다 |
-| PRJ-01 행 선택 이동 | 이슈 보드 | 프로젝트 관리 | 이슈 보드(슬라이스 5) 전이라 임시 |
 | ISS-02 목록 도구 모음 "그룹" | 그룹 머리 행·건수 | 미구현("열 표시"는 구현) | AG Grid community에 행 그룹이 없고, 서버 페이지 단위라 그룹이 페이지마다 끊긴다 |
 | ISS-02 상태 조건 | 범주 그룹 + 개별 상태를 한 다중 선택에 | "상태 범주"(전체·미해결·완료)와 "개별 상태"(다중) 두 칸 | 명세 파라미터(statusFilter·statusNames)와 1:1로 맞췄다 |
 | ISS-02 담당자 "사용자" | 선택 프로젝트 멤버 중 선택 | 사용자 찾기(공통 사용자 도움창) | 명세 액션이 `w-jira/commonUser`다 |
@@ -288,5 +287,8 @@ pages/     project-list/  project-management/  issue-board/  issue-list/  my-iss
 | ISS-03 하위 이슈 | AG Grid | 간단한 목록(상태 전환·바로 만들기 포함) | 건수가 적어 그리드가 과하다 |
 | ISS-03 ⋯ 더보기 | 메뉴 안 "삭제" | 삭제 버튼(관리자만) | MVP 메뉴 항목이 삭제 하나뿐이다 |
 | ISS-01 성공 스낵바 [보기] | 동작 버튼 | 문구만 | `winiMsg.showSnackbar`에 동작 버튼이 없다 |
+| MY-01 기한 그룹에서 완료 포함 | 완료 이슈를 흐린 행으로 함께 | 흐린 행으로 "완료 (최근 14일)" 그룹에 따로 | 완료 이슈가 "기한 지남"에 섞이지 않게 |
+| MY-01 행 그룹 | AG Grid rowGroup | 그룹 머리 행(전체 폭 행) | AG Grid community에 행 그룹이 없다 |
+| MY-01 이슈 만들기 | 화면에 버튼 없음 | 탭 오른쪽 "+ 이슈 만들기" | 내 이슈 프로그램에 [CTX] 이슈 만들기 액션이 있다(컨텍스트 바 대신) |
 
 명세에 없는 API(멤버 이력 조회 등)는 다음 시스템서비스 등록 SQL(V7)에 모아 한 번에 등록하고 전체 동기화한다.

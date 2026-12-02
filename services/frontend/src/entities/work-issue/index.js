@@ -16,6 +16,9 @@ export {
   updateIssueComment,
   deleteIssueComment,
   fetchParentIssueCandidates,
+  fetchIssueBoard,
+  fetchMyIssues,
+  fetchMyIssueCount,
 } from './api/workIssueApi';
 export {
   WORK_CODE_GROUP,
@@ -40,10 +43,12 @@ export {
   formatIssueDateTime,
   todayText,
   isOverdue,
+  DUE_SOON_DAYS,
+  dueState,
   userLabel,
 } from './model/constants';
 export { useWorkCodes } from './model/useWorkCodes';
-export { IssueTypeIcon, StatusLozenge, PriorityLabel } from './ui/IssueBadges';
+export { IssueTypeIcon, StatusLozenge, PriorityLabel, UserAvatar } from './ui/IssueBadges';
 export { LinkButton } from './ui/LinkButton';
 export { RichTextView } from './ui/RichTextView';
 export { RichTextEditor } from './ui/RichTextEditor';

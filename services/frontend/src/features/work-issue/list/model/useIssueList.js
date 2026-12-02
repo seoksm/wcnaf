@@ -66,11 +66,14 @@ const validateSearch = (search) => {
 export const useIssueList = ({ userHelpElement } = {}) => {
   const [searchParams] = useSearchParams();
   const urlProjectKey = searchParams.get('project');
+  // 보드의 "이전 완료 이슈 보기"는 ?status=DONE으로 연다(AGL-01)
+  const urlStatus = searchParams.get('status');
   const userId = userStore((state) => state.userId?.toString());
   const [searchForm, setSearchForm] = useState(() => {
     const remembered = readSearchMemory(userId);
     const base = remembered ? { ...INITIAL_SEARCH, ...remembered } : INITIAL_SEARCH;
-    return urlProjectKey ? { ...base, projectKeys: [urlProjectKey], statusNames: [] } : base;
+    const withProject = urlProjectKey ? { ...base, projectKeys: [urlProjectKey], statusNames: [] } : base;
+    return STATUS_FILTER[urlStatus] ? { ...withProject, statusFilter: STATUS_FILTER[urlStatus], statusNames: [] } : withProject;
   });
   const [sort, setSort] = useState(INITIAL_SORT);
   const [hiddenColumns, setHiddenColumns] = useState(() => readHiddenColumns(userId));

@@ -148,6 +148,16 @@ export const formatIssueDateTime = (value) => (value ? winiDate.dateFormat(winiD
 
 export const todayText = () => winiDate.dateFormat(winiDate(), 'YYYY-MM-DD');
 
+/** 보드 카드 기한 표시(AGL-01) - 완료 범주가 아니고 지났으면 overdue, 3일 이내면 soon */
+export const DUE_SOON_DAYS = 3;
+export const dueState = (dueDate, statusCategory, today = todayText()) => {
+  const due = toIssueDate(dueDate);
+  if (!due || statusCategory === 'DONE') return null;
+  const days = winiDate(due).diff(winiDate(today), 'day');
+  if (days < 0) return 'overdue';
+  return days <= DUE_SOON_DAYS ? 'soon' : null;
+};
+
 /** 기한이 지났고 완료 범주가 아니면 빨간 글씨(ISS-02) */
 export const isOverdue = (dueDate, statusCategory, today = todayText()) => Boolean(
   dueDate && statusCategory !== 'DONE' && toIssueDate(dueDate) < today,

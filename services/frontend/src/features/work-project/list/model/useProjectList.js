@@ -10,8 +10,8 @@ import {
 import { winiCom } from '@/shared/lib';
 import { menuStore, useInitialFetch, winiHelp, winiMsg } from '@/shared/model';
 
-/** 프로젝트를 고른 뒤 이동할 화면. 이슈 보드(SCR-AGL-01, 슬라이스 5)가 생기면 '/issue-board'로 바꾼다 */
-const PROJECT_HOME_PATH = '/project-management';
+/** 프로젝트를 고른 뒤 이동할 화면 - 그 프로젝트의 이슈 보드(SCR-AGL-01) */
+const PROJECT_HOME_PATH = '/issue-board';
 const PROJECT_SETTINGS_PATH = '/project-management';
 const DEFAULT_PAGE_SIZE = 20;
 

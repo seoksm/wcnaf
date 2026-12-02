@@ -74,3 +74,21 @@ export const PriorityLabel = ({ priority, name }) => {
     </WiniBox>
   );
 };
+
+/** 담당자 아바타(이름 첫 글자, 미배정은 ?) */
+export const UserAvatar = ({ user, size = 24 }) => {
+  const label = user?.userId ? `${user.name || ''}${user.deactivated ? ' (사용 중지)' : ''}` : '미배정';
+  return (
+    <WiniTooltip title={label}>
+      <WiniBox
+        ui="noAutoGap"
+        component="span"
+        aria-label={`담당자 ${label}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${user?.userId ? 'bg-blue-100 text-blue-800' : 'bg-gray-200 text-gray-600'}`}
+        sx={{ width: size, height: size }}
+      >
+        {user?.userId ? (user.name || '?').slice(0, 1) : '?'}
+      </WiniBox>
+    </WiniTooltip>
+  );
+};

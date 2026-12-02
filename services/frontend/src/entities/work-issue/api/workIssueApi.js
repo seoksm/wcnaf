@@ -7,6 +7,7 @@
 const ISSUE_URL = '/api/v1/w-jira/issue';
 const PROJECT_URL = '/api/v1/w-jira/project';
 const CODE_URL = '/api/v1/w-jira/code';
+const MY_ISSUE_URL = '/api/v1/w-jira/my-issue';
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const REPEAT_ARRAY_PARAMS = { indexes: null };
 
@@ -89,3 +90,20 @@ export const fetchParentIssueCandidates = async (connector, projectKey, { childI
   return response.data;
 };
 
+
+/** SCR-AGL-01 칸반 보드 - 열별 카드와 카드 이동 가능 열 계산용 전환 목록 */
+export const fetchIssueBoard = async (connector, projectKey) => {
+  const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/board`);
+  return response.data;
+};
+
+/** SCR-MY-01 내 이슈 - tab: ASSIGNED · REPORTED · RECENT */
+export const fetchMyIssues = async (connector, { tab, includeDone = false }) => {
+  const response = await connector.client.get(MY_ISSUE_URL, { params: { tab, includeDone } });
+  return response.data;
+};
+
+export const fetchMyIssueCount = async (connector) => {
+  const response = await connector.client.get(`${MY_ISSUE_URL}/count`);
+  return response.data;
+};

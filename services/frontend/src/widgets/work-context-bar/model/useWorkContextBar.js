@@ -22,8 +22,9 @@ const OPTION_PAGE_SIZE = 100;
  * - 접근 가능 여부는 내 프로젝트 목록으로 먼저 확인한다. 권한 없는 키로 상세를 부르면 공통 통신 모듈이
  *   오류 창을 띄우므로, 대체는 조용히 처리한다.
  * - beforeChange: 프로젝트를 바꾸기 전에 확인할 일(예: 저장하지 않은 변경). false를 돌려주면 바꾸지 않는다.
+ * - onIssueCreated({ issueKey, projectKey }): "+ 이슈 만들기"로 만든 뒤(보드 다시 읽기 등)
  */
-export const useWorkContextBar = ({ beforeChange } = {}) => {
+export const useWorkContextBar = ({ beforeChange, onIssueCreated } = {}) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const storeKey = currentWorkProjectStore((state) => state.currentProjectKey);
@@ -176,7 +177,7 @@ export const useWorkContextBar = ({ beforeChange } = {}) => {
     () => myProjects.some((row) => row.myRole && row.myRole !== 'VIEWER' && row.status !== 'CLOSED'),
     [myProjects],
   );
-  const issueCreate = useIssueCreate();
+  const issueCreate = useIssueCreate({ onCreated: onIssueCreated });
 
   const filtered = useMemo(() => {
     const word = keyword.trim().toLowerCase();
