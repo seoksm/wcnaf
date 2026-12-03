@@ -8,6 +8,7 @@ import {
   useProjectUserCandidates,
 } from '@/entities/work-project';
 import {
+  ATTACHMENT_MAX_PER_REQUEST,
   createIssue,
   DEFAULT_ISSUE_TYPE,
   DEFAULT_PRIORITY,
@@ -15,6 +16,7 @@ import {
   ISSUE_LEVEL,
   ISSUE_SUMMARY_MAX,
   parentLevelOf,
+  useAttachmentUpload,
   useWorkCodes,
 } from '@/entities/work-issue';
 import { fetchVersions, fixVersionOptions } from '@/entities/work-version';
@@ -36,6 +38,8 @@ const createInitialForm = (preset = {}) => ({
   fixVersionId: '',
   labels: [],
   componentIds: [],
+  /** 2차 - 미리 올린 첨부(공통 파일). 만들 때 fileId를 함께 보낸다 */
+  attachments: [],
 });
 
 /** 입력 오류(칸별). 없으면 빈 객체 */
@@ -69,6 +73,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
   const submittingRef = useRef(false);
   const descriptionRef = useRef(null);
   const codes = useWorkCodes();
+  const { isUploading: isUploadingAttachments, upload: uploadAttachments } = useAttachmentUpload();
   const myId = userStore((state) => state.userId?.toString());
   const myName = userStore((state) => state.userName);
 
@@ -171,8 +176,8 @@ export const useIssueCreate = ({ onCreated } = {}) => {
   }, [parentCandidates, presetParent]);
 
   const isDirty = useCallback(() => Boolean(
-    form.summary.trim() || form.assigneeId || form.dueDate || descriptionRef.current?.getHtml(),
-  ), [form.assigneeId, form.dueDate, form.summary]);
+    form.summary.trim() || form.assigneeId || form.dueDate || form.attachments.length || descriptionRef.current?.getHtml(),
+  ), [form.assigneeId, form.attachments.length, form.dueDate, form.summary]);
 
   const closeDialog = useCallback(async () => {
     if (submittingRef.current) return;
@@ -212,6 +217,10 @@ export const useIssueCreate = ({ onCreated } = {}) => {
 
   const submit = useCallback(async () => {
     if (submittingRef.current || !connectorRef.current) return;
+    if (isUploadingAttachments) {
+      winiMsg.showSnackbar('첨부를 올리는 중입니다. 끝난 뒤 만들어 주세요.');
+      return;
+    }
     const nextErrors = validate(form, level);
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
@@ -230,6 +239,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
         fixVersionId: level === ISSUE_LEVEL.STANDARD ? form.fixVersionId || null : null,
         labels: form.labels.length ? form.labels : null,
         componentIds: form.componentIds.length ? form.componentIds : null,
+        attachmentFileIds: form.attachments.length ? form.attachments.map((file) => file.fileId) : null,
       });
       if (data?.result === 'SUCCESS') {
         const issueKey = data.data?.issueKey;
@@ -251,7 +261,13 @@ export const useIssueCreate = ({ onCreated } = {}) => {
       submittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [continueMode, form, level, parentLevel]);
+  }, [continueMode, form, isUploadingAttachments, level, parentLevel]);
+
+  /** ISS-01 9번 - 고르면 바로 올리고(공통 파일), 만들 때 이슈에 붙인다. 한 번에 20개까지 */
+  const addAttachmentFiles = useCallback(async (files) => {
+    const uploaded = await uploadAttachments(files, { limit: ATTACHMENT_MAX_PER_REQUEST - form.attachments.length });
+    if (uploaded.length) setForm((prev) => ({ ...prev, attachments: [...prev.attachments, ...uploaded] }));
+  }, [form.attachments.length, uploadAttachments]);
 
   return {
     open,
@@ -287,6 +303,9 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     onDateChange,
     onParentKeywordChange: (event) => setParentKeyword(event.target.value),
     onContinueChange: (event) => setContinueMode(event.target.checked),
+    isUploadingAttachments,
+    addAttachmentFiles,
+    removeAttachment: (fileId) => setForm((prev) => ({ ...prev, attachments: prev.attachments.filter((file) => file.fileId !== fileId) })),
     assignToMe,
     submit,
   };

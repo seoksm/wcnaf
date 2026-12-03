@@ -117,6 +117,7 @@ const HISTORY_FIELD_LABEL = {
   affectsVersion: '영향 버전',
   labels: '레이블',
   links: '링크',
+  attachment: '첨부',
   originalEstimate: '최초 예상',
   remainingEstimate: '남은 예상',
   timeSpent: '시간 추적',

@@ -53,6 +53,14 @@ export {
 export { useWorkCodes } from './model/useWorkCodes';
 export { LABEL_LENGTH_MAX, LABELS_PER_ISSUE_MAX, parseLabel, hasLabel } from './model/labels';
 export { DURATION_FORMAT_HINT, DURATION_MAX_MINUTES, formatDuration, parseDuration } from './model/duration';
+export {
+  ATTACHMENT_MAX_PER_REQUEST,
+  formatFileSize,
+  isImageFile,
+} from './model/attachment';
+export { attachmentPreviewUrl, downloadAttachmentFile } from './api/attachmentFileApi';
+export { useAttachmentUpload } from './model/useAttachmentUpload';
+export { AttachmentDropZone, AttachmentThumb } from './ui/AttachmentParts';
 export { useLabelSuggestions } from './model/useLabelSuggestions';
 export { LabelChips, LabelInput } from './ui/LabelInput';
 export { IssueTypeIcon, StatusLozenge, PriorityLabel, UserAvatar } from './ui/IssueBadges';

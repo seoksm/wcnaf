@@ -11,6 +11,7 @@ import {
 import { TransitionDialog, TransitionMenu } from '@/features/work-issue/transition';
 import { IssueCreateDialog } from '@/features/work-issue/create';
 import { IssueLinkPanel } from '@/features/work-issue/link';
+import { IssueAttachmentPanel } from '@/features/work-issue/attachment';
 
 /** ISS-03 화면 A·B 공통 본문 - 왼쪽 본문(요약·설명·하위 이슈·연결된 이슈·활동), 오른쪽 상태·세부 정보 */
 export const IssueDetailContent = ({ host }) => {
@@ -64,6 +65,7 @@ export const IssueDetailContent = ({ host }) => {
               />
             )}
             <IssueLinkPanel links={host.links} onOpenIssue={host.openIssue} />
+            <IssueAttachmentPanel attachments={host.attachments} />
             <IssueActivity activity={activity} canComment={permissions.canComment} mentionCandidates={issue.memberCandidates}
               worklog={host.worklog} />
           </WiniBox>

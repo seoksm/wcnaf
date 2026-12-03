@@ -15,6 +15,9 @@ import {
   WiniTypography,
 } from '@/shared/ui/wini';
 import {
+  AttachmentDropZone,
+  AttachmentThumb,
+  formatFileSize,
   ISSUE_LEVEL,
   ISSUE_SUMMARY_MAX,
   IssueTypeIcon,
@@ -32,7 +35,7 @@ const PARENT_HELP = {
   [ISSUE_LEVEL.STANDARD]: '하위 작업은 상위 이슈(스토리·작업·버그)를 꼭 골라야 합니다.',
 };
 
-/** SCR-ISS-01 이슈 만들기 다이얼로그(MVP 필드) */
+/** SCR-ISS-01 이슈 만들기 다이얼로그(MVP 필드 + 2차 추가 정보·첨부) */
 export const IssueCreateDialog = ({ create }) => {
   const { form, errors, parentLevel } = create;
   const parentRequired = parentLevel === ISSUE_LEVEL.STANDARD;
@@ -173,6 +176,24 @@ export const IssueCreateDialog = ({ create }) => {
               <FieldError message={errors.parentIssueKey} />
             </WiniGridItem>
           )}
+
+          <WiniGridItem size={{ xs: 12 }}>
+            <WiniTypography variant="span" className="mb-1 block text-sm font-semibold">첨부</WiniTypography>
+            <AttachmentDropZone onFiles={create.addAttachmentFiles} isUploading={create.isUploadingAttachments} disabled={create.isSubmitting} />
+            {form.attachments.length > 0 && (
+              <WiniBox ui="noAutoGap" className="mt-2 flex flex-col gap-1">
+                {form.attachments.map((file) => (
+                  <WiniBox key={file.fileId} ui="noAutoGap" className="flex items-center gap-2 rounded border border-gray-100 px-2 py-1 text-sm">
+                    <AttachmentThumb fileName={file.fileName} mimeType={file.mimeType} signedFileId={file.signedFileId} />
+                    <WiniTypography variant="span" className="min-w-0 flex-1 truncate" title={file.fileName}>{file.fileName}</WiniTypography>
+                    <WiniTypography variant="span" className="shrink-0 text-xs text-text-sub">{formatFileSize(file.fileSize)}</WiniTypography>
+                    <WiniButton ui="lineGray" className="min-w-0 w-[28px] px-0" aria-label={`${file.fileName} 빼기`}
+                      disabled={create.isSubmitting} onClick={() => create.removeAttachment(file.fileId)}>✕</WiniButton>
+                  </WiniBox>
+                ))}
+              </WiniBox>
+            )}
+          </WiniGridItem>
         </WiniGridLayout>
       </WiniDialogContent>
       <WiniDialogActions className="justify-between">

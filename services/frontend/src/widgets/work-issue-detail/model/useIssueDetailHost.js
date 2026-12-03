@@ -3,6 +3,7 @@ import { userStore } from '@/shared/model';
 import { normalizeIssueKey } from '@/entities/work-issue';
 import { useIssueActivity, useIssueDetail, useIssueWorklog } from '@/features/work-issue/detail';
 import { useIssueLinks } from '@/features/work-issue/link';
+import { useIssueAttachments } from '@/features/work-issue/attachment';
 import { useIssueTransition } from '@/features/work-issue/transition';
 import { useIssueCreate } from '@/features/work-issue/create';
 
@@ -59,6 +60,14 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
   });
   // 링크를 바꾸면 양쪽 이슈 이력이 남으므로 활동을 다시 읽고, 목록 갱신을 위해 바뀐 것으로 표시한다
   const links = useIssueLinks({
+    issueKey,
+    onChanged: () => {
+      markChanged();
+      reloadRef.current.activity?.();
+    },
+  });
+  // 첨부를 붙이거나 지우면 "첨부" 이력이 남는다
+  const attachments = useIssueAttachments({
     issueKey,
     onChanged: () => {
       markChanged();
@@ -126,6 +135,7 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     issue,
     activity,
     links,
+    attachments,
     worklog,
     transition,
     create,
