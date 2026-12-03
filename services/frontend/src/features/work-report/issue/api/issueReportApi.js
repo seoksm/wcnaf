@@ -32,3 +32,9 @@ export const fetchEpicReport = async (connector, projectKey, epicKey, estimate) 
   const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/report/epic/${epicKey}`, { params: { estimate } });
   return response.data;
 };
+
+/** 버전 보고서 - 버전 목록은 entities/work-version(fetchVersions)을 쓴다 */
+export const fetchVersionReport = async (connector, projectKey, versionId, estimate) => {
+  const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/report/version/${versionId}`, { params: { estimate } });
+  return response.data;
+};

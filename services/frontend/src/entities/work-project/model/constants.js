@@ -116,6 +116,7 @@ export const formatProjectPeriod = (startDate, endDate) => {
 /** 프로젝트별로 켜고 끄는 2차 기능(PAD-07). 서버 ProjectFeature와 같은 코드. 만든 기능만 목록에 둔다 */
 export const PROJECT_FEATURE = {
   SPRINT: 'SPRINT',
+  RELEASE: 'RELEASE',
 };
 
 export const PROJECT_FEATURES = [
@@ -124,6 +125,12 @@ export const PROJECT_FEATURES = [
     label: '백로그·스프린트',
     gives: '백로그 메뉴, 이슈 보드가 스프린트 보드로 전환, 이슈 스프린트·스토리 포인트 칸',
     note: '켜면 이슈 보드에는 진행 중 스프린트의 이슈만 보입니다. 진행 중인 스프린트가 있으면 끌 수 없습니다.',
+  },
+  {
+    feature: PROJECT_FEATURE.RELEASE,
+    label: '릴리스',
+    gives: '릴리스 메뉴, 프로젝트 관리 버전 탭, 이슈 수정·영향 버전 칸, 버전 보고서',
+    note: '끄면 버전·이슈의 버전 값은 남고 화면에서만 숨깁니다. 다시 켜면 그대로 보입니다.',
   },
 ];
 

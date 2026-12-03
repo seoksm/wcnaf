@@ -5,6 +5,7 @@ export {
   REPORT,
   defaultReport,
   isAvailableReport,
+  isReleaseReport,
   isReport,
   isSprintReport,
   readLastReport,

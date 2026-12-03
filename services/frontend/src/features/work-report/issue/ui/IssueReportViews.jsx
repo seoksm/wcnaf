@@ -12,6 +12,7 @@ import { SimpleTable } from '@/shared/ui/blocks/simple-table';
 import { ConditionBar, ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { winiDate } from '@/shared/lib';
 import { IssueTypeIcon, LinkButton, StatusLozenge, userLabel } from '@/entities/work-issue';
+import { VersionStatusLabel } from '@/entities/work-version';
 import {
   DATE_PATTERN,
   DISTRIBUTION_FIELD_LABEL,
@@ -224,13 +225,75 @@ export const DistributionView = ({ distributionReport }) => {
   );
 };
 
-// ───────────────────────── 에픽 보고서 ─────────────────────────
+// ───────────────────────── 에픽·버전 보고서 ─────────────────────────
+
+const forecastText = (forecast, estimate, subject) => `${subject} ${toDateText(forecast.estimatedDate)} - 최근 완료 스프린트 ${forecast.sampleSprints}개 평균 속도 `
+  + `${formatValue(forecast.averageVelocity, estimate)}로 남은 추정에 스프린트 ${forecast.sprintsNeeded}개`
+  + `(평균 ${forecast.averageSprintDays}일)가 필요합니다.`;
+
+/** 에픽·버전 보고서 공통 - 요약 카드, 예상 안내, 번업(차트·표), 이슈 표 */
+const ScopeReportBody = ({ report, estimate, showTable, onOpenIssue, label, forecastNode }) => {
+  const burnup = report.burnup || [];
+  return (
+    <>
+      <WiniBox ui="noAutoGap" className="grid grid-cols-2 gap-2 @min-[640px]:grid-cols-4">
+        {[
+          ['이슈', `${report.issueCount}건`],
+          ['완료', `${report.doneCount}건 · ${formatValue(report.doneValue, estimate)}`],
+          ['전체 추정', formatValue(report.totalValue, estimate)],
+          ['남은 추정', formatValue(report.remainingValue, estimate)],
+        ].map(([title, value]) => (
+          <WiniBox key={title} ui="noAutoGap" className="flex flex-col items-center rounded border border-gray-200 bg-white px-3 py-2">
+            <WiniTypography variant="span" className="text-xs text-text-sub">{title}</WiniTypography>
+            <WiniTypography variant="span" className="font-semibold">{value}</WiniTypography>
+          </WiniBox>
+        ))}
+      </WiniBox>
+      <WiniBox ui="info">{forecastNode}</WiniBox>
+      {showTable ? (
+        <SimpleTable label={`${label} 번업`} rows={burnup.map((day) => ({ ...day, key: toDateText(day.date) }))} columns={[
+          { key: 'date', label: '날짜', width: '110px', render: (row) => toDateText(row.date) },
+          { key: 'scope', label: '전체 범위', width: '1fr', render: (row) => formatValue(row.scope, estimate) },
+          { key: 'done', label: '완료', width: '1fr', render: (row) => formatValue(row.done, estimate) },
+        ]} />
+      ) : (
+        <ChartBox label={`${label} 번업`}>
+          <Line data={{
+            labels: burnup.map((day) => toDateText(day.date).slice(5)),
+            datasets: [
+              { label: '전체 범위', data: burnup.map((day) => Number(day.scope)), borderColor: '#9CA3AF', backgroundColor: '#9CA3AF', stepped: true, pointRadius: 0 },
+              { label: '완료', data: burnup.map((day) => Number(day.done)), borderColor: '#16A34A', backgroundColor: '#16A34A55', fill: true, stepped: true, pointRadius: 0 },
+            ],
+          }} options={chartOptions()} />
+        </ChartBox>
+      )}
+      <WiniBox ui="noAutoGap" className="flex flex-col gap-1">
+        <WiniTypography variant="span" className="font-semibold">{label}의 이슈</WiniTypography>
+        <SimpleTable label={`${label}의 이슈`} rows={(report.issues || []).map((row) => ({ ...row, key: row.issueKey }))} columns={[
+          { key: 'type', label: '유형', width: '48px', render: (row) => <IssueTypeIcon issueType={row.issueType} size={16} /> },
+          { key: 'key', label: '키', width: '96px', render: (row) => <LinkButton onClick={() => onOpenIssue(row.issueKey)}>{row.issueKey}</LinkButton> },
+          { key: 'summary', label: '요약', width: 'minmax(160px, 2fr)', render: (row) => row.summary },
+          { key: 'assignee', label: '담당자', width: '120px', render: (row) => userLabel(row.assignee) },
+          { key: 'status', label: '상태', width: '110px', render: (row) => <StatusLozenge name={row.statusName} category={row.statusCategory} /> },
+          { key: 'value', label: '추정', width: '72px', render: (row) => formatValue(row.value, estimate) },
+        ]} />
+      </WiniBox>
+    </>
+  );
+};
+
+const EstimateSelect = ({ value, onChange }) => (
+  <ConditionField className="w-[190px]">
+    <WiniSelect ui="row" label="추정" value={value} onChange={onChange}>
+      {Object.entries(ESTIMATE_LABEL).map(([key, text]) => <WiniMenuItem key={key} value={key}>{text}</WiniMenuItem>)}
+    </WiniSelect>
+  </ConditionField>
+);
 
 /** RPT-01 USR-RPT-006 - 에픽 이슈 완료·미완료 추정 번업과 속도 기반 예상 완료일 */
 export const EpicReportView = ({ epicReport, showTable, onToggleTable, onOpenIssue }) => {
   const { report } = epicReport;
   const estimate = report?.estimate || epicReport.estimate;
-  const burnup = report?.burnup || [];
   if (epicReport.isEpicsLoaded && !epicReport.epics.length) {
     return <WiniBox ui="info"><WiniTypography variant="span">이 프로젝트에 에픽이 없습니다.</WiniTypography></WiniBox>;
   }
@@ -246,11 +309,7 @@ export const EpicReportView = ({ epicReport, showTable, onToggleTable, onOpenIss
             ))}
           </WiniSelect>
         </ConditionField>
-        <ConditionField className="w-[190px]">
-          <WiniSelect ui="row" label="추정" value={estimate} onChange={epicReport.onEstimateChange}>
-            {Object.entries(ESTIMATE_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
-          </WiniSelect>
-        </ConditionField>
+        <EstimateSelect value={estimate} onChange={epicReport.onEstimateChange} />
         <WiniButton ui="lineGray" onClick={epicReport.reload} disabled={epicReport.isLoading}>새로 고침</WiniButton>
         <TableToggle showTable={showTable} onToggleTable={onToggleTable} />
       </ConditionBar>
@@ -262,56 +321,12 @@ export const EpicReportView = ({ epicReport, showTable, onToggleTable, onOpenIss
             <StatusLozenge name={report.epic.statusName} category={report.epic.statusCategory} />
             {report.dueDate && <WiniTypography variant="span" className="text-sm text-text-sub">기한 {toDateText(report.dueDate)}</WiniTypography>}
           </WiniBox>
-          <WiniBox ui="noAutoGap" className="grid grid-cols-2 gap-2 @min-[640px]:grid-cols-4">
-            {[
-              ['이슈', `${report.issueCount}건`],
-              ['완료', `${report.doneCount}건 · ${formatValue(report.doneValue, estimate)}`],
-              ['전체 추정', formatValue(report.totalValue, estimate)],
-              ['남은 추정', formatValue(report.remainingValue, estimate)],
-            ].map(([title, value]) => (
-              <WiniBox key={title} ui="noAutoGap" className="flex flex-col items-center rounded border border-gray-200 bg-white px-3 py-2">
-                <WiniTypography variant="span" className="text-xs text-text-sub">{title}</WiniTypography>
-                <WiniTypography variant="span" className="font-semibold">{value}</WiniTypography>
-              </WiniBox>
-            ))}
-          </WiniBox>
-          <WiniBox ui="info">
-            <WiniTypography variant="span">
-              {report.forecast
-                ? `예상 완료일 ${toDateText(report.forecast.estimatedDate)} - 최근 완료 스프린트 ${report.forecast.sampleSprints}개 평균 속도 `
-                  + `${formatValue(report.forecast.averageVelocity, estimate)}로 남은 추정에 스프린트 ${report.forecast.sprintsNeeded}개`
-                  + `(평균 ${report.forecast.averageSprintDays}일)가 필요합니다.`
-                : report.forecastNote}
-            </WiniTypography>
-          </WiniBox>
-          {showTable ? (
-            <SimpleTable label="에픽 번업" rows={burnup.map((day) => ({ ...day, key: toDateText(day.date) }))} columns={[
-              { key: 'date', label: '날짜', width: '110px', render: (row) => toDateText(row.date) },
-              { key: 'scope', label: '전체 범위', width: '1fr', render: (row) => formatValue(row.scope, estimate) },
-              { key: 'done', label: '완료', width: '1fr', render: (row) => formatValue(row.done, estimate) },
-            ]} />
-          ) : (
-            <ChartBox label="에픽 번업">
-              <Line data={{
-                labels: burnup.map((day) => toDateText(day.date).slice(5)),
-                datasets: [
-                  { label: '전체 범위', data: burnup.map((day) => Number(day.scope)), borderColor: '#9CA3AF', backgroundColor: '#9CA3AF', stepped: true, pointRadius: 0 },
-                  { label: '완료', data: burnup.map((day) => Number(day.done)), borderColor: '#16A34A', backgroundColor: '#16A34A55', fill: true, stepped: true, pointRadius: 0 },
-                ],
-              }} options={chartOptions()} />
-            </ChartBox>
-          )}
-          <WiniBox ui="noAutoGap" className="flex flex-col gap-1">
-            <WiniTypography variant="span" className="font-semibold">에픽의 이슈</WiniTypography>
-            <SimpleTable label="에픽의 이슈" rows={(report.issues || []).map((row) => ({ ...row, key: row.issueKey }))} columns={[
-              { key: 'type', label: '유형', width: '48px', render: (row) => <IssueTypeIcon issueType={row.issueType} size={16} /> },
-              { key: 'key', label: '키', width: '96px', render: (row) => <LinkButton onClick={() => onOpenIssue(row.issueKey)}>{row.issueKey}</LinkButton> },
-              { key: 'summary', label: '요약', width: 'minmax(160px, 2fr)', render: (row) => row.summary },
-              { key: 'assignee', label: '담당자', width: '120px', render: (row) => userLabel(row.assignee) },
-              { key: 'status', label: '상태', width: '110px', render: (row) => <StatusLozenge name={row.statusName} category={row.statusCategory} /> },
-              { key: 'value', label: '추정', width: '72px', render: (row) => formatValue(row.value, estimate) },
-            ]} />
-          </WiniBox>
+          <ScopeReportBody report={report} estimate={estimate} showTable={showTable} onOpenIssue={onOpenIssue} label="에픽"
+            forecastNode={(
+              <WiniTypography variant="span">
+                {report.forecast ? forecastText(report.forecast, estimate, '예상 완료일') : report.forecastNote}
+              </WiniTypography>
+            )} />
           <WiniTypography variant="span" className="text-xs text-text-sub">
             번업의 범위는 이슈를 만든 날부터 지금 추정으로 셉니다. 예상 완료일은 백로그·스프린트를 켠 프로젝트에서 최근 완료 스프린트(최대 5개) 속도로 냅니다.
           </WiniTypography>
@@ -322,3 +337,69 @@ export const EpicReportView = ({ epicReport, showTable, onToggleTable, onOpenIss
   );
 };
 
+/** 예상 릴리스일과 릴리스 예정일 비교 - 늦으면 빨간 글씨로 며칠 늦는지 */
+const VersionForecast = ({ report, estimate }) => {
+  const { forecast, version } = report;
+  if (!forecast) return <WiniTypography variant="span">{report.forecastNote}</WiniTypography>;
+  const planned = toDateText(version.releaseDate);
+  const expected = toDateText(forecast.estimatedDate);
+  const late = planned && expected > planned ? winiDate(expected).diff(winiDate(planned), 'day') : 0;
+  let compare = '';
+  if (planned) compare = late > 0 ? ` 릴리스 예정일(${planned})보다 ${late}일 늦습니다.` : ` 릴리스 예정일(${planned}) 안에 끝납니다.`;
+  return (
+    <WiniTypography variant="span">
+      {forecastText(forecast, estimate, '예상 릴리스일')}
+      {compare && <WiniTypography variant="span" className={late > 0 ? 'font-semibold text-red-600' : ''}>{compare}</WiniTypography>}
+    </WiniTypography>
+  );
+};
+
+/** RPT-01 USR-RPT-006 버전 보고서 - 수정 버전 이슈 추정 번업, 속도 기반 예상 릴리스일 vs 예정일(릴리스 기능을 켠 프로젝트) */
+export const VersionReportView = ({ versionReport, showTable, onToggleTable, onOpenIssue }) => {
+  const { report } = versionReport;
+  const estimate = report?.estimate || versionReport.estimate;
+  if (versionReport.isVersionsLoaded && !versionReport.versions.length) {
+    return <WiniBox ui="info"><WiniTypography variant="span">이 프로젝트에 버전이 없습니다. 프로젝트 관리 › 버전에서 만드세요.</WiniTypography></WiniBox>;
+  }
+  return (
+    <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
+      <ConditionBar>
+        <ConditionField className="w-[300px]">
+          <WiniSelect ui="row" label="버전" value={versionReport.versions.length ? versionReport.versionId : ''}
+            onChange={versionReport.onVersionChange}>
+            {versionReport.versions.map((version) => (
+              <WiniMenuItem key={version.versionId} value={version.versionId}>
+                {version.name}{version.released ? ' (릴리스)' : ''}
+              </WiniMenuItem>
+            ))}
+          </WiniSelect>
+        </ConditionField>
+        <EstimateSelect value={estimate} onChange={versionReport.onEstimateChange} />
+        <WiniButton ui="lineGray" onClick={versionReport.reload} disabled={versionReport.isLoading}>새로 고침</WiniButton>
+        <TableToggle showTable={showTable} onToggleTable={onToggleTable} />
+      </ConditionBar>
+
+      {report && (
+        <>
+          <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2 rounded border border-gray-200 bg-white px-3 py-2">
+            <WiniTypography variant="span" className="text-md font-semibold">{report.version.name}</WiniTypography>
+            <VersionStatusLabel status={report.version.status} />
+            <WiniTypography variant="span" className="text-sm text-text-sub">
+              {[
+                report.version.startDate && `시작 ${toDateText(report.version.startDate)}`,
+                report.version.releaseDate && `릴리스 예정 ${toDateText(report.version.releaseDate)}`,
+                report.version.releasedAt && `릴리스 ${toDateText(report.version.releasedAt)}`,
+              ].filter(Boolean).join(' · ')}
+            </WiniTypography>
+          </WiniBox>
+          <ScopeReportBody report={report} estimate={estimate} showTable={showTable} onOpenIssue={onOpenIssue} label="버전"
+            forecastNode={<VersionForecast report={report} estimate={estimate} />} />
+          <WiniTypography variant="span" className="text-xs text-text-sub">
+            대상은 수정 버전이 이 버전인 이슈(에픽·하위 작업 제외)입니다. 번업의 범위는 버전 시작일 또는 이슈를 만든 날부터 지금 추정으로 셉니다.
+          </WiniTypography>
+        </>
+      )}
+      {!report && versionReport.isLoading && <WiniTypography variant="span" className="py-6 text-center text-text-sub">불러오는 중…</WiniTypography>}
+    </WiniBox>
+  );
+};

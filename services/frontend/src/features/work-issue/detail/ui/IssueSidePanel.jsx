@@ -18,6 +18,7 @@ import {
   userLabel,
 } from '@/entities/work-issue';
 import { formatPoints, SPRINT_STATUS, SPRINT_STATUS_LABEL } from '@/entities/work-sprint';
+import { VERSION_STATUS, VERSION_STATUS_LABEL } from '@/entities/work-version';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -46,6 +47,38 @@ const UserSelect = ({ label, value, current, candidates, allowEmpty, onChange, d
 const sprintLabel = (sprint) => {
   if (!sprint?.sprintId) return '백로그';
   return sprint.status === SPRINT_STATUS.CLOSED ? `${sprint.name} (완료)` : sprint.name;
+};
+
+const versionLabel = (version) => {
+  if (!version?.versionId) return '-';
+  return version.status === VERSION_STATUS.UNRELEASED ? version.name : `${version.name} (${VERSION_STATUS_LABEL[version.status]})`;
+};
+
+const VersionSelect = ({ issue, field, label, value, options }) => (
+  <WiniSelect ui="column" label={label} className="w-full" displayEmpty value={value?.versionId || ''} disabled={issue.isSaving}
+    onChange={(event) => issue.saveVersion(field, event.target.value)}>
+    <WiniMenuItem value="">없음</WiniMenuItem>
+    {options.map((version) => <WiniMenuItem key={version.versionId} value={version.versionId}>{versionLabel(version)}</WiniMenuItem>)}
+  </WiniSelect>
+);
+
+/** ISS-03 2차 필드 - 수정 버전(미릴리스 중에서)·영향 버전(릴리스 포함). 릴리스를 켠 프로젝트의 표준 계층 이슈만 */
+const VersionFields = ({ issue }) => {
+  const { detail } = issue;
+  if (!issue.canChangeVersion) {
+    return (
+      <>
+        <ReadOnlyField label="수정 버전">{versionLabel(detail.fixVersion)}</ReadOnlyField>
+        <ReadOnlyField label="영향 버전">{versionLabel(detail.affectsVersion)}</ReadOnlyField>
+      </>
+    );
+  }
+  return (
+    <>
+      <VersionSelect issue={issue} field="fixVersionId" label="수정 버전" value={detail.fixVersion} options={issue.fixVersionOptions} />
+      <VersionSelect issue={issue} field="affectsVersionId" label="영향 버전" value={detail.affectsVersion} options={issue.affectsVersionOptions} />
+    </>
+  );
 };
 
 /** ISS-03 2차 필드 - 스프린트(이월 횟수)·스토리 포인트. 백로그·스프린트를 켠 프로젝트에서만 */
@@ -177,6 +210,7 @@ export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
         ))}
 
         {detail.sprintEnabled && <SprintFields issue={issue} canEdit={canEdit} />}
+        {detail.releaseEnabled && issue.level === ISSUE_LEVEL.STANDARD && <VersionFields issue={issue} />}
       </WiniBox>
 
       <WiniTypography variant="span" className="text-xs text-text-sub">

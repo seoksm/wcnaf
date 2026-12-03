@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   currentWorkProjectStore,
+  fetchWorkProject,
   fetchWorkProjects,
+  isProjectFeatureOn,
+  PROJECT_FEATURE,
   useProjectUserCandidates,
 } from '@/entities/work-project';
 import {
@@ -14,6 +17,7 @@ import {
   parentLevelOf,
   useWorkCodes,
 } from '@/entities/work-issue';
+import { fetchVersions, fixVersionOptions } from '@/entities/work-version';
 import { winiCom, winiDate } from '@/shared/lib';
 import { userStore, winiMsg } from '@/shared/model';
 
@@ -28,6 +32,7 @@ const createInitialForm = (preset = {}) => ({
   priority: DEFAULT_PRIORITY,
   dueDate: '',
   parentIssueKey: preset.parentIssueKey || '',
+  fixVersionId: '',
 });
 
 /** 입력 오류(칸별). 없으면 빈 객체 */
@@ -56,6 +61,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
   const [parentCandidates, setParentCandidates] = useState([]);
   const [presetParent, setPresetParent] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [versionOptions, setVersionOptions] = useState([]);
   const submittingRef = useRef(false);
   const descriptionRef = useRef(null);
   const codes = useWorkCodes();
@@ -124,6 +130,26 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     };
   }, [open, form.projectKey, form.issueType, parentLevel, parentKeyword, codes.isLoaded]);
 
+  // 수정 버전 선택지 - 고른 프로젝트가 릴리스를 켰을 때만(ISS-01 추가 정보, 2차). 미릴리스·미보관 버전
+  useEffect(() => {
+    setVersionOptions([]);
+    if (!open || !form.projectKey || !connectorRef.current) return undefined;
+    let active = true;
+    (async () => {
+      try {
+        const project = await fetchWorkProject(connectorRef.current, form.projectKey);
+        if (!active || project?.result !== 'SUCCESS' || !isProjectFeatureOn(project.data, PROJECT_FEATURE.RELEASE)) return;
+        const data = await fetchVersions(connectorRef.current, form.projectKey);
+        if (active) setVersionOptions(data?.result === 'SUCCESS' ? fixVersionOptions(data.data ?? []) : []);
+      } catch {
+        if (active) setVersionOptions([]);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [open, form.projectKey]);
+
   /** 고른 상위가 후보 목록에 없을 때(호출한 곳에서 넘겨 준 상위)도 선택지로 보이게 한다 */
   const parentOptions = useMemo(() => {
     if (!presetParent || parentCandidates.some((item) => item.issueKey === presetParent.issueKey)) return parentCandidates;
@@ -146,7 +172,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     setForm((prev) => {
       if (name === 'projectKey') {
         // 프로젝트를 바꾸면 담당자·상위 이슈를 비운다(ISS-01)
-        return { ...prev, projectKey: value, assigneeId: '', parentIssueKey: '' };
+        return { ...prev, projectKey: value, assigneeId: '', parentIssueKey: '', fixVersionId: '' };
       }
       if (name === 'issueType') {
         const keepParent = parentLevelOf(codes.levelOf(value)) === parentLevelOf(codes.levelOf(prev.issueType));
@@ -187,6 +213,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
         priority: form.priority || null,
         dueDate: form.dueDate || null,
         parentIssueKey: parentLevel ? form.parentIssueKey || null : null,
+        fixVersionId: level === ISSUE_LEVEL.STANDARD ? form.fixVersionId || null : null,
       });
       if (data?.result === 'SUCCESS') {
         const issueKey = data.data?.issueKey;
@@ -224,6 +251,9 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     parentLevel,
     parentKeyword,
     parentOptions,
+    /** 표준 계층 유형이고 고른 프로젝트가 릴리스를 켰을 때만 수정 버전 칸을 보인다 */
+    versionOptions: level === ISSUE_LEVEL.STANDARD ? versionOptions : [],
+    showFixVersion: level === ISSUE_LEVEL.STANDARD && versionOptions.length > 0,
     reporterName: myName || '',
     descriptionRef,
     isSubmitting,

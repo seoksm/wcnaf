@@ -10,6 +10,7 @@ import { IssueDetailDialog, useIssueDetailHost } from '@/widgets/work-issue-deta
 import {
   defaultReport,
   isAvailableReport,
+  isReleaseReport,
   isSprintReport,
   readLastReport,
   REPORT,
@@ -22,10 +23,12 @@ import {
   CumulativeFlowView,
   DistributionView,
   EpicReportView,
+  VersionReportView,
   useCreatedResolved,
   useCumulativeFlow,
   useDistribution,
   useEpicReport,
+  useVersionReport,
 } from '@/features/work-report/issue';
 
 const PROJECT_SETTING_PATH = '/project-management';
@@ -33,7 +36,7 @@ const PROJECT_SETTING_PATH = '/project-management';
 /**
  * SCR-RPT-01 보고서 (wini-work › 보고서, program: report). 왼쪽에서 보고서를 고르고 오른쪽에 조건·차트·표를 그린다.
  * 고른 보고서·스프린트는 주소(?report=&sprintId=)에 남긴다. 스프린트 완료 다이얼로그·스크럼 보드가 이 주소로 연다.
- * 번다운·스프린트 보고서·속도는 백로그·스프린트를 켠 프로젝트에서만 볼 수 있다.
+ * 번다운·스프린트 보고서·속도는 백로그·스프린트를, 버전 보고서는 릴리스를 켠 프로젝트에서만 볼 수 있다.
  */
 export const ReportPage = () => {
   const navigate = useNavigate();
@@ -44,14 +47,16 @@ export const ReportPage = () => {
   const bar = useWorkContextBar();
   const projectKey = bar.projectKey;
   const sprintOn = isProjectFeatureOn(bar.project, PROJECT_FEATURE.SPRINT);
+  const releaseOn = isProjectFeatureOn(bar.project, PROJECT_FEATURE.RELEASE);
+  const features = { sprintOn, releaseOn };
   const isAdmin = bar.project?.myRole === 'ADMIN';
   const detail = useIssueDetailHost();
 
   const urlReport = searchParams.get('report');
   const remembered = readLastReport(myId);
   let report = defaultReport(sprintOn);
-  if (isAvailableReport(urlReport, sprintOn)) report = urlReport;
-  else if (!urlReport && isAvailableReport(remembered, sprintOn)) report = remembered;
+  if (isAvailableReport(urlReport, features)) report = urlReport;
+  else if (!urlReport && isAvailableReport(remembered, features)) report = remembered;
 
   const setParams = useCallback((changes) => {
     setSearchParams((prev) => {
@@ -76,6 +81,7 @@ export const ReportPage = () => {
   const cvrReport = useCreatedResolved({ projectKey, enabled: ready && report === REPORT.CREATED_RESOLVED });
   const distributionReport = useDistribution({ projectKey, enabled: ready && report === REPORT.DISTRIBUTION });
   const epicReport = useEpicReport({ projectKey, enabled: ready && report === REPORT.EPIC });
+  const versionReport = useVersionReport({ projectKey, enabled: ready && releaseOn && report === REPORT.VERSION });
 
   const changeReport = (value) => {
     writeLastReport(myId, value);
@@ -102,6 +108,8 @@ export const ReportPage = () => {
         return <CreatedResolvedView cvrReport={cvrReport} showTable={showTable} onToggleTable={toggleTable} />;
       case REPORT.DISTRIBUTION:
         return <DistributionView distributionReport={distributionReport} />;
+      case REPORT.VERSION:
+        return <VersionReportView versionReport={versionReport} showTable={showTable} onToggleTable={toggleTable} onOpenIssue={detail.open} />;
       case REPORT.EPIC:
         return <EpicReportView epicReport={epicReport} showTable={showTable} onToggleTable={toggleTable} onOpenIssue={detail.open} />;
       default:
@@ -139,9 +147,22 @@ export const ReportPage = () => {
       )}
 
       {/* 자동 간격(위 상자와 띄우기)을 쓰도록 noAutoGap을 주지 않는다 */}
+      {bar.project && !releaseOn && isReleaseReport(urlReport) && (
+        <WiniBox ui="info">
+          <WiniTypography variant="span">
+            버전 보고서는 릴리스를 켠 프로젝트에서 볼 수 있습니다.{' '}
+            {isAdmin && (
+              <LinkButton onClick={() => navigate(`${PROJECT_SETTING_PATH}?project=${projectKey}&tab=feature`)}>
+                프로젝트 관리 › 기능에서 켜기
+              </LinkButton>
+            )}
+          </WiniTypography>
+        </WiniBox>
+      )}
+
       {bar.project && (
         <WiniBox className="flex items-start gap-6">
-          <ReportList value={report} sprintOn={sprintOn} onChange={changeReport} />
+          <ReportList value={report} sprintOn={sprintOn} releaseOn={releaseOn} onChange={changeReport} />
           <WiniBox ui="noAutoGap" className="flex min-w-0 flex-1 flex-col gap-3">{renderReport()}</WiniBox>
         </WiniBox>
       )}

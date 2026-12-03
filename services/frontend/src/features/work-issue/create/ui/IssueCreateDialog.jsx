@@ -111,6 +111,17 @@ export const IssueCreateDialog = ({ create }) => {
             <WiniDatePicker ui="column" label="기한" name="dueDate" className="w-full"
               value={form.dueDate || ''} onChange={create.onDateChange} />
           </WiniGridItem>
+          {create.showFixVersion && (
+            <WiniGridItem size={{ xs: 12, md: 6 }}>
+              <WiniSelect ui="column" label="수정 버전" name="fixVersionId" className="w-full" displayEmpty
+                value={form.fixVersionId} onChange={create.onChange}>
+                <WiniMenuItem value="">없음</WiniMenuItem>
+                {create.versionOptions.map((version) => (
+                  <WiniMenuItem key={version.versionId} value={version.versionId}>{version.name}</WiniMenuItem>
+                ))}
+              </WiniSelect>
+            </WiniGridItem>
+          )}
 
           {parentLevel && (
             <WiniGridItem size={{ xs: 12 }}>

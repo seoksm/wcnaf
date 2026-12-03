@@ -6,7 +6,9 @@ import {
   fetchDistribution,
   fetchEpicReport,
   fetchReportEpics,
+  fetchVersionReport,
 } from '../api/issueReportApi';
+import { fetchVersions, VERSION_STATUS } from '@/entities/work-version';
 import { DATE_PATTERN } from './issueReportConstants';
 
 /**
@@ -121,6 +123,37 @@ export const useEpicReport = ({ projectKey, enabled = true } = {}) => {
     isLoading: report.isLoading,
     reload: report.reload,
     onEpicChange: (event) => setEpicKey(event.target.value),
+    onEstimateChange: (event) => setEstimate(event.target.value),
+  };
+};
+
+/**
+ * RPT-01 버전 보고서 - 버전(보관 제외, 미릴리스 먼저)을 고르고 추정 기준을 바꾼다. 릴리스를 켠 프로젝트에서만 쓴다.
+ * 버전 목록은 이슈 상세 버전 칸과 같은 API를 쓴다.
+ */
+export const useVersionReport = ({ projectKey, enabled = true } = {}) => {
+  const [versionId, setVersionId] = useState('');
+  const [estimate, setEstimate] = useState('');
+  const versions = useReportLoader(enabled && Boolean(projectKey), (connector) => fetchVersions(connector, projectKey), [projectKey]);
+  const versionList = useMemo(() => (versions.data || [])
+    .filter((version) => version.status !== VERSION_STATUS.ARCHIVED)
+    .sort((a, b) => Number(a.released) - Number(b.released)), [versions.data]);
+
+  useEffect(() => {
+    setVersionId((prev) => (prev && versionList.some((version) => version.versionId === prev) ? prev : versionList[0]?.versionId || ''));
+  }, [versionList]);
+
+  const report = useReportLoader(enabled && Boolean(projectKey) && Boolean(versionId),
+    (connector) => fetchVersionReport(connector, projectKey, versionId, estimate || undefined), [projectKey, versionId, estimate]);
+  return {
+    versions: versionList,
+    isVersionsLoaded: !versions.isLoading && versions.data !== null,
+    versionId,
+    estimate: estimate || report.data?.estimate || 'STORY_POINTS',
+    report: report.data,
+    isLoading: report.isLoading,
+    reload: report.reload,
+    onVersionChange: (event) => setVersionId(event.target.value),
     onEstimateChange: (event) => setEstimate(event.target.value),
   };
 };

@@ -113,6 +113,8 @@ const HISTORY_FIELD_LABEL = {
   comment: '댓글',
   sprint: '스프린트',
   storyPoints: '스토리 포인트',
+  fixVersion: '수정 버전',
+  affectsVersion: '영향 버전',
 };
 
 /** 받침 있으면 "을", 없으면 "를" */

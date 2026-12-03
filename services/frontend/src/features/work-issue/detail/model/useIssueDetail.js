@@ -14,6 +14,7 @@ import {
   WORK_CODE_GROUP,
 } from '@/entities/work-issue';
 import { fetchOpenSprints, formatPoints, parseStoryPoints, SPRINT_STATUS } from '@/entities/work-sprint';
+import { affectsVersionOptions, fetchVersions, fixVersionOptions } from '@/entities/work-version';
 import { winiCom } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 
@@ -25,7 +26,13 @@ const CLEAR_FIELD = {
   parentIssueKey: 'PARENT',
   storyPoints: 'STORY_POINTS',
   sprintId: 'SPRINT',
+  fixVersionId: 'FIX_VERSION',
+  affectsVersionId: 'AFFECTS_VERSION',
 };
+
+/** 지금 값이 릴리스·보관돼 선택지에 없어도 보이게 한다 */
+const withCurrent = (options, current) => (!current?.versionId || options.some((item) => item.versionId === current.versionId)
+  ? options : [...options, current]);
 
 const SCOPE_CONFIRM = '진행 중인 스프린트의 범위가 바뀝니다. 계속할까요?';
 
@@ -43,6 +50,7 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const [parentKeyword, setParentKeyword] = useState('');
   const [parentCandidates, setParentCandidates] = useState([]);
   const [sprintOptions, setSprintOptions] = useState([]);
+  const [versions, setVersions] = useState([]);
   const [pointsDraft, setPointsDraft] = useState('');
   const savingRef = useRef(false);
   const codes = useWorkCodes();
@@ -116,6 +124,31 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
       active = false;
     };
   }, [canChangeSprint, projectKey]);
+
+  // 수정·영향 버전 칸 선택지(릴리스를 켠 프로젝트, 표준 계층, 고칠 수 있을 때)
+  const canChangeVersion = Boolean(detail?.releaseEnabled && detail?.permissions?.canChangeVersion);
+
+  useEffect(() => {
+    if (!projectKey || !canChangeVersion || !connectorRef.current) {
+      setVersions([]);
+      return undefined;
+    }
+    let active = true;
+    fetchVersions(connectorRef.current, projectKey)
+      .then((data) => {
+        if (active) setVersions(data?.result === 'SUCCESS' ? data.data ?? [] : []);
+      })
+      .catch(() => {
+        if (active) setVersions([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [canChangeVersion, projectKey]);
+
+  const fixOptions = useMemo(() => withCurrent(fixVersionOptions(versions), detail?.fixVersion), [versions, detail?.fixVersion]);
+  const affectsOptions = useMemo(() => withCurrent(affectsVersionOptions(versions), detail?.affectsVersion),
+    [versions, detail?.affectsVersion]);
 
   const level = detail ? codes.levelOf(detail.issueType) : null;
   const parentLevel = level ? parentLevelOf(level) : null;
@@ -286,6 +319,10 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     onPointsDraftChange: (event) => setPointsDraft(event.target.value),
     saveSprint,
     saveStoryPoints,
+    canChangeVersion,
+    fixVersionOptions: fixOptions,
+    affectsVersionOptions: affectsOptions,
+    saveVersion: (field, versionId) => saveField(field, versionId || ''),
     typeName: (code) => codes.codeName(WORK_CODE_GROUP.ISSUE_TYPE, code),
     priorityName: (code) => codes.codeName(WORK_CODE_GROUP.PRIORITY, code),
     resolutionName: (code) => codes.codeName(WORK_CODE_GROUP.RESOLUTION, code),
