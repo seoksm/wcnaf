@@ -1,5 +1,45 @@
-import { Communicator, getTenantUrl } from '@/shared/api';
+import { Communicator, OpenCommunicator, getTenantUrl } from '@/shared/api';
 import { winiMsg } from '@/shared/model';
+
+// vite.config의 s3ProxyPlugin 경로(개발 서버). 운영은 VITE_S3_UPLOAD_PROXY_PREFIX로 정한다
+const DEV_UPLOAD_PROXY_PREFIX = '/s3-proxy';
+
+export const PRESIGNED_UPLOAD_ERROR_CODE = {
+  PROXY_REQUIRED: 'PRESIGNED_UPLOAD_PROXY_REQUIRED',
+};
+
+/**
+ * 공통 파일 prepareUpload가 준 presigned URL을 같은 오리진의 프록시 주소로 바꾼다.
+ * HTTPS 화면에서 HTTP 저장소(MinIO)로 바로 PUT하면 브라우저가 mixed content로 막는다.
+ * 프록시가 없는데 HTTPS → HTTP라면 error.code = PROXY_REQUIRED로 던진다.
+ */
+export function resolvePresignedUploadUrl(uploadUrl: string): string {
+  const parsedUploadUrl = new URL(uploadUrl);
+  const configuredProxyPrefix = import.meta.env.VITE_S3_UPLOAD_PROXY_PREFIX?.trim();
+  const proxyPrefix = import.meta.env.DEV ? DEV_UPLOAD_PROXY_PREFIX : configuredProxyPrefix;
+
+  if (proxyPrefix) {
+    const normalizedPrefix = `/${proxyPrefix.replace(/^\/+|\/+$/g, '')}`;
+    return `${window.location.origin}${normalizedPrefix}${parsedUploadUrl.pathname}${parsedUploadUrl.search}`;
+  }
+
+  if (window.location.protocol === 'https:' && parsedUploadUrl.protocol === 'http:') {
+    const error: Error & { code?: string } = new Error(
+      'HTTPS 운영 환경의 파일 업로드 프록시가 설정되지 않았습니다. 관리자에게 문의해 주세요.',
+    );
+    error.code = PRESIGNED_UPLOAD_ERROR_CODE.PROXY_REQUIRED;
+    throw error;
+  }
+
+  return uploadUrl;
+}
+
+/** presigned URL로 파일 본문을 올린다. 저장소에는 인증 헤더를 보내지 않는다(있으면 서명 오류) */
+export async function uploadToPresignedUrl(uploadUrl: string, file: Blob): Promise<void> {
+  await new OpenCommunicator().client.put(resolvePresignedUploadUrl(uploadUrl), file, {
+    headers: { 'Content-Type': 'application/octet-stream' },
+  });
+}
 
 /**
  * 파일업로드
