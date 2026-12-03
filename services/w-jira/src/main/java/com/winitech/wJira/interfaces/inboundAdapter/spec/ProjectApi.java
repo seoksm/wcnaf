@@ -132,7 +132,7 @@ public interface ProjectApi {
     )
     CommonResponse<String> modifyProjectFeature(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
-        @ApiParam(value = "", required = true, allowableValues = "SPRINT, RELEASE, COMPONENT") @PathVariable("feature") ProjectFeature feature,
+        @ApiParam(value = "", required = true, allowableValues = "SPRINT, RELEASE, COMPONENT, TIME_TRACKING") @PathVariable("feature") ProjectFeature feature,
         @ApiParam(value = "") @Valid @RequestBody(required = false) ProjectFeatureModifyRequestDto projectFeatureModifyRequestDto
     );
 

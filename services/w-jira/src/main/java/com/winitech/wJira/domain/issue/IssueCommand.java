@@ -21,7 +21,9 @@ public class IssueCommand {
         /** 2차 - 스토리 포인트 비우기, 스프린트에서 빼기(백로그로) */
         STORY_POINTS, SPRINT,
         /** 2차 - 수정·영향 버전 비우기 */
-        FIX_VERSION, AFFECTS_VERSION
+        FIX_VERSION, AFFECTS_VERSION,
+        /** 2차 - 최초·남은 예상 비우기 */
+        ORIGINAL_ESTIMATE, REMAINING_ESTIMATE
     }
 
     @Getter
@@ -66,6 +68,9 @@ public class IssueCommand {
         /** 보내면 통째로 바꾼다(빈 목록 = 비우기) */
         private final List<String> labels;
         private final List<UUID> componentIds;
+        /** 2차 - 최초·남은 예상(분, 시간 추적을 켠 프로젝트) */
+        private final Integer originalEstimateMinutes;
+        private final Integer remainingEstimateMinutes;
         private final Set<ClearField> clearFields;
 
         public boolean clears(ClearField field) {

@@ -98,6 +98,11 @@ public class Issue extends AbstractEntity {
 
     private UUID affectsVersionId;
 
+    /** 최초 예상·남은 예상(분, 2차 시간 추적, ISS-05). 기록 합계는 작업 로그에서 센다 */
+    private Integer originalEstimateMinutes;
+
+    private Integer remainingEstimateMinutes;
+
     /** 프로젝트 안 순서(Rank). sprintId와 같이 만들 때만 JPA로 넣는다 */
     @Column(updatable = false)
     private long issueRank;
@@ -202,6 +207,16 @@ public class Issue extends AbstractEntity {
 
     void changeAffectsVersion(UUID value) {
         this.affectsVersionId = value;
+    }
+
+    void changeOriginalEstimate(Integer minutes) {
+        this.originalEstimateMinutes = minutes;
+    }
+
+    /** 남은 예상 - 이슈 필드 수정과 작업 로그(자동으로 줄이기·직접 입력·되돌리기)가 쓴다 */
+    public void changeRemainingEstimate(Integer minutes, UUID actor) {
+        this.remainingEstimateMinutes = minutes;
+        this.updatedBy = actor;
     }
 
     /** 상태 전환. resolution이 null이면 해결 상태·일시를 비운다. 이미 해결된 상태에서 완료 범주끼리 옮기면 해결 일시를 유지한다 */

@@ -100,6 +100,8 @@ public class IssueInfo {
         private final boolean canChangeVersion;
         /** 구성요소 칸 변경 - 관리자·멤버, 구성요소가 켜진 프로젝트 */
         private final boolean canChangeComponent;
+        /** 작업 로그 기록·예상 시간 변경 - 관리자·멤버, 시간 추적이 켜진 프로젝트 */
+        private final boolean canLogWork;
     }
 
     @Getter
@@ -137,6 +139,11 @@ public class IssueInfo {
         private final List<String> labels;
         private final boolean componentEnabled;
         private final List<ComponentInfo.IssueComponent> components;
+        /** 2차 - 시간 추적(분). 기록 합계는 작업 로그 합 */
+        private final boolean timeTrackingEnabled;
+        private final Integer originalEstimateMinutes;
+        private final Integer remainingEstimateMinutes;
+        private final int timeSpentMinutes;
         private final ProjectMember.Role myRole;
         private final Permissions permissions;
         private final Long version;

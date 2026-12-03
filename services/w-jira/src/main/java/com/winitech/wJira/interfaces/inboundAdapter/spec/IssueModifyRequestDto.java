@@ -70,6 +70,10 @@ public class IssueModifyRequestDto {
   @Valid
   private List<UUID> componentIds;
 
+  private Integer originalEstimateMinutes;
+
+  private Integer remainingEstimateMinutes;
+
   /**
    * Gets or Sets clearFields
    */
@@ -88,7 +92,11 @@ public class IssueModifyRequestDto {
     
     FIX_VERSION("FIX_VERSION"),
     
-    AFFECTS_VERSION("AFFECTS_VERSION");
+    AFFECTS_VERSION("AFFECTS_VERSION"),
+    
+    ORIGINAL_ESTIMATE("ORIGINAL_ESTIMATE"),
+    
+    REMAINING_ESTIMATE("REMAINING_ESTIMATE");
 
     private String value;
 
@@ -417,6 +425,46 @@ public class IssueModifyRequestDto {
     this.componentIds = componentIds;
   }
 
+  public IssueModifyRequestDto originalEstimateMinutes(Integer originalEstimateMinutes) {
+    this.originalEstimateMinutes = originalEstimateMinutes;
+    return this;
+  }
+
+  /**
+   * 2차 — 최초 예상(분). 남은 예상이 비어 있으면 같은 값으로 채운다. 비우려면 clearFields ORIGINAL_ESTIMATE
+   * @return originalEstimateMinutes
+  */
+  
+  @ApiModelProperty(value = "2차 — 최초 예상(분). 남은 예상이 비어 있으면 같은 값으로 채운다. 비우려면 clearFields ORIGINAL_ESTIMATE")
+  @JsonProperty("originalEstimateMinutes")
+  public Integer getOriginalEstimateMinutes() {
+    return originalEstimateMinutes;
+  }
+
+  public void setOriginalEstimateMinutes(Integer originalEstimateMinutes) {
+    this.originalEstimateMinutes = originalEstimateMinutes;
+  }
+
+  public IssueModifyRequestDto remainingEstimateMinutes(Integer remainingEstimateMinutes) {
+    this.remainingEstimateMinutes = remainingEstimateMinutes;
+    return this;
+  }
+
+  /**
+   * 2차 — 남은 예상(분). 비우려면 clearFields REMAINING_ESTIMATE
+   * @return remainingEstimateMinutes
+  */
+  
+  @ApiModelProperty(value = "2차 — 남은 예상(분). 비우려면 clearFields REMAINING_ESTIMATE")
+  @JsonProperty("remainingEstimateMinutes")
+  public Integer getRemainingEstimateMinutes() {
+    return remainingEstimateMinutes;
+  }
+
+  public void setRemainingEstimateMinutes(Integer remainingEstimateMinutes) {
+    this.remainingEstimateMinutes = remainingEstimateMinutes;
+  }
+
   public IssueModifyRequestDto clearFields(List<ClearFieldsEnum> clearFields) {
     this.clearFields = clearFields;
     return this;
@@ -468,12 +516,14 @@ public class IssueModifyRequestDto {
         Objects.equals(this.affectsVersionId, issueModifyRequestDto.affectsVersionId) &&
         Objects.equals(this.labels, issueModifyRequestDto.labels) &&
         Objects.equals(this.componentIds, issueModifyRequestDto.componentIds) &&
+        Objects.equals(this.originalEstimateMinutes, issueModifyRequestDto.originalEstimateMinutes) &&
+        Objects.equals(this.remainingEstimateMinutes, issueModifyRequestDto.remainingEstimateMinutes) &&
         Objects.equals(this.clearFields, issueModifyRequestDto.clearFields);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, fixVersionId, affectsVersionId, labels, componentIds, clearFields);
+    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, fixVersionId, affectsVersionId, labels, componentIds, originalEstimateMinutes, remainingEstimateMinutes, clearFields);
   }
 
   @Override
@@ -494,6 +544,8 @@ public class IssueModifyRequestDto {
     sb.append("    affectsVersionId: ").append(toIndentedString(affectsVersionId)).append("\n");
     sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("    componentIds: ").append(toIndentedString(componentIds)).append("\n");
+    sb.append("    originalEstimateMinutes: ").append(toIndentedString(originalEstimateMinutes)).append("\n");
+    sb.append("    remainingEstimateMinutes: ").append(toIndentedString(remainingEstimateMinutes)).append("\n");
     sb.append("    clearFields: ").append(toIndentedString(clearFields)).append("\n");
     sb.append("}");
     return sb.toString();

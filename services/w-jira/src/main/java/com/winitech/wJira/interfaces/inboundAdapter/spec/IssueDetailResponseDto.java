@@ -111,6 +111,14 @@ public class IssueDetailResponseDto {
   @Valid
   private List<@Valid IssueComponentResponseDto> components;
 
+  private Boolean timeTrackingEnabled;
+
+  private Integer originalEstimateMinutes;
+
+  private Integer remainingEstimateMinutes;
+
+  private Integer timeSpentMinutes;
+
   private ProjectRole myRole;
 
   private IssuePermissionResponseDto permissions;
@@ -733,6 +741,86 @@ public class IssueDetailResponseDto {
     this.components = components;
   }
 
+  public IssueDetailResponseDto timeTrackingEnabled(Boolean timeTrackingEnabled) {
+    this.timeTrackingEnabled = timeTrackingEnabled;
+    return this;
+  }
+
+  /**
+   * 시간 추적이 켜진 프로젝트면 시간 추적 막대·작업 로그를 보인다(PAD-07)
+   * @return timeTrackingEnabled
+  */
+  
+  @ApiModelProperty(value = "시간 추적이 켜진 프로젝트면 시간 추적 막대·작업 로그를 보인다(PAD-07)")
+  @JsonProperty("timeTrackingEnabled")
+  public Boolean getTimeTrackingEnabled() {
+    return timeTrackingEnabled;
+  }
+
+  public void setTimeTrackingEnabled(Boolean timeTrackingEnabled) {
+    this.timeTrackingEnabled = timeTrackingEnabled;
+  }
+
+  public IssueDetailResponseDto originalEstimateMinutes(Integer originalEstimateMinutes) {
+    this.originalEstimateMinutes = originalEstimateMinutes;
+    return this;
+  }
+
+  /**
+   * Get originalEstimateMinutes
+   * @return originalEstimateMinutes
+  */
+  
+  @ApiModelProperty(value = "")
+  @JsonProperty("originalEstimateMinutes")
+  public Integer getOriginalEstimateMinutes() {
+    return originalEstimateMinutes;
+  }
+
+  public void setOriginalEstimateMinutes(Integer originalEstimateMinutes) {
+    this.originalEstimateMinutes = originalEstimateMinutes;
+  }
+
+  public IssueDetailResponseDto remainingEstimateMinutes(Integer remainingEstimateMinutes) {
+    this.remainingEstimateMinutes = remainingEstimateMinutes;
+    return this;
+  }
+
+  /**
+   * Get remainingEstimateMinutes
+   * @return remainingEstimateMinutes
+  */
+  
+  @ApiModelProperty(value = "")
+  @JsonProperty("remainingEstimateMinutes")
+  public Integer getRemainingEstimateMinutes() {
+    return remainingEstimateMinutes;
+  }
+
+  public void setRemainingEstimateMinutes(Integer remainingEstimateMinutes) {
+    this.remainingEstimateMinutes = remainingEstimateMinutes;
+  }
+
+  public IssueDetailResponseDto timeSpentMinutes(Integer timeSpentMinutes) {
+    this.timeSpentMinutes = timeSpentMinutes;
+    return this;
+  }
+
+  /**
+   * 작업 로그 합계(분)
+   * @return timeSpentMinutes
+  */
+  
+  @ApiModelProperty(value = "작업 로그 합계(분)")
+  @JsonProperty("timeSpentMinutes")
+  public Integer getTimeSpentMinutes() {
+    return timeSpentMinutes;
+  }
+
+  public void setTimeSpentMinutes(Integer timeSpentMinutes) {
+    this.timeSpentMinutes = timeSpentMinutes;
+  }
+
   public IssueDetailResponseDto myRole(ProjectRole myRole) {
     this.myRole = myRole;
     return this;
@@ -871,6 +959,10 @@ public class IssueDetailResponseDto {
         Objects.equals(this.labels, issueDetailResponseDto.labels) &&
         Objects.equals(this.componentEnabled, issueDetailResponseDto.componentEnabled) &&
         Objects.equals(this.components, issueDetailResponseDto.components) &&
+        Objects.equals(this.timeTrackingEnabled, issueDetailResponseDto.timeTrackingEnabled) &&
+        Objects.equals(this.originalEstimateMinutes, issueDetailResponseDto.originalEstimateMinutes) &&
+        Objects.equals(this.remainingEstimateMinutes, issueDetailResponseDto.remainingEstimateMinutes) &&
+        Objects.equals(this.timeSpentMinutes, issueDetailResponseDto.timeSpentMinutes) &&
         Objects.equals(this.myRole, issueDetailResponseDto.myRole) &&
         Objects.equals(this.permissions, issueDetailResponseDto.permissions) &&
         Objects.equals(this.version, issueDetailResponseDto.version) &&
@@ -880,7 +972,7 @@ public class IssueDetailResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, labels, componentEnabled, components, myRole, permissions, version, createdAt, updatedAt);
+    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, labels, componentEnabled, components, timeTrackingEnabled, originalEstimateMinutes, remainingEstimateMinutes, timeSpentMinutes, myRole, permissions, version, createdAt, updatedAt);
   }
 
   @Override
@@ -916,6 +1008,10 @@ public class IssueDetailResponseDto {
     sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("    componentEnabled: ").append(toIndentedString(componentEnabled)).append("\n");
     sb.append("    components: ").append(toIndentedString(components)).append("\n");
+    sb.append("    timeTrackingEnabled: ").append(toIndentedString(timeTrackingEnabled)).append("\n");
+    sb.append("    originalEstimateMinutes: ").append(toIndentedString(originalEstimateMinutes)).append("\n");
+    sb.append("    remainingEstimateMinutes: ").append(toIndentedString(remainingEstimateMinutes)).append("\n");
+    sb.append("    timeSpentMinutes: ").append(toIndentedString(timeSpentMinutes)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");

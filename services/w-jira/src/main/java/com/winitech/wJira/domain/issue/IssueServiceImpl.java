@@ -19,6 +19,7 @@ import com.winitech.wJira.domain.projectMember.ProjectMemberReader;
 import com.winitech.wJira.domain.release.ReleaseFields;
 import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.sprint.Sprint;
+import com.winitech.wJira.domain.worklog.WorklogFields;
 import com.winitech.wJira.domain.sprint.SprintScope;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
 import com.winitech.wJira.domain.workCode.WorkCodeGroup;
@@ -82,6 +83,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     private final SprintScope sprintScope;
     private final ReleaseFields releaseFields;
     private final ComponentFields componentFields;
+    private final WorklogFields worklogFields;
 
     /** 한 요청 안에서 읽은 이슈와 그 프로젝트·내 역할 */
     private record Context(Issue issue, Project project, ProjectMember member) {
@@ -279,6 +281,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         boolean sprintEnabled = projectFeatureReader.isEnabled(ctx.project().getId(), ProjectFeature.SPRINT);
         boolean releaseEnabled = releaseFields.isEnabled(ctx.project().getId());
         boolean componentEnabled = componentFields.isEnabled(ctx.project().getId());
+        boolean timeTrackingEnabled = worklogFields.isEnabled(ctx.project().getId());
 
         return IssueInfo.Detail.builder()
                 .issueId(issue.getId())
@@ -310,6 +313,10 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .labels(issueQueryReader.findLabels(issue.getId()))
                 .componentEnabled(componentEnabled)
                 .components(componentFields.describe(issueQueryReader.findComponentIds(issue.getId())))
+                .timeTrackingEnabled(timeTrackingEnabled)
+                .originalEstimateMinutes(issue.getOriginalEstimateMinutes())
+                .remainingEstimateMinutes(issue.getRemainingEstimateMinutes())
+                .timeSpentMinutes(worklogFields.spentMinutes(issue.getId()))
                 .myRole(ctx.member().getRole())
                 .permissions(IssueInfo.Permissions.builder()
                         .canEdit(ctx.canEdit())
@@ -322,6 +329,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                         .canChangeSprint(ctx.canEdit() && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
                         .canChangeVersion(ctx.canEdit() && releaseEnabled && level == IssueHierarchy.Level.STANDARD)
                         .canChangeComponent(ctx.canEdit() && componentEnabled)
+                        .canLogWork(ctx.canEdit() && timeTrackingEnabled)
                         .build())
                 .version(issue.getVersion())
                 .createdAt(issue.getCreateAt())
@@ -503,6 +511,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 issueStore.replaceComponents(issue.getId(), ids);
             }
         }
+        changeEstimates(issue, command, me, histories);
         if (command.clears(IssueCommand.ClearField.FIX_VERSION) || command.getFixVersionId() != null) {
             changeVersion(issue, me, histories, true,
                     command.clears(IssueCommand.ClearField.FIX_VERSION) ? null : command.getFixVersionId());
@@ -566,6 +575,40 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
             issue.changeFixVersion(versionId);
         } else {
             issue.changeAffectsVersion(versionId);
+        }
+    }
+
+    /**
+     * 최초·남은 예상(ISS-03 시간 추적). 최초 예상을 정할 때 남은 예상이 비어 있으면 같은 값으로 채운다(같은 요청에서 남은 예상을 보내지 않았을 때).
+     */
+    private void changeEstimates(Issue issue, IssueCommand.ModifyCommand command, UUID me, List<IssueHistory> histories) {
+        boolean clearOriginal = command.clears(IssueCommand.ClearField.ORIGINAL_ESTIMATE);
+        boolean clearRemaining = command.clears(IssueCommand.ClearField.REMAINING_ESTIMATE);
+        boolean touchOriginal = clearOriginal || command.getOriginalEstimateMinutes() != null;
+        boolean touchRemaining = clearRemaining || command.getRemainingEstimateMinutes() != null;
+        if (!touchOriginal && !touchRemaining) {
+            return;
+        }
+        worklogFields.requireEnabled(issue.getProjectId());
+        if (touchOriginal) {
+            Integer value = clearOriginal ? null : WorklogFields.validateEstimate(command.getOriginalEstimateMinutes());
+            IssueHistory history = WorklogFields.history(issue.getId(), me, WorklogFields.ORIGINAL_FIELD, issue.getOriginalEstimateMinutes(), value);
+            if (history != null) {
+                histories.add(history);
+                issue.changeOriginalEstimate(value);
+            }
+            if (value != null && !touchRemaining && issue.getRemainingEstimateMinutes() == null) {
+                histories.add(WorklogFields.history(issue.getId(), me, WorklogFields.REMAINING_FIELD, null, value));
+                issue.changeRemainingEstimate(value, me);
+            }
+        }
+        if (touchRemaining) {
+            Integer value = clearRemaining ? null : WorklogFields.validateEstimate(command.getRemainingEstimateMinutes());
+            IssueHistory history = WorklogFields.history(issue.getId(), me, WorklogFields.REMAINING_FIELD, issue.getRemainingEstimateMinutes(), value);
+            if (history != null) {
+                histories.add(history);
+                issue.changeRemainingEstimate(value, me);
+            }
         }
     }
 

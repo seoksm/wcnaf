@@ -25,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스, COMPONENT = 구성요소
+ * 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스, COMPONENT = 구성요소, TIME_TRACKING = 시간 추적
  */
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
@@ -35,7 +35,9 @@ public enum ProjectFeature {
   
   RELEASE("RELEASE"),
   
-  COMPONENT("COMPONENT");
+  COMPONENT("COMPONENT"),
+  
+  TIME_TRACKING("TIME_TRACKING");
 
   private String value;
 

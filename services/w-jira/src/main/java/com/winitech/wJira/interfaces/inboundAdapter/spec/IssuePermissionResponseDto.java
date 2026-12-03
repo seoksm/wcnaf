@@ -54,6 +54,8 @@ public class IssuePermissionResponseDto {
 
   private Boolean canChangeComponent;
 
+  private Boolean canLogWork;
+
   public IssuePermissionResponseDto canEdit(Boolean canEdit) {
     this.canEdit = canEdit;
     return this;
@@ -254,6 +256,26 @@ public class IssuePermissionResponseDto {
     this.canChangeComponent = canChangeComponent;
   }
 
+  public IssuePermissionResponseDto canLogWork(Boolean canLogWork) {
+    this.canLogWork = canLogWork;
+    return this;
+  }
+
+  /**
+   * 작업 로그 기록·예상 시간 변경 — 관리자·멤버, 시간 추적이 켜진 프로젝트
+   * @return canLogWork
+  */
+  
+  @ApiModelProperty(value = "작업 로그 기록·예상 시간 변경 — 관리자·멤버, 시간 추적이 켜진 프로젝트")
+  @JsonProperty("canLogWork")
+  public Boolean getCanLogWork() {
+    return canLogWork;
+  }
+
+  public void setCanLogWork(Boolean canLogWork) {
+    this.canLogWork = canLogWork;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -272,12 +294,13 @@ public class IssuePermissionResponseDto {
         Objects.equals(this.canDelete, issuePermissionResponseDto.canDelete) &&
         Objects.equals(this.canChangeSprint, issuePermissionResponseDto.canChangeSprint) &&
         Objects.equals(this.canChangeVersion, issuePermissionResponseDto.canChangeVersion) &&
-        Objects.equals(this.canChangeComponent, issuePermissionResponseDto.canChangeComponent);
+        Objects.equals(this.canChangeComponent, issuePermissionResponseDto.canChangeComponent) &&
+        Objects.equals(this.canLogWork, issuePermissionResponseDto.canLogWork);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canChangeSprint, canChangeVersion, canChangeComponent);
+    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canChangeSprint, canChangeVersion, canChangeComponent, canLogWork);
   }
 
   @Override
@@ -294,6 +317,7 @@ public class IssuePermissionResponseDto {
     sb.append("    canChangeSprint: ").append(toIndentedString(canChangeSprint)).append("\n");
     sb.append("    canChangeVersion: ").append(toIndentedString(canChangeVersion)).append("\n");
     sb.append("    canChangeComponent: ").append(toIndentedString(canChangeComponent)).append("\n");
+    sb.append("    canLogWork: ").append(toIndentedString(canLogWork)).append("\n");
     sb.append("}");
     return sb.toString();
   }

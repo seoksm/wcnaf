@@ -32,6 +32,8 @@ tags:
     description: 구성요소 — 만들기·편집·삭제, 리드·기본 담당자 규칙 (SCR-PAD-05, 2차)
   - name: IssueLink
     description: 이슈 링크·웹 링크 — 링크 유형, 추가·해제 (SCR-ISS-03 연결된 이슈, 2차)
+  - name: Worklog
+    description: 작업 로그 — 기록·편집·삭제, 남은 예상 처리 (SCR-ISS-05, 2차)
   - name: Release
     description: 버전(릴리스) — 만들기·편집·릴리스·보관·병합·삭제, 릴리스 현황 (SCR-PAD-06, AGL-05, 2차)
   - name: Issue
@@ -2225,6 +2227,101 @@ paths:
                 type: string
               example: OK
 
+  # ───────────────────────── Worklog ─────────────────────────
+  /issue/{issueKey}/worklog:
+    get:
+      tags:
+        - Worklog
+      summary: 작업 로그 목록
+      operationId: searchAllWorklog
+      description: 최신순(작업 시작 일시)과 합계(분). 프로젝트 역할 전원. (SCR-ISS-05 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorklogsResponseDto'
+    post:
+      tags:
+        - Worklog
+      summary: 작업 로그 기록
+      operationId: registerWorklog
+      description: >-
+        소요 시간(분, 1~52w)·작업 시작 일시(미래 불가)·작업 내용(1000자). 남은 예상은 AUTO(자동으로 줄이기, 기본)·MANUAL(직접 입력)·LEAVE.
+        기록 합계·남은 예상 이력을 남긴다. 관리자·멤버, 시간 추적을 켠 프로젝트. (SCR-ISS-05 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorklogSaveRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorklogIdResponseDto'
+  /issue/{issueKey}/worklog/{worklogId}:
+    patch:
+      tags:
+        - Worklog
+      summary: 작업 로그 편집
+      operationId: modifyWorklog
+      description: 본인 로그(관리자는 모두). AUTO면 늘어난(줄어든) 소요 시간만큼 남은 예상을 줄인다(늘린다). version 불일치면 거부.
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - name: worklogId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: UUID
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorklogSaveRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+    delete:
+      tags:
+        - Worklog
+      summary: 작업 로그 삭제
+      operationId: removeWorklog
+      description: 본인 로그(관리자는 모두). restoreRemaining이면 남은 예상에 소요 시간을 되돌린다.
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - name: worklogId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: UUID
+        - name: restoreRemaining
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+
   # ───────────────────────── MyIssue ─────────────────────────
   /my-issue:
     get:
@@ -2479,8 +2576,8 @@ components:
       enum: [ALL, ADMIN_MEMBER, ADMIN]
     ProjectFeature:
       type: string
-      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스, COMPONENT = 구성요소
-      enum: [SPRINT, RELEASE, COMPONENT]
+      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스, COMPONENT = 구성요소, TIME_TRACKING = 시간 추적
+      enum: [SPRINT, RELEASE, COMPONENT, TIME_TRACKING]
     SprintStatus:
       type: string
       description: 계획됨·진행 중·완료
@@ -4608,6 +4705,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/IssueComponentResponseDto'
+        timeTrackingEnabled:
+          type: boolean
+          description: 시간 추적이 켜진 프로젝트면 시간 추적 막대·작업 로그를 보인다(PAD-07)
+        originalEstimateMinutes:
+          type: integer
+        remainingEstimateMinutes:
+          type: integer
+        timeSpentMinutes:
+          type: integer
+          description: 작업 로그 합계(분)
         myRole:
           $ref: '#/components/schemas/ProjectRole'
         permissions:
@@ -4681,6 +4788,9 @@ components:
         canChangeComponent:
           type: boolean
           description: 구성요소 칸 변경 — 관리자·멤버, 구성요소가 켜진 프로젝트
+        canLogWork:
+          type: boolean
+          description: 작업 로그 기록·예상 시간 변경 — 관리자·멤버, 시간 추적이 켜진 프로젝트
     IssueModifyRequestDto:
       required:
         - version
@@ -4733,12 +4843,18 @@ components:
           items:
             type: string
             format: UUID
+        originalEstimateMinutes:
+          type: integer
+          description: 2차 — 최초 예상(분). 남은 예상이 비어 있으면 같은 값으로 채운다. 비우려면 clearFields ORIGINAL_ESTIMATE
+        remainingEstimateMinutes:
+          type: integer
+          description: 2차 — 남은 예상(분). 비우려면 clearFields REMAINING_ESTIMATE
         clearFields:
           type: array
           description: 값을 비울 필드
           items:
             type: string
-            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION]
+            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION, ORIGINAL_ESTIMATE, REMAINING_ESTIMATE]
     IssueDeleteResponseDto:
       type: object
       properties:
@@ -4984,6 +5100,69 @@ components:
       type: object
       properties:
         webLinkId:
+          type: string
+          format: UUID
+
+    # ───── Worklog ─────
+    WorklogRemainingMode:
+      type: string
+      description: 남은 예상 처리 — 자동으로 줄이기·직접 입력·그대로 두기
+      enum: [AUTO, MANUAL, LEAVE]
+    WorklogResponseDto:
+      type: object
+      properties:
+        worklogId:
+          type: string
+          format: UUID
+        author:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        startedAt:
+          type: string
+          format: date-time
+        timeSpentMinutes:
+          type: integer
+        comment:
+          type: string
+        canEdit:
+          type: boolean
+          description: 본인 로그(관리자는 모두), 시간 추적을 켠 프로젝트
+        version:
+          type: integer
+          format: int64
+    WorklogsResponseDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorklogResponseDto'
+        totalMinutes:
+          type: integer
+        canLog:
+          type: boolean
+    WorklogSaveRequestDto:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+          description: 편집에서 필수
+        timeSpentMinutes:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        comment:
+          type: string
+        remainingMode:
+          $ref: '#/components/schemas/WorklogRemainingMode'
+        remainingMinutes:
+          type: integer
+          description: MANUAL일 때 새 남은 예상(분)
+    WorklogIdResponseDto:
+      type: object
+      properties:
+        worklogId:
           type: string
           format: UUID
 

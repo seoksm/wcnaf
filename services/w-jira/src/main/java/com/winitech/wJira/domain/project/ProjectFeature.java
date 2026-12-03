@@ -15,7 +15,8 @@ import lombok.RequiredArgsConstructor;
 public enum ProjectFeature {
     SPRINT("백로그·스프린트", false),
     RELEASE("릴리스", false),
-    COMPONENT("구성요소", false);
+    COMPONENT("구성요소", false),
+    TIME_TRACKING("시간 추적", false);
 
     private final String label;
     private final boolean defaultEnabled;
