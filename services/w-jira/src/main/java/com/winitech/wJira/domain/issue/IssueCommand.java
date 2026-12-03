@@ -46,6 +46,8 @@ public class IssueCommand {
         /** 2차 - 레이블·구성요소(지정 순서). 담당자를 비우면 첫 구성요소 규칙으로 채운다(PAD-05) */
         private final List<String> labels;
         private final List<UUID> componentIds;
+        /** 2차 - 첨부(ISS-01 9번). 공통 파일 API로 먼저 올린 내 파일, 이슈와 함께 붙인다 */
+        private final List<UUID> attachmentFileIds;
     }
 
     /** null인 칸은 바꾸지 않는다. 비우려면 clearFields에 넣는다 */

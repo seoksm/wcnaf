@@ -67,6 +67,9 @@ public class IssueRegisterRequestDto {
   @Valid
   private List<UUID> componentIds;
 
+  @Valid
+  private List<UUID> attachmentFileIds;
+
 
   public IssueRegisterRequestDto projectKey(String projectKey) {
     this.projectKey = projectKey;
@@ -344,6 +347,34 @@ public class IssueRegisterRequestDto {
     this.componentIds = componentIds;
   }
 
+  public IssueRegisterRequestDto attachmentFileIds(List<UUID> attachmentFileIds) {
+    this.attachmentFileIds = attachmentFileIds;
+    return this;
+  }
+
+  public IssueRegisterRequestDto addAttachmentFileIdsItem(UUID attachmentFileIdsItem) {
+    if (this.attachmentFileIds == null) {
+      this.attachmentFileIds = new ArrayList<>();
+    }
+    this.attachmentFileIds.add(attachmentFileIdsItem);
+    return this;
+  }
+
+  /**
+   * 2차 — 첨부(공통 파일 prepareUpload의 fileId, 내가 올린 파일, 20개). 이슈와 함께 저장한다
+   * @return attachmentFileIds
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 첨부(공통 파일 prepareUpload의 fileId, 내가 올린 파일, 20개). 이슈와 함께 저장한다")
+  @JsonProperty("attachmentFileIds")
+  public List<UUID> getAttachmentFileIds() {
+    return attachmentFileIds;
+  }
+
+  public void setAttachmentFileIds(List<UUID> attachmentFileIds) {
+    this.attachmentFileIds = attachmentFileIds;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -365,12 +396,13 @@ public class IssueRegisterRequestDto {
         Objects.equals(this.storyPoints, issueRegisterRequestDto.storyPoints) &&
         Objects.equals(this.fixVersionId, issueRegisterRequestDto.fixVersionId) &&
         Objects.equals(this.labels, issueRegisterRequestDto.labels) &&
-        Objects.equals(this.componentIds, issueRegisterRequestDto.componentIds);
+        Objects.equals(this.componentIds, issueRegisterRequestDto.componentIds) &&
+        Objects.equals(this.attachmentFileIds, issueRegisterRequestDto.attachmentFileIds);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints, fixVersionId, labels, componentIds);
+    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints, fixVersionId, labels, componentIds, attachmentFileIds);
   }
 
   @Override
@@ -390,6 +422,7 @@ public class IssueRegisterRequestDto {
     sb.append("    fixVersionId: ").append(toIndentedString(fixVersionId)).append("\n");
     sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("    componentIds: ").append(toIndentedString(componentIds)).append("\n");
+    sb.append("    attachmentFileIds: ").append(toIndentedString(attachmentFileIds)).append("\n");
     sb.append("}");
     return sb.toString();
   }

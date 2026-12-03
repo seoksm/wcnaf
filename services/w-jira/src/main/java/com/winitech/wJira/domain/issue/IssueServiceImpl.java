@@ -20,6 +20,7 @@ import com.winitech.wJira.domain.release.ReleaseFields;
 import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.sprint.Sprint;
 import com.winitech.wJira.domain.worklog.WorklogFields;
+import com.winitech.wJira.domain.attachment.AttachmentFields;
 import com.winitech.wJira.domain.sprint.SprintScope;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
 import com.winitech.wJira.domain.workCode.WorkCodeGroup;
@@ -84,6 +85,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     private final ReleaseFields releaseFields;
     private final ComponentFields componentFields;
     private final WorklogFields worklogFields;
+    private final AttachmentFields attachmentFields;
 
     /** 한 요청 안에서 읽은 이슈와 그 프로젝트·내 역할 */
     private record Context(Issue issue, Project project, ProjectMember member) {
@@ -171,6 +173,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         if (!components.isEmpty()) {
             issueStore.replaceComponents(issue.getId(), components.stream().map(ProjectComponent::getId).collect(Collectors.toList()));
         }
+        attachmentFields.attach(issue.getId(), command.getAttachmentFileIds(), me, false);
         eventPublisher.publishEvent(new IssueEvents.IssueChanged(issue.getId(), issue.getIssueKey(), project.getId(),
                 IssueEvents.IssueChangeType.CREATED, List.of(), null, initial.getId(), initial.getCategory().name(), assigneeId, me));
         return new IssueInfo.Key(issue.getId(), issue.getIssueKey());

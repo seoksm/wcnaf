@@ -12,6 +12,7 @@ import com.winitech.wJira.domain.component.ComponentFields;
 import com.winitech.wJira.domain.component.ProjectComponent;
 import com.winitech.wJira.domain.release.ReleaseFields;
 import com.winitech.wJira.domain.worklog.WorklogFields;
+import com.winitech.wJira.domain.attachment.AttachmentFields;
 import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.project.ProjectQueryReader;
@@ -80,6 +81,7 @@ class IssueServiceImplTest {
     @Mock private ReleaseFields releaseFields;
     @Mock private ComponentFields componentFields;
     @Mock private WorklogFields worklogFields;
+    @Mock private AttachmentFields attachmentFields;
 
     private final List<IssueHistory> histories = new ArrayList<>();
     private final Set<UUID> deactivated = new java.util.HashSet<>();
@@ -112,7 +114,7 @@ class IssueServiceImplTest {
         });
         service = new IssueServiceImpl(projectAccess, issueReader, issueStore, issueQueryReader, new IssueHierarchy(catalog),
                 catalog, new RichTextSanitizer(), workflowReader, projectMemberReader, projectQueryReader, eventPublisher,
-                loginUserContext, projectFeatureReader, sprintScope, releaseFields, componentFields, worklogFields);
+                loginUserContext, projectFeatureReader, sprintScope, releaseFields, componentFields, worklogFields, attachmentFields);
         when(loginUserContext.getUserId()).thenReturn(ME);
 
         project = withId(Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN)

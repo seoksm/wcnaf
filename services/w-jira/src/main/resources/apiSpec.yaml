@@ -34,6 +34,8 @@ tags:
     description: 이슈 링크·웹 링크 — 링크 유형, 추가·해제 (SCR-ISS-03 연결된 이슈, 2차)
   - name: Worklog
     description: 작업 로그 — 기록·편집·삭제, 남은 예상 처리 (SCR-ISS-05, 2차)
+  - name: Attachment
+    description: 첨부 — 공통 파일 API로 올린 파일을 이슈에 붙이기·삭제 (SCR-ISS-03 첨부, 2차)
   - name: Release
     description: 버전(릴리스) — 만들기·편집·릴리스·보관·병합·삭제, 릴리스 현황 (SCR-PAD-06, AGL-05, 2차)
   - name: Issue
@@ -2313,6 +2315,70 @@ paths:
           required: false
           schema:
             type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+
+  # ───────────────────────── Attachment ─────────────────────────
+  /issue/{issueKey}/attachment:
+    get:
+      tags:
+        - Attachment
+      summary: 첨부 목록
+      operationId: searchAllAttachment
+      description: 올린 순서. 내려받기·미리 보기는 signedFileId로 공통 파일 API(commonFile/download·preview)를 쓴다. 프로젝트 역할 전원. (SCR-ISS-03 첨부)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentsResponseDto'
+    post:
+      tags:
+        - Attachment
+      summary: 첨부 추가
+      operationId: registerAttachment
+      description: >-
+        공통 파일 API(commonFile/prepareUpload)로 올린 파일을 이슈에 붙인다. 내가 올렸고 아직 어디에도 붙지 않은 파일만, 한 번에 20개, 이슈당 100개.
+        "첨부" 이력을 남긴다. 관리자·멤버. (SCR-ISS-03 첨부)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachmentAddRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /issue/{issueKey}/attachment/{attachmentId}:
+    delete:
+      tags:
+        - Attachment
+      summary: 첨부 삭제
+      operationId: removeAttachment
+      description: 올린 사람(관리자는 모두). 공통 파일은 비활성으로 바꾼다. "첨부" 이력을 남긴다.
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - name: attachmentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: UUID
       responses:
         "200":
           description: OK
@@ -4619,6 +4685,12 @@ components:
           items:
             type: string
             format: UUID
+        attachmentFileIds:
+          type: array
+          description: 2차 — 첨부(공통 파일 prepareUpload의 fileId, 내가 올린 파일, 20개). 이슈와 함께 저장한다
+          items:
+            type: string
+            format: UUID
     IssueKeyResponseDto:
       type: object
       properties:
@@ -5165,6 +5237,59 @@ components:
         worklogId:
           type: string
           format: UUID
+
+    # ───── Attachment ─────
+    AttachmentResponseDto:
+      type: object
+      properties:
+        attachmentId:
+          type: string
+          format: UUID
+        fileId:
+          type: string
+          format: UUID
+        signedFileId:
+          type: string
+          description: 공통 파일 내려받기·미리 보기용 서명 ID(만료 있음 - 목록을 다시 읽으면 새로 받는다)
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        mimeType:
+          type: string
+        image:
+          type: boolean
+          description: 미리 보기가 되는 이미지(image/*)
+        uploader:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        createdAt:
+          type: string
+          format: date-time
+        canDelete:
+          type: boolean
+          description: 올린 사람(관리자는 모두), 뷰어는 안 된다
+    AttachmentsResponseDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttachmentResponseDto'
+        canAttach:
+          type: boolean
+        maxCount:
+          type: integer
+          description: 이슈당 첨부 상한
+    AttachmentAddRequestDto:
+      type: object
+      properties:
+        fileIds:
+          type: array
+          description: 공통 파일 prepareUpload가 준 fileId(올린 순서, 20개까지)
+          items:
+            type: string
+            format: UUID
 
     # ───── MyIssue ─────
     MyIssueResponseDto:
