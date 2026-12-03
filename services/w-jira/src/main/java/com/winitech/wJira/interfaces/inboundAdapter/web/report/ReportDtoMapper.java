@@ -1,0 +1,41 @@
+package com.winitech.wJira.interfaces.inboundAdapter.web.report;
+
+import com.winitech.wJira.domain.project.ProjectInfo;
+import com.winitech.wJira.domain.report.ReportInfo;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BurndownEventResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BurndownResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportIssueResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportSprintResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ScopeChangeResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.SprintReportResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.VelocityResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.VelocitySprintResponseDto;
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/** 보고서(RPT-01) DTO 변환 */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface ReportDtoMapper {
+
+    ReportDtoMapper INSTANCE = Mappers.getMapper(ReportDtoMapper.class);
+
+    ReportSprintResponseDto toSprintResponseDto(ReportInfo.SprintOption option);
+
+    SprintReportResponseDto toSprintReportResponseDto(ReportInfo.SprintReport report);
+
+    BurndownResponseDto toBurndownResponseDto(ReportInfo.Burndown burndown);
+
+    BurndownEventResponseDto toBurndownEventResponseDto(ReportInfo.BurndownEvent event);
+
+    ReportIssueResponseDto toReportIssueResponseDto(ReportInfo.ReportIssue issue);
+
+    ScopeChangeResponseDto toScopeChangeResponseDto(ReportInfo.ScopeChange change);
+
+    VelocityResponseDto toVelocityResponseDto(ReportInfo.Velocity velocity);
+
+    VelocitySprintResponseDto toVelocitySprintResponseDto(ReportInfo.VelocitySprint sprint);
+
+    UserSummaryResponseDto toUserSummaryResponseDto(ProjectInfo.User user);
+}

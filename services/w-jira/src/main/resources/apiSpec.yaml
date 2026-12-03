@@ -4,7 +4,7 @@ info:
   description: >-
     wini-work(이슈·프로젝트 관리) 서비스 API. 내부 서비스 코드명은 w-jira이며 경로는 /api/v1/w-jira 로 시작한다.
     MVP 화면 15개(SCR-COM-01, MY-01, PRJ-01·02, ISS-01~04, AGL-01, PAD-01~04, ADM-01·02)와
-    2차 백로그·스프린트(SCR-PAD-07, AGL-02~04) 기준.
+    2차 백로그·스프린트(SCR-PAD-07, AGL-02~04)·애자일 보고서(SCR-RPT-01) 기준.
     HTTP 메서드는 GET·POST·PATCH·DELETE만 쓴다(설계문서 D-8 — 게이트웨이가 AUTHTYPE 없는 PUT을 거부).
     파일 업로드·내려받기(기준정보 이관 양식·검증·리포트)는 smart-asset 엑셀 컨트롤러처럼 이 명세 밖 컨트롤러로 만든다
     (docs/설계문서/01_API_프로그램_액션.md 참고). 담당자·멤버 후보의 원본은 common 모듈 /commonUser API다.
@@ -26,6 +26,8 @@ tags:
     description: 칸반 보드·보드 설정 (SCR-AGL-01, PAD-04)
   - name: Sprint
     description: 백로그·스프린트 — 만들기·시작·완료·이동 (SCR-AGL-02~04, 2차)
+  - name: Report
+    description: 보고서 — 번다운·스프린트 보고서·속도 (SCR-RPT-01, 2차)
   - name: Issue
     description: 이슈 검색·만들기·상세·편집·전환·삭제 (SCR-ISS-01~04, AGL-01)
   - name: IssueComment
@@ -1143,6 +1145,79 @@ paths:
               schema:
                 $ref: '#/components/schemas/SprintCompletedResponseDto'
 
+  # ───────────────────────── Report ─────────────────────────
+  /project/{projectKey}/report/sprint:
+    get:
+      tags:
+        - Report
+      summary: 보고서 스프린트 목록
+      operationId: searchAllReportSprint
+      description: 보고서를 볼 수 있는 스프린트 — 진행 중 먼저, 완료는 최근에 완료한 것부터. 프로젝트 역할 전원. (SCR-RPT-01 4번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportSprintResponseDto'
+  /project/{projectKey}/report/sprint/{sprintId}:
+    get:
+      tags:
+        - Report
+      summary: 스프린트 보고서·번다운
+      operationId: searchSprintReport
+      description: >-
+        약정·완료·미완료·중간 추가/제거 요약, 번다운(시작 시점 남은 추정과 시각 순 변화), 완료·미완료·범위 변경 이슈.
+        스프린트 범위 기록과 이슈 상태 이력으로 서버가 계산한다. 계획된 스프린트는 거부. 프로젝트 역할 전원. (SCR-RPT-01 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/SprintId'
+        - name: estimate
+          in: query
+          required: false
+          description: 추정 기준. 비우면 스토리 포인트
+          schema:
+            $ref: '#/components/schemas/ReportEstimate'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintReportResponseDto'
+  /project/{projectKey}/report/velocity:
+    get:
+      tags:
+        - Report
+      summary: 속도 차트
+      operationId: searchVelocityReport
+      description: 최근 완료 스프린트(기본 7개, 최대 20개)의 약정·완료 추정과 완료 평균. 진행 중 스프린트는 넣지 않는다. 프로젝트 역할 전원. (SCR-RPT-01 화면 B 1번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: count
+          in: query
+          required: false
+          description: 최근 완료 스프린트 수(1~20, 기본 7)
+          schema:
+            type: integer
+        - name: estimate
+          in: query
+          required: false
+          description: 추정 기준. 비우면 스토리 포인트
+          schema:
+            $ref: '#/components/schemas/ReportEstimate'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VelocityResponseDto'
+
   # ───────────────────────── Issue ─────────────────────────
   /issue:
     get:
@@ -1746,6 +1821,14 @@ components:
       type: string
       description: 칸반(AGL-01)·스크럼(AGL-02 — 백로그·스프린트를 켠 프로젝트)
       enum: [KANBAN, SCRUM]
+    ReportEstimate:
+      type: string
+      description: 보고서 추정 기준 — 스토리 포인트·이슈 수
+      enum: [STORY_POINTS, ISSUE_COUNT]
+    BurndownEventType:
+      type: string
+      description: 번다운 변화 — 완료·다시 열림·추가·제거·추정 변경
+      enum: [DONE, REOPEN, ADD, REMOVE, ESTIMATE]
     SprintCompleteTarget:
       type: string
       description: 미완료 이슈 이동 대상 — 계획 스프린트·새 스프린트·백로그
@@ -2827,6 +2910,190 @@ components:
           type: integer
         carriedOverCount:
           type: integer
+
+    # ───── Report ─────
+    ReportSprintResponseDto:
+      type: object
+      properties:
+        sprintId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/SprintStatus'
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+    BurndownEventResponseDto:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        issueKey:
+          type: string
+        summary:
+          type: string
+        type:
+          $ref: '#/components/schemas/BurndownEventType'
+        delta:
+          type: number
+          description: 남은 추정 변화량
+        remaining:
+          type: number
+          description: 이 변화 뒤 남은 추정
+    BurndownResponseDto:
+      type: object
+      properties:
+        startAt:
+          type: string
+          format: date-time
+          description: 실제 시작 시각
+        endAt:
+          type: string
+          format: date-time
+          description: 계획 종료 일시(이상선 끝)
+        completedAt:
+          type: string
+          format: date-time
+        startValue:
+          type: number
+          description: 시작 시점 남은 추정
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurndownEventResponseDto'
+    ReportIssueResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        statusName:
+          type: string
+          description: 완료 시점 상태(진행 중 스프린트는 지금 상태)
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        doneAt:
+          type: string
+          format: date-time
+        value:
+          type: number
+          description: 추정(기준에 따라 스토리 포인트 또는 1)
+        carriedTo:
+          type: string
+          description: 이월된 스프린트 이름
+        carriedToBacklog:
+          type: boolean
+        deleted:
+          type: boolean
+    ScopeChangeResponseDto:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        type:
+          $ref: '#/components/schemas/BurndownEventType'
+        issueKey:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        value:
+          type: number
+    SprintReportResponseDto:
+      type: object
+      properties:
+        sprint:
+          $ref: '#/components/schemas/ReportSprintResponseDto'
+        goal:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        estimate:
+          $ref: '#/components/schemas/ReportEstimate'
+        hasHistory:
+          type: boolean
+          description: 약정 기록이 없으면 false("이력 없음")
+        committedCount:
+          type: integer
+        committedValue:
+          type: number
+        doneCount:
+          type: integer
+        doneValue:
+          type: number
+        incompleteCount:
+          type: integer
+        incompleteValue:
+          type: number
+        addedCount:
+          type: integer
+        removedCount:
+          type: integer
+        burndown:
+          $ref: '#/components/schemas/BurndownResponseDto'
+        completedIssues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportIssueResponseDto'
+        incompleteIssues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportIssueResponseDto'
+        scopeChanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScopeChangeResponseDto'
+    VelocitySprintResponseDto:
+      type: object
+      properties:
+        sprintId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        committed:
+          type: number
+        completed:
+          type: number
+    VelocityResponseDto:
+      type: object
+      properties:
+        estimate:
+          $ref: '#/components/schemas/ReportEstimate'
+        sprints:
+          type: array
+          description: 오래된 것부터
+          items:
+            $ref: '#/components/schemas/VelocitySprintResponseDto'
+        averageCompleted:
+          type: number
+          description: 완료 추정 평균(완료 스프린트가 없으면 비움)
 
     # ───── Issue ─────
     IssueSummaryResponseDto:

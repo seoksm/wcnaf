@@ -1,0 +1,30 @@
+package com.winitech.wJira.application.report;
+
+import com.winitech.wJira.domain.report.ReportEstimate;
+import com.winitech.wJira.domain.report.ReportInfo;
+import com.winitech.wJira.domain.report.ReportService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+/** 보고서(SCR-RPT-01) - 조회만 하므로 예외 변환은 없다 */
+@Service
+@RequiredArgsConstructor
+public class ReportFacade {
+
+    private final ReportService reportService;
+
+    public List<ReportInfo.SprintOption> getReportSprints(String projectKey) {
+        return reportService.loadReportSprints(projectKey);
+    }
+
+    public ReportInfo.SprintReport getSprintReport(String projectKey, UUID sprintId, ReportEstimate estimate) {
+        return reportService.loadSprintReport(projectKey, sprintId, estimate);
+    }
+
+    public ReportInfo.Velocity getVelocity(String projectKey, Integer count, ReportEstimate estimate) {
+        return reportService.loadVelocity(projectKey, count, estimate);
+    }
+}
