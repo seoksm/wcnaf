@@ -1,5 +1,6 @@
 import { WiniBox, WiniButton, WiniMenuItem, WiniSelect, WiniTypography } from '@/shared/ui/wini';
 import { SimpleTable } from '@/shared/ui/blocks/simple-table';
+import { ConditionBar, ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { winiDate } from '@/shared/lib';
 import { IssueTypeIcon, LinkButton, StatusLozenge, userLabel } from '@/entities/work-issue';
 import { formatSprintPeriod, SPRINT_STATUS_LABEL, SprintStatusLabel } from '@/entities/work-sprint';
@@ -7,7 +8,6 @@ import { BURNDOWN_EVENT_LABEL, formatValue, REPORT_ESTIMATE_LABEL } from '../mod
 import { BurndownChart } from './ReportCharts';
 
 const dateTime = (value) => (value ? winiDate(value).format('YYYY-MM-DD HH:mm') : '-');
-
 
 const issueColumns = (onOpenIssue) => [
   { key: 'type', label: '유형', width: '48px', render: (row) => <IssueTypeIcon issueType={row.issueType} size={16} /> },
@@ -34,18 +34,22 @@ const Summary = ({ label, count, value, estimate }) => (
 
 /** 조건 - 스프린트(진행 중·완료, 최신순)와 추정 기준(RPT-01 4번) */
 export const SprintReportConditions = ({ sprintReport }) => (
-  <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-    <WiniSelect ui="row" label="스프린트" className="w-72" value={sprintReport.sprints.length ? sprintReport.sprintId : ''}
-      onChange={sprintReport.onSprintChange}>
-      {sprintReport.sprints.map((sprint) => (
-        <WiniMenuItem key={sprint.sprintId} value={sprint.sprintId}>{sprint.name} ({SPRINT_STATUS_LABEL[sprint.status]})</WiniMenuItem>
-      ))}
-    </WiniSelect>
-    <WiniSelect ui="row" label="추정" className="w-48" value={sprintReport.estimate} onChange={sprintReport.onEstimateChange}>
-      {Object.entries(REPORT_ESTIMATE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
-    </WiniSelect>
+  <ConditionBar>
+    <ConditionField className="w-[340px]">
+      <WiniSelect ui="row" label="스프린트" value={sprintReport.sprints.length ? sprintReport.sprintId : ''}
+        onChange={sprintReport.onSprintChange}>
+        {sprintReport.sprints.map((sprint) => (
+          <WiniMenuItem key={sprint.sprintId} value={sprint.sprintId}>{sprint.name} ({SPRINT_STATUS_LABEL[sprint.status]})</WiniMenuItem>
+        ))}
+      </WiniSelect>
+    </ConditionField>
+    <ConditionField className="w-[230px]">
+      <WiniSelect ui="row" label="추정" value={sprintReport.estimate} onChange={sprintReport.onEstimateChange}>
+        {Object.entries(REPORT_ESTIMATE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
+      </WiniSelect>
+    </ConditionField>
     <WiniButton ui="lineGray" onClick={sprintReport.reload} disabled={sprintReport.isLoading}>새로 고침</WiniButton>
-  </WiniBox>
+  </ConditionBar>
 );
 
 /** 번다운 변화 표(차트 대신 표 보기) */
@@ -87,7 +91,7 @@ export const SprintReportView = ({ sprintReport, burndownOnly = false, showTable
     <WiniBox ui="noAutoGap" className="flex flex-col gap-4">
       <WiniBox ui="noAutoGap" className="flex flex-col gap-1 rounded border border-gray-200 bg-white px-3 py-2">
         <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-          <WiniTypography variant="span" className="text-base font-semibold">{sprint.name}</WiniTypography>
+          <WiniTypography variant="span" className="text-md font-semibold">{sprint.name}</WiniTypography>
           <SprintStatusLabel status={sprint.status} />
           <WiniTypography variant="span" className="text-sm text-text-sub">
             {formatSprintPeriod(sprint)}{sprint.completedAt ? ` · 완료 처리 ${dateTime(sprint.completedAt)}` : ''}
@@ -115,7 +119,7 @@ export const SprintReportView = ({ sprintReport, burndownOnly = false, showTable
 
       {!burndownOnly && (
         <>
-          <WiniBox ui="noAutoGap" className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <WiniBox ui="noAutoGap" className="grid grid-cols-2 gap-2 @min-[640px]:grid-cols-4">
             <Summary label="약정" count={report.committedCount} value={report.committedValue} estimate={estimate} />
             <Summary label="완료" count={report.doneCount} value={report.doneValue} estimate={estimate} />
             <Summary label="미완료" count={report.incompleteCount} value={report.incompleteValue} estimate={estimate} />

@@ -138,8 +138,9 @@ export const ReportPage = () => {
         </WiniBox>
       )}
 
+      {/* 자동 간격(위 상자와 띄우기)을 쓰도록 noAutoGap을 주지 않는다 */}
       {bar.project && (
-        <WiniBox ui="noAutoGap" className="flex items-start gap-4">
+        <WiniBox className="flex items-start gap-6">
           <ReportList value={report} sprintOn={sprintOn} onChange={changeReport} />
           <WiniBox ui="noAutoGap" className="flex min-w-0 flex-1 flex-col gap-3">{renderReport()}</WiniBox>
         </WiniBox>

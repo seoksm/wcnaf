@@ -14,7 +14,7 @@ const countText = (run, sheet) => {
 const ReportCell = ({ data, context }) => (
   <WiniBox ui="noAutoGap" className="flex h-full items-center justify-center">
     <WiniBox ui="noAutoGap" component="button" type="button"
-      className="m-0 cursor-pointer border-0 bg-transparent p-0 text-base font-semibold text-primary-main hover:underline disabled:cursor-default disabled:text-text-sub disabled:no-underline"
+      className="m-0 cursor-pointer border-0 bg-transparent p-0 text-md font-semibold text-primary-main hover:underline disabled:cursor-default disabled:text-text-sub disabled:no-underline"
       disabled={!data.reportAvailable} title={data.reportAvailable ? '결과 리포트 내려받기' : '보관 기간(90일)이 지났습니다'}
       aria-label={`${formatRunTime(data.executedAt)} 결과 리포트 내려받기`}
       onClick={() => context.onDownload(data, 'RESULT')}>

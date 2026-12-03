@@ -42,7 +42,7 @@ export const BurndownChart = ({ burndown, estimate, calendar }) => {
     },
     scales: {
       y: { beginAtZero: true, ticks: { precision: 0 } },
-      x: { grid: { display: false } },
+      x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 16 } },
     },
   };
   return (

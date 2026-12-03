@@ -17,7 +17,7 @@ export const ScrumHeader = ({ sprint, calendar, canEdit, onComplete, onEdit, onO
     <WiniBox ui="noAutoGap" className="flex flex-wrap items-start gap-3 rounded border border-gray-200 bg-white px-3 py-2">
       <WiniBox ui="noAutoGap" className="flex min-w-0 flex-1 flex-col gap-1">
         <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-          <WiniTypography variant="span" className="text-base font-semibold">{sprint.name}</WiniTypography>
+          <WiniTypography variant="span" className="text-md font-semibold">{sprint.name}</WiniTypography>
           <SprintStatusLabel status={sprint.status} />
           <WiniTypography variant="span" className="text-sm text-text-sub">{formatSprintPeriod(sprint)}</WiniTypography>
           {overdue ? (

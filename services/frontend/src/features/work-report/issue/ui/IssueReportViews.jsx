@@ -9,6 +9,7 @@ import {
   WiniTypography,
 } from '@/shared/ui/wini';
 import { SimpleTable } from '@/shared/ui/blocks/simple-table';
+import { ConditionBar, ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { winiDate } from '@/shared/lib';
 import { IssueTypeIcon, LinkButton, StatusLozenge, userLabel } from '@/entities/work-issue';
 import {
@@ -29,12 +30,15 @@ const formatValue = (value, estimate) => {
   return `${Number.isInteger(number) ? number : number.toFixed(1)}점`;
 };
 
+// 날짜 축 - 눕히지 않고 겹치는 눈금은 건너뛴다(30일 이상이면 기울어진 글자가 차트를 가린다)
+const X_AXIS = { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 16 } };
+
 const chartOptions = (extra = {}) => ({
   responsive: true,
   maintainAspectRatio: false,
   interaction: { mode: 'index', intersect: false },
   plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10 } } },
-  scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+  scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: X_AXIS },
   ...extra,
 });
 
@@ -46,6 +50,9 @@ const TableToggle = ({ showTable, onToggleTable }) => (
   <WiniButton ui="lineGray" className="ml-auto" onClick={onToggleTable}>{showTable ? '차트 보기' : '표 보기'}</WiniButton>
 );
 
+// 날짜 칸 라벨 - 기본 130px 고정 폭을 풀어 짧은 라벨 옆에 바로 붙인다
+const DATE_LABEL_SX = { minWidth: 'auto', marginRight: '8px', fontWeight: 700 };
+
 /** 기간(YYYY-MM-DD) - 비우면 최근 30일 */
 const PeriodFields = ({ period, from, to }) => {
   const onChange = (setter) => (event) => {
@@ -55,12 +62,14 @@ const PeriodFields = ({ period, from, to }) => {
   };
   return (
     <>
-      <WiniBox ui="noAutoGap" className="w-44">
-        <WiniDatePicker ui="row" label="시작" className="w-full" value={period.from || from || null} onChange={onChange(period.setFrom)} />
-      </WiniBox>
-      <WiniBox ui="noAutoGap" className="w-44">
-        <WiniDatePicker ui="row" label="종료" className="w-full" value={period.to || to || null} onChange={onChange(period.setTo)} />
-      </WiniBox>
+      <ConditionField className="w-[190px]">
+        <WiniDatePicker ui="row" label="시작" labelSx={DATE_LABEL_SX} className="w-full" value={period.from || from || null}
+          onChange={onChange(period.setFrom)} />
+      </ConditionField>
+      <ConditionField className="w-[190px]">
+        <WiniDatePicker ui="row" label="종료" labelSx={DATE_LABEL_SX} className="w-full" value={period.to || to || null}
+          onChange={onChange(period.setTo)} />
+      </ConditionField>
     </>
   );
 };
@@ -84,11 +93,11 @@ export const CumulativeFlowView = ({ flowReport, showTable, onToggleTable }) => 
   })).reverse();
   return (
     <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
-      <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
+      <ConditionBar>
         <PeriodFields period={flowReport.period} from={flow?.from} to={flow?.to} />
         <WiniButton ui="lineGray" onClick={flowReport.reload} disabled={flowReport.isLoading}>새로 고침</WiniButton>
         <TableToggle showTable={showTable} onToggleTable={onToggleTable} />
-      </WiniBox>
+      </ConditionBar>
       {flow && !columns.length && <WiniBox ui="info"><WiniTypography variant="span">보드에 열이 없습니다.</WiniTypography></WiniBox>}
       {columns.length > 0 && (showTable ? (
         <SimpleTable label="누적 흐름도" rows={days.map((day) => ({ ...day, key: toDateText(day.date) }))} columns={[
@@ -98,7 +107,7 @@ export const CumulativeFlowView = ({ flowReport, showTable, onToggleTable }) => 
       ) : (
         <ChartBox label="누적 흐름도">
           <Line data={{ labels: days.map((day) => toDateText(day.date).slice(5)), datasets }}
-            options={chartOptions({ scales: { y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } })} />
+            options={chartOptions({ scales: { y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, x: X_AXIS } })} />
         </ChartBox>
       ))}
       <WiniTypography variant="span" className="text-xs text-text-sub">
@@ -121,15 +130,17 @@ export const CreatedResolvedView = ({ cvrReport, showTable, onToggleTable }) => 
   };
   return (
     <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
-      <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
+      <ConditionBar>
         <PeriodFields period={cvrReport.period} from={report?.from} to={report?.to} />
-        <WiniSelect ui="row" label="구간" className="w-28" value={cvrReport.unit} onChange={cvrReport.onUnitChange}>
-          {Object.entries(PERIOD_UNIT_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
-        </WiniSelect>
+        <ConditionField className="w-[120px]">
+          <WiniSelect ui="row" label="구간" value={cvrReport.unit} onChange={cvrReport.onUnitChange}>
+            {Object.entries(PERIOD_UNIT_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
         <WiniCheckbox label="누적" checked={cvrReport.cumulative} onChange={cvrReport.onCumulativeChange} />
         <WiniButton ui="lineGray" onClick={cvrReport.reload} disabled={cvrReport.isLoading}>새로 고침</WiniButton>
         <TableToggle showTable={showTable} onToggleTable={onToggleTable} />
-      </WiniBox>
+      </ConditionBar>
       {report && (
         <WiniTypography variant="span" className="font-semibold">
           만든 이슈 {report.totalCreated}건 · 해결 {report.totalResolved}건 ({toDateText(report.from)} ~ {toDateText(report.to)})
@@ -167,15 +178,19 @@ export const DistributionView = ({ distributionReport }) => {
   const items = distribution?.items || [];
   return (
     <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
-      <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-        <WiniSelect ui="row" label="필드" className="w-36" value={distributionReport.field} onChange={distributionReport.onFieldChange}>
-          {Object.entries(DISTRIBUTION_FIELD_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
-        </WiniSelect>
-        <WiniSelect ui="row" label="대상" className="w-44" value={distributionReport.scope} onChange={distributionReport.onScopeChange}>
-          {Object.entries(DISTRIBUTION_SCOPE_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
-        </WiniSelect>
+      <ConditionBar>
+        <ConditionField className="w-[170px]">
+          <WiniSelect ui="row" label="필드" value={distributionReport.field} onChange={distributionReport.onFieldChange}>
+            {Object.entries(DISTRIBUTION_FIELD_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
+        <ConditionField className="w-[170px]">
+          <WiniSelect ui="row" label="대상" value={distributionReport.scope} onChange={distributionReport.onScopeChange}>
+            {Object.entries(DISTRIBUTION_SCOPE_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
         <WiniButton ui="lineGray" onClick={distributionReport.reload} disabled={distributionReport.isLoading}>새로 고침</WiniButton>
-      </WiniBox>
+      </ConditionBar>
       {distribution && !items.length && <WiniBox ui="info"><WiniTypography variant="span">대상 이슈가 없습니다.</WiniTypography></WiniBox>}
       {items.length > 0 && (
         <WiniBox ui="noAutoGap" className="flex flex-wrap items-start gap-4">
@@ -221,29 +236,33 @@ export const EpicReportView = ({ epicReport, showTable, onToggleTable, onOpenIss
   }
   return (
     <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
-      <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-        <WiniSelect ui="row" label="에픽" className="w-80" value={epicReport.epics.length ? epicReport.epicKey : ''} onChange={epicReport.onEpicChange}>
-          {epicReport.epics.map((epic) => (
-            <WiniMenuItem key={epic.issueKey} value={epic.issueKey}>
-              {epic.issueKey} {epic.summary}{epic.statusCategory === 'DONE' ? ' (완료)' : ''}
-            </WiniMenuItem>
-          ))}
-        </WiniSelect>
-        <WiniSelect ui="row" label="추정" className="w-44" value={estimate} onChange={epicReport.onEstimateChange}>
-          {Object.entries(ESTIMATE_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
-        </WiniSelect>
+      <ConditionBar>
+        <ConditionField className="w-[340px]">
+          <WiniSelect ui="row" label="에픽" value={epicReport.epics.length ? epicReport.epicKey : ''} onChange={epicReport.onEpicChange}>
+            {epicReport.epics.map((epic) => (
+              <WiniMenuItem key={epic.issueKey} value={epic.issueKey}>
+                {epic.issueKey} {epic.summary}{epic.statusCategory === 'DONE' ? ' (완료)' : ''}
+              </WiniMenuItem>
+            ))}
+          </WiniSelect>
+        </ConditionField>
+        <ConditionField className="w-[190px]">
+          <WiniSelect ui="row" label="추정" value={estimate} onChange={epicReport.onEstimateChange}>
+            {Object.entries(ESTIMATE_LABEL).map(([value, text]) => <WiniMenuItem key={value} value={value}>{text}</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
         <WiniButton ui="lineGray" onClick={epicReport.reload} disabled={epicReport.isLoading}>새로 고침</WiniButton>
         <TableToggle showTable={showTable} onToggleTable={onToggleTable} />
-      </WiniBox>
+      </ConditionBar>
 
       {report && (
         <>
           <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2 rounded border border-gray-200 bg-white px-3 py-2">
-            <WiniTypography variant="span" className="text-base font-semibold">{report.epic.issueKey} {report.epic.summary}</WiniTypography>
+            <WiniTypography variant="span" className="text-md font-semibold">{report.epic.issueKey} {report.epic.summary}</WiniTypography>
             <StatusLozenge name={report.epic.statusName} category={report.epic.statusCategory} />
             {report.dueDate && <WiniTypography variant="span" className="text-sm text-text-sub">기한 {toDateText(report.dueDate)}</WiniTypography>}
           </WiniBox>
-          <WiniBox ui="noAutoGap" className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <WiniBox ui="noAutoGap" className="grid grid-cols-2 gap-2 @min-[640px]:grid-cols-4">
             {[
               ['이슈', `${report.issueCount}건`],
               ['완료', `${report.doneCount}건 · ${formatValue(report.doneValue, estimate)}`],

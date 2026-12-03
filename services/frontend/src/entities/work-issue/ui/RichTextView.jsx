@@ -6,7 +6,7 @@ import { WiniBox } from '@/shared/ui/wini';
 const RICH_TEXT_CLASS = [
   'break-words text-sm leading-relaxed',
   '[&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5',
-  '[&_h1]:text-lg [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-bold [&_h3]:font-semibold',
+  '[&_h1]:text-lg [&_h1]:font-bold [&_h2]:text-md [&_h2]:font-bold [&_h3]:font-semibold',
   '[&_a]:text-primary-main [&_a]:underline [&_a.mention]:no-underline [&_a.mention]:font-semibold',
   '[&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-3 [&_blockquote]:text-text-sub',
   '[&_pre]:my-1 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-gray-100 [&_pre]:p-2 [&_code]:font-mono',

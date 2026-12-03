@@ -1,5 +1,6 @@
 import { WiniBox, WiniButton, WiniMenuItem, WiniSelect, WiniTypography } from '@/shared/ui/wini';
 import { SimpleTable } from '@/shared/ui/blocks/simple-table';
+import { ConditionBar, ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { LinkButton } from '@/entities/work-issue';
 import { formatValue, REPORT_ESTIMATE_LABEL, VELOCITY_COUNTS } from '../model/reportConstants';
 import { VelocityChart } from './ReportCharts';
@@ -10,16 +11,20 @@ export const VelocityView = ({ velocityReport, showTable, onToggleTable, onOpenS
   const sprints = velocity?.sprints || [];
   return (
     <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
-      <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-        <WiniSelect ui="row" label="완료 스프린트" className="w-48" value={velocityReport.count} onChange={velocityReport.onCountChange}>
-          {VELOCITY_COUNTS.map((count) => <WiniMenuItem key={count} value={count}>최근 {count}개</WiniMenuItem>)}
-        </WiniSelect>
-        <WiniSelect ui="row" label="추정" className="w-48" value={velocityReport.estimate} onChange={velocityReport.onEstimateChange}>
-          {Object.entries(REPORT_ESTIMATE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
-        </WiniSelect>
+      <ConditionBar>
+        <ConditionField className="w-[220px]">
+          <WiniSelect ui="row" label="완료 스프린트" value={velocityReport.count} onChange={velocityReport.onCountChange}>
+            {VELOCITY_COUNTS.map((count) => <WiniMenuItem key={count} value={count}>최근 {count}개</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
+        <ConditionField className="w-[230px]">
+          <WiniSelect ui="row" label="추정" value={velocityReport.estimate} onChange={velocityReport.onEstimateChange}>
+            {Object.entries(REPORT_ESTIMATE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
         <WiniButton ui="lineGray" onClick={velocityReport.reload} disabled={velocityReport.isLoading}>새로 고침</WiniButton>
         <WiniButton ui="lineGray" className="ml-auto" onClick={onToggleTable}>{showTable ? '차트 보기' : '표 보기'}</WiniButton>
-      </WiniBox>
+      </ConditionBar>
 
       {velocity && !sprints.length && (
         <WiniBox ui="info"><WiniTypography variant="span">완료된 스프린트가 없습니다. 스프린트를 완료하면 속도가 쌓입니다.</WiniTypography></WiniBox>
