@@ -93,6 +93,11 @@ public class Issue extends AbstractEntity {
     /** 스토리 포인트(0 이상, 소수 1자리). 하위 작업 값은 합계에 넣지 않는다 */
     private BigDecimal storyPoints;
 
+    /** 수정 버전·영향 버전(2차, PAD-06). 표준 계층만. 릴리스·병합·삭제로 여러 건을 옮길 때는 ReleaseStore가 SQL로 바꾼다 */
+    private UUID fixVersionId;
+
+    private UUID affectsVersionId;
+
     /** 프로젝트 안 순서(Rank). sprintId와 같이 만들 때만 JPA로 넣는다 */
     @Column(updatable = false)
     private long issueRank;
@@ -111,7 +116,8 @@ public class Issue extends AbstractEntity {
     public Issue(@NonNull UUID projectId, int issueNumber, @NonNull String projectKey, @NonNull String issueType,
                  @NonNull String summary, String description, @NonNull UUID statusId, String initialResolution,
                  @NonNull String priority, UUID assigneeId, @NonNull UUID reporterId, UUID parentIssueId,
-                 LocalDate dueDate, UUID sprintId, BigDecimal storyPoints, long issueRank, @NonNull UUID createdBy) {
+                 LocalDate dueDate, UUID sprintId, BigDecimal storyPoints, UUID fixVersionId, long issueRank,
+                 @NonNull UUID createdBy) {
         this.projectId = projectId;
         this.issueNumber = issueNumber;
         this.issueKey = projectKey + "-" + issueNumber;
@@ -128,6 +134,7 @@ public class Issue extends AbstractEntity {
         this.dueDate = dueDate;
         this.sprintId = sprintId;
         this.storyPoints = validateStoryPoints(storyPoints);
+        this.fixVersionId = fixVersionId;
         this.issueRank = issueRank;
         this.createdBy = createdBy;
         this.updatedBy = createdBy;
@@ -187,6 +194,14 @@ public class Issue extends AbstractEntity {
 
     void changeStoryPoints(BigDecimal value) {
         this.storyPoints = value;
+    }
+
+    void changeFixVersion(UUID value) {
+        this.fixVersionId = value;
+    }
+
+    void changeAffectsVersion(UUID value) {
+        this.affectsVersionId = value;
     }
 
     /** 상태 전환. resolution이 null이면 해결 상태·일시를 비운다. 이미 해결된 상태에서 완료 범주끼리 옮기면 해결 일시를 유지한다 */

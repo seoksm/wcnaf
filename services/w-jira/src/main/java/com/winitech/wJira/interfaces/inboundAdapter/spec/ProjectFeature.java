@@ -25,13 +25,15 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트
+ * 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스
  */
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
 public enum ProjectFeature {
   
-  SPRINT("SPRINT");
+  SPRINT("SPRINT"),
+  
+  RELEASE("RELEASE");
 
   private String value;
 

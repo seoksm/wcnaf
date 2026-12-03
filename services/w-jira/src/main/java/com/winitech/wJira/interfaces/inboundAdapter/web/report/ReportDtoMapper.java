@@ -7,6 +7,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.CreatedResolvedResponse
 import com.winitech.wJira.interfaces.inboundAdapter.spec.CumulativeFlowResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.EpicReportResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.VersionReportResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEpicResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BurndownResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportIssueResponseDto;
@@ -57,6 +58,8 @@ public interface ReportDtoMapper {
     ReportEpicResponseDto toReportEpicResponseDto(ReportInfo.EpicOption epic);
 
     EpicReportResponseDto toEpicReportResponseDto(ReportInfo.EpicReport report);
+
+    VersionReportResponseDto toVersionReportResponseDto(ReportInfo.VersionReport report);
 
     default OffsetDateTime map(LocalDate value) {
         return value == null ? null : value.atTime(12, 0).atOffset(ZoneOffset.UTC);

@@ -21,6 +21,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportSprintResponseDto
 import com.winitech.wJira.interfaces.inboundAdapter.spec.SprintReportResponseDto;
 import java.util.UUID;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.VelocityResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.VersionReportResponseDto;
 import io.swagger.annotations.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -39,7 +40,7 @@ import javax.annotation.Generated;
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
 @Validated
-@Api(tags = "Report", value = "Report", description = "보고서 — 번다운·스프린트 보고서·속도 (SCR-RPT-01, 2차)")
+@Api(tags = "Report", value = "Report", description = "보고서 — 번다운·스프린트 보고서·속도·누적 흐름도·이슈 분석·에픽·버전 (SCR-RPT-01, 2차)")
 @RequestMapping("/api/v1/w-jira")
 public interface ReportApi {
 
@@ -285,6 +286,37 @@ public interface ReportApi {
     CommonResponse<VelocityResponseDto> searchVelocityReport(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
         @ApiParam(value = "최근 완료 스프린트 수(1~20, 기본 7)") @Valid @RequestParam(value = "count", required = false) Integer count,
+        @ApiParam(value = "추정 기준. 비우면 보드의 추정 통계 필드", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
+    );
+
+
+    /**
+     * GET /project/{projectKey}/report/version/{versionId} : 버전 보고서
+     * 수정 버전 이슈(표준 계층)의 완료·미완료 추정, 날마다 범위·완료 번업(버전 시작일 또는 이슈를 만든 날부터), 최근 완료 스프린트 속도로 낸 예상 릴리스일(백로그·스프린트를 켠 프로젝트만). 버전 목록은 /version을 쓴다. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param versionId 버전(릴리스) ID (required)
+     * @param estimate 추정 기준. 비우면 보드의 추정 통계 필드 (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Report" },
+        value = "버전 보고서",
+        nickname = "searchVersionReport",
+        notes = "수정 버전 이슈(표준 계층)의 완료·미완료 추정, 날마다 범위·완료 번업(버전 시작일 또는 이슈를 만든 날부터), 최근 완료 스프린트 속도로 낸 예상 릴리스일(백로그·스프린트를 켠 프로젝트만). 버전 목록은 /version을 쓴다. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)",
+        response = VersionReportResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = VersionReportResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/report/version/{versionId}",
+        produces = { "application/json" }
+    )
+    CommonResponse<VersionReportResponseDto> searchVersionReport(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "버전(릴리스) ID", required = true) @PathVariable("versionId") UUID versionId,
         @ApiParam(value = "추정 기준. 비우면 보드의 추정 통계 필드", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
     );
 

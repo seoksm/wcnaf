@@ -3,6 +3,7 @@ package com.winitech.wJira.domain.report;
 import com.winitech.wJira.domain.board.BoardInfo;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.sprint.Sprint;
+import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
 import lombok.Builder;
 import lombok.Getter;
@@ -263,6 +264,35 @@ public class ReportInfo {
     public static class EpicReport {
         private final EpicOption epic;
         private final LocalDate dueDate;
+        private final ReportEstimate estimate;
+        private final int issueCount;
+        private final int doneCount;
+        private final BigDecimal totalValue;
+        private final BigDecimal doneValue;
+        private final BigDecimal remainingValue;
+        private final List<ReportIssue> issues;
+        private final List<BurnupDay> burnup;
+        private final EpicForecast forecast;
+        /** 예상이 없을 때 이유 */
+        private final String forecastNote;
+    }
+
+    /** 버전 보고서의 버전 머리 */
+    @Getter
+    @Builder
+    public static class ReportVersion {
+        private final UUID versionId;
+        private final String name;
+        private final ReleaseVersion.Status status;
+        private final LocalDate startDate;
+        private final LocalDate releaseDate;
+        private final LocalDate releasedAt;
+    }
+
+    @Getter
+    @Builder
+    public static class VersionReport {
+        private final ReportVersion version;
         private final ReportEstimate estimate;
         private final int issueCount;
         private final int doneCount;

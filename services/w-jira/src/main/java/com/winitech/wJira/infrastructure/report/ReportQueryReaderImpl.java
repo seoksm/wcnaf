@@ -245,6 +245,16 @@ public class ReportQueryReaderImpl implements ReportQueryReader {
 
     @Override
     public List<ReportData.EpicChild> findEpicChildren(UUID epicId, Collection<String> standardTypes) {
+        return findScopeIssues("c.parent_issue_id = :ownerId", epicId, standardTypes);
+    }
+
+    @Override
+    public List<ReportData.EpicChild> findFixVersionIssues(UUID versionId, Collection<String> standardTypes) {
+        return findScopeIssues("c.fix_version_id = :ownerId", versionId, standardTypes);
+    }
+
+    /** 에픽의 이슈·수정 버전 이슈(표준 계층, 삭제 제외) - ownerCondition은 코드 안 상수만 넘긴다 */
+    private List<ReportData.EpicChild> findScopeIssues(String ownerCondition, UUID ownerId, Collection<String> standardTypes) {
         if (standardTypes.isEmpty()) {
             return List.of();
         }
@@ -255,9 +265,9 @@ public class ReportQueryReaderImpl implements ReportQueryReader {
                 from issue c
                 join workflow_status ws on ws.status_id = c.status_id
                 left join common_user u on u.id = c.assignee_id
-                where c.parent_issue_id = :epicId and not c.deleted and c.issue_type in (:standardTypes)
-                order by c.issue_rank, c.issue_number
-                """, new MapSqlParameterSource("epicId", epicId).addValue("standardTypes", standardTypes), (rs, rowNum) -> {
+                where not c.deleted and c.issue_type in (:standardTypes)
+                """ + " and " + ownerCondition + " order by c.issue_rank, c.issue_number",
+                new MapSqlParameterSource("ownerId", ownerId).addValue("standardTypes", standardTypes), (rs, rowNum) -> {
             UUID assigneeId = rs.getObject("assignee_id", UUID.class);
             return new ReportData.EpicChild(
                     rs.getObject("issue_id", UUID.class), rs.getString("issue_key"), rs.getString("issue_type"),

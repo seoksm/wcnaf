@@ -42,4 +42,7 @@ public interface ReportQueryReader {
 
     /** 에픽의 이슈(표준 계층, 삭제 제외) */
     List<ReportData.EpicChild> findEpicChildren(UUID epicId, Collection<String> standardTypes);
+
+    /** 수정 버전이 이 버전인 이슈(표준 계층, 삭제 제외) - 버전 보고서 */
+    List<ReportData.EpicChild> findFixVersionIssues(UUID versionId, Collection<String> standardTypes);
 }

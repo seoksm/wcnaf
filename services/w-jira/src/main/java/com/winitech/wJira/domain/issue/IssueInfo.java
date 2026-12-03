@@ -2,6 +2,7 @@ package com.winitech.wJira.domain.issue;
 
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
+import com.winitech.wJira.domain.release.ReleaseInfo;
 import com.winitech.wJira.domain.sprint.SprintInfo;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
 import lombok.Builder;
@@ -94,6 +95,8 @@ public class IssueInfo {
         private final boolean canDelete;
         /** 스프린트 칸 변경 - 관리자·멤버, 표준 계층 이슈, 백로그·스프린트가 켜진 프로젝트(하위 작업은 상위를 따른다) */
         private final boolean canChangeSprint;
+        /** 수정·영향 버전 칸 변경 - 관리자·멤버, 표준 계층 이슈, 릴리스가 켜진 프로젝트 */
+        private final boolean canChangeVersion;
     }
 
     @Getter
@@ -123,6 +126,10 @@ public class IssueInfo {
         private final boolean sprintEnabled;
         private final BigDecimal storyPoints;
         private final SprintInfo.IssueSprint sprint;
+        /** 2차 - 릴리스 기능이 켜졌을 때만 화면에 수정·영향 버전 칸을 보인다(PAD-07). 표준 계층만 */
+        private final boolean releaseEnabled;
+        private final ReleaseInfo.IssueVersion fixVersion;
+        private final ReleaseInfo.IssueVersion affectsVersion;
         private final ProjectMember.Role myRole;
         private final Permissions permissions;
         private final Long version;

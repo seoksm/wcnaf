@@ -27,7 +27,9 @@ tags:
   - name: Sprint
     description: 백로그·스프린트 — 만들기·시작·완료·이동 (SCR-AGL-02~04, 2차)
   - name: Report
-    description: 보고서 — 번다운·스프린트 보고서·속도 (SCR-RPT-01, 2차)
+    description: 보고서 — 번다운·스프린트 보고서·속도·누적 흐름도·이슈 분석·에픽·버전 (SCR-RPT-01, 2차)
+  - name: Release
+    description: 버전(릴리스) — 만들기·편집·릴리스·보관·병합·삭제, 릴리스 현황 (SCR-PAD-06, AGL-05, 2차)
   - name: Issue
     description: 이슈 검색·만들기·상세·편집·전환·삭제 (SCR-ISS-01~04, AGL-01)
   - name: IssueComment
@@ -1361,6 +1363,250 @@ paths:
               schema:
                 $ref: '#/components/schemas/EpicReportResponseDto'
 
+  # ───────────────────────── Release ─────────────────────────
+  /project/{projectKey}/version:
+    get:
+      tags:
+        - Release
+      summary: 버전 목록
+      operationId: searchAllReleaseVersion
+      description: >-
+        보관 포함 전체를 순서대로 준다(화면이 이름·상태로 거른다). 진행 현황은 수정 버전 이슈(표준 계층)의 상태 범주별 건수.
+        이슈 상세 수정·영향 버전 칸의 선택지로도 쓴다. 프로젝트 역할 전원. (SCR-PAD-06 화면 A, AGL-05 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReleaseVersionResponseDto'
+    post:
+      tags:
+        - Release
+      summary: 버전 만들기
+      operationId: registerReleaseVersion
+      description: >-
+        이름 1~30자(프로젝트 안 유일, 앞뒤 공백·대소문자 무시), 설명 200자, 시작일 ≤ 릴리스 예정일. 목록 맨 뒤에 넣는다.
+        프로젝트 관리자, 릴리스 기능을 켠 프로젝트. (SCR-PAD-06 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleaseVersionIdResponseDto'
+  /project/{projectKey}/version/order:
+    patch:
+      tags:
+        - Release
+      summary: 버전 순서 변경
+      operationId: reorderReleaseVersion
+      description: 프로젝트의 버전 전체를 새 순서로 보낸다(목록이 바뀌었으면 거부). 프로젝트 관리자. (SCR-PAD-06 2번 ⇅)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionOrderRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/version/merge:
+    patch:
+      tags:
+        - Release
+      summary: 버전 병합
+      operationId: mergeReleaseVersion
+      description: 원본 버전들의 수정·영향 버전 이슈를 대상 버전으로 옮기고(이력) 원본을 지운다. 프로젝트 관리자. (SCR-PAD-06 5번)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionMergeRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/version/{versionId}:
+    get:
+      tags:
+        - Release
+      summary: 버전 상세
+      operationId: searchReleaseVersion
+      description: 버전과 수정 버전 이슈(표준 계층, 순위 순). 릴리스 노트는 화면이 유형별로 묶는다. 프로젝트 역할 전원. (SCR-AGL-05 화면 B·C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleaseVersionDetailResponseDto'
+    patch:
+      tags:
+        - Release
+      summary: 버전 편집
+      operationId: modifyReleaseVersion
+      description: 폼 전체(이름·설명·시작일·릴리스 예정일)를 저장한다. version 불일치면 거부. 프로젝트 관리자. (SCR-PAD-06 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+    delete:
+      tags:
+        - Release
+      summary: 버전 삭제
+      operationId: removeReleaseVersion
+      description: >-
+        수정·영향 버전이 이 버전인 이슈를 replaceWith 버전으로 바꾸거나(이력) 비운 뒤 지운다. 프로젝트 관리자. (SCR-PAD-06 화면 D)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+        - name: replaceWith
+          in: query
+          required: false
+          description: 바꿀 버전. 비우면 버전 비우기
+          schema:
+            type: string
+            format: UUID
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/version/{versionId}/release:
+    patch:
+      tags:
+        - Release
+      summary: 버전 릴리스
+      operationId: releaseReleaseVersion
+      description: >-
+        릴리스 일자 필수. moveToVersionId가 있으면 완료 범주가 아닌 수정 버전 이슈를 그 버전(미릴리스·미보관)으로 옮기고 이력을 남긴다.
+        릴리스한 버전은 수정 버전 선택지에서 빠진다. 프로젝트 관리자. (SCR-PAD-06 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionReleaseRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+  /project/{projectKey}/version/{versionId}/unrelease:
+    patch:
+      tags:
+        - Release
+      summary: 릴리스 취소
+      operationId: unreleaseReleaseVersion
+      description: 옮긴 이슈는 되돌리지 않는다. 프로젝트 관리자. (SCR-PAD-06 행 메뉴)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionLockRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+  /project/{projectKey}/version/{versionId}/archive:
+    patch:
+      tags:
+        - Release
+      summary: 버전 보관·보관 해제
+      operationId: archiveReleaseVersion
+      description: 보관하면 선택 목록에서 숨긴다(조회는 그대로). 프로젝트 관리자. (SCR-PAD-06 행 메뉴)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseVersionArchiveRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+  /project/{projectKey}/report/version/{versionId}:
+    get:
+      tags:
+        - Report
+      summary: 버전 보고서
+      operationId: searchVersionReport
+      description: >-
+        수정 버전 이슈(표준 계층)의 완료·미완료 추정, 날마다 범위·완료 번업(버전 시작일 또는 이슈를 만든 날부터), 최근 완료 스프린트 속도로 낸
+        예상 릴리스일(백로그·스프린트를 켠 프로젝트만). 버전 목록은 /version을 쓴다. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/VersionId'
+        - name: estimate
+          in: query
+          required: false
+          description: 추정 기준. 비우면 보드의 추정 통계 필드
+          schema:
+            $ref: '#/components/schemas/ReportEstimate'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionReportResponseDto'
+
   # ───────────────────────── Issue ─────────────────────────
   /issue:
     get:
@@ -1884,6 +2130,14 @@ components:
       schema:
         type: string
         format: UUID
+    VersionId:
+      name: versionId
+      in: path
+      required: true
+      description: 버전(릴리스) ID
+      schema:
+        type: string
+        format: UUID
     TransitionId:
       name: transitionId
       in: path
@@ -1954,8 +2208,8 @@ components:
       enum: [ALL, ADMIN_MEMBER, ADMIN]
     ProjectFeature:
       type: string
-      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트
-      enum: [SPRINT]
+      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스
+      enum: [SPRINT, RELEASE]
     SprintStatus:
       type: string
       description: 계획됨·진행 중·완료
@@ -3557,6 +3811,221 @@ components:
           type: string
           description: 예상이 없을 때 이유
 
+    # ───── Release ─────
+    ReleaseVersionStatus:
+      type: string
+      description: 미릴리스·릴리스·보관(보관이 먼저)
+      enum: [UNRELEASED, RELEASED, ARCHIVED]
+    ReleaseProgressResponseDto:
+      type: object
+      description: 수정 버전 이슈(표준 계층)의 상태 범주별 건수
+      properties:
+        total:
+          type: integer
+        done:
+          type: integer
+        inProgress:
+          type: integer
+        todo:
+          type: integer
+    ReleaseVersionResponseDto:
+      type: object
+      properties:
+        versionId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        description:
+          type: string
+        startDate:
+          type: string
+          format: date
+        releaseDate:
+          type: string
+          format: date
+          description: 릴리스 예정일
+        status:
+          $ref: '#/components/schemas/ReleaseVersionStatus'
+        released:
+          type: boolean
+        archived:
+          type: boolean
+        releasedAt:
+          type: string
+          format: date
+          description: 실제 릴리스 일자
+        sortOrder:
+          type: integer
+        progress:
+          $ref: '#/components/schemas/ReleaseProgressResponseDto'
+        fixIssueCount:
+          type: integer
+          description: 삭제 다이얼로그 영향 건수(삭제되지 않은 이슈)
+        affectsIssueCount:
+          type: integer
+        version:
+          type: integer
+          format: int64
+    ReleaseVersionIssueResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        issueType:
+          type: string
+        summary:
+          type: string
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        assignee:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        priority:
+          type: string
+    ReleaseVersionDetailResponseDto:
+      type: object
+      properties:
+        version:
+          $ref: '#/components/schemas/ReleaseVersionResponseDto'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReleaseVersionIssueResponseDto'
+    ReleaseVersionIdResponseDto:
+      type: object
+      properties:
+        versionId:
+          type: string
+          format: UUID
+    ReleaseVersionFormRequestDto:
+      type: object
+      description: 만들기·편집 다이얼로그 폼 전체(PAD-06 화면 C)
+      properties:
+        version:
+          type: integer
+          format: int64
+          description: 편집에서 필수
+        name:
+          type: string
+          description: 1~30자
+        description:
+          type: string
+          description: 200자 이내
+        startDate:
+          type: string
+          format: date
+        releaseDate:
+          type: string
+          format: date
+    ReleaseVersionReleaseRequestDto:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        releaseDate:
+          type: string
+          format: date
+        moveToVersionId:
+          type: string
+          format: UUID
+          description: 미완료 이슈를 옮길 버전. 비우면 그대로 둔다
+    ReleaseVersionLockRequestDto:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+    ReleaseVersionArchiveRequestDto:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        archived:
+          type: boolean
+    ReleaseVersionMergeRequestDto:
+      type: object
+      properties:
+        sourceVersionIds:
+          type: array
+          items:
+            type: string
+            format: UUID
+        targetVersionId:
+          type: string
+          format: UUID
+    ReleaseVersionOrderRequestDto:
+      type: object
+      properties:
+        versionIds:
+          type: array
+          items:
+            type: string
+            format: UUID
+    IssueVersionResponseDto:
+      type: object
+      description: 이슈의 수정·영향 버전 칸 값
+      properties:
+        versionId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ReleaseVersionStatus'
+    ReportVersionResponseDto:
+      type: object
+      properties:
+        versionId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ReleaseVersionStatus'
+        startDate:
+          type: string
+          format: date
+        releaseDate:
+          type: string
+          format: date
+        releasedAt:
+          type: string
+          format: date
+    VersionReportResponseDto:
+      type: object
+      properties:
+        version:
+          $ref: '#/components/schemas/ReportVersionResponseDto'
+        estimate:
+          $ref: '#/components/schemas/ReportEstimate'
+        issueCount:
+          type: integer
+        doneCount:
+          type: integer
+        totalValue:
+          type: number
+        doneValue:
+          type: number
+        remainingValue:
+          type: number
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportIssueResponseDto'
+        burnup:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurnupDayResponseDto'
+        forecast:
+          $ref: '#/components/schemas/EpicForecastResponseDto'
+        forecastNote:
+          type: string
+          description: 예상이 없을 때 이유
+
     # ───── Issue ─────
     IssueSummaryResponseDto:
       type: object
@@ -3686,6 +4155,10 @@ components:
         storyPoints:
           type: number
           description: 2차 — 0~9999.9, 소수 1자리
+        fixVersionId:
+          type: string
+          format: UUID
+          description: 2차 — 수정 버전(미릴리스·미보관, 표준 계층, 릴리스 기능을 켠 프로젝트)
     IssueKeyResponseDto:
       type: object
       properties:
@@ -3754,6 +4227,13 @@ components:
           type: number
         sprint:
           $ref: '#/components/schemas/IssueSprintResponseDto'
+        releaseEnabled:
+          type: boolean
+          description: 릴리스가 켜진 프로젝트면 수정·영향 버전 칸을 보인다(PAD-07, 표준 계층)
+        fixVersion:
+          $ref: '#/components/schemas/IssueVersionResponseDto'
+        affectsVersion:
+          $ref: '#/components/schemas/IssueVersionResponseDto'
         myRole:
           $ref: '#/components/schemas/ProjectRole'
         permissions:
@@ -3821,6 +4301,9 @@ components:
         canChangeSprint:
           type: boolean
           description: 스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트
+        canChangeVersion:
+          type: boolean
+          description: 수정·영향 버전 칸 변경 — 관리자·멤버, 표준 계층, 릴리스가 켜진 프로젝트
     IssueModifyRequestDto:
       required:
         - version
@@ -3854,12 +4337,20 @@ components:
           type: string
           format: UUID
           description: 2차 — 계획·진행 중 스프린트로 옮긴다(표준 계층만). 백로그로 빼려면 clearFields SPRINT
+        fixVersionId:
+          type: string
+          format: UUID
+          description: 2차 — 수정 버전(미릴리스·미보관). 비우려면 clearFields FIX_VERSION
+        affectsVersionId:
+          type: string
+          format: UUID
+          description: 2차 — 영향 버전(보관 제외, 릴리스된 버전 가능). 비우려면 clearFields AFFECTS_VERSION
         clearFields:
           type: array
           description: 값을 비울 필드
           items:
             type: string
-            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT]
+            enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION]
     IssueDeleteResponseDto:
       type: object
       properties:

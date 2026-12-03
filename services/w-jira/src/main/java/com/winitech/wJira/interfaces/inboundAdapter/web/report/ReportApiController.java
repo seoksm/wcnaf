@@ -11,6 +11,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionField;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionScope;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.EpicReportResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.VersionReportResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportApi;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEpicResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEstimate;
@@ -84,6 +85,11 @@ public class ReportApiController implements ReportApi {
     @Override
     public CommonResponse<EpicReportResponseDto> searchEpicReport(String projectKey, String epicKey, ReportEstimate estimate) {
         return CommonResponse.success(MAPPER.toEpicReportResponseDto(reportFacade.getEpicReport(projectKey, epicKey, estimate(estimate))));
+    }
+
+    @Override
+    public CommonResponse<VersionReportResponseDto> searchVersionReport(String projectKey, UUID versionId, ReportEstimate estimate) {
+        return CommonResponse.success(MAPPER.toVersionReportResponseDto(reportFacade.getVersionReport(projectKey, versionId, estimate(estimate))));
     }
 
     /** YYYY-MM-DD(비우면 null) */

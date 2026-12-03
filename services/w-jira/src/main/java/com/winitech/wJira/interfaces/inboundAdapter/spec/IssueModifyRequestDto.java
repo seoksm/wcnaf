@@ -60,6 +60,10 @@ public class IssueModifyRequestDto {
 
   private UUID sprintId;
 
+  private UUID fixVersionId;
+
+  private UUID affectsVersionId;
+
   /**
    * Gets or Sets clearFields
    */
@@ -74,7 +78,11 @@ public class IssueModifyRequestDto {
     
     STORY_POINTS("STORY_POINTS"),
     
-    SPRINT("SPRINT");
+    SPRINT("SPRINT"),
+    
+    FIX_VERSION("FIX_VERSION"),
+    
+    AFFECTS_VERSION("AFFECTS_VERSION");
 
     private String value;
 
@@ -307,6 +315,46 @@ public class IssueModifyRequestDto {
     this.sprintId = sprintId;
   }
 
+  public IssueModifyRequestDto fixVersionId(UUID fixVersionId) {
+    this.fixVersionId = fixVersionId;
+    return this;
+  }
+
+  /**
+   * 2차 — 수정 버전(미릴리스·미보관). 비우려면 clearFields FIX_VERSION
+   * @return fixVersionId
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 수정 버전(미릴리스·미보관). 비우려면 clearFields FIX_VERSION")
+  @JsonProperty("fixVersionId")
+  public UUID getFixVersionId() {
+    return fixVersionId;
+  }
+
+  public void setFixVersionId(UUID fixVersionId) {
+    this.fixVersionId = fixVersionId;
+  }
+
+  public IssueModifyRequestDto affectsVersionId(UUID affectsVersionId) {
+    this.affectsVersionId = affectsVersionId;
+    return this;
+  }
+
+  /**
+   * 2차 — 영향 버전(보관 제외, 릴리스된 버전 가능). 비우려면 clearFields AFFECTS_VERSION
+   * @return affectsVersionId
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 영향 버전(보관 제외, 릴리스된 버전 가능). 비우려면 clearFields AFFECTS_VERSION")
+  @JsonProperty("affectsVersionId")
+  public UUID getAffectsVersionId() {
+    return affectsVersionId;
+  }
+
+  public void setAffectsVersionId(UUID affectsVersionId) {
+    this.affectsVersionId = affectsVersionId;
+  }
+
   public IssueModifyRequestDto clearFields(List<ClearFieldsEnum> clearFields) {
     this.clearFields = clearFields;
     return this;
@@ -354,12 +402,14 @@ public class IssueModifyRequestDto {
         Objects.equals(this.parentIssueKey, issueModifyRequestDto.parentIssueKey) &&
         Objects.equals(this.storyPoints, issueModifyRequestDto.storyPoints) &&
         Objects.equals(this.sprintId, issueModifyRequestDto.sprintId) &&
+        Objects.equals(this.fixVersionId, issueModifyRequestDto.fixVersionId) &&
+        Objects.equals(this.affectsVersionId, issueModifyRequestDto.affectsVersionId) &&
         Objects.equals(this.clearFields, issueModifyRequestDto.clearFields);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, clearFields);
+    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, fixVersionId, affectsVersionId, clearFields);
   }
 
   @Override
@@ -376,6 +426,8 @@ public class IssueModifyRequestDto {
     sb.append("    parentIssueKey: ").append(toIndentedString(parentIssueKey)).append("\n");
     sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
     sb.append("    sprintId: ").append(toIndentedString(sprintId)).append("\n");
+    sb.append("    fixVersionId: ").append(toIndentedString(fixVersionId)).append("\n");
+    sb.append("    affectsVersionId: ").append(toIndentedString(affectsVersionId)).append("\n");
     sb.append("    clearFields: ").append(toIndentedString(clearFields)).append("\n");
     sb.append("}");
     return sb.toString();

@@ -13,6 +13,8 @@ import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
 import com.winitech.wJira.domain.project.ProjectFeature;
 import com.winitech.wJira.domain.project.ProjectFeatureReader;
+import com.winitech.wJira.domain.release.ReleaseReader;
+import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
 import com.winitech.wJira.domain.workCode.WorkCodeGroup;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
@@ -43,7 +45,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * 누적 흐름도·생성 대비 해결·필드별 분포·에픽 보고서(SCR-RPT-01 보고서별 조건 표). 계산은 서버에서, 상태 이력을 근거로 한다.
+ * 누적 흐름도·생성 대비 해결·필드별 분포·에픽·버전 보고서(SCR-RPT-01 보고서별 조건 표). 계산은 서버에서, 상태 이력을 근거로 한다.
  * - 날짜 구분은 서버 시간대(JVM 기본, Hibernate와 같음)의 하루로 한다.
  * - 삭제된 이슈는 뺀다(목록·보드·검색과 같음).
  */
@@ -67,6 +69,7 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
     private final IssueHierarchy issueHierarchy;
     private final WorkCodeCatalog workCodeCatalog;
     private final ProjectFeatureReader projectFeatureReader;
+    private final ReleaseReader releaseReader;
     private final LoginUserContext loginUserContext;
     private Clock clock = Clock.systemDefaultZone();
 
@@ -263,14 +266,75 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
                 .filter(found -> found.getProjectId().equals(project.getId())
                         && issueHierarchy.levelOf(found.getIssueType()) == IssueHierarchy.Level.EPIC)
                 .orElseThrow(() -> new InvalidParamException("에픽을 찾을 수 없습니다(" + epicKey + ")."));
-        ReportEstimate basis = estimate == null
-                ? ReportEstimate.valueOf(boardSettings.estimateField(project.getId()).name()) : estimate;
+        ReportEstimate basis = basis(project, estimate);
         ReportData.EpicRow epicRow = reportQueryReader.findEpics(project.getId(), issueHierarchy.typesOf(IssueHierarchy.Level.EPIC)).stream()
                 .filter(row -> row.issueId().equals(epic.getId()))
                 .findFirst()
                 .orElseThrow(() -> new InvalidParamException("에픽을 찾을 수 없습니다(" + epicKey + ")."));
 
         List<ReportData.EpicChild> children = reportQueryReader.findEpicChildren(epic.getId(), issueHierarchy.typesOf(IssueHierarchy.Level.STANDARD));
+        Scope scope = scope(project, basis, children, epicRow.createdAt() == null ? null : epicRow.createdAt().toLocalDate());
+        return ReportInfo.EpicReport.builder()
+                .epic(epicOption(epicRow))
+                .dueDate(epicRow.dueDate())
+                .estimate(basis)
+                .issueCount(scope.issues().size())
+                .doneCount(scope.doneCount())
+                .totalValue(scope.total())
+                .doneValue(scope.done())
+                .remainingValue(scope.remaining())
+                .issues(scope.issues())
+                .burnup(scope.burnup())
+                .forecast(scope.forecast().forecast())
+                .forecastNote(scope.forecast().note())
+                .build();
+    }
+
+    /**
+     * 버전 보고서(RPT-01) - 수정 버전 이슈(표준 계층)의 번업과 속도 기반 예상 릴리스일. 화면이 릴리스 예정일과 견준다.
+     * 범위의 시작은 버전 시작일과 가장 먼저 만든 이슈 중 이른 날이다.
+     */
+    @Override
+    public ReportInfo.VersionReport loadVersionReport(String projectKey, UUID versionId, ReportEstimate estimate) {
+        Project project = requireMember(projectKey);
+        ReleaseVersion version = releaseReader.findById(versionId)
+                .filter(found -> found.getProjectId().equals(project.getId()))
+                .orElseThrow(() -> new InvalidParamException("버전을 찾을 수 없습니다."));
+        ReportEstimate basis = basis(project, estimate);
+        List<ReportData.EpicChild> issues = reportQueryReader.findFixVersionIssues(version.getId(),
+                issueHierarchy.typesOf(IssueHierarchy.Level.STANDARD));
+        Scope scope = scope(project, basis, issues, version.getStartDate());
+        return ReportInfo.VersionReport.builder()
+                .version(ReportInfo.ReportVersion.builder()
+                        .versionId(version.getId())
+                        .name(version.getName())
+                        .status(version.getStatus())
+                        .startDate(version.getStartDate())
+                        .releaseDate(version.getReleaseDate())
+                        .releasedAt(version.getReleasedAt())
+                        .build())
+                .estimate(basis)
+                .issueCount(scope.issues().size())
+                .doneCount(scope.doneCount())
+                .totalValue(scope.total())
+                .doneValue(scope.done())
+                .remainingValue(scope.remaining())
+                .issues(scope.issues())
+                .burnup(scope.burnup())
+                .forecast(scope.forecast().forecast())
+                .forecastNote(scope.forecast().note())
+                .build();
+    }
+
+    /** 에픽·버전 보고서 공통 - 이슈 묶음의 완료·미완료 추정, 번업, 예상 */
+    private record Scope(List<ReportInfo.ReportIssue> issues, int doneCount, BigDecimal total, BigDecimal done,
+                         BigDecimal remaining, List<ReportInfo.BurnupDay> burnup, Forecast forecast) {
+    }
+
+    private record Forecast(ReportInfo.EpicForecast forecast, String note) {
+    }
+
+    private Scope scope(Project project, ReportEstimate basis, List<ReportData.EpicChild> children, LocalDate anchor) {
         Map<UUID, ReportData.IssueRow> rows = children.stream().collect(Collectors.toMap(ReportData.EpicChild::issueId,
                 child -> new ReportData.IssueRow(child.issueId(), child.issueKey(), child.issueType(), child.summary(), child.assignee(),
                         child.statusName(), child.category(), child.storyPoints(), null, false), (a, b) -> a, LinkedHashMap::new));
@@ -294,30 +358,22 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
         BigDecimal done = sum(issues.stream().filter(issue -> issue.getStatusCategory() == WorkflowStatus.Category.DONE)
                 .map(ReportInfo.ReportIssue::getValue));
         BigDecimal remaining = total.subtract(done);
-
-        ReportInfo.EpicReport.EpicReportBuilder report = ReportInfo.EpicReport.builder()
-                .epic(epicOption(epicRow))
-                .dueDate(epicRow.dueDate())
-                .estimate(basis)
-                .issueCount(issues.size())
-                .doneCount((int) issues.stream().filter(issue -> issue.getStatusCategory() == WorkflowStatus.Category.DONE).count())
-                .totalValue(total)
-                .doneValue(done)
-                .remainingValue(remaining)
-                .issues(issues)
-                .burnup(burnup(epicRow.createdAt(), now, children, timeline, basis));
-        forecast(project, basis, remaining, now.toLocalDate(), report);
-        return report.build();
+        int doneCount = (int) issues.stream().filter(issue -> issue.getStatusCategory() == WorkflowStatus.Category.DONE).count();
+        return new Scope(issues, doneCount, total, done, remaining, burnup(anchor, now, children, timeline, basis),
+                forecast(project, basis, remaining, now.toLocalDate()));
     }
 
-    private List<ReportInfo.BurnupDay> burnup(OffsetDateTime epicCreatedAt, OffsetDateTime now, List<ReportData.EpicChild> children,
+    private List<ReportInfo.BurnupDay> burnup(LocalDate anchor, OffsetDateTime now, List<ReportData.EpicChild> children,
                                               StatusTimeline timeline, ReportEstimate basis) {
         LocalDate today = now.toLocalDate();
         LocalDate first = children.stream().map(ReportData.EpicChild::createdAt).filter(Objects::nonNull)
                 .map(OffsetDateTime::toLocalDate).min(Comparator.naturalOrder())
-                .orElse(epicCreatedAt == null ? today : epicCreatedAt.toLocalDate());
-        if (epicCreatedAt != null && epicCreatedAt.toLocalDate().isBefore(first)) {
-            first = epicCreatedAt.toLocalDate();
+                .orElse(anchor == null ? today : anchor);
+        if (anchor != null && anchor.isBefore(first)) {
+            first = anchor;
+        }
+        if (first.isAfter(today)) {
+            first = today;
         }
         LocalDate from = first.isBefore(today.minusDays(BURNUP_MAX_DAYS - 1L)) ? today.minusDays(BURNUP_MAX_DAYS - 1L) : first;
         List<ReportInfo.BurnupDay> days = new ArrayList<>();
@@ -341,27 +397,22 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
     }
 
     /** 최근 완료 스프린트(최대 5개)의 평균 완료로 남은 추정을 나눠 스프린트 수와 날짜를 낸다 */
-    private void forecast(Project project, ReportEstimate basis, BigDecimal remaining, LocalDate today,
-                          ReportInfo.EpicReport.EpicReportBuilder report) {
+    private Forecast forecast(Project project, ReportEstimate basis, BigDecimal remaining, LocalDate today) {
         if (!projectFeatureReader.isEnabled(project.getId(), ProjectFeature.SPRINT)) {
-            report.forecastNote("백로그·스프린트를 켠 프로젝트에서 속도로 완료 예상일을 계산합니다.");
-            return;
+            return new Forecast(null, "백로그·스프린트를 켠 프로젝트에서 속도로 완료 예상일을 계산합니다.");
         }
         if (remaining.signum() <= 0) {
-            report.forecastNote("남은 추정이 없습니다.");
-            return;
+            return new Forecast(null, "남은 추정이 없습니다.");
         }
         List<ReportData.SprintTotals> totals = reportQueryReader.findClosedSprintTotals(project.getId(), FORECAST_SPRINTS);
         if (totals.isEmpty()) {
-            report.forecastNote("완료된 스프린트가 없어 속도를 알 수 없습니다.");
-            return;
+            return new Forecast(null, "완료된 스프린트가 없어 속도를 알 수 없습니다.");
         }
         BigDecimal velocity = sum(totals.stream().map(total -> basis == ReportEstimate.ISSUE_COUNT
                 ? BigDecimal.valueOf(total.doneCount()) : total.donePoints()))
                 .divide(BigDecimal.valueOf(totals.size()), 1, RoundingMode.HALF_UP);
         if (velocity.signum() <= 0) {
-            report.forecastNote("최근 완료 스프린트의 완료 추정이 0이라 예상할 수 없습니다.");
-            return;
+            return new Forecast(null, "최근 완료 스프린트의 완료 추정이 0이라 예상할 수 없습니다.");
         }
         int sprintDays = (int) Math.round(totals.stream()
                 .filter(total -> total.startAt() != null && total.endAt() != null)
@@ -369,13 +420,17 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
                 .average()
                 .orElse(DEFAULT_SPRINT_DAYS));
         int sprintsNeeded = remaining.divide(velocity, 0, RoundingMode.CEILING).intValue();
-        report.forecast(ReportInfo.EpicForecast.builder()
+        return new Forecast(ReportInfo.EpicForecast.builder()
                 .averageVelocity(velocity)
                 .sampleSprints(totals.size())
                 .averageSprintDays(sprintDays)
                 .sprintsNeeded(sprintsNeeded)
                 .estimatedDate(today.plusDays((long) sprintsNeeded * sprintDays))
-                .build());
+                .build(), null);
+    }
+
+    private ReportEstimate basis(Project project, ReportEstimate estimate) {
+        return estimate == null ? ReportEstimate.valueOf(boardSettings.estimateField(project.getId()).name()) : estimate;
     }
 
     // ───────────────────────── 공통 ─────────────────────────

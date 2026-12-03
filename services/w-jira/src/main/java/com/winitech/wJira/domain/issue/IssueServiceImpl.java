@@ -13,6 +13,8 @@ import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.project.ProjectQueryReader;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.projectMember.ProjectMemberReader;
+import com.winitech.wJira.domain.release.ReleaseFields;
+import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.sprint.Sprint;
 import com.winitech.wJira.domain.sprint.SprintScope;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
@@ -74,6 +76,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     private final LoginUserContext loginUserContext;
     private final ProjectFeatureReader projectFeatureReader;
     private final SprintScope sprintScope;
+    private final ReleaseFields releaseFields;
 
     /** 한 요청 안에서 읽은 이슈와 그 프로젝트·내 역할 */
     private record Context(Issue issue, Project project, ProjectMember member) {
@@ -115,6 +118,12 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         }
         BigDecimal storyPoints = Issue.validateStoryPoints(command.getStoryPoints());
         UUID sprintId = sprintScope.sprintIdForNewIssue(project.getId(), level, parent, command.getSprintId());
+        UUID fixVersionId = null;
+        if (command.getFixVersionId() != null) {
+            releaseFields.requireEnabled(project.getId());
+            requireVersionLevel(level);
+            fixVersionId = releaseFields.requireFixCandidate(project.getId(), command.getFixVersionId()).getId();
+        }
 
         List<WorkflowStatus> statuses = statuses(project);
         WorkflowStatus initial = statuses.stream().filter(WorkflowStatus::isInitial).findFirst()
@@ -137,6 +146,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .dueDate(command.getDueDate())
                 .sprintId(sprintId)
                 .storyPoints(storyPoints)
+                .fixVersionId(fixVersionId)
                 .issueRank(issueStore.nextRank(project.getId()))
                 .createdBy(me)
                 .build());
@@ -237,6 +247,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         List<IssueInfo.Child> children = issueQueryReader.findChildren(issue.getId());
         IssueHierarchy.Level level = issueHierarchy.levelOf(issue.getIssueType());
         boolean sprintEnabled = projectFeatureReader.isEnabled(ctx.project().getId(), ProjectFeature.SPRINT);
+        boolean releaseEnabled = releaseFields.isEnabled(ctx.project().getId());
 
         return IssueInfo.Detail.builder()
                 .issueId(issue.getId())
@@ -262,6 +273,9 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .sprintEnabled(sprintEnabled)
                 .storyPoints(issue.getStoryPoints())
                 .sprint(sprintEnabled ? sprintScope.describe(issue) : null)
+                .releaseEnabled(releaseEnabled)
+                .fixVersion(releaseFields.describe(issue.getFixVersionId()))
+                .affectsVersion(releaseFields.describe(issue.getAffectsVersionId()))
                 .myRole(ctx.member().getRole())
                 .permissions(IssueInfo.Permissions.builder()
                         .canEdit(ctx.canEdit())
@@ -272,6 +286,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                         .canDeleteOthersComment(ctx.isAdmin())
                         .canDelete(ctx.isAdmin())
                         .canChangeSprint(ctx.canEdit() && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
+                        .canChangeVersion(ctx.canEdit() && releaseEnabled && level == IssueHierarchy.Level.STANDARD)
                         .build())
                 .version(issue.getVersion())
                 .createdAt(issue.getCreateAt())
@@ -426,6 +441,14 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         if (command.clears(IssueCommand.ClearField.SPRINT) || command.getSprintId() != null) {
             changeSprint(ctx, command.clears(IssueCommand.ClearField.SPRINT) ? null : command.getSprintId(), me);
         }
+        if (command.clears(IssueCommand.ClearField.FIX_VERSION) || command.getFixVersionId() != null) {
+            changeVersion(issue, me, histories, true,
+                    command.clears(IssueCommand.ClearField.FIX_VERSION) ? null : command.getFixVersionId());
+        }
+        if (command.clears(IssueCommand.ClearField.AFFECTS_VERSION) || command.getAffectsVersionId() != null) {
+            changeVersion(issue, me, histories, false,
+                    command.clears(IssueCommand.ClearField.AFFECTS_VERSION) ? null : command.getAffectsVersionId());
+        }
 
         if (!histories.isEmpty()) {
             issue.markUpdatedBy(me);
@@ -459,6 +482,38 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     }
 
     /** 스프린트·스토리 포인트 칸은 백로그·스프린트가 켜진 프로젝트만 바꾼다(PAD-07) */
+    /**
+     * 수정 버전(fix) 또는 영향 버전을 바꾸고 "수정 버전: A → B" 이력을 남긴다(ISS-03 2차 필드).
+     * 지금 값을 그대로 보내면 릴리스·보관된 버전이어도 아무것도 하지 않는다.
+     */
+    private void changeVersion(Issue issue, UUID me, List<IssueHistory> histories, boolean fix, UUID versionId) {
+        releaseFields.requireEnabled(issue.getProjectId());
+        requireVersionLevel(issueHierarchy.levelOf(issue.getIssueType()));
+        UUID current = fix ? issue.getFixVersionId() : issue.getAffectsVersionId();
+        if (Objects.equals(current, versionId)) {
+            return;
+        }
+        ReleaseVersion after = null;
+        if (versionId != null) {
+            after = fix ? releaseFields.requireFixCandidate(issue.getProjectId(), versionId)
+                    : releaseFields.requireAffectsCandidate(issue.getProjectId(), versionId);
+        }
+        histories.add(ReleaseFields.history(issue.getId(), me, fix ? ReleaseFields.FIX_FIELD : ReleaseFields.AFFECTS_FIELD,
+                releaseFields.findOrNull(current), after));
+        if (fix) {
+            issue.changeFixVersion(versionId);
+        } else {
+            issue.changeAffectsVersion(versionId);
+        }
+    }
+
+    /** 버전은 표준 계층 이슈에만 둔다(하위 작업은 상위를 따르고, 에픽은 릴리스 현황·노트에 넣지 않는다) */
+    private static void requireVersionLevel(IssueHierarchy.Level level) {
+        if (level != IssueHierarchy.Level.STANDARD) {
+            throw new InvalidParamException("버전은 일반 이슈(에픽·하위 작업 제외)에만 지정할 수 있습니다.");
+        }
+    }
+
     private void requireSprintFeature(Project project) {
         if (!projectFeatureReader.isEnabled(project.getId(), ProjectFeature.SPRINT)) {
             throw new IllegalStatusException("이 프로젝트에서 사용하지 않는 기능입니다(백로그·스프린트).");

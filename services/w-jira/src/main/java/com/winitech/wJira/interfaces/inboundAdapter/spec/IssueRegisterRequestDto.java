@@ -57,6 +57,8 @@ public class IssueRegisterRequestDto {
 
   private BigDecimal storyPoints;
 
+  private UUID fixVersionId;
+
 
   public IssueRegisterRequestDto projectKey(String projectKey) {
     this.projectKey = projectKey;
@@ -258,6 +260,26 @@ public class IssueRegisterRequestDto {
     this.storyPoints = storyPoints;
   }
 
+  public IssueRegisterRequestDto fixVersionId(UUID fixVersionId) {
+    this.fixVersionId = fixVersionId;
+    return this;
+  }
+
+  /**
+   * 2차 — 수정 버전(미릴리스·미보관, 표준 계층, 릴리스 기능을 켠 프로젝트)
+   * @return fixVersionId
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 수정 버전(미릴리스·미보관, 표준 계층, 릴리스 기능을 켠 프로젝트)")
+  @JsonProperty("fixVersionId")
+  public UUID getFixVersionId() {
+    return fixVersionId;
+  }
+
+  public void setFixVersionId(UUID fixVersionId) {
+    this.fixVersionId = fixVersionId;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -276,12 +298,13 @@ public class IssueRegisterRequestDto {
         Objects.equals(this.dueDate, issueRegisterRequestDto.dueDate) &&
         Objects.equals(this.parentIssueKey, issueRegisterRequestDto.parentIssueKey) &&
         Objects.equals(this.sprintId, issueRegisterRequestDto.sprintId) &&
-        Objects.equals(this.storyPoints, issueRegisterRequestDto.storyPoints);
+        Objects.equals(this.storyPoints, issueRegisterRequestDto.storyPoints) &&
+        Objects.equals(this.fixVersionId, issueRegisterRequestDto.fixVersionId);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints);
+    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints, fixVersionId);
   }
 
   @Override
@@ -298,6 +321,7 @@ public class IssueRegisterRequestDto {
     sb.append("    parentIssueKey: ").append(toIndentedString(parentIssueKey)).append("\n");
     sb.append("    sprintId: ").append(toIndentedString(sprintId)).append("\n");
     sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
+    sb.append("    fixVersionId: ").append(toIndentedString(fixVersionId)).append("\n");
     sb.append("}");
     return sb.toString();
   }

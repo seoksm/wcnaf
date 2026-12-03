@@ -51,4 +51,8 @@ public class ReportFacade {
     public ReportInfo.EpicReport getEpicReport(String projectKey, String epicKey, ReportEstimate estimate) {
         return issueReportService.loadEpicReport(projectKey, epicKey, estimate);
     }
+
+    public ReportInfo.VersionReport getVersionReport(String projectKey, UUID versionId, ReportEstimate estimate) {
+        return issueReportService.loadVersionReport(projectKey, versionId, estimate);
+    }
 }

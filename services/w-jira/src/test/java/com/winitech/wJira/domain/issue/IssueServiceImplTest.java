@@ -8,6 +8,8 @@ import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
 import com.winitech.wJira.domain.project.ProjectFeature;
 import com.winitech.wJira.domain.project.ProjectFeatureReader;
+import com.winitech.wJira.domain.release.ReleaseFields;
+import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.project.ProjectQueryReader;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
@@ -72,6 +74,7 @@ class IssueServiceImplTest {
     @Mock private LoginUserContext loginUserContext;
     @Mock private ProjectFeatureReader projectFeatureReader;
     @Mock private SprintScope sprintScope;
+    @Mock private ReleaseFields releaseFields;
 
     private final List<IssueHistory> histories = new ArrayList<>();
     private final Set<UUID> deactivated = new java.util.HashSet<>();
@@ -104,7 +107,7 @@ class IssueServiceImplTest {
         });
         service = new IssueServiceImpl(projectAccess, issueReader, issueStore, issueQueryReader, new IssueHierarchy(catalog),
                 catalog, new RichTextSanitizer(), workflowReader, projectMemberReader, projectQueryReader, eventPublisher,
-                loginUserContext, projectFeatureReader, sprintScope);
+                loginUserContext, projectFeatureReader, sprintScope, releaseFields);
         when(loginUserContext.getUserId()).thenReturn(ME);
 
         project = withId(Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN)
@@ -545,6 +548,51 @@ class IssueServiceImplTest {
                 .isInstanceOf(InvalidParamException.class);
         assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().storyPoints(new BigDecimal("-1")).build()))
                 .isInstanceOf(InvalidParamException.class);
+    }
+
+    @Test
+    void 수정_버전을_바꾸면_버전_이름으로_이력을_남기고_같은_값이면_그대로_둔다() {
+        Issue task = issue(project, 3, "TASK", todo, null);
+        ReleaseVersion v1 = ReleaseVersion.builder().projectId(project.getId()).name("v0.1").sortOrder(1).createdBy(ME).build();
+        ReflectionTestUtils.setField(v1, "id", UUID.randomUUID());
+        when(releaseFields.requireFixCandidate(project.getId(), v1.getId())).thenReturn(v1);
+
+        service.modifyIssue(task.getIssueKey(), modify().fixVersionId(v1.getId()).build());
+
+        assertThat(task.getFixVersionId()).isEqualTo(v1.getId());
+        assertThat(histories).singleElement().satisfies(history -> {
+            assertThat(history.getField()).isEqualTo(ReleaseFields.FIX_FIELD);
+            assertThat(history.getBeforeDisplay()).isNull();
+            assertThat(history.getAfterDisplay()).isEqualTo("v0.1");
+        });
+        verify(releaseFields).requireEnabled(project.getId());
+
+        histories.clear();
+        service.modifyIssue(task.getIssueKey(), modify().fixVersionId(v1.getId()).build());
+        assertThat(histories).isEmpty();
+
+        when(releaseFields.findOrNull(v1.getId())).thenReturn(v1);
+        service.modifyIssue(task.getIssueKey(), modify().clearFields(Set.of(IssueCommand.ClearField.FIX_VERSION)).build());
+        assertThat(task.getFixVersionId()).isNull();
+        assertThat(histories).singleElement().satisfies(history -> {
+            assertThat(history.getBeforeDisplay()).isEqualTo("v0.1");
+            assertThat(history.getAfterDisplay()).isNull();
+        });
+    }
+
+    @Test
+    void 버전은_표준_계층에만_두고_릴리스를_끈_프로젝트는_바꿀_수_없다() {
+        Issue task = issue(project, 3, "TASK", todo, null);
+        Issue subtask = issue(project, 4, "SUBTASK", todo, task);
+
+        assertThatThrownBy(() -> service.modifyIssue(subtask.getIssueKey(), modify().affectsVersionId(UUID.randomUUID()).build()))
+                .isInstanceOf(InvalidParamException.class).hasMessageContaining("일반 이슈");
+        org.mockito.Mockito.doThrow(new IllegalStatusException("이 프로젝트에서 사용하지 않는 기능입니다(릴리스)."))
+                .when(releaseFields).requireEnabled(project.getId());
+        assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().fixVersionId(UUID.randomUUID()).build()))
+                .isInstanceOf(IllegalStatusException.class);
+        assertThatThrownBy(() -> service.createIssue(register("TASK").fixVersionId(UUID.randomUUID()).build()))
+                .isInstanceOf(IllegalStatusException.class);
     }
 
     @Test

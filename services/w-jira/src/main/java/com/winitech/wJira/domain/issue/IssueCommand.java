@@ -19,7 +19,9 @@ public class IssueCommand {
     public enum ClearField {
         ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION,
         /** 2차 - 스토리 포인트 비우기, 스프린트에서 빼기(백로그로) */
-        STORY_POINTS, SPRINT
+        STORY_POINTS, SPRINT,
+        /** 2차 - 수정·영향 버전 비우기 */
+        FIX_VERSION, AFFECTS_VERSION
     }
 
     @Getter
@@ -37,6 +39,8 @@ public class IssueCommand {
         /** 2차 - 백로그 섹션 빠른 생성(AGL-03 11번)이 그 스프린트에 바로 담는다 */
         private final UUID sprintId;
         private final BigDecimal storyPoints;
+        /** 2차 - 수정 버전(ISS-01 추가 정보, 릴리스 기능을 켠 프로젝트의 표준 계층) */
+        private final UUID fixVersionId;
     }
 
     /** null인 칸은 바꾸지 않는다. 비우려면 clearFields에 넣는다 */
@@ -54,6 +58,8 @@ public class IssueCommand {
         private final String parentIssueKey;
         private final BigDecimal storyPoints;
         private final UUID sprintId;
+        private final UUID fixVersionId;
+        private final UUID affectsVersionId;
         private final Set<ClearField> clearFields;
 
         public boolean clears(ClearField field) {

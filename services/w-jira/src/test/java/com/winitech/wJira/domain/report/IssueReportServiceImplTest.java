@@ -12,6 +12,7 @@ import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
 import com.winitech.wJira.domain.project.ProjectFeature;
 import com.winitech.wJira.domain.project.ProjectFeatureReader;
+import com.winitech.wJira.domain.release.ReleaseReader;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.workCode.WorkCode;
 import com.winitech.wJira.domain.workCode.WorkCodeCatalog;
@@ -58,6 +59,7 @@ class IssueReportServiceImplTest {
     @Mock private ReportQueryReader reportQueryReader;
     @Mock private IssueReader issueReader;
     @Mock private ProjectFeatureReader projectFeatureReader;
+    @Mock private ReleaseReader releaseReader;
     @Mock private LoginUserContext loginUserContext;
 
     private IssueReportServiceImpl service;
@@ -74,7 +76,7 @@ class IssueReportServiceImplTest {
             default -> List.of();
         });
         service = new IssueReportServiceImpl(projectAccess, boardReader, boardSettings, reportQueryReader, issueReader,
-                new IssueHierarchy(catalog), catalog, projectFeatureReader, loginUserContext);
+                new IssueHierarchy(catalog), catalog, projectFeatureReader, releaseReader, loginUserContext);
         service.useClock(Clock.fixed(NOW.toInstant(), ZONE));
         when(loginUserContext.getUserId()).thenReturn(ME);
         project = Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN).leadUserId(ME).createdBy(ME).build();

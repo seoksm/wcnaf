@@ -15,6 +15,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueChildResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssuePermissionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSprintResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSummaryResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueVersionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRole;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.StatusCategory;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.UserSummaryResponseDto;
@@ -94,6 +95,12 @@ public class IssueDetailResponseDto {
   private BigDecimal storyPoints;
 
   private IssueSprintResponseDto sprint;
+
+  private Boolean releaseEnabled;
+
+  private IssueVersionResponseDto fixVersion;
+
+  private IssueVersionResponseDto affectsVersion;
 
   private ProjectRole myRole;
 
@@ -581,6 +588,66 @@ public class IssueDetailResponseDto {
     this.sprint = sprint;
   }
 
+  public IssueDetailResponseDto releaseEnabled(Boolean releaseEnabled) {
+    this.releaseEnabled = releaseEnabled;
+    return this;
+  }
+
+  /**
+   * 릴리스가 켜진 프로젝트면 수정·영향 버전 칸을 보인다(PAD-07, 표준 계층)
+   * @return releaseEnabled
+  */
+  
+  @ApiModelProperty(value = "릴리스가 켜진 프로젝트면 수정·영향 버전 칸을 보인다(PAD-07, 표준 계층)")
+  @JsonProperty("releaseEnabled")
+  public Boolean getReleaseEnabled() {
+    return releaseEnabled;
+  }
+
+  public void setReleaseEnabled(Boolean releaseEnabled) {
+    this.releaseEnabled = releaseEnabled;
+  }
+
+  public IssueDetailResponseDto fixVersion(IssueVersionResponseDto fixVersion) {
+    this.fixVersion = fixVersion;
+    return this;
+  }
+
+  /**
+   * Get fixVersion
+   * @return fixVersion
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("fixVersion")
+  public IssueVersionResponseDto getFixVersion() {
+    return fixVersion;
+  }
+
+  public void setFixVersion(IssueVersionResponseDto fixVersion) {
+    this.fixVersion = fixVersion;
+  }
+
+  public IssueDetailResponseDto affectsVersion(IssueVersionResponseDto affectsVersion) {
+    this.affectsVersion = affectsVersion;
+    return this;
+  }
+
+  /**
+   * Get affectsVersion
+   * @return affectsVersion
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("affectsVersion")
+  public IssueVersionResponseDto getAffectsVersion() {
+    return affectsVersion;
+  }
+
+  public void setAffectsVersion(IssueVersionResponseDto affectsVersion) {
+    this.affectsVersion = affectsVersion;
+  }
+
   public IssueDetailResponseDto myRole(ProjectRole myRole) {
     this.myRole = myRole;
     return this;
@@ -713,6 +780,9 @@ public class IssueDetailResponseDto {
         Objects.equals(this.sprintEnabled, issueDetailResponseDto.sprintEnabled) &&
         Objects.equals(this.storyPoints, issueDetailResponseDto.storyPoints) &&
         Objects.equals(this.sprint, issueDetailResponseDto.sprint) &&
+        Objects.equals(this.releaseEnabled, issueDetailResponseDto.releaseEnabled) &&
+        Objects.equals(this.fixVersion, issueDetailResponseDto.fixVersion) &&
+        Objects.equals(this.affectsVersion, issueDetailResponseDto.affectsVersion) &&
         Objects.equals(this.myRole, issueDetailResponseDto.myRole) &&
         Objects.equals(this.permissions, issueDetailResponseDto.permissions) &&
         Objects.equals(this.version, issueDetailResponseDto.version) &&
@@ -722,7 +792,7 @@ public class IssueDetailResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, myRole, permissions, version, createdAt, updatedAt);
+    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, myRole, permissions, version, createdAt, updatedAt);
   }
 
   @Override
@@ -752,6 +822,9 @@ public class IssueDetailResponseDto {
     sb.append("    sprintEnabled: ").append(toIndentedString(sprintEnabled)).append("\n");
     sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
     sb.append("    sprint: ").append(toIndentedString(sprint)).append("\n");
+    sb.append("    releaseEnabled: ").append(toIndentedString(releaseEnabled)).append("\n");
+    sb.append("    fixVersion: ").append(toIndentedString(fixVersion)).append("\n");
+    sb.append("    affectsVersion: ").append(toIndentedString(affectsVersion)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
