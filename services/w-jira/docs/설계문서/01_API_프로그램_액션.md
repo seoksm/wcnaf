@@ -172,17 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 33 (V8 +1, V11 +1, V12 +2, V13 +7) |
+| WINIWORK_MY_ISSUE | 37 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4) |
 | WINIWORK_PROJECT_LIST | 18 (V11 +1, V12 +2) |
-| WINIWORK_ISSUE_LIST | 34 (V8 +1, V11 +1, V12 +2, V13 +7) |
-| WINIWORK_ISSUE_BOARD | 35 (V8 +4, V11 +1, V12 +2, V13 +7) |
+| WINIWORK_ISSUE_LIST | 38 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4) |
+| WINIWORK_ISSUE_BOARD | 39 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4) |
 | WINIWORK_PROJECT_MANAGEMENT | 45 (V7 +2, V8 +1, V11 +7, V12 +5) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 39 (V8 29, V11 +1, V12 +2, V13 +7) |
-| WINIWORK_REPORT | 40 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7) |
-| WINIWORK_RELEASE | 32 (V11 23, V12 +2, V13 +7) |
-| 합계 | 289 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42) |
+| WINIWORK_SPRINT_MANAGEMENT | 43 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4) |
+| WINIWORK_REPORT | 44 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4) |
+| WINIWORK_RELEASE | 36 (V11 23, V12 +2, V13 +7, V14 +4) |
+| 합계 | 313 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -322,3 +322,15 @@
 | SELECT | `w-jira/issue/*/link-candidate` | 링크 대상 검색 |
 | INSERT | `w-jira/issue/*/web-link` | 웹 링크 추가 |
 | DELETE | `w-jira/issue/*/web-link/*` | 웹 링크 삭제 |
+
+## 11. 2차 작업 로그 (V14, 2026-12-03)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V14__wini_work_worklog.sql`이다. 새 메뉴는 없다.
+이슈 상세를 여는 프로그램 6곳(내 이슈·이슈 목록·이슈 보드·백로그·보고서·릴리스)에 아래 4건씩(24건)을 넣는다. 최초·남은 예상 수정은 이슈 수정(`PATCH w-jira/issue/*`)을 그대로 쓴다.
+
+| authType | URI 패턴 | 용도 |
+|---|---|---|
+| SELECT | `w-jira/issue/*/worklog` | 작업 로그 목록·합계 |
+| INSERT | `w-jira/issue/*/worklog` | 작업 로그 기록 |
+| UPDATE | `w-jira/issue/*/worklog/*` | 작업 로그 편집 |
+| DELETE | `w-jira/issue/*/worklog/*` | 작업 로그 삭제(`restoreRemaining`) |
