@@ -15,6 +15,7 @@ import {
 } from '@/entities/work-issue';
 import { fetchOpenSprints, formatPoints, parseStoryPoints, SPRINT_STATUS } from '@/entities/work-sprint';
 import { affectsVersionOptions, fetchVersions, fixVersionOptions } from '@/entities/work-version';
+import { fetchComponents } from '@/entities/work-component';
 import { winiCom } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 
@@ -51,6 +52,8 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const [parentCandidates, setParentCandidates] = useState([]);
   const [sprintOptions, setSprintOptions] = useState([]);
   const [versions, setVersions] = useState([]);
+  const [componentOptions, setComponentOptions] = useState([]);
+  const [componentDraft, setComponentDraft] = useState(null);
   const [pointsDraft, setPointsDraft] = useState('');
   const savingRef = useRef(false);
   const codes = useWorkCodes();
@@ -145,6 +148,27 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
       active = false;
     };
   }, [canChangeVersion, projectKey]);
+
+  // 구성요소 칸 선택지(구성요소를 켠 프로젝트, 고칠 수 있을 때)
+  const canChangeComponent = Boolean(detail?.componentEnabled && detail?.permissions?.canChangeComponent);
+
+  useEffect(() => {
+    if (!projectKey || !canChangeComponent || !connectorRef.current) {
+      setComponentOptions([]);
+      return undefined;
+    }
+    let active = true;
+    fetchComponents(connectorRef.current, projectKey)
+      .then((data) => {
+        if (active) setComponentOptions(data?.result === 'SUCCESS' ? data.data?.components ?? [] : []);
+      })
+      .catch(() => {
+        if (active) setComponentOptions([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [canChangeComponent, projectKey]);
 
   const fixOptions = useMemo(() => withCurrent(fixVersionOptions(versions), detail?.fixVersion), [versions, detail?.fixVersion]);
   const affectsOptions = useMemo(() => withCurrent(affectsVersionOptions(versions), detail?.affectsVersion),
@@ -323,6 +347,22 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     fixVersionOptions: fixOptions,
     affectsVersionOptions: affectsOptions,
     saveVersion: (field, versionId) => saveField(field, versionId || ''),
+    /** 레이블 - 넣거나 뺄 때마다 저장(빈 목록 = 비우기) */
+    saveLabels: (labels) => saveField('labels', labels),
+    canChangeComponent,
+    componentOptions,
+    /** 구성요소 - 고르는 동안은 초안에 두고 목록을 닫을 때 저장한다 */
+    componentValue: componentDraft ?? (detail?.components || []).map((item) => item.componentId),
+    onComponentsChange: (event) => {
+      const { value } = event.target;
+      setComponentDraft(typeof value === 'string' ? value.split(',') : value);
+    },
+    onComponentsClose: () => {
+      const draft = componentDraft;
+      setComponentDraft(null);
+      const current = (detailRef.current?.components || []).map((item) => item.componentId);
+      if (draft && draft.join(',') !== current.join(',')) saveField('componentIds', draft);
+    },
     typeName: (code) => codes.codeName(WORK_CODE_GROUP.ISSUE_TYPE, code),
     priorityName: (code) => codes.codeName(WORK_CODE_GROUP.PRIORITY, code),
     resolutionName: (code) => codes.codeName(WORK_CODE_GROUP.RESOLUTION, code),

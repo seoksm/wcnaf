@@ -17,6 +17,7 @@ import {
   DATE_PATTERN,
   DISTRIBUTION_FIELD_LABEL,
   DISTRIBUTION_SCOPE_LABEL,
+  MULTI_VALUE_FIELDS,
   PERIOD_UNIT_LABEL,
   SERIES_COLORS,
   toDateText,
@@ -203,7 +204,13 @@ export const DistributionView = ({ distributionReport }) => {
           </WiniBox>
           <WiniBox ui="noAutoGap" className="min-w-[320px] flex-1">
             <SimpleTable label="필드별 분포" rows={[...items.map((item, index) => ({ ...item, color: SERIES_COLORS[index % SERIES_COLORS.length], key: item.key ?? 'none' })),
-              { key: '__total__', label: '합계', count: distribution.total, percent: 100, color: null }]} columns={[
+              {
+                key: '__total__',
+                label: MULTI_VALUE_FIELDS.includes(distribution.field) ? '대상 이슈' : '합계',
+                count: distribution.total,
+                percent: 100,
+                color: null,
+              }]} columns={[
               {
                 key: 'label',
                 label: DISTRIBUTION_FIELD_LABEL[distribution.field],
@@ -218,6 +225,11 @@ export const DistributionView = ({ distributionReport }) => {
               { key: 'count', label: '건수', width: '80px', render: (row) => row.count },
               { key: 'percent', label: '비율', width: '80px', render: (row) => `${Number(row.percent)}%` },
             ]} />
+            {MULTI_VALUE_FIELDS.includes(distribution.field) && (
+              <WiniTypography variant="span" className="mt-1 block text-xs text-text-sub">
+                이슈 하나가 값을 여러 개 가지면 값마다 셉니다. 비율은 대상 이슈 수 기준이라 합이 100%를 넘을 수 있습니다.
+              </WiniTypography>
+            )}
           </WiniBox>
         </WiniBox>
       )}

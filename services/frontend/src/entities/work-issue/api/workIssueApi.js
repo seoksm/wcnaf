@@ -83,6 +83,12 @@ export const deleteIssueComment = async (connector, issueKey, commentId) => {
   return response.data;
 };
 
+/** 레이블 자동 완성 - 프로젝트에서 쓰는 레이블 중 keyword 포함, 많이 쓴 순 최대 20개 */
+export const fetchLabelSuggestions = async (connector, projectKey, keyword) => {
+  const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/label`, { params: { keyword: keyword || undefined } });
+  return response.data;
+};
+
 export const fetchParentIssueCandidates = async (connector, projectKey, { childIssueType, keyword, excludeIssueKey } = {}) => {
   const response = await connector.client.get(`${PROJECT_URL}/${projectKey}/parent-candidate`, {
     params: { childIssueType, keyword: keyword || undefined, excludeIssueKey: excludeIssueKey || undefined },

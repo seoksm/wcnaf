@@ -18,6 +18,7 @@ import {
   ISSUE_LEVEL,
   ISSUE_SUMMARY_MAX,
   IssueTypeIcon,
+  LabelInput,
   PriorityLabel,
   RichTextEditor,
 } from '@/entities/work-issue';
@@ -111,6 +112,22 @@ export const IssueCreateDialog = ({ create }) => {
             <WiniDatePicker ui="column" label="기한" name="dueDate" className="w-full"
               value={form.dueDate || ''} onChange={create.onDateChange} />
           </WiniGridItem>
+          <WiniGridItem size={{ xs: 12, md: create.showComponents ? 6 : 12 }}>
+            <LabelInput label="레이블" projectKey={form.projectKey} value={form.labels} onChange={create.onLabelsChange} />
+          </WiniGridItem>
+          {create.showComponents && (
+            <WiniGridItem size={{ xs: 12, md: 6 }}>
+              <WiniSelect ui="column" label="구성요소" name="componentIds" className="w-full" multiple displayEmpty
+                value={form.componentIds} onChange={create.onComponentsChange}
+                renderValue={(ids) => (ids.length
+                  ? ids.map((id) => create.componentOptions.find((item) => item.componentId === id)?.name).filter(Boolean).join(', ')
+                  : '없음')}>
+                {create.componentOptions.map((component) => (
+                  <WiniMenuItem key={component.componentId} value={component.componentId}>{component.name}</WiniMenuItem>
+                ))}
+              </WiniSelect>
+            </WiniGridItem>
+          )}
           {create.showFixVersion && (
             <WiniGridItem size={{ xs: 12, md: 6 }}>
               <WiniSelect ui="column" label="수정 버전" name="fixVersionId" className="w-full" displayEmpty

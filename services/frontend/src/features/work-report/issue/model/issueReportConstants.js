@@ -11,7 +11,12 @@ export const DISTRIBUTION_FIELD_LABEL = {
   ASSIGNEE: '담당자',
   ISSUE_TYPE: '유형',
   PRIORITY: '우선순위',
+  LABEL: '레이블',
+  COMPONENT: '구성요소',
 };
+
+/** 이슈가 값을 여러 개 가질 수 있는 필드 - 값마다 세서 비율 합이 100%를 넘을 수 있다 */
+export const MULTI_VALUE_FIELDS = ['LABEL', 'COMPONENT'];
 
 export const DISTRIBUTION_SCOPE_LABEL = {
   UNRESOLVED: '미해결',

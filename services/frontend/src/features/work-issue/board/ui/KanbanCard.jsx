@@ -56,6 +56,13 @@ export const KanbanCard = ({
         </WiniTypography>
       )}
       <WiniTypography variant="span" className="line-clamp-3 break-words">{card.summary}</WiniTypography>
+      {cardFields.includes('LABELS') && card.labels?.length > 0 && (
+        <WiniBox ui="noAutoGap" className="flex flex-wrap gap-1" aria-label="레이블">
+          {card.labels.map((label) => (
+            <WiniTypography key={label} variant="span" className="rounded bg-gray-100 px-1.5 text-xs text-gray-700">{label}</WiniTypography>
+          ))}
+        </WiniBox>
+      )}
       <WiniBox ui="noAutoGap" className="flex items-center gap-1.5 text-xs">
         <IssueTypeIcon issueType={card.issueType} name={codeName(WORK_CODE_GROUP.ISSUE_TYPE, card.issueType)} size={16} />
         <WiniTypography variant="span" className="whitespace-nowrap font-semibold text-text-sub">{card.issueKey}</WiniTypography>

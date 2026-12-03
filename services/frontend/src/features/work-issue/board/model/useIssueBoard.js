@@ -33,6 +33,10 @@ const matchesQuickFilter = (card, filter, myId, now) => {
   if (filter.assignee === 'UNASSIGNED' && card.assignee?.userId) return false;
   if (filter.issueTypes?.length && !filter.issueTypes.includes(card.issueType)) return false;
   if (filter.priorities?.length && !filter.priorities.includes(card.priority)) return false;
+  if (filter.labels?.length) {
+    const wanted = filter.labels.map((label) => label.toLowerCase());
+    if (!(card.labels || []).some((label) => wanted.includes(label.toLowerCase()))) return false;
+  }
   if (filter.updatedWithinDays && (!card.updatedAt || winiDate(card.updatedAt).isBefore(now.subtract(filter.updatedWithinDays, 'day')))) {
     return false;
   }

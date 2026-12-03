@@ -29,6 +29,7 @@ import {
   QUICK_FILTER_NAME_MAX,
   WEEKDAYS,
 } from '@/entities/work-project';
+import { LabelInput } from '@/entities/work-issue';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -100,6 +101,8 @@ export const QuickFilterDialog = ({ setting }) => {
               ))}
             </WiniBox>
           </WiniBox>
+          <LabelInput label="레이블(하나라도 가진 이슈)" projectKey={setting.projectKey} value={form.labels}
+            onChange={(labels) => setting.setQuickFilterField('labels', labels)} />
           <WiniNumber ui="column" label={`최근 n일 안에 수정 (1~${QUICK_FILTER_DAYS_MAX}, 비우면 조건 없음)`} className="w-full"
             value={form.updatedWithinDays} onChange={(event) => setting.setQuickFilterField('updatedWithinDays', event.target.value)} />
           <WiniTypography variant="span" className="text-xs text-text-sub">

@@ -46,11 +46,12 @@ const toDraft = (setting) => ({
     assignee: filter.assignee || 'ANY',
     issueTypes: filter.issueTypes || [],
     priorities: filter.priorities || [],
+    labels: filter.labels || [],
     updatedWithinDays: filter.updatedWithinDays ?? '',
   })),
 });
 
-const EMPTY_QUICK_FILTER = { name: '', assignee: 'ANY', issueTypes: [], priorities: [], updatedWithinDays: '' };
+const EMPTY_QUICK_FILTER = { name: '', assignee: 'ANY', issueTypes: [], priorities: [], labels: [], updatedWithinDays: '' };
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const toNumber = (value) => (value === '' || value == null ? null : Number(value));
@@ -246,7 +247,7 @@ export const useBoardSetting = ({ projectKey }) => {
       winiMsg.showAlert(`최근 수정 조건은 1~${QUICK_FILTER_DAYS_MAX}일로 입력하세요.`);
       return;
     }
-    if (form.assignee === 'ANY' && !form.issueTypes.length && !form.priorities.length && days === null) {
+    if (form.assignee === 'ANY' && !form.issueTypes.length && !form.priorities.length && !form.labels.length && days === null) {
       winiMsg.showAlert('조건을 하나 이상 넣으세요.');
       return;
     }
@@ -317,6 +318,7 @@ export const useBoardSetting = ({ projectKey }) => {
           assignee: filter.assignee,
           issueTypes: filter.issueTypes,
           priorities: filter.priorities,
+          labels: filter.labels,
           updatedWithinDays: filter.updatedWithinDays === '' ? null : Number(filter.updatedWithinDays),
         })),
       });
@@ -341,6 +343,7 @@ export const useBoardSetting = ({ projectKey }) => {
   }, [isDirty]);
 
   return {
+    projectKey,
     draft,
     isDirty,
     isLoading,

@@ -18,6 +18,7 @@ import {
   useWorkCodes,
 } from '@/entities/work-issue';
 import { fetchVersions, fixVersionOptions } from '@/entities/work-version';
+import { fetchComponents } from '@/entities/work-component';
 import { winiCom, winiDate } from '@/shared/lib';
 import { userStore, winiMsg } from '@/shared/model';
 
@@ -33,6 +34,8 @@ const createInitialForm = (preset = {}) => ({
   dueDate: '',
   parentIssueKey: preset.parentIssueKey || '',
   fixVersionId: '',
+  labels: [],
+  componentIds: [],
 });
 
 /** 입력 오류(칸별). 없으면 빈 객체 */
@@ -62,6 +65,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
   const [presetParent, setPresetParent] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [versionOptions, setVersionOptions] = useState([]);
+  const [componentOptions, setComponentOptions] = useState([]);
   const submittingRef = useRef(false);
   const descriptionRef = useRef(null);
   const codes = useWorkCodes();
@@ -130,19 +134,29 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     };
   }, [open, form.projectKey, form.issueType, parentLevel, parentKeyword, codes.isLoaded]);
 
-  // 수정 버전 선택지 - 고른 프로젝트가 릴리스를 켰을 때만(ISS-01 추가 정보, 2차). 미릴리스·미보관 버전
+  // 2차 추가 정보 선택지 - 고른 프로젝트가 켠 기능만(ISS-01). 수정 버전은 미릴리스·미보관, 구성요소는 이름순
   useEffect(() => {
     setVersionOptions([]);
+    setComponentOptions([]);
     if (!open || !form.projectKey || !connectorRef.current) return undefined;
     let active = true;
     (async () => {
       try {
         const project = await fetchWorkProject(connectorRef.current, form.projectKey);
-        if (!active || project?.result !== 'SUCCESS' || !isProjectFeatureOn(project.data, PROJECT_FEATURE.RELEASE)) return;
-        const data = await fetchVersions(connectorRef.current, form.projectKey);
-        if (active) setVersionOptions(data?.result === 'SUCCESS' ? fixVersionOptions(data.data ?? []) : []);
+        if (!active || project?.result !== 'SUCCESS') return;
+        if (isProjectFeatureOn(project.data, PROJECT_FEATURE.RELEASE)) {
+          const data = await fetchVersions(connectorRef.current, form.projectKey);
+          if (active) setVersionOptions(data?.result === 'SUCCESS' ? fixVersionOptions(data.data ?? []) : []);
+        }
+        if (isProjectFeatureOn(project.data, PROJECT_FEATURE.COMPONENT)) {
+          const data = await fetchComponents(connectorRef.current, form.projectKey);
+          if (active) setComponentOptions(data?.result === 'SUCCESS' ? data.data?.components ?? [] : []);
+        }
       } catch {
-        if (active) setVersionOptions([]);
+        if (active) {
+          setVersionOptions([]);
+          setComponentOptions([]);
+        }
       }
     })();
     return () => {
@@ -172,7 +186,7 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     setForm((prev) => {
       if (name === 'projectKey') {
         // 프로젝트를 바꾸면 담당자·상위 이슈를 비운다(ISS-01)
-        return { ...prev, projectKey: value, assigneeId: '', parentIssueKey: '', fixVersionId: '' };
+        return { ...prev, projectKey: value, assigneeId: '', parentIssueKey: '', fixVersionId: '', componentIds: [] };
       }
       if (name === 'issueType') {
         const keepParent = parentLevelOf(codes.levelOf(value)) === parentLevelOf(codes.levelOf(prev.issueType));
@@ -214,6 +228,8 @@ export const useIssueCreate = ({ onCreated } = {}) => {
         dueDate: form.dueDate || null,
         parentIssueKey: parentLevel ? form.parentIssueKey || null : null,
         fixVersionId: level === ISSUE_LEVEL.STANDARD ? form.fixVersionId || null : null,
+        labels: form.labels.length ? form.labels : null,
+        componentIds: form.componentIds.length ? form.componentIds : null,
       });
       if (data?.result === 'SUCCESS') {
         const issueKey = data.data?.issueKey;
@@ -254,6 +270,14 @@ export const useIssueCreate = ({ onCreated } = {}) => {
     /** 표준 계층 유형이고 고른 프로젝트가 릴리스를 켰을 때만 수정 버전 칸을 보인다 */
     versionOptions: level === ISSUE_LEVEL.STANDARD ? versionOptions : [],
     showFixVersion: level === ISSUE_LEVEL.STANDARD && versionOptions.length > 0,
+    /** 구성요소를 켠 프로젝트에 구성요소가 있을 때만. 담당자를 비우면 첫 구성요소 규칙으로 채운다(PAD-05) */
+    componentOptions,
+    showComponents: componentOptions.length > 0,
+    onLabelsChange: (labels) => setForm((prev) => ({ ...prev, labels })),
+    onComponentsChange: (event) => {
+      const { value } = event.target;
+      setForm((prev) => ({ ...prev, componentIds: typeof value === 'string' ? value.split(',') : value }));
+    },
     reporterName: myName || '',
     descriptionRef,
     isSubmitting,

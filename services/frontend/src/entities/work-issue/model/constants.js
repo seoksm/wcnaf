@@ -115,6 +115,8 @@ const HISTORY_FIELD_LABEL = {
   storyPoints: '스토리 포인트',
   fixVersion: '수정 버전',
   affectsVersion: '영향 버전',
+  labels: '레이블',
+  components: '구성요소',
 };
 
 /** 받침 있으면 "을", 없으면 "를" */

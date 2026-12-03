@@ -16,6 +16,7 @@ export {
   updateIssueComment,
   deleteIssueComment,
   fetchParentIssueCandidates,
+  fetchLabelSuggestions,
   fetchIssueBoard,
   fetchMyIssues,
   fetchMyIssueCount,
@@ -50,6 +51,9 @@ export {
   userLabel,
 } from './model/constants';
 export { useWorkCodes } from './model/useWorkCodes';
+export { LABEL_LENGTH_MAX, LABELS_PER_ISSUE_MAX, parseLabel, hasLabel } from './model/labels';
+export { useLabelSuggestions } from './model/useLabelSuggestions';
+export { LabelChips, LabelInput } from './ui/LabelInput';
 export { IssueTypeIcon, StatusLozenge, PriorityLabel, UserAvatar } from './ui/IssueBadges';
 export { LinkButton } from './ui/LinkButton';
 export { RichTextView } from './ui/RichTextView';

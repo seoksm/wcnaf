@@ -11,6 +11,8 @@ import { winiDate } from '@/shared/lib';
 import {
   formatIssueDateTime,
   ISSUE_LEVEL,
+  LabelChips,
+  LabelInput,
   LinkButton,
   PriorityLabel,
   StatusLozenge,
@@ -61,6 +63,34 @@ const VersionSelect = ({ issue, field, label, value, options }) => (
     {options.map((version) => <WiniMenuItem key={version.versionId} value={version.versionId}>{versionLabel(version)}</WiniMenuItem>)}
   </WiniSelect>
 );
+
+/** ISS-03 2차 필드 - 레이블(늘)·구성요소(구성요소를 켠 프로젝트). 구성요소는 목록을 닫을 때 저장한다 */
+const TagFields = ({ issue, canEdit }) => {
+  const { detail } = issue;
+  const names = (ids) => ids.map((id) => issue.componentOptions.find((item) => item.componentId === id)?.name
+    || detail.components?.find((item) => item.componentId === id)?.name).filter(Boolean).join(', ');
+  return (
+    <>
+      {canEdit ? (
+        <LabelInput label="레이블" projectKey={detail.projectKey} value={detail.labels || []} disabled={issue.isSaving}
+          onChange={issue.saveLabels} />
+      ) : (
+        <ReadOnlyField label="레이블"><LabelChips labels={detail.labels || []} /></ReadOnlyField>
+      )}
+      {detail.componentEnabled && (issue.canChangeComponent ? (
+        <WiniSelect ui="column" label="구성요소" className="w-full" multiple displayEmpty value={issue.componentValue}
+          disabled={issue.isSaving} onChange={issue.onComponentsChange} onClose={issue.onComponentsClose}
+          renderValue={(ids) => (ids.length ? names(ids) : '없음')}>
+          {issue.componentOptions.map((component) => (
+            <WiniMenuItem key={component.componentId} value={component.componentId}>{component.name}</WiniMenuItem>
+          ))}
+        </WiniSelect>
+      ) : (
+        <ReadOnlyField label="구성요소">{(detail.components || []).map((item) => item.name).join(', ') || '-'}</ReadOnlyField>
+      ))}
+    </>
+  );
+};
 
 /** ISS-03 2차 필드 - 수정 버전(미릴리스 중에서)·영향 버전(릴리스 포함). 릴리스를 켠 프로젝트의 표준 계층 이슈만 */
 const VersionFields = ({ issue }) => {
@@ -211,6 +241,7 @@ export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
 
         {detail.sprintEnabled && <SprintFields issue={issue} canEdit={canEdit} />}
         {detail.releaseEnabled && issue.level === ISSUE_LEVEL.STANDARD && <VersionFields issue={issue} />}
+        <TagFields issue={issue} canEdit={canEdit} />
       </WiniBox>
 
       <WiniTypography variant="span" className="text-xs text-text-sub">

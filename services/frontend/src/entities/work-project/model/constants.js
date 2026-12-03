@@ -117,6 +117,7 @@ export const formatProjectPeriod = (startDate, endDate) => {
 export const PROJECT_FEATURE = {
   SPRINT: 'SPRINT',
   RELEASE: 'RELEASE',
+  COMPONENT: 'COMPONENT',
 };
 
 export const PROJECT_FEATURES = [
@@ -125,6 +126,12 @@ export const PROJECT_FEATURES = [
     label: '백로그·스프린트',
     gives: '백로그 메뉴, 이슈 보드가 스프린트 보드로 전환, 이슈 스프린트·스토리 포인트 칸',
     note: '켜면 이슈 보드에는 진행 중 스프린트의 이슈만 보입니다. 진행 중인 스프린트가 있으면 끌 수 없습니다.',
+  },
+  {
+    feature: PROJECT_FEATURE.COMPONENT,
+    label: '구성요소',
+    gives: '프로젝트 관리 구성요소 탭, 이슈 구성요소 칸(첫 구성요소 규칙으로 기본 담당자)',
+    note: '끄면 구성요소와 이슈의 구성요소 값은 남고 화면에서만 숨깁니다. 레이블은 늘 씁니다.',
   },
   {
     feature: PROJECT_FEATURE.RELEASE,
@@ -149,6 +156,7 @@ export const BOARD_CARD_FIELD_LABEL = {
   PRIORITY: '우선순위',
   DUE_DATE: '기한',
   STORY_POINTS: '스토리 포인트',
+  LABELS: '레이블',
 };
 
 export const BOARD_CARD_COLOR_LABEL = {
@@ -195,6 +203,7 @@ export const describeQuickFilter = (filter, codeName = (group, code) => code) =>
   if (filter.assignee && filter.assignee !== 'ANY') parts.push(`담당자 = ${QUICK_FILTER_ASSIGNEE_LABEL[filter.assignee]}`);
   if (filter.issueTypes?.length) parts.push(`유형 = ${filter.issueTypes.map((code) => codeName('WORK_ISSUE_TYPE', code)).join(', ')}`);
   if (filter.priorities?.length) parts.push(`우선순위 = ${filter.priorities.map((code) => codeName('WORK_PRIORITY', code)).join(', ')}`);
+  if (filter.labels?.length) parts.push(`레이블 = ${filter.labels.join(', ')}`);
   if (filter.updatedWithinDays) parts.push(`최근 ${filter.updatedWithinDays}일 안에 수정`);
   return parts.join(' · ') || '조건 없음';
 };
