@@ -5,6 +5,7 @@ import com.winitech.wJira.domain.sprint.SprintIssueLog;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -34,5 +35,27 @@ public final class ReportData {
     public record SprintTotals(UUID sprintId, String name, OffsetDateTime startAt, OffsetDateTime endAt,
                                OffsetDateTime completedAt, int committedCount, BigDecimal committedPoints,
                                int doneCount, BigDecimal donePoints) {
+    }
+
+    /** 누적 흐름도 대상 이슈(삭제 제외) */
+    public record FlowIssue(UUID issueId, OffsetDateTime createdAt, UUID statusId) {
+    }
+
+    /** 상태 변경(상태 ID) - 누적 흐름도가 날마다 열을 되짚는다 */
+    public record StatusEvent(UUID issueId, OffsetDateTime at, UUID beforeStatusId, UUID afterStatusId) {
+    }
+
+    /** 필드별 분포 한 줄 - key는 상태 ID·사용자 ID·코드값, label은 상태 이름·사용자 이름(코드값은 화면 이름으로 바꾼다) */
+    public record DistributionRow(String key, String label, int count, Integer sortSeq, boolean deactivated) {
+    }
+
+    /** 에픽 */
+    public record EpicRow(UUID issueId, String issueKey, String summary, String statusName, WorkflowStatus.Category category,
+                          OffsetDateTime createdAt, LocalDate dueDate) {
+    }
+
+    /** 에픽의 이슈(표준 계층) */
+    public record EpicChild(UUID issueId, String issueKey, String issueType, String summary, ProjectInfo.User assignee,
+                            String statusName, WorkflowStatus.Category category, BigDecimal storyPoints, OffsetDateTime createdAt) {
     }
 }

@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -142,5 +143,136 @@ public class ReportInfo {
         private final List<VelocitySprint> sprints;
         /** 완료 추정 평균(소수 1자리). 완료 스프린트가 없으면 null */
         private final BigDecimal averageCompleted;
+    }
+
+    // ───────────────────────── 누적 흐름도(RPT-01 USR-RPT-004) ─────────────────────────
+
+    @Getter
+    @Builder
+    public static class FlowColumn {
+        private final UUID columnId;
+        private final String name;
+    }
+
+    @Getter
+    @Builder
+    public static class FlowDay {
+        private final LocalDate date;
+        /** 열 순서대로 그날 끝 이슈 수 */
+        private final List<Integer> counts;
+    }
+
+    @Getter
+    @Builder
+    public static class CumulativeFlow {
+        private final LocalDate from;
+        private final LocalDate to;
+        private final List<FlowColumn> columns;
+        private final List<FlowDay> days;
+    }
+
+    // ───────────────────────── 생성 대비 해결(USR-RPT-007) ─────────────────────────
+
+    public enum PeriodUnit {
+        DAY, WEEK, MONTH
+    }
+
+    @Getter
+    @Builder
+    public static class CreatedResolvedBucket {
+        /** 구간 시작일(주는 월요일, 월은 1일) */
+        private final LocalDate start;
+        private final int created;
+        private final int resolved;
+    }
+
+    @Getter
+    @Builder
+    public static class CreatedResolved {
+        private final LocalDate from;
+        private final LocalDate to;
+        private final PeriodUnit unit;
+        private final boolean cumulative;
+        private final int totalCreated;
+        private final int totalResolved;
+        private final List<CreatedResolvedBucket> buckets;
+    }
+
+    // ───────────────────────── 필드별 분포(USR-RPT-009) ─────────────────────────
+
+    public enum DistributionField {
+        STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY
+    }
+
+    public enum DistributionScope {
+        ALL, UNRESOLVED
+    }
+
+    @Getter
+    @Builder
+    public static class DistributionItem {
+        /** 상태 ID·사용자 ID·코드값. 미배정은 null */
+        private final String key;
+        private final String label;
+        private final int count;
+        /** 비율(%), 소수 1자리 */
+        private final BigDecimal percent;
+    }
+
+    @Getter
+    @Builder
+    public static class Distribution {
+        private final DistributionField field;
+        private final DistributionScope scope;
+        private final int total;
+        private final List<DistributionItem> items;
+    }
+
+    // ───────────────────────── 에픽 보고서(USR-RPT-006) ─────────────────────────
+
+    @Getter
+    @Builder
+    public static class EpicOption {
+        private final String issueKey;
+        private final String summary;
+        private final String statusName;
+        private final WorkflowStatus.Category statusCategory;
+    }
+
+    @Getter
+    @Builder
+    public static class BurnupDay {
+        private final LocalDate date;
+        private final BigDecimal scope;
+        private final BigDecimal done;
+    }
+
+    /** 속도 기반 예상 완료(백로그·스프린트를 켠 프로젝트에 완료 스프린트가 있을 때만) */
+    @Getter
+    @Builder
+    public static class EpicForecast {
+        private final BigDecimal averageVelocity;
+        private final int sampleSprints;
+        private final int averageSprintDays;
+        private final int sprintsNeeded;
+        private final LocalDate estimatedDate;
+    }
+
+    @Getter
+    @Builder
+    public static class EpicReport {
+        private final EpicOption epic;
+        private final LocalDate dueDate;
+        private final ReportEstimate estimate;
+        private final int issueCount;
+        private final int doneCount;
+        private final BigDecimal totalValue;
+        private final BigDecimal doneValue;
+        private final BigDecimal remainingValue;
+        private final List<ReportIssue> issues;
+        private final List<BurnupDay> burnup;
+        private final EpicForecast forecast;
+        /** 예상이 없을 때 이유 */
+        private final String forecastNote;
     }
 }

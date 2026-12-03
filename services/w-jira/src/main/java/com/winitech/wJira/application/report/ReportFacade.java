@@ -1,11 +1,13 @@
 package com.winitech.wJira.application.report;
 
+import com.winitech.wJira.domain.report.IssueReportService;
 import com.winitech.wJira.domain.report.ReportEstimate;
 import com.winitech.wJira.domain.report.ReportInfo;
 import com.winitech.wJira.domain.report.ReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +17,7 @@ import java.util.UUID;
 public class ReportFacade {
 
     private final ReportService reportService;
+    private final IssueReportService issueReportService;
 
     public List<ReportInfo.SprintOption> getReportSprints(String projectKey) {
         return reportService.loadReportSprints(projectKey);
@@ -26,5 +29,26 @@ public class ReportFacade {
 
     public ReportInfo.Velocity getVelocity(String projectKey, Integer count, ReportEstimate estimate) {
         return reportService.loadVelocity(projectKey, count, estimate);
+    }
+
+    public ReportInfo.CumulativeFlow getCumulativeFlow(String projectKey, LocalDate from, LocalDate to) {
+        return issueReportService.loadCumulativeFlow(projectKey, from, to);
+    }
+
+    public ReportInfo.CreatedResolved getCreatedResolved(String projectKey, LocalDate from, LocalDate to, ReportInfo.PeriodUnit unit,
+                                                         boolean cumulative) {
+        return issueReportService.loadCreatedResolved(projectKey, from, to, unit, cumulative);
+    }
+
+    public ReportInfo.Distribution getDistribution(String projectKey, ReportInfo.DistributionField field, ReportInfo.DistributionScope scope) {
+        return issueReportService.loadDistribution(projectKey, field, scope);
+    }
+
+    public List<ReportInfo.EpicOption> getEpics(String projectKey) {
+        return issueReportService.loadEpics(projectKey);
+    }
+
+    public ReportInfo.EpicReport getEpicReport(String projectKey, String epicKey, ReportEstimate estimate) {
+        return issueReportService.loadEpicReport(projectKey, epicKey, estimate);
     }
 }

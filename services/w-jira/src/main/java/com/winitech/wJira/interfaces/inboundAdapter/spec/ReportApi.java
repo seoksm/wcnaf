@@ -8,7 +8,15 @@ package com.winitech.wJira.interfaces.inboundAdapter.spec;
 
 import com.winitech.common.response.CommonResponse;
 
+import com.winitech.wJira.interfaces.inboundAdapter.spec.CreatedResolvedResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.CumulativeFlowResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionField;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionScope;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.EpicReportResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEpicResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEstimate;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportPeriodUnit;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportSprintResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.SprintReportResponseDto;
 import java.util.UUID;
@@ -36,6 +44,34 @@ import javax.annotation.Generated;
 public interface ReportApi {
 
     /**
+     * GET /project/{projectKey}/report/epic : 에픽 보고서 에픽 목록
+     * 프로젝트 에픽 - 미완료 먼저, 순위 순. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Report" },
+        value = "에픽 보고서 에픽 목록",
+        nickname = "searchAllReportEpic",
+        notes = "프로젝트 에픽 - 미완료 먼저, 순위 순. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)",
+        response = ReportEpicResponseDto.class,
+        responseContainer = "List"
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = ReportEpicResponseDto.class, responseContainer = "List")
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/report/epic",
+        produces = { "application/json" }
+    )
+    CommonResponse<List<ReportEpicResponseDto>> searchAllReportEpic(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey
+    );
+
+
+    /**
      * GET /project/{projectKey}/report/sprint : 보고서 스프린트 목록
      * 보고서를 볼 수 있는 스프린트 — 진행 중 먼저, 완료는 최근에 완료한 것부터. 프로젝트 역할 전원. (SCR-RPT-01 4번)
      *
@@ -60,6 +96,134 @@ public interface ReportApi {
     )
     CommonResponse<List<ReportSprintResponseDto>> searchAllReportSprint(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey
+    );
+
+
+    /**
+     * GET /project/{projectKey}/report/created-resolved : 생성 대비 해결
+     * 구간(일·주·월)별 만든 이슈 수와 완료 범주로 바뀐 횟수. cumulative면 누적. 기간은 비우면 최근 30일, 최대 731일. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-007)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param from YYYY-MM-DD. 비우면 종료일 29일 전 (optional)
+     * @param to YYYY-MM-DD. 비우면 오늘 (optional)
+     * @param unit  (optional)
+     * @param cumulative  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Report" },
+        value = "생성 대비 해결",
+        nickname = "searchCreatedResolvedReport",
+        notes = "구간(일·주·월)별 만든 이슈 수와 완료 범주로 바뀐 횟수. cumulative면 누적. 기간은 비우면 최근 30일, 최대 731일. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-007)",
+        response = CreatedResolvedResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = CreatedResolvedResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/report/created-resolved",
+        produces = { "application/json" }
+    )
+    CommonResponse<CreatedResolvedResponseDto> searchCreatedResolvedReport(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "YYYY-MM-DD. 비우면 종료일 29일 전") @Valid @RequestParam(value = "from", required = false) String from,
+        @ApiParam(value = "YYYY-MM-DD. 비우면 오늘") @Valid @RequestParam(value = "to", required = false) String to,
+        @ApiParam(value = "", allowableValues = "DAY, WEEK, MONTH") @Valid @RequestParam(value = "unit", required = false) ReportPeriodUnit unit,
+        @ApiParam(value = "") @Valid @RequestParam(value = "cumulative", required = false) Boolean cumulative
+    );
+
+
+    /**
+     * GET /project/{projectKey}/report/cumulative-flow : 누적 흐름도
+     * 날마다 그날 끝 상태로 보드 열별 이슈 수(보드 대상 - 에픽 제외, 하위 작업은 보드 설정). 상태 이력으로 되짚는다. 기간은 비우면 최근 30일, 최대 366일. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-004)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param from YYYY-MM-DD. 비우면 종료일 29일 전 (optional)
+     * @param to YYYY-MM-DD. 비우면 오늘 (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Report" },
+        value = "누적 흐름도",
+        nickname = "searchCumulativeFlowReport",
+        notes = "날마다 그날 끝 상태로 보드 열별 이슈 수(보드 대상 - 에픽 제외, 하위 작업은 보드 설정). 상태 이력으로 되짚는다. 기간은 비우면 최근 30일, 최대 366일. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-004)",
+        response = CumulativeFlowResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = CumulativeFlowResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/report/cumulative-flow",
+        produces = { "application/json" }
+    )
+    CommonResponse<CumulativeFlowResponseDto> searchCumulativeFlowReport(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "YYYY-MM-DD. 비우면 종료일 29일 전") @Valid @RequestParam(value = "from", required = false) String from,
+        @ApiParam(value = "YYYY-MM-DD. 비우면 오늘") @Valid @RequestParam(value = "to", required = false) String to
+    );
+
+
+    /**
+     * GET /project/{projectKey}/report/distribution : 필드별 분포
+     * 필드(상태·담당자·유형·우선순위) 값별 이슈 수와 비율. 대상은 프로젝트 전체 또는 미해결(기본). 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-009)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param field  (optional)
+     * @param scope  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Report" },
+        value = "필드별 분포",
+        nickname = "searchDistributionReport",
+        notes = "필드(상태·담당자·유형·우선순위) 값별 이슈 수와 비율. 대상은 프로젝트 전체 또는 미해결(기본). 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-009)",
+        response = DistributionResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = DistributionResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/report/distribution",
+        produces = { "application/json" }
+    )
+    CommonResponse<DistributionResponseDto> searchDistributionReport(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "", allowableValues = "STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY") @Valid @RequestParam(value = "field", required = false) DistributionField field,
+        @ApiParam(value = "", allowableValues = "ALL, UNRESOLVED") @Valid @RequestParam(value = "scope", required = false) DistributionScope scope
+    );
+
+
+    /**
+     * GET /project/{projectKey}/report/epic/{epicKey} : 에픽 보고서
+     * 에픽 이슈의 완료·미완료 추정, 날마다 범위·완료 번업(이슈를 만든 날 기준, 지금 추정), 최근 완료 스프린트 속도로 낸 예상 완료일 (백로그·스프린트를 켠 프로젝트만). 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param epicKey  (required)
+     * @param estimate 추정 기준. 비우면 보드의 추정 통계 필드 (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Report" },
+        value = "에픽 보고서",
+        nickname = "searchEpicReport",
+        notes = "에픽 이슈의 완료·미완료 추정, 날마다 범위·완료 번업(이슈를 만든 날 기준, 지금 추정), 최근 완료 스프린트 속도로 낸 예상 완료일 (백로그·스프린트를 켠 프로젝트만). 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)",
+        response = EpicReportResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = EpicReportResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/report/epic/{epicKey}",
+        produces = { "application/json" }
+    )
+    CommonResponse<EpicReportResponseDto> searchEpicReport(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "", required = true) @PathVariable("epicKey") String epicKey,
+        @ApiParam(value = "추정 기준. 비우면 보드의 추정 통계 필드", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
     );
 
 

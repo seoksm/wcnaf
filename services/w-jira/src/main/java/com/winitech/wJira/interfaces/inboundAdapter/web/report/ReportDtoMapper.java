@@ -3,6 +3,11 @@ package com.winitech.wJira.interfaces.inboundAdapter.web.report;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.report.ReportInfo;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BurndownEventResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.CreatedResolvedResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.CumulativeFlowResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.DistributionResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.EpicReportResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEpicResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BurndownResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportIssueResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportSprintResponseDto;
@@ -42,6 +47,16 @@ public interface ReportDtoMapper {
     VelocitySprintResponseDto toVelocitySprintResponseDto(ReportInfo.VelocitySprint sprint);
 
     UserSummaryResponseDto toUserSummaryResponseDto(ProjectInfo.User user);
+
+    CumulativeFlowResponseDto toCumulativeFlowResponseDto(ReportInfo.CumulativeFlow flow);
+
+    CreatedResolvedResponseDto toCreatedResolvedResponseDto(ReportInfo.CreatedResolved report);
+
+    DistributionResponseDto toDistributionResponseDto(ReportInfo.Distribution distribution);
+
+    ReportEpicResponseDto toReportEpicResponseDto(ReportInfo.EpicOption epic);
+
+    EpicReportResponseDto toEpicReportResponseDto(ReportInfo.EpicReport report);
 
     default OffsetDateTime map(LocalDate value) {
         return value == null ? null : value.atTime(12, 0).atOffset(ZoneOffset.UTC);

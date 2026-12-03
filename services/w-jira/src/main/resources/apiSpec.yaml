@@ -1217,6 +1217,149 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VelocityResponseDto'
+  /project/{projectKey}/report/cumulative-flow:
+    get:
+      tags:
+        - Report
+      summary: 누적 흐름도
+      operationId: searchCumulativeFlowReport
+      description: >-
+        날마다 그날 끝 상태로 보드 열별 이슈 수(보드 대상 - 에픽 제외, 하위 작업은 보드 설정). 상태 이력으로 되짚는다.
+        기간은 비우면 최근 30일, 최대 366일. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-004)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: from
+          in: query
+          required: false
+          description: YYYY-MM-DD. 비우면 종료일 29일 전
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: false
+          description: YYYY-MM-DD. 비우면 오늘
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CumulativeFlowResponseDto'
+  /project/{projectKey}/report/created-resolved:
+    get:
+      tags:
+        - Report
+      summary: 생성 대비 해결
+      operationId: searchCreatedResolvedReport
+      description: >-
+        구간(일·주·월)별 만든 이슈 수와 완료 범주로 바뀐 횟수. cumulative면 누적. 기간은 비우면 최근 30일, 최대 731일.
+        프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-007)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: from
+          in: query
+          required: false
+          description: YYYY-MM-DD. 비우면 종료일 29일 전
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: false
+          description: YYYY-MM-DD. 비우면 오늘
+          schema:
+            type: string
+        - name: unit
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReportPeriodUnit'
+        - name: cumulative
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedResolvedResponseDto'
+  /project/{projectKey}/report/distribution:
+    get:
+      tags:
+        - Report
+      summary: 필드별 분포
+      operationId: searchDistributionReport
+      description: 필드(상태·담당자·유형·우선순위) 값별 이슈 수와 비율. 대상은 프로젝트 전체 또는 미해결(기본). 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-009)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: field
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DistributionField'
+        - name: scope
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DistributionScope'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistributionResponseDto'
+  /project/{projectKey}/report/epic:
+    get:
+      tags:
+        - Report
+      summary: 에픽 보고서 에픽 목록
+      operationId: searchAllReportEpic
+      description: 프로젝트 에픽 - 미완료 먼저, 순위 순. 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportEpicResponseDto'
+  /project/{projectKey}/report/epic/{epicKey}:
+    get:
+      tags:
+        - Report
+      summary: 에픽 보고서
+      operationId: searchEpicReport
+      description: >-
+        에픽 이슈의 완료·미완료 추정, 날마다 범위·완료 번업(이슈를 만든 날 기준, 지금 추정), 최근 완료 스프린트 속도로 낸 예상 완료일
+        (백로그·스프린트를 켠 프로젝트만). 프로젝트 역할 전원. (SCR-RPT-01 USR-RPT-006)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: epicKey
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: estimate
+          in: query
+          required: false
+          description: 추정 기준. 비우면 보드의 추정 통계 필드
+          schema:
+            $ref: '#/components/schemas/ReportEstimate'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpicReportResponseDto'
 
   # ───────────────────────── Issue ─────────────────────────
   /issue:
@@ -1825,6 +1968,18 @@ components:
       type: string
       description: 보고서 추정 기준 — 스토리 포인트·이슈 수
       enum: [STORY_POINTS, ISSUE_COUNT]
+    ReportPeriodUnit:
+      type: string
+      description: 생성 대비 해결 구간 — 일·주(월요일 시작)·월
+      enum: [DAY, WEEK, MONTH]
+    DistributionField:
+      type: string
+      description: 필드별 분포 필드 — 상태·담당자·유형·우선순위
+      enum: [STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY]
+    DistributionScope:
+      type: string
+      description: 필드별 분포 대상 — 프로젝트 전체·미해결
+      enum: [ALL, UNRESOLVED]
     BurndownEventType:
       type: string
       description: 번다운 변화 — 완료·다시 열림·추가·제거·추정 변경
@@ -3240,6 +3395,167 @@ components:
         averageCompleted:
           type: number
           description: 완료 추정 평균(완료 스프린트가 없으면 비움)
+    FlowColumnResponseDto:
+      type: object
+      properties:
+        columnId:
+          type: string
+          format: UUID
+        name:
+          type: string
+    FlowDayResponseDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        counts:
+          type: array
+          description: 열 순서대로 그날 끝 이슈 수
+          items:
+            type: integer
+    CumulativeFlowResponseDto:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlowColumnResponseDto'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlowDayResponseDto'
+    CreatedResolvedBucketResponseDto:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+          description: 구간 시작일(주는 월요일, 월은 1일)
+        created:
+          type: integer
+        resolved:
+          type: integer
+    CreatedResolvedResponseDto:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        unit:
+          $ref: '#/components/schemas/ReportPeriodUnit'
+        cumulative:
+          type: boolean
+        totalCreated:
+          type: integer
+        totalResolved:
+          type: integer
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreatedResolvedBucketResponseDto'
+    DistributionItemResponseDto:
+      type: object
+      properties:
+        key:
+          type: string
+          description: 상태 ID·사용자 ID·코드값. 미배정은 비움
+        label:
+          type: string
+        count:
+          type: integer
+        percent:
+          type: number
+    DistributionResponseDto:
+      type: object
+      properties:
+        field:
+          $ref: '#/components/schemas/DistributionField'
+        scope:
+          $ref: '#/components/schemas/DistributionScope'
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DistributionItemResponseDto'
+    ReportEpicResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        summary:
+          type: string
+        statusName:
+          type: string
+        statusCategory:
+          $ref: '#/components/schemas/StatusCategory'
+    BurnupDayResponseDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        scope:
+          type: number
+        done:
+          type: number
+    EpicForecastResponseDto:
+      type: object
+      properties:
+        averageVelocity:
+          type: number
+        sampleSprints:
+          type: integer
+        averageSprintDays:
+          type: integer
+        sprintsNeeded:
+          type: integer
+        estimatedDate:
+          type: string
+          format: date
+    EpicReportResponseDto:
+      type: object
+      properties:
+        epic:
+          $ref: '#/components/schemas/ReportEpicResponseDto'
+        dueDate:
+          type: string
+          format: date
+        estimate:
+          $ref: '#/components/schemas/ReportEstimate'
+        issueCount:
+          type: integer
+        doneCount:
+          type: integer
+        totalValue:
+          type: number
+        doneValue:
+          type: number
+        remainingValue:
+          type: number
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportIssueResponseDto'
+        burnup:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurnupDayResponseDto'
+        forecast:
+          $ref: '#/components/schemas/EpicForecastResponseDto'
+        forecastNote:
+          type: string
+          description: 예상이 없을 때 이유
 
     # ───── Issue ─────
     IssueSummaryResponseDto:
