@@ -19,6 +19,9 @@ import {
   VersionStatusLabel,
 } from '@/entities/work-version';
 
+// 표 칸 안의 작은 버튼 - 버튼 기본 최소 폭(64px) 때문에 칸이 잘리지 않게 폭을 줄인다
+const COMPACT_BUTTON = 'min-w-0 w-[32px] px-0';
+
 /** 행 메뉴(PAD-06 4번) - 편집·릴리스(릴리스된 버전은 취소)·보관(해제)·삭제 */
 const RowMenu = ({ manager, version }) => {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -39,7 +42,7 @@ const RowMenu = ({ manager, version }) => {
   ];
   return (
     <>
-      <WiniButton ui="lineGray" aria-label={`${version.name} 메뉴`} disabled={manager.isSaving}
+      <WiniButton ui="lineGray" className={COMPACT_BUTTON} aria-label={`${version.name} 메뉴`} disabled={manager.isSaving}
         onClick={(event) => setAnchorEl(event.currentTarget)}>⋯</WiniButton>
       <WiniPopover open={Boolean(anchorEl)} anchorEl={anchorEl} onClose={close}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
@@ -65,7 +68,7 @@ export const VersionManager = ({ manager, onOpenRelease }) => {
   const { filtered, versions } = manager;
   const indexOf = (version) => versions.findIndex((item) => item.versionId === version.versionId);
   return (
-    <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
+    <WiniBox ui="noAutoGap" className="flex flex-col gap-3 pt-4">
       <ConditionBar>
         <ConditionField className="w-[240px]">
           <WiniText ui="row" label="버전 이름" placeholder="이름 검색" value={manager.keyword} onChange={manager.onKeywordChange} />
@@ -92,12 +95,12 @@ export const VersionManager = ({ manager, onOpenRelease }) => {
           {
             key: 'order',
             label: '순서',
-            width: '96px',
+            width: '80px',
             render: (row) => (
               <WiniBox ui="noAutoGap" className="flex gap-1">
-                <WiniButton ui="lineGray" aria-label={`${row.name} 위로`} disabled={manager.isSaving || indexOf(row) <= 0}
-                  onClick={() => manager.move(row, -1)}>↑</WiniButton>
-                <WiniButton ui="lineGray" aria-label={`${row.name} 아래로`}
+                <WiniButton ui="lineGray" className={COMPACT_BUTTON} aria-label={`${row.name} 위로`}
+                  disabled={manager.isSaving || indexOf(row) <= 0} onClick={() => manager.move(row, -1)}>↑</WiniButton>
+                <WiniButton ui="lineGray" className={COMPACT_BUTTON} aria-label={`${row.name} 아래로`}
                   disabled={manager.isSaving || indexOf(row) >= versions.length - 1} onClick={() => manager.move(row, 1)}>↓</WiniButton>
               </WiniBox>
             ),
@@ -116,7 +119,7 @@ export const VersionManager = ({ manager, onOpenRelease }) => {
             },
           },
           { key: 'description', label: '설명', width: 'minmax(120px, 1.2fr)', render: (row) => row.description || '' },
-          { key: 'menu', label: '', width: '56px', render: (row) => <RowMenu manager={manager} version={row} /> },
+          { key: 'menu', label: '', width: '40px', render: (row) => <RowMenu manager={manager} version={row} /> },
         ]} />
       <WiniTypography variant="span" className="text-xs text-text-sub">
         순서는 이슈의 수정 버전 선택 목록 순서입니다. 릴리스일이 지났는데 미릴리스인 버전은 빨간 글씨로 표시합니다. 보관한 버전은 선택 목록에서 숨깁니다.
