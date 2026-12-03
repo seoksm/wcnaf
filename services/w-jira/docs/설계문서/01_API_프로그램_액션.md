@@ -1,9 +1,9 @@
-# wini-work — 프로그램별 API 액션 목록 (MVP + 2차 백로그·스프린트)
+# wini-work — 프로그램별 API 액션 목록 (MVP + 2차 백로그·스프린트·보고서)
 
 > 작성 2026-12-01 · 기준: `src/main/resources/apiSpec.yaml`(MVP API 52개), 화면설계서 MVP 15개, 설계문서 D-7·D-8, 화면설계서 C-3·index 4.2
 >
 > 이 문서를 바탕으로 시스템서비스 V6 마이그레이션 SQL(메뉴·프로그램·프로그램 액션·메뉴 권한)을 작성한다.
-> 2차 백로그·스프린트는 6장과 V8(`V8__wini_work_sprint.sql`, 2026-12-02)이다.
+> 2차 백로그·스프린트는 6장과 V8(`V8__wini_work_sprint.sql`, 2026-12-02), 보고서는 7장과 V9(`V9__wini_work_report.sql`, 2026-12-03)이다.
 
 ## 1. 등록 규칙
 
@@ -23,6 +23,7 @@
 | `WINIWORK_ISSUE_LIST` | 이슈 목록 | `issue-list/ui/IssueListPage` | wini-work | 3 | 있음 |
 | `WINIWORK_ISSUE_BOARD` | 이슈 보드 | `issue-board/ui/IssueBoardPage` | wini-work | 4 | 있음 |
 | `WINIWORK_SPRINT_MANAGEMENT` (2차, V8) | 백로그 | `sprint-management/ui/SprintManagementPage` | wini-work | 5 | 있음 |
+| `WINIWORK_REPORT` (2차, V9) | 보고서 | `report/ui/ReportPage` | wini-work | 9 | 있음 |
 | `WINIWORK_PROJECT_MANAGEMENT` | 프로젝트 관리 | `project-management/ui/ProjectManagementPage` | wini-work | 15 | 있음 |
 | `WINIWORK_PROJECT_ROLE` | 프로젝트 역할·권한 | `project-role/ui/ProjectRolePage` | wini-work 관리 | 1 | 없음 |
 | `WINIWORK_DATA_ADMIN` | 데이터 관리 | `data-admin/ui/DataAdminPage` | wini-work 관리 | 2 | 없음 |
@@ -179,7 +180,8 @@
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
 | WINIWORK_SPRINT_MANAGEMENT | 29 (V8) |
-| 합계 | 162 (V6 124 + V7 2 + V8 36) |
+| WINIWORK_REPORT | 24 (V9) |
+| 합계 | 186 (V6 124 + V7 2 + V8 36 + V9 24) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -238,3 +240,19 @@
 
 - 켜진 기능 목록은 프로젝트 정보 조회(`w-jira/project/*`, 기존 [CTX])의 `enabledFeatures`로 받으므로 따로 등록하지 않는다.
 - 스크럼 보드는 기존 `w-jira/project/*/board`가 그대로 준다(`boardType`·`sprint`).
+
+## 7. 2차 보고서 (V9, 2026-12-03)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V9__wini_work_report.sql`이다. 보고서 메뉴를 wini-work 그룹 9번 자리에 추가했고, 메뉴 권한은 V6와 같다.
+스프린트 완료 다이얼로그·스크럼 보드는 이 메뉴 주소로 옮겨 가므로 그 프로그램에는 액션을 더하지 않았다.
+
+### WINIWORK_REPORT — 보고서 (SCR-RPT-01) · 24건
+
+[CODE] 1 + [CTX] 10 + [DETAIL] 9 + 아래 4
+
+| authType | URI 패턴 | 용도 | 근거 화면 |
+|---|---|---|---|
+| SELECT | `w-jira/project/*/sprint` | 이슈 상세 스프린트 칸(표의 이슈 키로 상세를 연다) | ISS-03 2차 |
+| SELECT | `w-jira/project/*/report/sprint` | 보고서 스프린트 목록(진행 중·완료) | RPT-01 4번 |
+| SELECT | `w-jira/project/*/report/sprint/*` | 스프린트 보고서·번다운 | RPT-01 화면 A |
+| SELECT | `w-jira/project/*/report/velocity` | 속도 차트 | RPT-01 화면 B 1번 |
