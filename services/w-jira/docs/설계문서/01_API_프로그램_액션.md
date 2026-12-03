@@ -172,17 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 26 (V8 +1, V11 +1, V12 +2) |
+| WINIWORK_MY_ISSUE | 33 (V8 +1, V11 +1, V12 +2, V13 +7) |
 | WINIWORK_PROJECT_LIST | 18 (V11 +1, V12 +2) |
-| WINIWORK_ISSUE_LIST | 27 (V8 +1, V11 +1, V12 +2) |
-| WINIWORK_ISSUE_BOARD | 28 (V8 +4, V11 +1, V12 +2) |
+| WINIWORK_ISSUE_LIST | 34 (V8 +1, V11 +1, V12 +2, V13 +7) |
+| WINIWORK_ISSUE_BOARD | 35 (V8 +4, V11 +1, V12 +2, V13 +7) |
 | WINIWORK_PROJECT_MANAGEMENT | 45 (V7 +2, V8 +1, V11 +7, V12 +5) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 32 (V8 29, V11 +1, V12 +2) |
-| WINIWORK_REPORT | 33 (V9 24, V10 +5, V11 +2, V12 +2) |
-| WINIWORK_RELEASE | 25 (V11 23, V12 +2) |
-| 합계 | 247 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19) |
+| WINIWORK_SPRINT_MANAGEMENT | 39 (V8 29, V11 +1, V12 +2, V13 +7) |
+| WINIWORK_REPORT | 40 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7) |
+| WINIWORK_RELEASE | 32 (V11 23, V12 +2, V13 +7) |
+| 합계 | 289 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -307,3 +307,18 @@
 | 프로젝트 관리 | DELETE | `w-jira/project/*/component/*` | 구성요소 삭제(`?replaceWith=`) |
 
 보드 카드 레이블·빠른 필터 레이블 조건·필드별 분포 레이블·구성요소는 기존 보드·보드 설정·보고서 API 응답·요청을 넓혀 새 액션이 없다.
+
+## 10. 2차 이슈 링크 (V13, 2026-12-03)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V13__wini_work_issue_link.sql`이다. 새 메뉴는 없다.
+이슈 상세를 여는 프로그램 6곳(내 이슈·이슈 목록·이슈 보드·백로그·보고서·릴리스)에 아래 7건씩(42건)을 넣는다. 단독 라우트는 이슈 목록 권한을 쓴다.
+
+| authType | URI 패턴 | 용도 |
+|---|---|---|
+| SELECT | `w-jira/issue-link-type` | 링크 유형 선택지 |
+| SELECT | `w-jira/issue/*/link` | 연결된 이슈·웹 링크 |
+| INSERT | `w-jira/issue/*/link` | 이슈 링크 추가 |
+| DELETE | `w-jira/issue/*/link/*` | 이슈 링크 해제 |
+| SELECT | `w-jira/issue/*/link-candidate` | 링크 대상 검색 |
+| INSERT | `w-jira/issue/*/web-link` | 웹 링크 추가 |
+| DELETE | `w-jira/issue/*/web-link/*` | 웹 링크 삭제 |

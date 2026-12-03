@@ -466,6 +466,27 @@ SCR-PAD-05(구성요소 탭)·이슈 레이블·구성요소 칸(ISS-01·03)·�
 | ISS-02 이슈 목록 | 레이블·구성요소 열·조건 | 없음 | 이슈 목록 개편과 함께 한다 |
 | ISS-07 일괄 변경 | 레이블 추가·교체·제거, 구성요소 | 없음 | 일괄 변경 화면이 아직 없다 |
 
+## 2차 — 이슈 링크 (2026-12-03)
+
+SCR-ISS-03 "연결된 이슈"(USR-ISS-008)를 구현했다. 스키마는 [`V7__issue_link.sql`](../../src/main/resources/db/migration/V7__issue_link.sql), 시스템서비스 등록은 `V13__wini_work_issue_link.sql`이다.
+프로젝트 기능으로 끄지 않는다.
+
+- 링크 유형은 전역이다. 관리 화면(ADM-07)이 아직 없어 V7이 기본 4개(차단 = 차단함·차단됨, 관련 = 관련됨, 중복 = 중복함·중복됨, 복제 = 복제함·복제됨)를 넣는다. 복제·차단에는 시스템 표시(`CLONE`·`BLOCK`)를 둔다(이슈 복제·타임라인이 쓸 예정).
+- 링크를 건 이슈(source)는 바깥쪽 문구, 상대(target)는 안쪽 문구로 보인다. 상세는 유형 순서·바깥쪽 먼저로 묶는다.
+- 상대 이슈는 내가 역할을 가진 프로젝트의 이슈여야 걸 수 있다(다른 프로젝트 가능). 같은 두 이슈 사이 같은 유형은 방향과 관계없이 한 번만(DB 유일 제약), 자기 자신은 안 된다.
+- 링크 목록에서 내가 역할이 없는 프로젝트의 이슈는 키만 보인다. 삭제된 이슈와의 링크는 숨긴다(행은 남긴다).
+- 링크를 걸거나 풀면 양쪽 이슈에 "링크: 차단함 WW-122" 이력을 남기고 수정 시각을 갱신한다(이슈 버전은 올리지 않는다).
+- 웹 링크는 http·https 주소(2000자)와 제목(200자, 선택)이다. 새 창으로 연다(`noopener`). 추가·삭제도 "링크" 이력에 남는다.
+- 조회는 프로젝트 역할 전원, 추가·해제는 관리자·멤버다.
+
+### 화면설계서와 다르게 구현한 점 (2차 이슈 링크)
+
+| 화면 | 설계 | 구현 | 이유 |
+|---|---|---|---|
+| ADM-07 링크 유형 관리 | 추가·편집·삭제·순서 | 기본 4개 고정 | 이슈 설정 화면(ADM-07)이 아직 없다 |
+| ISS-03 도구 모음 링크 | 상단 도구 모음 버튼 | 연결된 이슈 영역 머리의 "이슈 링크"·"웹 링크" 버튼 | 도구 모음이 아직 없다(하위 이슈 추가·삭제만) |
+| ISS-03 링크 대상 검색 | 이슈 검색 | 내가 역할을 가진 프로젝트의 이슈, 최근 수정 순 20건 | 전체 검색(JQL)은 3차 |
+
 ## 프론트엔드 배치 계획
 
 기존 FSD 구조(`services/frontend/src`)에 추가한다. API 호출 경로는 `/api/v1/w-jira/...`.
@@ -476,7 +497,7 @@ entities/  work-project/  work-issue/   ← 이슈 API·공통코드 훅(useWork
            work-sprint/  ← 백로그·스프린트 API, 기간·근무일·점수 규칙, 스프린트 상태·스토리 포인트 배지(2차)
            work-version/ ← 버전 목록 API, 상태·선택지·릴리스 예정일 안내, 상태 표시·진행 막대(2차, 릴리스·버전 탭·이슈 칸·보고서가 씀)
            work-component/ ← 구성요소 목록 API·규칙 상수(2차). 레이블 입력·자동 완성은 work-issue에 둔다
-features/  work-project/{list,create,info,member,workflow,board-setting,role,feature-toggle,component,version}/  work-issue/{list,create,detail,transition,board,my-list}/
+features/  work-project/{list,create,info,member,workflow,board-setting,role,feature-toggle,component,version}/  work-issue/{list,create,detail,transition,board,my-list,link}/
            work-sprint/{backlog,manage}/  ← 백로그(AGL-03), 스프린트 만들기·시작·완료 다이얼로그(AGL-04, 스크럼 보드도 씀)
            work-report/{catalog,sprint,issue}/  ← 보고서 목록, 애자일 보고서(번다운·스프린트 보고서·속도), 누적 흐름도·이슈 분석·에픽·버전 보고서(RPT-01). 보고서 API는 이 화면만 써서 feature api에 둔다
            work-release/{list,detail}/  ← 릴리스 현황 목록·상세(이슈·릴리스 노트, AGL-05)
