@@ -7,12 +7,12 @@ import {
 } from '@/entities/work-sprint';
 
 /**
- * SCR-AGL-02 2·3번 스크럼 보드 머리 - 진행 중 스프린트 이름·상태·기간·남은 근무일(오늘 포함, 월~금)·목표,
+ * SCR-AGL-02 2·3번 스크럼 보드 머리 - 진행 중 스프린트 이름·상태·기간·남은 근무일(오늘 포함, 보드 근무일 기준)·목표,
  * 스프린트 완료·편집(관리자·멤버), 스프린트 보고서(RPT-01, 전원). 종료일이 지났으면 "종료일 지남"을 빨간 글씨로.
  */
-export const ScrumHeader = ({ sprint, canEdit, onComplete, onEdit, onOpenReport }) => {
+export const ScrumHeader = ({ sprint, calendar, canEdit, onComplete, onEdit, onOpenReport }) => {
   const overdue = isSprintOverdue(sprint);
-  const remaining = remainingWorkdays(sprint.endAt);
+  const remaining = remainingWorkdays(sprint.endAt, undefined, calendar);
   return (
     <WiniBox ui="noAutoGap" className="flex flex-wrap items-start gap-3 rounded border border-gray-200 bg-white px-3 py-2">
       <WiniBox ui="noAutoGap" className="flex min-w-0 flex-1 flex-col gap-1">

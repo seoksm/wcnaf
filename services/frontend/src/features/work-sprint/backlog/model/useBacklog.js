@@ -20,6 +20,9 @@ const categoryPoints = (issues) => ({
   inProgress: sumPoints(issues.filter((issue) => issue.statusCategory === 'IN_PROGRESS')),
   done: sumPoints(issues.filter((issue) => issue.statusCategory === 'DONE')),
   total: sumPoints(issues),
+  todoCount: issues.filter((issue) => issue.statusCategory === 'TODO').length,
+  inProgressCount: issues.filter((issue) => issue.statusCategory === 'IN_PROGRESS').length,
+  doneCount: issues.filter((issue) => issue.statusCategory === 'DONE').length,
   noEstimate: issues.filter((issue) => issue.storyPoints === null || issue.storyPoints === undefined).length,
 });
 
@@ -429,6 +432,7 @@ export const useBacklog = ({ projectKey, myId, onOpenIssue } = {}) => {
     creatingSection,
     isMoving,
     epicPanelOpen,
+    countByIssues: backlog?.estimateField === 'ISSUE_COUNT',
     codeName: codes.codeName,
     reload: () => load({ silent: true }),
     onKeywordChange: (event) => setKeyword(event.target.value),

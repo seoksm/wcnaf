@@ -40,36 +40,41 @@ export const SPRINT_DATETIME_FORMAT = 'YYYY-MM-DD HH:mm';
 const START_HOUR = 9;
 const END_HOUR = 18;
 
-const isWeekend = (date) => date.day() === 0 || date.day() === 6;
+/** 보드 근무일 달력(PAD-04 화면 B 5번)이 없을 때 - 월~금, 휴일 없음 */
+export const DEFAULT_WORK_CALENDAR = { workingDays: [1, 2, 3, 4, 5], holidays: [] };
 
 /**
- * 근무일은 월~금으로 계산한다. 보드 설정의 근무일·공휴일(PAD-04 2차)이 생기면 그 값으로 바꾼다.
+ * 보드 근무일 달력으로 근무일 판별 함수를 만든다. workingDays는 1 = 월 … 7 = 일, holidays는 날짜(또는 { date })
  */
-const nextWorkday = (date) => {
-  let day = date;
-  while (isWeekend(day)) day = day.add(1, 'day');
-  return day;
+export const workdayChecker = (calendar) => {
+  const days = calendar?.workingDays?.length ? calendar.workingDays : DEFAULT_WORK_CALENDAR.workingDays;
+  const holidays = new Set((calendar?.holidays || []).map((holiday) => String(holiday?.date ?? holiday).slice(0, 10)));
+  return (day) => days.includes(day.day() === 0 ? 7 : day.day()) && !holidays.has(day.format('YYYY-MM-DD'));
 };
 
-const previousWorkday = (date) => {
+/** 1년 안에 근무일이 없으면(설정 오류) 그 날짜를 그대로 쓴다 */
+const moveToWorkday = (date, isWorkday, step) => {
   let day = date;
-  while (isWeekend(day)) day = day.subtract(1, 'day');
-  return day;
+  for (let i = 0; i < 366; i += 1) {
+    if (isWorkday(day)) return day;
+    day = day.add(step, 'day');
+  }
+  return date;
 };
 
 /** 시작 일시 + n주 → 그 직전 근무일 18:00(예: 12-28 월 09:00 + 2주 → 01-08 금 18:00) */
-export const sprintEndFor = (startText, weeks) => {
+export const sprintEndFor = (startText, weeks, calendar) => {
   if (!startText || !weeks) return '';
   const start = winiDate(startText);
   if (!start.isValid()) return '';
-  const last = previousWorkday(start.add(Number(weeks) * 7 - 1, 'day'));
+  const last = moveToWorkday(start.add(Number(weeks) * 7 - 1, 'day'), workdayChecker(calendar), -1);
   return last.hour(END_HOUR).minute(0).format(SPRINT_DATETIME_FORMAT);
 };
 
 /** 새 스프린트 기본 시작 - 마지막 계획·진행 중 스프린트 종료 다음 근무일 09:00. 없으면 오늘(근무일) 09:00 */
-export const defaultSprintStart = (lastEndAt) => {
+export const defaultSprintStart = (lastEndAt, calendar) => {
   const base = lastEndAt ? winiDate(lastEndAt).add(1, 'day') : winiDate();
-  return nextWorkday(base).hour(START_HOUR).minute(0).format(SPRINT_DATETIME_FORMAT);
+  return moveToWorkday(base, workdayChecker(calendar), 1).hour(START_HOUR).minute(0).format(SPRINT_DATETIME_FORMAT);
 };
 
 /** 서버 일시 → 입력값 */
@@ -79,10 +84,10 @@ export const toSprintInput = (value) => (value ? winiDate(value).format(SPRINT_D
 export const toApiDateTime = (text) => (text ? winiDate(text).format() : null);
 
 /** 기간이 정확히 n주(시작 + n주의 직전 근무일 18:00)면 그 주 수, 아니면 직접 입력 */
-export const durationOf = (startText, endText) => {
+export const durationOf = (startText, endText, calendar) => {
   if (!startText || !endText) return null;
   const match = SPRINT_DURATIONS.find((item) => item.value !== SPRINT_DURATION_CUSTOM
-    && sprintEndFor(startText, item.value) === endText);
+    && sprintEndFor(startText, item.value, calendar) === endText);
   return match ? match.value : SPRINT_DURATION_CUSTOM;
 };
 
@@ -92,13 +97,14 @@ export const formatSprintPeriod = (sprint) => {
 };
 
 /** 오늘부터 종료일까지 남은 근무일(오늘 포함, AGL-02 2번). 종료일이 지났으면 0 */
-export const remainingWorkdays = (endAt, today = winiDate()) => {
+export const remainingWorkdays = (endAt, today = winiDate(), calendar = undefined) => {
   if (!endAt) return null;
+  const isWorkday = workdayChecker(calendar);
   const end = winiDate(endAt).startOf('day');
   let day = today.startOf('day');
   let count = 0;
   while (!day.isAfter(end)) {
-    if (!isWeekend(day)) count += 1;
+    if (isWorkday(day)) count += 1;
     day = day.add(1, 'day');
   }
   return count;

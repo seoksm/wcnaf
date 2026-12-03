@@ -39,6 +39,7 @@ export const SprintManagementPage = () => {
 
   const manage = useSprintManage({
     projectKey,
+    calendar: backlog.backlog?.calendar,
     onChanged: async ({ type, sprintId, openReport }) => {
       if (type === 'complete' && openReport) {
         navigate(`${REPORT_PATH}?project=${projectKey}&report=sprint&sprintId=${sprintId}`);

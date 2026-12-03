@@ -129,3 +129,65 @@ export const PROJECT_FEATURES = [
 
 /** 컨텍스트 바의 현재 프로젝트(enabledFeatures)로 기능이 켜졌는지 본다 */
 export const isProjectFeatureOn = (project, feature) => Boolean(project?.enabledFeatures?.includes(feature));
+
+// ───── 보드 추가 설정(PAD-04 화면 B) - 서버 Board·BoardQuickFilter와 같은 값 ─────
+
+export const BOARD_SWIMLANE_LABEL = {
+  NONE: '없음',
+  ASSIGNEE: '담당자',
+  EPIC: '에픽',
+};
+
+export const BOARD_CARD_FIELD_LABEL = {
+  PRIORITY: '우선순위',
+  DUE_DATE: '기한',
+  STORY_POINTS: '스토리 포인트',
+};
+
+export const BOARD_CARD_COLOR_LABEL = {
+  NONE: '없음',
+  PRIORITY: '우선순위',
+  ISSUE_TYPE: '유형',
+};
+
+export const BOARD_ESTIMATE_LABEL = {
+  STORY_POINTS: '스토리 포인트',
+  ISSUE_COUNT: '이슈 수',
+};
+
+export const QUICK_FILTER_ASSIGNEE_LABEL = {
+  ANY: '조건 없음',
+  ME: '나',
+  UNASSIGNED: '미배정',
+};
+
+/** 근무 요일(1 = 월 … 7 = 일) */
+export const WEEKDAYS = [
+  { value: 1, label: '월' },
+  { value: 2, label: '화' },
+  { value: 3, label: '수' },
+  { value: 4, label: '목' },
+  { value: 5, label: '금' },
+  { value: 6, label: '토' },
+  { value: 7, label: '일' },
+];
+
+export const CARD_FIELDS_MAX = 3;
+export const QUICK_FILTERS_MAX = 10;
+export const QUICK_FILTER_NAME_MAX = 30;
+export const QUICK_FILTER_DAYS_MAX = 365;
+export const HOLIDAYS_MAX = 100;
+export const HOLIDAY_NAME_MAX = 50;
+
+/**
+ * 빠른 필터 조건을 한 줄로("담당자 = 나 · 유형 = 버그 · 최근 1일 안에 수정").
+ * codeName(group, code)은 공통코드 이름(useWorkCodes)
+ */
+export const describeQuickFilter = (filter, codeName = (group, code) => code) => {
+  const parts = [];
+  if (filter.assignee && filter.assignee !== 'ANY') parts.push(`담당자 = ${QUICK_FILTER_ASSIGNEE_LABEL[filter.assignee]}`);
+  if (filter.issueTypes?.length) parts.push(`유형 = ${filter.issueTypes.map((code) => codeName('WORK_ISSUE_TYPE', code)).join(', ')}`);
+  if (filter.priorities?.length) parts.push(`우선순위 = ${filter.priorities.map((code) => codeName('WORK_PRIORITY', code)).join(', ')}`);
+  if (filter.updatedWithinDays) parts.push(`최근 ${filter.updatedWithinDays}일 안에 수정`);
+  return parts.join(' · ') || '조건 없음';
+};

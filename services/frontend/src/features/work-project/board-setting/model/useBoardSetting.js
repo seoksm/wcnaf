@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { COLUMN_NAME_MAX, fetchBoardSetting, modifyBoardSetting } from '@/entities/work-project';
+import {
+  CARD_FIELDS_MAX,
+  COLUMN_NAME_MAX,
+  fetchBoardSetting,
+  HOLIDAY_NAME_MAX,
+  HOLIDAYS_MAX,
+  modifyBoardSetting,
+  QUICK_FILTER_DAYS_MAX,
+  QUICK_FILTER_NAME_MAX,
+  QUICK_FILTERS_MAX,
+} from '@/entities/work-project';
+import { useWorkCodes } from '@/entities/work-issue';
 import { winiCom } from '@/shared/lib';
 import { winiMsg } from '@/shared/model';
 
@@ -19,12 +30,34 @@ const toDraft = (setting) => ({
     statuses: column.statuses || [],
   })),
   unmapped: setting?.unmappedStatuses || [],
+  swimlane: setting?.swimlane || 'NONE',
+  cardFields: setting?.cardFields || [],
+  cardColor: setting?.cardColor || 'NONE',
+  estimateField: setting?.estimateField || 'STORY_POINTS',
+  workingDays: setting?.workingDays || [1, 2, 3, 4, 5],
+  holidays: (setting?.holidays || []).map((holiday) => ({
+    key: nextKey(),
+    date: String(holiday.date || '').slice(0, 10),
+    name: holiday.name || '',
+  })),
+  quickFilters: (setting?.quickFilters || []).map((filter) => ({
+    key: filter.filterId || nextKey(),
+    name: filter.name,
+    assignee: filter.assignee || 'ANY',
+    issueTypes: filter.issueTypes || [],
+    priorities: filter.priorities || [],
+    updatedWithinDays: filter.updatedWithinDays ?? '',
+  })),
 });
+
+const EMPTY_QUICK_FILTER = { name: '', assignee: 'ANY', issueTypes: [], priorities: [], updatedWithinDays: '' };
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const toNumber = (value) => (value === '' || value == null ? null : Number(value));
 
 /**
- * SCR-PAD-04 보드 설정 - 열·열-상태 매핑·WIP·완료 열 표시 기간·하위 작업 표시.
+ * SCR-PAD-04 보드 설정 - 열·열-상태 매핑·WIP·완료 열 표시 기간·하위 작업 표시와
+ * 2차 추가 설정(화면 B: 스윔레인·빠른 필터·카드 표시 필드·색상·추정 통계 필드·근무일).
  * 화면에서 고친 내용은 "저장"으로 한 번에 보낸다. 저장하지 않은 변경이 있으면 이동 전에 묻는다.
  */
 export const useBoardSetting = ({ projectKey }) => {
@@ -32,7 +65,9 @@ export const useBoardSetting = ({ projectKey }) => {
   const [draft, setDraft] = useState(() => toDraft(null));
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [quickFilterDialog, setQuickFilterDialog] = useState(null);
   const savingRef = useRef(false);
+  const codes = useWorkCodes();
 
   const { connector } = winiCom.getFormInfo('Y');
   const connectorRef = useRef(connector);
@@ -127,6 +162,104 @@ export const useBoardSetting = ({ projectKey }) => {
 
   const reset = useCallback(() => setDraft(saved), [saved]);
 
+  // ───── 화면 B 추가 설정 ─────
+
+  const toggleWorkingDay = useCallback((day) => {
+    setDraft((prev) => {
+      const next = prev.workingDays.includes(day) ? prev.workingDays.filter((item) => item !== day) : [...prev.workingDays, day];
+      return { ...prev, workingDays: next.sort((a, b) => a - b) };
+    });
+  }, []);
+
+  /** 카드 표시 필드는 최대 3개 */
+  const toggleCardField = useCallback((field) => {
+    setDraft((prev) => {
+      if (prev.cardFields.includes(field)) return { ...prev, cardFields: prev.cardFields.filter((item) => item !== field) };
+      if (prev.cardFields.length >= CARD_FIELDS_MAX) {
+        winiMsg.showSnackbar(`카드 표시 필드는 ${CARD_FIELDS_MAX}개까지 고를 수 있습니다.`);
+        return prev;
+      }
+      return { ...prev, cardFields: [...prev.cardFields, field] };
+    });
+  }, []);
+
+  const addHoliday = useCallback(() => {
+    setDraft((prev) => ({ ...prev, holidays: [...prev.holidays, { key: nextKey(), date: '', name: '' }] }));
+  }, []);
+
+  const updateHoliday = useCallback((key, patch) => {
+    setDraft((prev) => ({ ...prev, holidays: prev.holidays.map((holiday) => (holiday.key === key ? { ...holiday, ...patch } : holiday)) }));
+  }, []);
+
+  const removeHoliday = useCallback((key) => {
+    setDraft((prev) => ({ ...prev, holidays: prev.holidays.filter((holiday) => holiday.key !== key) }));
+  }, []);
+
+  const moveQuickFilter = useCallback((key, offset) => {
+    setDraft((prev) => {
+      const filters = [...prev.quickFilters];
+      const from = filters.findIndex((filter) => filter.key === key);
+      const to = from + offset;
+      if (from < 0 || to < 0 || to >= filters.length) return prev;
+      [filters[from], filters[to]] = [filters[to], filters[from]];
+      return { ...prev, quickFilters: filters };
+    });
+  }, []);
+
+  const removeQuickFilter = useCallback((key) => {
+    setDraft((prev) => ({ ...prev, quickFilters: prev.quickFilters.filter((filter) => filter.key !== key) }));
+  }, []);
+
+  /** 빠른 필터 추가·편집 다이얼로그(화면 B 2번) - 확인하면 초안에 넣고, 저장은 보드 설정 "저장"으로 */
+  const openQuickFilter = useCallback((filter) => {
+    if (!filter && draft.quickFilters.length >= QUICK_FILTERS_MAX) {
+      winiMsg.showAlert(`빠른 필터는 ${QUICK_FILTERS_MAX}개까지 만들 수 있습니다.`);
+      return;
+    }
+    setQuickFilterDialog({ key: filter?.key || null, form: filter ? { ...filter } : { ...EMPTY_QUICK_FILTER } });
+  }, [draft.quickFilters.length]);
+
+  const closeQuickFilter = useCallback(() => setQuickFilterDialog(null), []);
+
+  const setQuickFilterField = useCallback((name, value) => {
+    setQuickFilterDialog((prev) => (prev ? { ...prev, form: { ...prev.form, [name]: value } } : prev));
+  }, []);
+
+  const toggleQuickFilterCode = useCallback((name, code) => {
+    setQuickFilterDialog((prev) => {
+      if (!prev) return prev;
+      const list = prev.form[name] || [];
+      return { ...prev, form: { ...prev.form, [name]: list.includes(code) ? list.filter((item) => item !== code) : [...list, code] } };
+    });
+  }, []);
+
+  const applyQuickFilter = useCallback(() => {
+    if (!quickFilterDialog) return;
+    const { form } = quickFilterDialog;
+    const name = form.name.trim();
+    const days = form.updatedWithinDays === '' ? null : Number(form.updatedWithinDays);
+    if (!name || name.length > QUICK_FILTER_NAME_MAX) {
+      winiMsg.showAlert(`빠른 필터 이름은 1~${QUICK_FILTER_NAME_MAX}자로 입력하세요.`);
+      return;
+    }
+    if (days !== null && (!Number.isInteger(days) || days < 1 || days > QUICK_FILTER_DAYS_MAX)) {
+      winiMsg.showAlert(`최근 수정 조건은 1~${QUICK_FILTER_DAYS_MAX}일로 입력하세요.`);
+      return;
+    }
+    if (form.assignee === 'ANY' && !form.issueTypes.length && !form.priorities.length && days === null) {
+      winiMsg.showAlert('조건을 하나 이상 넣으세요.');
+      return;
+    }
+    const filter = { ...form, name, updatedWithinDays: days ?? '' };
+    setDraft((prev) => ({
+      ...prev,
+      quickFilters: quickFilterDialog.key
+        ? prev.quickFilters.map((item) => (item.key === quickFilterDialog.key ? { ...filter, key: item.key } : item))
+        : [...prev.quickFilters, { ...filter, key: nextKey() }],
+    }));
+    setQuickFilterDialog(null);
+  }, [quickFilterDialog]);
+
   const validate = () => {
     if (!draft.columns.length) return '열은 최소 1개 있어야 합니다.';
     for (const column of draft.columns) {
@@ -138,6 +271,16 @@ export const useBoardSetting = ({ projectKey }) => {
         return `WIP는 최소 0 이상, 최대 1 이상 정수로 입력하세요(${name}).`;
       }
       if (min != null && max != null && max < min) return `WIP 최대는 최소보다 작을 수 없습니다(${name}).`;
+    }
+    if (!draft.workingDays.length) return '근무 요일을 하루 이상 고르세요.';
+    if (draft.holidays.length > HOLIDAYS_MAX) return `휴일은 ${HOLIDAYS_MAX}개까지 넣을 수 있습니다.`;
+    const dates = new Set();
+    for (const holiday of draft.holidays) {
+      if (!DATE_PATTERN.test(holiday.date)) return '휴일 날짜를 입력하세요.';
+      const name = holiday.name.trim();
+      if (!name || name.length > HOLIDAY_NAME_MAX) return `휴일 이름은 1~${HOLIDAY_NAME_MAX}자로 입력하세요(${holiday.date}).`;
+      if (dates.has(holiday.date)) return `같은 날짜의 휴일이 두 번 있습니다(${holiday.date}).`;
+      dates.add(holiday.date);
     }
     return '';
   };
@@ -162,6 +305,19 @@ export const useBoardSetting = ({ projectKey }) => {
           wipMin: toNumber(column.wipMin),
           wipMax: toNumber(column.wipMax),
           statusIds: column.statuses.map((status) => status.statusId),
+        })),
+        swimlane: draft.swimlane,
+        cardFields: draft.cardFields,
+        cardColor: draft.cardColor,
+        estimateField: draft.estimateField,
+        workingDays: draft.workingDays,
+        holidays: draft.holidays.map((holiday) => ({ date: `${holiday.date}T12:00:00Z`, name: holiday.name.trim() })),
+        quickFilters: draft.quickFilters.map((filter) => ({
+          name: filter.name,
+          assignee: filter.assignee,
+          issueTypes: filter.issueTypes,
+          priorities: filter.priorities,
+          updatedWithinDays: filter.updatedWithinDays === '' ? null : Number(filter.updatedWithinDays),
         })),
       });
       if (data?.result === 'SUCCESS') {
@@ -196,6 +352,22 @@ export const useBoardSetting = ({ projectKey }) => {
     assignStatus,
     unmapStatus,
     setOption,
+    toggleWorkingDay,
+    toggleCardField,
+    addHoliday,
+    updateHoliday,
+    removeHoliday,
+    quickFilterDialog,
+    openQuickFilter,
+    closeQuickFilter,
+    setQuickFilterField,
+    toggleQuickFilterCode,
+    applyQuickFilter,
+    moveQuickFilter,
+    removeQuickFilter,
+    issueTypes: codes.selectableIssueTypes,
+    priorities: codes.selectablePriorities,
+    codeName: codes.codeName,
     reset,
     save,
     confirmLeave,

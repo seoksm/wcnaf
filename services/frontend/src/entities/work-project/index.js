@@ -65,6 +65,19 @@ export {
   PROJECT_FEATURE,
   PROJECT_FEATURES,
   isProjectFeatureOn,
+  BOARD_SWIMLANE_LABEL,
+  BOARD_CARD_FIELD_LABEL,
+  BOARD_CARD_COLOR_LABEL,
+  BOARD_ESTIMATE_LABEL,
+  QUICK_FILTER_ASSIGNEE_LABEL,
+  WEEKDAYS,
+  CARD_FIELDS_MAX,
+  QUICK_FILTERS_MAX,
+  QUICK_FILTER_NAME_MAX,
+  QUICK_FILTER_DAYS_MAX,
+  HOLIDAYS_MAX,
+  HOLIDAY_NAME_MAX,
+  describeQuickFilter,
 } from './model/constants';
 export { currentWorkProjectStore } from './model/currentProjectStore';
 export { useProjectUserCandidates } from './model/useProjectUserCandidates';

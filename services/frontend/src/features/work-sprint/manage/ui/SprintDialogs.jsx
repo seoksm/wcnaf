@@ -79,7 +79,7 @@ export const SprintFormDialog = ({ manage }) => {
         </WiniBox>
         {!isStart && (
           <WiniTypography variant="span" className="text-xs text-text-sub">
-            만들 때 기간은 선택이며 시작할 때 확정합니다. 종료일은 시작일부터 고른 기간의 마지막 근무일(월~금)입니다.
+            만들 때 기간은 선택이며 시작할 때 확정합니다. 종료일은 시작일부터 고른 기간의 마지막 근무일(보드 설정 근무일·휴일 기준)입니다.
           </WiniTypography>
         )}
         <WiniText ui="column" label="스프린트 목표" name="goal" multiline minRows={3} className="w-full"

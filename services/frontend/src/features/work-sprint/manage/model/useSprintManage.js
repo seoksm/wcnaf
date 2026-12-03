@@ -50,7 +50,7 @@ const validateForm = (form, mode, sprint) => {
  *   완료 때 "완료 후 스프린트 보고서 열기"를 골랐으면 openReport=true(연 화면이 보고서로 옮긴다)
  * 서버 거절 사유(진행 중 스프린트 있음 등)는 공통 통신 모듈이 showAlert로 띄운다.
  */
-export const useSprintManage = ({ projectKey, onChanged } = {}) => {
+export const useSprintManage = ({ projectKey, calendar, onChanged } = {}) => {
   const [dialog, setDialog] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [completion, setCompletion] = useState(null);
@@ -62,6 +62,8 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
   connectorRef.current = connector;
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
+  const calendarRef = useRef(calendar);
+  calendarRef.current = calendar;
 
   const closeDialog = useCallback(() => {
     if (isSubmitting) return;
@@ -72,15 +74,15 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
   /** 만들기 - 이름은 "키 스프린트 다음 번호", 기간은 직전 스프린트 길이, 시작은 마지막 스프린트 종료 다음 근무일 */
   const openCreate = useCallback(({ nextSprintName, defaultDurationWeeks, lastEndAt } = {}) => {
     const weeks = String(defaultDurationWeeks || 2);
-    const startAt = defaultSprintStart(lastEndAt);
-    setForm({ name: nextSprintName || '', goal: '', duration: weeks, startAt, endAt: sprintEndFor(startAt, weeks) });
+    const startAt = defaultSprintStart(lastEndAt, calendarRef.current);
+    setForm({ name: nextSprintName || '', goal: '', duration: weeks, startAt, endAt: sprintEndFor(startAt, weeks, calendarRef.current) });
     setDialog({ mode: 'create' });
   }, []);
 
   const openEdit = useCallback((sprint) => {
     const startAt = toSprintInput(sprint.startAt);
     const endAt = toSprintInput(sprint.endAt);
-    setForm({ name: sprint.name, goal: sprint.goal || '', duration: durationOf(startAt, endAt) || '2', startAt, endAt });
+    setForm({ name: sprint.name, goal: sprint.goal || '', duration: durationOf(startAt, endAt, calendarRef.current) || '2', startAt, endAt });
     setDialog({ mode: 'edit', sprint });
   }, []);
 
@@ -88,11 +90,11 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
   const openStart = useCallback((sprint, { issueCount = 0, points = 0, noEstimateCount = 0, defaultDurationWeeks } = {}) => {
     let startAt = toSprintInput(sprint.startAt);
     let endAt = toSprintInput(sprint.endAt);
-    let duration = durationOf(startAt, endAt);
+    let duration = durationOf(startAt, endAt, calendarRef.current);
     if (!startAt || !endAt) {
       duration = String(defaultDurationWeeks || 2);
       startAt = winiDate().hour(9).minute(0).format(SPRINT_DATETIME_FORMAT);
-      endAt = sprintEndFor(startAt, duration);
+      endAt = sprintEndFor(startAt, duration, calendarRef.current);
     }
     setForm({ name: sprint.name, goal: sprint.goal || '', duration, startAt, endAt });
     setDialog({ mode: 'start', sprint, issueCount, points, noEstimateCount });
@@ -102,7 +104,7 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
     setForm((prev) => {
       const next = { ...prev, [name]: value };
       if ((name === 'duration' || name === 'startAt') && next.duration !== SPRINT_DURATION_CUSTOM) {
-        next.endAt = sprintEndFor(next.startAt, next.duration);
+        next.endAt = sprintEndFor(next.startAt, next.duration, calendarRef.current);
       }
       return next;
     });

@@ -1,15 +1,55 @@
-import { WiniBox, WiniButton, WiniPopover, WiniText, WiniTypography } from '@/shared/ui/wini';
-import { LinkButton } from '@/entities/work-issue';
+import {
+  WiniBox,
+  WiniButton,
+  WiniMenuItem,
+  WiniPopover,
+  WiniSelect,
+  WiniText,
+  WiniToggleButton,
+  WiniTypography,
+} from '@/shared/ui/wini';
+import { LinkButton, UserAvatar } from '@/entities/work-issue';
+import { BOARD_SWIMLANE_LABEL } from '@/entities/work-project';
 
-/** AGL-01 2·5번 - 보드에서 검색(화면에서만 거른다), 새로 고침, 보드 설정(관리자) */
+/**
+ * AGL-01 4번 - 보드 검색, 담당자 아바타(여러 명, 누르면 그 담당자 카드만), 빠른 필터(켠 것끼리 AND), 그룹(스윔레인).
+ */
 export const BoardToolbar = ({ board, isAdmin, onOpenSetting }) => (
-  <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
-    <WiniBox ui="noAutoGap" className="w-[320px]">
-      <WiniText ui="row" label="보드에서 검색" className="w-full" placeholder="키 또는 요약" value={board.keyword}
-        onChange={board.onKeywordChange} slotProps={{ inputLabel: { shrink: true } }} />
+  <WiniBox ui="noAutoGap" className="flex flex-col gap-2">
+    <WiniBox ui="noAutoGap" className="flex flex-wrap items-center gap-2">
+      <WiniBox ui="noAutoGap" className="w-[280px]">
+        <WiniText ui="row" label="보드에서 검색" className="w-full" placeholder="키 또는 요약" value={board.keyword}
+          onChange={board.onKeywordChange} slotProps={{ inputLabel: { shrink: true } }} />
+      </WiniBox>
+      {board.assignees.length > 0 && (
+        <WiniBox ui="noAutoGap" role="group" aria-label="담당자 필터" className="flex items-center gap-1">
+          {board.assignees.map(({ key, user }) => {
+            const selected = board.assigneeFilter.includes(key);
+            return (
+              <WiniBox key={key} ui="noAutoGap" role="button" tabIndex={0} aria-pressed={selected}
+                onClick={() => board.toggleAssignee(key)}
+                onKeyDown={(event) => event.key === 'Enter' && board.toggleAssignee(key)}
+                className={`cursor-pointer rounded-full ${selected ? 'ring-2 ring-blue-500 ring-offset-1' : 'opacity-80 hover:opacity-100'}`}>
+                <UserAvatar user={user} size={26} />
+              </WiniBox>
+            );
+          })}
+        </WiniBox>
+      )}
+      {board.quickFilters.map((filter) => (
+        <WiniToggleButton key={filter.filterId} value={filter.filterId} selected={board.activeFilters.includes(filter.filterId)}
+          onClick={() => board.toggleQuickFilter(filter.filterId)}>
+          {filter.name}
+        </WiniToggleButton>
+      ))}
+      <WiniBox ui="noAutoGap" className="ml-auto flex items-center gap-2">
+        <WiniSelect ui="row" label="그룹" className="w-36" value={board.group} onChange={(event) => board.setGroup(event.target.value)}>
+          {Object.entries(BOARD_SWIMLANE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
+        </WiniSelect>
+        <WiniButton ui="lineGray" onClick={board.reload} disabled={board.isLoading}>새로 고침</WiniButton>
+        {isAdmin && <WiniButton ui="lineGray" onClick={onOpenSetting}>보드 설정</WiniButton>}
+      </WiniBox>
     </WiniBox>
-    <WiniButton ui="lineGray" onClick={board.reload} disabled={board.isLoading}>새로 고침</WiniButton>
-    {isAdmin && <WiniButton ui="lineGray" className="ml-auto" onClick={onOpenSetting}>보드 설정</WiniButton>}
   </WiniBox>
 );
 

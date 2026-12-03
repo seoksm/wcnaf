@@ -14,6 +14,7 @@ import {
   WiniTypography,
 } from '@/shared/ui/wini';
 import { COLUMN_NAME_MAX, DONE_DISPLAY_DAYS, STATUS_CATEGORY } from '@/entities/work-project';
+import { BoardExtraSettings, QuickFilterDialog } from './BoardExtraSettings';
 
 const StatusChip = ({ status, onDelete }) => (
   <WiniChip
@@ -118,6 +119,8 @@ export const BoardSettingEditor = ({ setting }) => {
         <WiniTypography variant="span" className="text-xs text-text-sub">에픽은 보드에 그리지 않습니다.</WiniTypography>
       </WiniBox>
 
+      <BoardExtraSettings setting={setting} />
+
       <WiniBox ui="btnbox">
         <WiniBox ui="btnitem" />
         <WiniBox ui="btnitem">
@@ -125,6 +128,7 @@ export const BoardSettingEditor = ({ setting }) => {
           <WiniButton onClick={setting.save} loading={setting.isSaving} disabled={!setting.isDirty || setting.isSaving}>저장</WiniButton>
         </WiniBox>
       </WiniBox>
+      <QuickFilterDialog setting={setting} />
     </>
   );
 };

@@ -1,4 +1,5 @@
 import { WiniBox, WiniButton, WiniMenuItem, WiniSelect, WiniTypography } from '@/shared/ui/wini';
+import { SimpleTable } from '@/shared/ui/blocks/simple-table';
 import { winiDate } from '@/shared/lib';
 import { IssueTypeIcon, LinkButton, StatusLozenge, userLabel } from '@/entities/work-issue';
 import { formatSprintPeriod, SPRINT_STATUS_LABEL, SprintStatusLabel } from '@/entities/work-sprint';
@@ -7,24 +8,6 @@ import { BurndownChart } from './ReportCharts';
 
 const dateTime = (value) => (value ? winiDate(value).format('YYYY-MM-DD HH:mm') : '-');
 
-/** 간이 표 - 머리와 행을 같은 grid 열로 그린다(차트만으로 값을 전하지 않도록 RPT-01 처리 규칙) */
-export const ReportTable = ({ columns, rows, emptyText = '없음', label }) => (
-  <WiniBox ui="noAutoGap" role="table" aria-label={label} className="overflow-x-auto rounded border border-gray-200">
-    <WiniBox ui="noAutoGap" role="row" className="grid gap-2 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-text-sub"
-      sx={{ gridTemplateColumns: columns.map((column) => column.width || '1fr').join(' ') }}>
-      {columns.map((column) => <WiniTypography key={column.key} variant="span" role="columnheader">{column.label}</WiniTypography>)}
-    </WiniBox>
-    {!rows.length && <WiniTypography variant="span" className="block px-3 py-2 text-sm text-text-sub">{emptyText}</WiniTypography>}
-    {rows.map((row, index) => (
-      <WiniBox key={row.key || index} ui="noAutoGap" role="row" className="grid items-center gap-2 border-t border-gray-100 px-3 py-1.5 text-sm"
-        sx={{ gridTemplateColumns: columns.map((column) => column.width || '1fr').join(' ') }}>
-        {columns.map((column) => (
-          <WiniBox key={column.key} ui="noAutoGap" role="cell" className="min-w-0 truncate">{column.render(row)}</WiniBox>
-        ))}
-      </WiniBox>
-    ))}
-  </WiniBox>
-);
 
 const issueColumns = (onOpenIssue) => [
   { key: 'type', label: '유형', width: '48px', render: (row) => <IssueTypeIcon issueType={row.issueType} size={16} /> },
@@ -67,7 +50,7 @@ export const SprintReportConditions = ({ sprintReport }) => (
 
 /** 번다운 변화 표(차트 대신 표 보기) */
 const BurndownTable = ({ burndown, estimate, onOpenIssue }) => (
-  <ReportTable
+  <SimpleTable
     label="번다운 변화"
     columns={[
       { key: 'at', label: '일시', width: '140px', render: (row) => dateTime(row.at) },
@@ -124,9 +107,9 @@ export const SprintReportView = ({ sprintReport, burndownOnly = false, showTable
         </WiniBox>
         {showTable
           ? <BurndownTable burndown={burndown} estimate={estimate} onOpenIssue={onOpenIssue} />
-          : <BurndownChart burndown={burndown} estimate={estimate} />}
+          : <BurndownChart burndown={burndown} estimate={estimate} calendar={report.calendar} />}
         <WiniTypography variant="span" className="text-xs text-text-sub">
-          완료 범주로 바뀌면 내려가고 중간 추가·추정 증가는 올라갑니다. 축은 근무일(월~금)이고 주말 변화는 다음 근무일에 반영합니다.
+          완료 범주로 바뀌면 내려가고 중간 추가·추정 증가는 올라갑니다. 축은 보드 근무일이고, 근무일이 아닌 날의 변화는 다음 근무일에 반영합니다.
         </WiniTypography>
       </WiniBox>
 
@@ -144,7 +127,7 @@ export const SprintReportView = ({ sprintReport, burndownOnly = false, showTable
 
           <WiniBox ui="noAutoGap" className="flex flex-col gap-1">
             <WiniTypography variant="span" className="font-semibold">완료된 이슈</WiniTypography>
-            <ReportTable label="완료된 이슈" rows={(report.completedIssues || []).map((row) => ({ ...row, key: row.issueKey }))} columns={[
+            <SimpleTable label="완료된 이슈" rows={(report.completedIssues || []).map((row) => ({ ...row, key: row.issueKey }))} columns={[
               ...issueColumns(onOpenIssue),
               { key: 'doneAt', label: '완료 일시', width: '140px', render: (row) => dateTime(row.doneAt) },
               { key: 'value', label: '추정', width: '72px', render: (row) => formatValue(row.value, estimate) },
@@ -153,7 +136,7 @@ export const SprintReportView = ({ sprintReport, burndownOnly = false, showTable
 
           <WiniBox ui="noAutoGap" className="flex flex-col gap-1">
             <WiniTypography variant="span" className="font-semibold">완료되지 않은 이슈</WiniTypography>
-            <ReportTable label="완료되지 않은 이슈" rows={(report.incompleteIssues || []).map((row) => ({ ...row, key: row.issueKey }))} columns={[
+            <SimpleTable label="완료되지 않은 이슈" rows={(report.incompleteIssues || []).map((row) => ({ ...row, key: row.issueKey }))} columns={[
               ...issueColumns(onOpenIssue),
               {
                 key: 'status',
@@ -176,7 +159,7 @@ export const SprintReportView = ({ sprintReport, burndownOnly = false, showTable
 
           <WiniBox ui="noAutoGap" className="flex flex-col gap-1">
             <WiniTypography variant="span" className="font-semibold">스프린트 중 추가·제거된 이슈</WiniTypography>
-            <ReportTable label="스프린트 중 추가·제거된 이슈"
+            <SimpleTable label="스프린트 중 추가·제거된 이슈"
               rows={(report.scopeChanges || []).map((row, index) => ({ ...row, key: `${row.issueKey}-${index}` }))}
               columns={[
                 { key: 'at', label: '일시', width: '140px', render: (row) => dateTime(row.at) },

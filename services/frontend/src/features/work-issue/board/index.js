@@ -3,5 +3,6 @@
  */
 export { useIssueBoard } from './model/useIssueBoard';
 export { KanbanColumn } from './ui/KanbanColumn';
+export { BoardLanes } from './ui/BoardLanes';
 export { BoardToolbar, StatusPicker, BoardEmptyState } from './ui/BoardParts';
 export { ScrumHeader, ScrumEmptyState } from './ui/ScrumParts';

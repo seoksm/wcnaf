@@ -2,10 +2,12 @@ import { useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { WiniFormNormal } from '@/shared/ui/blocks/form-layout';
 import { WiniBox, WiniTypography } from '@/shared/ui/wini';
+import { userStore } from '@/shared/model';
 import { useWorkContextBar, WorkContextBar } from '@/widgets/work-context-bar';
 import { IssueDetailDialog, useIssueDetailHost } from '@/widgets/work-issue-detail';
 import {
   BoardEmptyState,
+  BoardLanes,
   BoardToolbar,
   KanbanColumn,
   ScrumEmptyState,
@@ -27,6 +29,7 @@ const REPORT_PATH = '/report';
  */
 export const IssueBoardPage = () => {
   const navigate = useNavigate();
+  const myId = userStore((state) => state.userId?.toString());
   // 전환·상세·이슈 만들기가 끝나면 보드를 다시 읽는다. 훅 순서상 보드 훅이 뒤에 있어 ref로 잇는다
   const reloadRef = useRef(null);
   const reloadBoard = useCallback(() => reloadRef.current?.(), []);
@@ -40,11 +43,13 @@ export const IssueBoardPage = () => {
   });
   const board = useIssueBoard({
     projectKey: bar.projectKey,
+    myId,
     onMove: ({ target, transition: picked }) => transition.startTransition(target, picked),
   });
   reloadRef.current = board.reload;
   const manage = useSprintManage({
     projectKey: bar.projectKey,
+    calendar: board.board?.calendar,
     onChanged: ({ type, sprintId, openReport }) => {
       if (type === 'complete' && openReport) {
         navigate(`${REPORT_PATH}?project=${bar.projectKey}&report=sprint&sprintId=${sprintId}`);
@@ -76,7 +81,7 @@ export const IssueBoardPage = () => {
       {bar.project && (
         <>
           {board.isScrum && board.sprint && (
-            <ScrumHeader sprint={board.sprint} canEdit={board.canEdit}
+            <ScrumHeader sprint={board.sprint} calendar={board.board?.calendar} canEdit={board.canEdit}
               onComplete={() => manage.openComplete(board.sprint)} onEdit={() => manage.openEdit(board.sprint)}
               onOpenReport={() => navigate(`${REPORT_PATH}?project=${projectKey}&report=sprint&sprintId=${board.sprint.sprintId}`)} />
           )}
@@ -87,7 +92,10 @@ export const IssueBoardPage = () => {
               <BoardEmptyState board={board} isAdmin={isAdmin} onOpenSetting={openSetting}
                 onCreateIssue={bar.canCreateIssue && !board.isScrum ? bar.openIssueCreate : undefined} />
             )}
-          {board.columns.length > 0 && !scrumWithoutSprint && (
+          {board.columns.length > 0 && !scrumWithoutSprint && board.group !== 'NONE' && (
+            <BoardLanes board={board} onOpenIssue={detail.open} />
+          )}
+          {board.columns.length > 0 && !scrumWithoutSprint && board.group === 'NONE' && (
             <WiniBox className="flex min-h-[480px] items-start gap-3 overflow-x-auto pb-2">
               {board.columns.map((column) => (
                 <KanbanColumn key={column.columnId} column={column} board={board} onOpenIssue={detail.open}

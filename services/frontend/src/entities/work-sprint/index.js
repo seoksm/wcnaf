@@ -22,6 +22,8 @@ export {
   SPRINT_DURATION_CUSTOM,
   SPRINT_DURATIONS,
   SPRINT_DATETIME_FORMAT,
+  DEFAULT_WORK_CALENDAR,
+  workdayChecker,
   sprintEndFor,
   defaultSprintStart,
   toSprintInput,

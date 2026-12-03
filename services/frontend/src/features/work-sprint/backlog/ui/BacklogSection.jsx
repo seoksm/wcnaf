@@ -4,15 +4,18 @@ import { formatPoints, formatSprintPeriod, SPRINT_STATUS, SprintStatusLabel } fr
 import { BACKLOG_SECTION } from '../model/useBacklog';
 import { BacklogRow } from './BacklogRow';
 
-/** 상태 범주별 추정 합계(할 일·진행 중·완료)와 추정 없음 건수(AGL-03 6번) */
-const PointChips = ({ points, withDone = true }) => (
-  <WiniBox ui="noAutoGap" className="flex items-center gap-1 text-xs" aria-label="상태 범주별 스토리 포인트">
-    <WiniTypography variant="span" title="할 일" className="rounded-full bg-gray-200 px-1.5 font-semibold text-gray-700">{formatPoints(points.todo) || 0}</WiniTypography>
-    <WiniTypography variant="span" title="진행 중" className="rounded-full bg-blue-100 px-1.5 font-semibold text-blue-800">{formatPoints(points.inProgress) || 0}</WiniTypography>
-    {withDone && <WiniTypography variant="span" title="완료" className="rounded-full bg-green-100 px-1.5 font-semibold text-green-800">{formatPoints(points.done) || 0}</WiniTypography>}
-    {points.noEstimate > 0 && <WiniTypography variant="span" className="text-text-sub">추정 없음 {points.noEstimate}건</WiniTypography>}
-  </WiniBox>
-);
+/** 상태 범주별 추정 합계(할 일·진행 중·완료)와 추정 없음 건수(AGL-03 6번). 보드 추정 통계 필드가 이슈 수면 건수 */
+const PointChips = ({ points, withDone = true, countByIssues = false }) => {
+  const value = (key) => (countByIssues ? points[`${key}Count`] : formatPoints(points[key]) || 0);
+  return (
+    <WiniBox ui="noAutoGap" className="flex items-center gap-1 text-xs" aria-label={countByIssues ? '상태 범주별 이슈 수' : '상태 범주별 스토리 포인트'}>
+      <WiniTypography variant="span" title="할 일" className="rounded-full bg-gray-200 px-1.5 font-semibold text-gray-700">{value('todo')}</WiniTypography>
+      <WiniTypography variant="span" title="진행 중" className="rounded-full bg-blue-100 px-1.5 font-semibold text-blue-800">{value('inProgress')}</WiniTypography>
+      {withDone && <WiniTypography variant="span" title="완료" className="rounded-full bg-green-100 px-1.5 font-semibold text-green-800">{value('done')}</WiniTypography>}
+      {!countByIssues && points.noEstimate > 0 && <WiniTypography variant="span" className="text-text-sub">추정 없음 {points.noEstimate}건</WiniTypography>}
+    </WiniBox>
+  );
+};
 
 const SprintActions = ({ backlog, section, actions }) => {
   const { sprint } = section;
@@ -93,7 +96,7 @@ export const BacklogSection = ({ backlog, section, actions }) => {
           </>
         )}
         <WiniBox ui="noAutoGap" className="ml-auto flex items-center gap-2">
-          <PointChips points={section.points} withDone={!isBacklog} />
+          <PointChips points={section.points} withDone={!isBacklog} countByIssues={backlog.countByIssues} />
           {isBacklog
             ? backlog.canEdit && <WiniButton ui="line" onClick={actions.onCreateSprint}>스프린트 만들기</WiniButton>
             : <SprintActions backlog={backlog} section={section} actions={actions} />}

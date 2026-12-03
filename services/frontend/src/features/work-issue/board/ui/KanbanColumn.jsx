@@ -2,19 +2,14 @@ import { WiniBox, WiniMenuItem, WiniSelect, WiniText, WiniTypography } from '@/s
 import { ISSUE_SUMMARY_MAX, LinkButton } from '@/entities/work-issue';
 import { formatPoints } from '@/entities/work-sprint';
 import { KanbanCard } from './KanbanCard';
+import { DROP_TONE } from './dropTone';
 
 const COLUMN_TONE = {
   over: 'bg-red-50 border-red-300',
   under: 'bg-amber-50 border-amber-300',
 };
 
-const DROP_TONE = {
-  allowed: 'border-2 border-dashed border-blue-400 bg-blue-50',
-  overWip: 'border-2 border-dashed border-amber-400 bg-amber-50',
-  blocked: 'opacity-60 bg-[repeating-linear-gradient(45deg,#f3f4f6,#f3f4f6_8px,#e5e7eb_8px,#e5e7eb_16px)]',
-};
-
-const WipLabel = ({ column }) => {
+export const WipLabel = ({ column }) => {
   if (!column.wipMax && !column.wipMin) return null;
   const text = column.wipMax ? `${column.count} / ${column.wipMax}` : `최소 ${column.wipMin}`;
   return (
@@ -27,7 +22,7 @@ const WipLabel = ({ column }) => {
 };
 
 /** 끄는 중일 때 열 위에 보이는 안내(화면 B 1~3번) */
-const DropHint = ({ drop }) => {
+export const DropHint = ({ drop }) => {
   if (!drop || drop.state === 'origin') return null;
   if (drop.state === 'blocked') {
     return <WiniTypography variant="span" className="block text-center text-xs font-semibold text-text-sub">이동할 수 없음</WiniTypography>;
@@ -40,6 +35,45 @@ const DropHint = ({ drop }) => {
   );
 };
 
+/** 열 머리 - 이름·카드 수·(스크럼) 추정 합계·WIP. 레인 보기에서는 레인 위에 한 번만 그린다 */
+export const ColumnHeader = ({ column, board }) => (
+  <WiniBox ui="noAutoGap" className="flex items-center justify-between gap-2">
+    <WiniTypography variant="span" className="truncate text-sm font-semibold">
+      {column.name} <WiniTypography variant="span" className="font-normal text-text-sub">{column.count}</WiniTypography>
+      {board.isScrum && (
+        <WiniTypography variant="span" className="font-normal text-text-sub">
+          {' · '}{board.countByIssues ? `${column.points}건` : `${formatPoints(column.points) || 0}점`}
+        </WiniTypography>
+      )}
+    </WiniTypography>
+    <WipLabel column={column} />
+  </WiniBox>
+);
+
+/** 열 안 카드 목록 */
+export const ColumnCards = ({ column, cards, board, onOpenIssue }) => {
+  const statusCategory = (statusId) => column.statuses.find((status) => status.statusId === statusId)?.category;
+  return (
+    <WiniBox ui="noAutoGap" className="flex min-h-16 flex-col gap-2">
+      {cards.map((card) => (
+        <KanbanCard
+          key={card.issueKey}
+          card={card}
+          statusCategory={statusCategory(card.statusId)}
+          codeName={board.codeName}
+          draggable={board.canEdit && !board.pendingKey}
+          pending={board.pendingKey === card.issueKey}
+          cardFields={board.cardFields}
+          cardColor={board.cardColor}
+          onDragStart={board.startDrag}
+          onDragEnd={board.endDrag}
+          onOpen={onOpenIssue}
+        />
+      ))}
+    </WiniBox>
+  );
+};
+
 /**
  * AGL-01 열 - 머리(이름·카드 수·WIP), 카드, 초기 상태 열의 빠른 생성, 완료 열의 표시 기간 안내.
  * 스크럼(AGL-02 5번)은 머리에 추정 합계를 붙이고, 빠른 생성·완료 표시 기간이 없다(스프린트 안 완료 이슈는 모두 표시).
@@ -47,8 +81,6 @@ const DropHint = ({ drop }) => {
 export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) => {
   const { drop } = column;
   const dropTone = drop?.state === 'allowed' ? (drop.overWip ? DROP_TONE.overWip : DROP_TONE.allowed) : DROP_TONE[drop?.state];
-  const statusCategory = (statusId) => column.statuses.find((status) => status.statusId === statusId)?.category;
-
   return (
     <WiniBox
       ui="noAutoGap"
@@ -65,31 +97,10 @@ export const KanbanColumn = ({ column, board, onOpenIssue, onOpenOlderDone }) =>
         board.dropOn(event, column);
       }}
     >
-      <WiniBox ui="noAutoGap" className="flex items-center justify-between gap-2">
-        <WiniTypography variant="span" className="truncate text-sm font-semibold">
-          {column.name} <WiniTypography variant="span" className="font-normal text-text-sub">{column.count}</WiniTypography>
-          {board.isScrum && <WiniTypography variant="span" className="font-normal text-text-sub"> · {formatPoints(column.points) || 0}점</WiniTypography>}
-        </WiniTypography>
-        <WipLabel column={column} />
-      </WiniBox>
+      <ColumnHeader column={column} board={board} />
       <DropHint drop={drop} />
 
-      <WiniBox ui="noAutoGap" className="flex min-h-16 flex-col gap-2">
-        {column.visibleCards.map((card) => (
-          <KanbanCard
-            key={card.issueKey}
-            card={card}
-            statusCategory={statusCategory(card.statusId)}
-            codeName={board.codeName}
-            draggable={board.canEdit && !board.pendingKey}
-            pending={board.pendingKey === card.issueKey}
-            showPoints={board.isScrum}
-            onDragStart={board.startDrag}
-            onDragEnd={board.endDrag}
-            onOpen={onOpenIssue}
-          />
-        ))}
-      </WiniBox>
+      <ColumnCards column={column} cards={column.visibleCards} board={board} onOpenIssue={onOpenIssue} />
 
       {column.isInitial && board.canEdit && !board.isScrum && (
         <WiniBox ui="noAutoGap" className="flex flex-col gap-1 border-t border-gray-200 pt-2">

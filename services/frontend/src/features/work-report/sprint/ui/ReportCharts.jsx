@@ -8,8 +8,8 @@ const COMMITTED_COLOR = '#9ca3af';
 const COMPLETED_COLOR = '#16a34a';
 
 /** RPT-01 6번 번다운 - 남은 추정(빨간 계단선)과 이상선(회색 점선). 축은 근무일 */
-export const BurndownChart = ({ burndown, estimate }) => {
-  const series = buildBurndownSeries(burndown);
+export const BurndownChart = ({ burndown, estimate, calendar }) => {
+  const series = buildBurndownSeries(burndown, undefined, calendar);
   const data = {
     labels: series.labels,
     datasets: [

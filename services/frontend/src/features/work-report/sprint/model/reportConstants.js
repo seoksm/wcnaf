@@ -1,4 +1,5 @@
 import { winiDate } from '@/shared/lib';
+import { workdayChecker } from '@/entities/work-sprint';
 
 /** 보고서 추정 기준(RPT-01 4번) - 서버 ReportEstimate와 같은 값 */
 export const REPORT_ESTIMATE = {
@@ -22,8 +23,6 @@ export const BURNDOWN_EVENT_LABEL = {
 export const VELOCITY_COUNTS = [3, 5, 7, 10, 20];
 export const DEFAULT_VELOCITY_COUNT = 7;
 
-/** 근무일은 월~금(보드 설정 근무일·공휴일이 생기면 그 값으로 바꾼다 - 스프린트 다이얼로그와 같은 규칙) */
-const isWorkday = (day) => day.day() !== 0 && day.day() !== 6;
 
 /** 추정값 표시 - 이슈 수는 정수, 점수는 소수 1자리가 있을 때만 */
 export const formatValue = (value, estimate) => {
@@ -34,12 +33,13 @@ export const formatValue = (value, estimate) => {
 };
 
 /**
- * 번다운 계열(RPT-01 6번) - 축은 "시작" + 시작일부터 종료일까지 근무일.
+ * 번다운 계열(RPT-01 6번) - 축은 "시작" + 시작일부터 종료일까지 근무일(보드 근무 요일·휴일, 없으면 월~금).
  * - 남은 추정: 그날까지 일어난 변화를 반영한 하루 끝 값. 근무일이 아닌 날의 변화는 다음 근무일에 넣는다.
  *   진행 중 스프린트의 오늘 이후는 비운다.
  * - 이상선: 시작 값에서 마지막 근무일 0까지 직선.
  */
-export const buildBurndownSeries = (burndown, now = winiDate()) => {
+export const buildBurndownSeries = (burndown, now = winiDate(), calendar = undefined) => {
+  const isWorkday = workdayChecker(calendar);
   if (!burndown?.startAt || !burndown?.endAt) return { labels: [], remaining: [], ideal: [] };
   const first = winiDate(burndown.startAt).startOf('day');
   const last = winiDate(burndown.endAt).startOf('day');

@@ -7,22 +7,38 @@ import { LinkButton } from '@/entities/work-issue';
 import { isProjectFeatureOn, PROJECT_FEATURE } from '@/entities/work-project';
 import { useWorkContextBar, WorkContextBar } from '@/widgets/work-context-bar';
 import { IssueDetailDialog, useIssueDetailHost } from '@/widgets/work-issue-detail';
-import { DEFAULT_REPORT, isReport, readLastReport, REPORT, ReportList, writeLastReport } from '@/features/work-report/catalog';
+import {
+  defaultReport,
+  isAvailableReport,
+  isSprintReport,
+  readLastReport,
+  REPORT,
+  ReportList,
+  writeLastReport,
+} from '@/features/work-report/catalog';
 import { SprintReportConditions, SprintReportView, useSprintReport, useVelocity, VelocityView } from '@/features/work-report/sprint';
+import {
+  CreatedResolvedView,
+  CumulativeFlowView,
+  DistributionView,
+  EpicReportView,
+  useCreatedResolved,
+  useCumulativeFlow,
+  useDistribution,
+  useEpicReport,
+} from '@/features/work-report/issue';
 
 const PROJECT_SETTING_PATH = '/project-management';
 
 /**
  * SCR-RPT-01 보고서 (wini-work › 보고서, program: report). 왼쪽에서 보고서를 고르고 오른쪽에 조건·차트·표를 그린다.
  * 고른 보고서·스프린트는 주소(?report=&sprintId=)에 남긴다. 스프린트 완료 다이얼로그·스크럼 보드가 이 주소로 연다.
- * 애자일 보고서는 백로그·스프린트를 켠 프로젝트에서만 보인다.
+ * 번다운·스프린트 보고서·속도는 백로그·스프린트를 켠 프로젝트에서만 볼 수 있다.
  */
 export const ReportPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const myId = userStore((state) => state.userId?.toString());
-  const urlReport = searchParams.get('report');
-  const report = isReport(urlReport) ? urlReport : (readLastReport(myId) || DEFAULT_REPORT);
   const [showTable, setShowTable] = useState(false);
 
   const bar = useWorkContextBar();
@@ -30,6 +46,12 @@ export const ReportPage = () => {
   const sprintOn = isProjectFeatureOn(bar.project, PROJECT_FEATURE.SPRINT);
   const isAdmin = bar.project?.myRole === 'ADMIN';
   const detail = useIssueDetailHost();
+
+  const urlReport = searchParams.get('report');
+  const remembered = readLastReport(myId);
+  let report = defaultReport(sprintOn);
+  if (isAvailableReport(urlReport, sprintOn)) report = urlReport;
+  else if (!urlReport && isAvailableReport(remembered, sprintOn)) report = remembered;
 
   const setParams = useCallback((changes) => {
     setSearchParams((prev) => {
@@ -42,13 +64,18 @@ export const ReportPage = () => {
     });
   }, [setSearchParams]);
 
+  const ready = Boolean(bar.project);
   const sprintReport = useSprintReport({
     projectKey,
-    enabled: sprintOn && report !== REPORT.VELOCITY,
+    enabled: ready && sprintOn && (report === REPORT.SPRINT || report === REPORT.BURNDOWN),
     initialSprintId: searchParams.get('sprintId'),
     onSprintChange: (sprintId) => setParams({ sprintId }),
   });
-  const velocityReport = useVelocity({ projectKey, enabled: sprintOn && report === REPORT.VELOCITY });
+  const velocityReport = useVelocity({ projectKey, enabled: ready && sprintOn && report === REPORT.VELOCITY });
+  const flowReport = useCumulativeFlow({ projectKey, enabled: ready && report === REPORT.CUMULATIVE_FLOW });
+  const cvrReport = useCreatedResolved({ projectKey, enabled: ready && report === REPORT.CREATED_RESOLVED });
+  const distributionReport = useDistribution({ projectKey, enabled: ready && report === REPORT.DISTRIBUTION });
+  const epicReport = useEpicReport({ projectKey, enabled: ready && report === REPORT.EPIC });
 
   const changeReport = (value) => {
     writeLastReport(myId, value);
@@ -63,6 +90,31 @@ export const ReportPage = () => {
     setParams({ report: REPORT.SPRINT, sprintId });
   };
 
+  const toggleTable = () => setShowTable((prev) => !prev);
+
+  const renderReport = () => {
+    switch (report) {
+      case REPORT.VELOCITY:
+        return <VelocityView velocityReport={velocityReport} showTable={showTable} onToggleTable={toggleTable} onOpenSprint={openSprintReport} />;
+      case REPORT.CUMULATIVE_FLOW:
+        return <CumulativeFlowView flowReport={flowReport} showTable={showTable} onToggleTable={toggleTable} />;
+      case REPORT.CREATED_RESOLVED:
+        return <CreatedResolvedView cvrReport={cvrReport} showTable={showTable} onToggleTable={toggleTable} />;
+      case REPORT.DISTRIBUTION:
+        return <DistributionView distributionReport={distributionReport} />;
+      case REPORT.EPIC:
+        return <EpicReportView epicReport={epicReport} showTable={showTable} onToggleTable={toggleTable} onOpenIssue={detail.open} />;
+      default:
+        return (
+          <>
+            <SprintReportConditions sprintReport={sprintReport} />
+            <SprintReportView sprintReport={sprintReport} burndownOnly={report === REPORT.BURNDOWN} showTable={showTable}
+              onToggleTable={toggleTable} onOpenIssue={detail.open} />
+          </>
+        );
+    }
+  };
+
   return (
     <WiniFormNormal>
       <WorkContextBar bar={bar} />
@@ -73,10 +125,10 @@ export const ReportPage = () => {
         </WiniBox>
       )}
 
-      {bar.project && !sprintOn && (
+      {bar.project && !sprintOn && isSprintReport(urlReport) && (
         <WiniBox ui="info">
           <WiniTypography variant="span">
-            애자일 보고서(번다운·스프린트 보고서·속도)는 백로그·스프린트를 켠 프로젝트에서 볼 수 있습니다.{' '}
+            번다운·스프린트 보고서·속도는 백로그·스프린트를 켠 프로젝트에서 볼 수 있습니다.{' '}
             {isAdmin && (
               <LinkButton onClick={() => navigate(`${PROJECT_SETTING_PATH}?project=${projectKey}&tab=feature`)}>
                 프로젝트 관리 › 기능에서 켜기
@@ -86,21 +138,10 @@ export const ReportPage = () => {
         </WiniBox>
       )}
 
-      {bar.project && sprintOn && (
+      {bar.project && (
         <WiniBox ui="noAutoGap" className="flex items-start gap-4">
-          <ReportList value={report} onChange={changeReport} />
-          <WiniBox ui="noAutoGap" className="flex min-w-0 flex-1 flex-col gap-3">
-            {report === REPORT.VELOCITY ? (
-              <VelocityView velocityReport={velocityReport} showTable={showTable} onToggleTable={() => setShowTable((prev) => !prev)}
-                onOpenSprint={openSprintReport} />
-            ) : (
-              <>
-                <SprintReportConditions sprintReport={sprintReport} />
-                <SprintReportView sprintReport={sprintReport} burndownOnly={report === REPORT.BURNDOWN} showTable={showTable}
-                  onToggleTable={() => setShowTable((prev) => !prev)} onOpenIssue={detail.open} />
-              </>
-            )}
-          </WiniBox>
+          <ReportList value={report} sprintOn={sprintOn} onChange={changeReport} />
+          <WiniBox ui="noAutoGap" className="flex min-w-0 flex-1 flex-col gap-3">{renderReport()}</WiniBox>
         </WiniBox>
       )}
 
