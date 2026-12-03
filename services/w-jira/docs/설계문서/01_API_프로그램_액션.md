@@ -172,17 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 24 (V8 +1, V11 +1) |
-| WINIWORK_PROJECT_LIST | 16 (V11 +1) |
-| WINIWORK_ISSUE_LIST | 25 (V8 +1, V11 +1) |
-| WINIWORK_ISSUE_BOARD | 26 (V8 +4, V11 +1) |
-| WINIWORK_PROJECT_MANAGEMENT | 40 (V7 +2, V8 +1, V11 +7) |
+| WINIWORK_MY_ISSUE | 26 (V8 +1, V11 +1, V12 +2) |
+| WINIWORK_PROJECT_LIST | 18 (V11 +1, V12 +2) |
+| WINIWORK_ISSUE_LIST | 27 (V8 +1, V11 +1, V12 +2) |
+| WINIWORK_ISSUE_BOARD | 28 (V8 +4, V11 +1, V12 +2) |
+| WINIWORK_PROJECT_MANAGEMENT | 45 (V7 +2, V8 +1, V11 +7, V12 +5) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 30 (V8 29, V11 +1) |
-| WINIWORK_REPORT | 31 (V9 24, V10 +5, V11 +2) |
-| WINIWORK_RELEASE | 23 (V11) |
-| 합계 | 228 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37) |
+| WINIWORK_SPRINT_MANAGEMENT | 32 (V8 29, V11 +1, V12 +2) |
+| WINIWORK_REPORT | 33 (V9 24, V10 +5, V11 +2, V12 +2) |
+| WINIWORK_RELEASE | 25 (V11 23, V12 +2) |
+| 합계 | 247 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -293,3 +293,17 @@
 | 프로젝트 관리 | UPDATE | `w-jira/project/*/version/*/unrelease` | 릴리스 취소 |
 | 프로젝트 관리 | UPDATE | `w-jira/project/*/version/*/archive` | 보관·보관 해제 |
 | 보고서 | SELECT | `w-jira/project/*/report/version/*` | 버전 보고서(RPT-01) |
+
+## 9. 2차 구성요소·레이블 (V12, 2026-12-03)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V12__wini_work_component_label.sql`이다. 새 메뉴는 없다(구성요소는 프로젝트 관리 탭).
+
+| 프로그램 | authType | URI 패턴 | 용도 |
+|---|---|---|---|
+| 내 이슈·프로젝트·이슈 목록·이슈 보드·백로그·보고서·릴리스·프로젝트 관리 (8) | SELECT | `w-jira/project/*/component` | 이슈 만들기·상세 구성요소 칸 선택지(프로젝트 관리는 구성요소 탭 목록 겸) |
+| 같은 8곳 | SELECT | `w-jira/project/*/label` | 레이블 자동 완성(프로젝트 관리는 보드 설정 빠른 필터 레이블 조건 겸) |
+| 프로젝트 관리 | INSERT | `w-jira/project/*/component` | 구성요소 만들기 |
+| 프로젝트 관리 | UPDATE | `w-jira/project/*/component/*` | 구성요소 편집 |
+| 프로젝트 관리 | DELETE | `w-jira/project/*/component/*` | 구성요소 삭제(`?replaceWith=`) |
+
+보드 카드 레이블·빠른 필터 레이블 조건·필드별 분포 레이블·구성요소는 기존 보드·보드 설정·보고서 API 응답·요청을 넓혀 새 액션이 없다.
