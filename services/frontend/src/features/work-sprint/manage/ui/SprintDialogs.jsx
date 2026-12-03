@@ -1,6 +1,7 @@
 import {
   WiniBox,
   WiniButton,
+  WiniCheckbox,
   WiniDateTimePicker,
   WiniDialog,
   WiniDialogActions,
@@ -151,6 +152,7 @@ export const SprintCompleteDialog = ({ manage }) => {
               {manage.targetOptions.map((option) => <WiniMenuItem key={option.value} value={option.value}>{option.label}</WiniMenuItem>)}
             </WiniSelect>
           )}
+          <WiniCheckbox label="완료 후 스프린트 보고서 열기" checked={manage.openReport} onChange={manage.onOpenReportChange} />
         </WiniDialogContent>
       )}
       <WiniDialogActions>

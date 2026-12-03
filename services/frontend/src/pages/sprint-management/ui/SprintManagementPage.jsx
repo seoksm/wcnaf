@@ -13,6 +13,7 @@ import { SprintCompleteDialog, SprintFormDialog, useSprintManage } from '@/featu
 
 const PROJECT_SETTING_PATH = '/project-management';
 const BOARD_PATH = '/issue-board';
+const REPORT_PATH = '/report';
 
 /** SCR-AGL-03·04 백로그 (wini-work › 백로그, program: sprint-management) */
 export const SprintManagementPage = () => {
@@ -38,7 +39,11 @@ export const SprintManagementPage = () => {
 
   const manage = useSprintManage({
     projectKey,
-    onChanged: async ({ type }) => {
+    onChanged: async ({ type, sprintId, openReport }) => {
+      if (type === 'complete' && openReport) {
+        navigate(`${REPORT_PATH}?project=${projectKey}&report=sprint&sprintId=${sprintId}`);
+        return;
+      }
       if (type === 'start') {
         // 시작하면 스크럼 보드로 옮긴다(AGL-04 화면 B)
         navigate(`${BOARD_PATH}?project=${projectKey}`);

@@ -19,6 +19,7 @@ import { SprintCompleteDialog, SprintFormDialog, useSprintManage } from '@/featu
 const PROJECT_SETTING_PATH = '/project-management';
 const ISSUE_LIST_PATH = '/issue-list';
 const BACKLOG_PATH = '/sprint-management';
+const REPORT_PATH = '/report';
 
 /**
  * SCR-AGL-01 이슈 보드 (wini-work › 이슈 보드, program: issue-board).
@@ -42,7 +43,16 @@ export const IssueBoardPage = () => {
     onMove: ({ target, transition: picked }) => transition.startTransition(target, picked),
   });
   reloadRef.current = board.reload;
-  const manage = useSprintManage({ projectKey: bar.projectKey, onChanged: reloadBoard });
+  const manage = useSprintManage({
+    projectKey: bar.projectKey,
+    onChanged: ({ type, sprintId, openReport }) => {
+      if (type === 'complete' && openReport) {
+        navigate(`${REPORT_PATH}?project=${bar.projectKey}&report=sprint&sprintId=${sprintId}`);
+        return;
+      }
+      reloadBoard();
+    },
+  });
 
   const projectKey = bar.projectKey;
   const isAdmin = bar.project?.myRole === 'ADMIN';
@@ -67,7 +77,8 @@ export const IssueBoardPage = () => {
         <>
           {board.isScrum && board.sprint && (
             <ScrumHeader sprint={board.sprint} canEdit={board.canEdit}
-              onComplete={() => manage.openComplete(board.sprint)} onEdit={() => manage.openEdit(board.sprint)} />
+              onComplete={() => manage.openComplete(board.sprint)} onEdit={() => manage.openEdit(board.sprint)}
+              onOpenReport={() => navigate(`${REPORT_PATH}?project=${projectKey}&report=sprint&sprintId=${board.sprint.sprintId}`)} />
           )}
           <BoardToolbar board={board} isAdmin={isAdmin} onOpenSetting={openSetting} />
           {scrumWithoutSprint

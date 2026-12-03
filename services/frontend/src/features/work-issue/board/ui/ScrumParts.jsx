@@ -8,9 +8,9 @@ import {
 
 /**
  * SCR-AGL-02 2·3번 스크럼 보드 머리 - 진행 중 스프린트 이름·상태·기간·남은 근무일(오늘 포함, 월~금)·목표,
- * 스프린트 완료·편집(관리자·멤버). 종료일이 지났으면 "종료일 지남"을 빨간 글씨로.
+ * 스프린트 완료·편집(관리자·멤버), 스프린트 보고서(RPT-01, 전원). 종료일이 지났으면 "종료일 지남"을 빨간 글씨로.
  */
-export const ScrumHeader = ({ sprint, canEdit, onComplete, onEdit }) => {
+export const ScrumHeader = ({ sprint, canEdit, onComplete, onEdit, onOpenReport }) => {
   const overdue = isSprintOverdue(sprint);
   const remaining = remainingWorkdays(sprint.endAt);
   return (
@@ -28,12 +28,11 @@ export const ScrumHeader = ({ sprint, canEdit, onComplete, onEdit }) => {
         </WiniBox>
         {sprint.goal && <WiniTypography variant="span" className="text-sm text-text-sub">목표: {sprint.goal}</WiniTypography>}
       </WiniBox>
-      {canEdit && (
-        <WiniBox ui="noAutoGap" className="flex items-center gap-1">
-          <WiniButton ui="line" onClick={onComplete}>스프린트 완료</WiniButton>
-          <WiniButton ui="lineGray" onClick={onEdit}>스프린트 편집</WiniButton>
-        </WiniBox>
-      )}
+      <WiniBox ui="noAutoGap" className="flex items-center gap-1">
+        {canEdit && <WiniButton ui="line" onClick={onComplete}>스프린트 완료</WiniButton>}
+        {canEdit && <WiniButton ui="lineGray" onClick={onEdit}>스프린트 편집</WiniButton>}
+        {onOpenReport && <WiniButton ui="lineGray" onClick={onOpenReport}>스프린트 보고서</WiniButton>}
+      </WiniBox>
     </WiniBox>
   );
 };

@@ -46,7 +46,8 @@ const validateForm = (form, mode, sprint) => {
 /**
  * SCR-AGL-04 스프린트 만들기·편집·시작(화면 A·B)과 완료(화면 C), 계획 스프린트 삭제.
  * 백로그(AGL-03)와 스크럼 보드(AGL-02)가 같이 쓴다.
- * - onChanged({ type, sprintId }) - 저장한 뒤 연 화면이 다시 읽는다. type: create·edit·start·complete·delete
+ * - onChanged({ type, sprintId, openReport }) - 저장한 뒤 연 화면이 다시 읽는다. type: create·edit·start·complete·delete.
+ *   완료 때 "완료 후 스프린트 보고서 열기"를 골랐으면 openReport=true(연 화면이 보고서로 옮긴다)
  * 서버 거절 사유(진행 중 스프린트 있음 등)는 공통 통신 모듈이 showAlert로 띄운다.
  */
 export const useSprintManage = ({ projectKey, onChanged } = {}) => {
@@ -54,6 +55,7 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [completion, setCompletion] = useState(null);
   const [target, setTarget] = useState(COMPLETE_TARGET.BACKLOG);
+  const [openReport, setOpenReport] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { connector } = winiCom.getFormInfo('Y');
   const connectorRef = useRef(connector);
@@ -162,6 +164,7 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
       }
       const next = data.data?.targetSprints?.[0];
       setTarget(next ? `${TARGET_SPRINT_PREFIX}${next.sprintId}` : COMPLETE_TARGET.NEW_SPRINT);
+      setOpenReport(false);
       setCompletion(data.data);
       setDialog({ mode: 'complete', sprint: data.data?.sprint || sprint });
     } catch {
@@ -187,7 +190,7 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
           : `${sprint.name}${objectParticle(sprint.name)} 완료했습니다.`);
         setDialog(null);
         setCompletion(null);
-        await onChangedRef.current?.({ type: 'complete', sprintId: sprint.sprintId });
+        await onChangedRef.current?.({ type: 'complete', sprintId: sprint.sprintId, openReport });
       } else {
         winiMsg.showSnackbar(data?.message || '스프린트를 완료하지 못했습니다.');
       }
@@ -196,7 +199,7 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [completion, isSubmitting, projectKey, target]);
+  }, [completion, isSubmitting, openReport, projectKey, target]);
 
   /** 계획된 스프린트 삭제 - 담긴 이슈는 백로그 맨 위로 돌아간다 */
   const remove = useCallback(async (sprint, issueCount = 0) => {
@@ -232,6 +235,8 @@ export const useSprintManage = ({ projectKey, onChanged } = {}) => {
     completion,
     target,
     targetOptions,
+    openReport,
+    onOpenReportChange: (event) => setOpenReport(event.target.checked),
     isSubmitting,
     isActiveEdit: dialog?.mode === 'edit' && dialog.sprint?.status === SPRINT_STATUS.ACTIVE,
     openCreate,
