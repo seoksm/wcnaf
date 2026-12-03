@@ -1,4 +1,5 @@
 import { WiniBox, WiniButton, WiniMenuItem, WiniSelect, WiniText, WiniTooltip, WiniTypography } from '@/shared/ui/wini';
+import { ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { ISSUE_SUMMARY_MAX, LinkButton } from '@/entities/work-issue';
 import { formatPoints, formatSprintPeriod, SPRINT_STATUS, SprintStatusLabel } from '@/entities/work-sprint';
 import { BACKLOG_SECTION } from '../model/useBacklog';
@@ -42,10 +43,12 @@ const QuickCreate = ({ backlog, section }) => {
   const form = backlog.quickFor(section.id);
   return (
     <WiniBox ui="noAutoGap" className="flex items-center gap-2 px-2 py-1.5">
-      <WiniSelect ui="row" label="유형" name="issueType" className="w-36"
-        value={backlog.quickTypes.length ? form.issueType : ''} onChange={(event) => backlog.onQuickChange(section.id, event)}>
-        {backlog.quickTypes.map((type) => <WiniMenuItem key={type.code} value={type.code}>{type.name}</WiniMenuItem>)}
-      </WiniSelect>
+      <ConditionField className="w-[160px]">
+        <WiniSelect ui="row" label="유형" name="issueType"
+          value={backlog.quickTypes.length ? form.issueType : ''} onChange={(event) => backlog.onQuickChange(section.id, event)}>
+          {backlog.quickTypes.map((type) => <WiniMenuItem key={type.code} value={type.code}>{type.name}</WiniMenuItem>)}
+        </WiniSelect>
+      </ConditionField>
       <WiniText ui="row" label="+" name="summary" className="min-w-0 flex-1" placeholder="요약을 입력하고 Enter"
         value={form.summary} disabled={backlog.creatingSection === section.id}
         onChange={(event) => backlog.onQuickChange(section.id, event)}

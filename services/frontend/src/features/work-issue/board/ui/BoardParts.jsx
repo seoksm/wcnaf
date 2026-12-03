@@ -8,6 +8,7 @@ import {
   WiniToggleButton,
   WiniTypography,
 } from '@/shared/ui/wini';
+import { ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { LinkButton, UserAvatar } from '@/entities/work-issue';
 import { BOARD_SWIMLANE_LABEL } from '@/entities/work-project';
 
@@ -43,11 +44,13 @@ export const BoardToolbar = ({ board, isAdmin, onOpenSetting }) => (
         </WiniToggleButton>
       ))}
       <WiniBox ui="noAutoGap" className="ml-auto flex items-center gap-2">
-        <WiniSelect ui="row" label="그룹" className="w-36" value={board.group} onChange={(event) => board.setGroup(event.target.value)}>
-          {Object.entries(BOARD_SWIMLANE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
-        </WiniSelect>
-        <WiniButton ui="lineGray" onClick={board.reload} disabled={board.isLoading}>새로 고침</WiniButton>
-        {isAdmin && <WiniButton ui="lineGray" onClick={onOpenSetting}>보드 설정</WiniButton>}
+        <ConditionField className="w-[150px]">
+          <WiniSelect ui="row" label="그룹" value={board.group} onChange={(event) => board.setGroup(event.target.value)}>
+            {Object.entries(BOARD_SWIMLANE_LABEL).map(([value, label]) => <WiniMenuItem key={value} value={value}>{label}</WiniMenuItem>)}
+          </WiniSelect>
+        </ConditionField>
+        <WiniButton ui="lineGray" className="shrink-0 whitespace-nowrap" onClick={board.reload} disabled={board.isLoading}>새로 고침</WiniButton>
+        {isAdmin && <WiniButton ui="lineGray" className="shrink-0 whitespace-nowrap" onClick={onOpenSetting}>보드 설정</WiniButton>}
       </WiniBox>
     </WiniBox>
   </WiniBox>

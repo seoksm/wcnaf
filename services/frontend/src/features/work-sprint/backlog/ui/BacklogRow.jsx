@@ -1,4 +1,5 @@
 import { WiniBox, WiniText, WiniTypography } from '@/shared/ui/wini';
+import { ConditionField } from '@/shared/ui/blocks/condition-bar';
 import { IssueTypeIcon, StatusLozenge, UserAvatar, WORK_CODE_GROUP } from '@/entities/work-issue';
 import { formatPoints } from '@/entities/work-sprint';
 
@@ -11,16 +12,19 @@ const halfOf = (event) => {
 const EstimateCell = ({ backlog, issue }) => {
   const editing = backlog.estimate?.issueKey === issue.issueKey;
   if (editing) {
+    // row 입력은 라벨과 입력이 감싸는 상자 폭을 나눠 쓰므로 상자에 px 폭을 준다
     return (
-      <WiniText ui="row" label="추정" className="w-20" autoFocus value={backlog.estimate.text}
-        onChange={backlog.onEstimateChange} onBlur={backlog.commitEstimate}
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          event.stopPropagation();
-          if (event.key === 'Enter') backlog.commitEstimate();
-          if (event.key === 'Escape') backlog.cancelEstimate();
-        }}
-        slotProps={{ htmlInput: { inputMode: 'decimal', maxLength: 6, 'aria-label': `${issue.issueKey} 스토리 포인트` } }} />
+      <ConditionField className="w-[110px]">
+        <WiniText ui="row" label="추정" autoFocus value={backlog.estimate.text}
+          onChange={backlog.onEstimateChange} onBlur={backlog.commitEstimate}
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === 'Enter') backlog.commitEstimate();
+            if (event.key === 'Escape') backlog.cancelEstimate();
+          }}
+          slotProps={{ htmlInput: { inputMode: 'decimal', maxLength: 6, 'aria-label': `${issue.issueKey} 스토리 포인트` } }} />
+      </ConditionField>
     );
   }
   const text = formatPoints(issue.storyPoints);
