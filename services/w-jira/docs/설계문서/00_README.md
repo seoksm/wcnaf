@@ -518,6 +518,41 @@ SCR-ISS-05 작업 로그와 SCR-ISS-03 세부 정보의 시간 추적(USR-ISS-01
 | FE 배치 | `features/issue/worklog` | `features/work-issue/detail`(worklogApi·useIssueWorklog·WorklogParts), 시간 표기는 `entities/work-issue` | 세부 정보·활동 탭이 detail 슬라이스 안에 있어 같은 슬라이스에 두었다(cross-slice 금지) |
 | 시간 추적 보고서 | — | 없음 | 보고서(RPT-01) 시간 추적 보고서는 범위 밖이다 |
 
+## 2차 — 첨부 (2026-12-03)
+
+SCR-ISS-03 첨부와 SCR-ISS-01 9번 첨부(USR-ISS-009)를 구현했다. 스키마는 [`V9__issue_attachment.sql`](../../src/main/resources/db/migration/V9__issue_attachment.sql), 시스템서비스 등록은 `V15__wini_work_attachment.sql`이다.
+프로젝트 기능으로 끄지 않는다.
+
+- 파일 자체는 공통 파일 모듈이 갖는다. 흐름은 세 단계다.
+  1. 화면이 `commonFile/prepareUpload`로 저장 자리(presigned URL)를 받는다.
+  2. 파일 본문을 저장소(S3 호환, MinIO)에 바로 PUT한다. HTTPS 화면에서 HTTP 저장소로 바로 보내면 막히므로 같은 오리진 프록시(개발 `/s3-proxy`, 운영 `VITE_S3_UPLOAD_PROXY_PREFIX`)를 거친다.
+  3. 이슈에 붙인다(첨부 추가 API, 이슈 만들기는 `attachmentFileIds`).
+- 붙일 수 있는 파일은 **내가 올렸고 아직 어디에도 붙지 않은 공통 파일**뿐이다. `common_file.entity_name·entity_id`는 prepareUpload 요청 값으로도 채워질 수 있어 근거로 쓰지 않는다. 어느 이슈에 붙었는지는 `issue_attachment`가 정한다. 붙일 때의 파일 이름·크기·형식도 여기에 남긴다.
+- 한도(ADM-08 설정 화면이 생기기 전까지 고정):
+  - 확장자: pdf·이미지(png·jpg·jpeg·gif·bmp)·txt·csv·오피스(xls·xlsx·doc·docx·ppt·pptx)·한글(hwp·hwpx)·zip·7z.
+  - 크기: 20MB 미만. 확장자와 함께 w-jira `application.properties`의 `winitech.file.upload.*`로 정하고 prepareUpload가 막는다. 화면도 같은 값으로 먼저 거른다.
+  - 개수: 한 번에 20개, 이슈당 100개.
+- 상세는 올린 순서로 "파일명 · 240KB · 올린 사람 · 일시"를 보인다. 이미지는 작은 그림을 누르면 크게 본다. 이미지가 아닌 파일은 이름을 누르면 내려받는다.
+- 내려받기·미리 보기는 공통 파일 API를 서명 ID로 부른다. 게이트웨이가 로그인 없이 통과시키고, 서명 ID는 만료가 있다. 서명 ID는 첨부 목록(프로젝트 역할 전원)만 준다. 만료로 내려받기에 실패하면 목록을 다시 읽어 한 번 더 시도한다.
+- 조회는 프로젝트 역할 전원, 올리기는 관리자·멤버다. 삭제는 올린 사람만 할 수 있고, 관리자는 모두 지울 수 있다. 삭제하면 첨부 행을 지우고 공통 파일을 비활성으로 바꾼다(저장소 객체 정리는 공통 모듈 몫).
+- 상세에서 붙이거나 지우면 "첨부: 파일명" 이력을 남기고 이슈 수정 시각을 갱신한다(이슈 버전은 올리지 않는다). 이슈를 만들 때 함께 붙인 파일은 이력을 따로 남기지 않는다(같은 트랜잭션).
+- prepareUpload는 화면 연결(X-Menu-Id)로 부르므로, 이슈를 만들거나 여는 8개 프로그램에 `w-jira/commonFile/prepareUpload`를 등록했다(V15).
+- 한계:
+  - 올렸지만 붙이지 않은 파일(이슈 만들기를 취소한 경우 등)은 공통 파일에 남는다.
+  - 저장소 업로드가 실제로 끝났는지는 서버가 확인하지 않는다(공통 파일 모듈과 같다).
+  - 공통 파일은 요청 테넌트를 따르고 w-jira API는 기본 테넌트를 쓴다. 단일 테넌트(현재 설정)에서만 맞는다.
+
+### 화면설계서와 다르게 구현한 점 (2차 첨부)
+
+| 화면 | 설계 | 구현 | 이유 |
+|---|---|---|---|
+| ADM-08 첨부 설정·데이터 한도 | 첨부 허용·최대 크기(1~100MB)·허용 확장자·이슈당 첨부 수 설정 | 첨부 항상 허용, 20MB 미만, 위 확장자, 이슈당 100개 고정 | 시스템 설정 화면(ADM-08)이 아직 없다 |
+| ADM-08 서버 검사 | 확장자 + MIME + 악성코드 검사 | 확장자·크기만(공통 파일 모듈) | 공통 모듈에 MIME·악성코드 검사가 없다 |
+| ISS-03 도구 모음 첨부 | 상단 도구 모음 "📎 첨부" 버튼 | 첨부 영역의 끌어 놓기·클릭 영역 | 도구 모음이 아직 없다 |
+| ISS-03·01 붙여 넣기 | 화면 어디서나 붙여 넣기 | 첨부 영역을 누른(포커스) 뒤 Ctrl+V | 설명·댓글 편집기의 이미지 붙여 넣기와 겹치지 않게 |
+| ISS-03 첨부 이력 | 이력 대상 필드 "첨부" | 상세에서 붙이거나 지울 때만 | 만들 때 함께 붙인 파일은 "만들기" 이력에 포함된 것으로 본다 |
+| FE 배치 | `features/issue/attachment` · `shared/ui/blocks/file-upload·file-download` | `features/work-issue/attachment`(상세), 올리기 훅·영역·미리 보기 칸은 `entities/work-issue`(만들기와 상세가 함께 씀) | 공통 블록은 영문 문구·`dw` 메뉴 권한·HTTPS 프록시 미지원이라 쓰지 않았다 |
+
 ## 프론트엔드 배치 계획
 
 기존 FSD 구조(`services/frontend/src`)에 추가한다. API 호출 경로는 `/api/v1/w-jira/...`.
