@@ -2,6 +2,7 @@ import { WiniBox, WiniGridItem, WiniGridLayout, WiniTypography } from '@/shared/
 import { ISSUE_LEVEL } from '@/entities/work-issue';
 import {
   ChildIssueList,
+  WorklogDialog,
   IssueActivity,
   IssueDescription,
   IssueDetailHeader,
@@ -63,17 +64,19 @@ export const IssueDetailContent = ({ host }) => {
               />
             )}
             <IssueLinkPanel links={host.links} onOpenIssue={host.openIssue} />
-            <IssueActivity activity={activity} canComment={permissions.canComment} mentionCandidates={issue.memberCandidates} />
+            <IssueActivity activity={activity} canComment={permissions.canComment} mentionCandidates={issue.memberCandidates}
+              worklog={host.worklog} />
           </WiniBox>
         </WiniGridItem>
         <WiniGridItem size={{ xs: 12, md: 4 }}>
-          <IssueSidePanel issue={issue} myId={host.myId} onStatusClick={host.openTransition} onOpenIssue={host.openIssue} />
+          <IssueSidePanel issue={issue} worklog={host.worklog} myId={host.myId} onStatusClick={host.openTransition} onOpenIssue={host.openIssue} />
         </WiniGridItem>
       </WiniGridLayout>
 
       <TransitionMenu transition={host.transition} />
       <TransitionDialog transition={host.transition} />
       <IssueCreateDialog create={host.create} />
+      <WorklogDialog worklog={host.worklog} />
     </>
   );
 };

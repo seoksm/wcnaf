@@ -3,6 +3,8 @@
  */
 export { useIssueDetail } from './model/useIssueDetail';
 export { useIssueActivity } from './model/useIssueActivity';
+export { useIssueWorklog } from './model/useIssueWorklog';
+export { WorklogDialog } from './ui/WorklogParts';
 export { IssueDetailHeader } from './ui/IssueDetailHeader';
 export { IssueDescription } from './ui/IssueDescription';
 export { ChildIssueList } from './ui/ChildIssueList';

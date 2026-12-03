@@ -6,7 +6,10 @@ import {
   deleteIssue,
   fetchIssue,
   fetchParentIssueCandidates,
+  formatDuration,
+  DURATION_FORMAT_HINT,
   ISSUE_LEVEL,
+  parseDuration,
   ISSUE_SUMMARY_MAX,
   parentLevelOf,
   updateIssue,
@@ -28,6 +31,8 @@ const CLEAR_FIELD = {
   storyPoints: 'STORY_POINTS',
   sprintId: 'SPRINT',
   fixVersionId: 'FIX_VERSION',
+  originalEstimateMinutes: 'ORIGINAL_ESTIMATE',
+  remainingEstimateMinutes: 'REMAINING_ESTIMATE',
   affectsVersionId: 'AFFECTS_VERSION',
 };
 
@@ -54,6 +59,7 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   const [versions, setVersions] = useState([]);
   const [componentOptions, setComponentOptions] = useState([]);
   const [componentDraft, setComponentDraft] = useState(null);
+  const [estimateDrafts, setEstimateDrafts] = useState({ original: '', remaining: '' });
   const [pointsDraft, setPointsDraft] = useState('');
   const savingRef = useRef(false);
   const codes = useWorkCodes();
@@ -109,6 +115,13 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   useEffect(() => {
     setPointsDraft(formatPoints(detail?.storyPoints));
   }, [detail?.storyPoints]);
+
+  useEffect(() => {
+    setEstimateDrafts({
+      original: formatDuration(detail?.originalEstimateMinutes),
+      remaining: formatDuration(detail?.remainingEstimateMinutes),
+    });
+  }, [detail?.originalEstimateMinutes, detail?.remainingEstimateMinutes]);
 
   useEffect(() => {
     if (!projectKey || !canChangeSprint || !connectorRef.current) {
@@ -347,6 +360,21 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     fixVersionOptions: fixOptions,
     affectsVersionOptions: affectsOptions,
     saveVersion: (field, versionId) => saveField(field, versionId || ''),
+    estimateDrafts,
+    onEstimateDraftChange: (key) => (event) => setEstimateDrafts((prev) => ({ ...prev, [key]: event.target.value })),
+    /** 최초·남은 예상 - 칸을 벗어나면 저장. 형식이 틀리면 원래 값으로 돌린다 */
+    saveEstimate: (key) => {
+      const field = key === 'original' ? 'originalEstimateMinutes' : 'remainingEstimateMinutes';
+      const current = detailRef.current?.[field] ?? null;
+      const value = parseDuration(estimateDrafts[key]);
+      if (value === undefined) {
+        winiMsg.showAlert(`예상 시간은 ${DURATION_FORMAT_HINT} 형식으로 입력하세요.`);
+        setEstimateDrafts((prev) => ({ ...prev, [key]: formatDuration(current) }));
+        return;
+      }
+      if (value === current) return;
+      saveField(field, value === null ? '' : value);
+    },
     /** 레이블 - 넣거나 뺄 때마다 저장(빈 목록 = 비우기) */
     saveLabels: (labels) => saveField('labels', labels),
     canChangeComponent,

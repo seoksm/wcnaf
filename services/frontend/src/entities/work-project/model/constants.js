@@ -118,6 +118,7 @@ export const PROJECT_FEATURE = {
   SPRINT: 'SPRINT',
   RELEASE: 'RELEASE',
   COMPONENT: 'COMPONENT',
+  TIME_TRACKING: 'TIME_TRACKING',
 };
 
 export const PROJECT_FEATURES = [
@@ -132,6 +133,12 @@ export const PROJECT_FEATURES = [
     label: '구성요소',
     gives: '프로젝트 관리 구성요소 탭, 이슈 구성요소 칸(첫 구성요소 규칙으로 기본 담당자)',
     note: '끄면 구성요소와 이슈의 구성요소 값은 남고 화면에서만 숨깁니다. 레이블은 늘 씁니다.',
+  },
+  {
+    feature: PROJECT_FEATURE.TIME_TRACKING,
+    label: '시간 추적',
+    gives: '이슈 최초·남은 예상, 작업 로그(1d=8h, 1w=5d)',
+    note: '끄면 예상·작업 로그는 남고 화면에서만 숨깁니다.',
   },
   {
     feature: PROJECT_FEATURE.RELEASE,

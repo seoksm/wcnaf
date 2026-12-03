@@ -17,6 +17,7 @@ import {
   RichTextView,
   userLabel,
 } from '@/entities/work-issue';
+import { WorklogList } from './WorklogParts';
 
 const Avatar = ({ user }) => (
   <WiniBox ui="noAutoGap" aria-hidden
@@ -86,14 +87,21 @@ const HistoryItem = ({ item }) => {
   );
 };
 
-/** ISS-03 8~11번 활동 - 탭(전체·댓글·이력), 정렬, 댓글 입력(뷰어 포함), 20건씩 더 보기 */
-export const IssueActivity = ({ activity, canComment, mentionCandidates }) => (
+/**
+ * ISS-03 8~11번 활동 - 탭(전체·댓글·이력, 시간 추적을 켠 프로젝트는 작업 로그), 정렬, 댓글 입력(뷰어 포함), 20건씩 더 보기.
+ * 작업 로그 탭은 작업 로그 목록을 보인다(ISS-05 화면 B).
+ */
+export const IssueActivity = ({ activity, canComment, mentionCandidates, worklog }) => (activity.type === 'WORKLOG' && worklog?.enabled ? (
+  <WiniBox ui="noAutoGap" className="flex flex-col gap-2">
+    <WiniTypography variant="span" className="font-semibold">활동</WiniTypography>
+    <ActivityTabs activity={activity} worklog={worklog} />
+    <WorklogList worklog={worklog} />
+  </WiniBox>
+) : (
   <WiniBox ui="noAutoGap" className="flex flex-col gap-2">
     <WiniTypography variant="span" className="font-semibold">활동</WiniTypography>
     <WiniBox ui="noAutoGap" className="flex flex-wrap items-end justify-between gap-2">
-      <WiniTabs value={activity.type} onChange={activity.onTypeChange}>
-        {Object.entries(ACTIVITY_TYPE_LABEL).map(([value, label]) => <WiniTab key={value} value={value} label={label} />)}
-      </WiniTabs>
+      <ActivityTabs activity={activity} worklog={worklog} />
       <WiniBox ui="noAutoGap" className="w-44">
         <WiniSelect ui="row" label="정렬" className="w-full" value={activity.ascending ? 'ASC' : 'DESC'} onChange={activity.onDirectionChange}>
           <WiniMenuItem value="DESC">최신순</WiniMenuItem>
@@ -125,4 +133,11 @@ export const IssueActivity = ({ activity, canComment, mentionCandidates }) => (
       <WiniButton ui="lineGray" onClick={activity.loadMore} loading={activity.isLoading} disabled={activity.isLoading}>더 보기</WiniButton>
     )}
   </WiniBox>
+));
+
+const ActivityTabs = ({ activity, worklog }) => (
+  <WiniTabs value={activity.type === 'WORKLOG' && !worklog?.enabled ? 'ALL' : activity.type} onChange={activity.onTypeChange}>
+    {Object.entries(ACTIVITY_TYPE_LABEL).map(([value, label]) => <WiniTab key={value} value={value} label={label} />)}
+    {worklog?.enabled && <WiniTab value="WORKLOG" label="작업 로그" />}
+  </WiniTabs>
 );

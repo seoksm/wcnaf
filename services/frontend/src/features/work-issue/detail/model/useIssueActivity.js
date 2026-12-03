@@ -38,7 +38,7 @@ export const useIssueActivity = ({ issueKey, onCommentChanged } = {}) => {
   onCommentChangedRef.current = onCommentChanged;
 
   const fetchPage = useCallback(async (nextPage, { append }) => {
-    if (!issueKey || !connectorRef.current) return;
+    if (!issueKey || !connectorRef.current || type === 'WORKLOG') return;
     setIsLoading(true);
     try {
       const data = await fetchIssueActivities(connectorRef.current, issueKey, {
@@ -64,6 +64,7 @@ export const useIssueActivity = ({ issueKey, onCommentChanged } = {}) => {
   useEffect(() => {
     setItems([]);
     setEditingId(null);
+    // 작업 로그 탭은 작업 로그 목록을 따로 읽는다(활동 API는 댓글·이력만)
     if (hasConnector && issueKey) fetchPage(0, { append: false });
   }, [fetchPage, hasConnector, issueKey]);
 

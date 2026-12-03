@@ -52,6 +52,7 @@ export {
 } from './model/constants';
 export { useWorkCodes } from './model/useWorkCodes';
 export { LABEL_LENGTH_MAX, LABELS_PER_ISSUE_MAX, parseLabel, hasLabel } from './model/labels';
+export { DURATION_FORMAT_HINT, DURATION_MAX_MINUTES, formatDuration, parseDuration } from './model/duration';
 export { useLabelSuggestions } from './model/useLabelSuggestions';
 export { LabelChips, LabelInput } from './ui/LabelInput';
 export { IssueTypeIcon, StatusLozenge, PriorityLabel, UserAvatar } from './ui/IssueBadges';

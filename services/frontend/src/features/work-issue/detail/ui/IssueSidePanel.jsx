@@ -21,6 +21,7 @@ import {
 } from '@/entities/work-issue';
 import { formatPoints, SPRINT_STATUS, SPRINT_STATUS_LABEL } from '@/entities/work-sprint';
 import { VERSION_STATUS, VERSION_STATUS_LABEL } from '@/entities/work-version';
+import { TimeTrackingField } from './WorklogParts';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -154,7 +155,7 @@ const SprintFields = ({ issue, canEdit }) => {
  * ISS-03 12·14·18번 - 상태 버튼, 세부 정보(담당자·보고자·우선순위·기한·상위, 2차 스프린트·스토리 포인트), 생성·수정 일시.
  * 값을 고르면 그 자리에서 저장한다. 뷰어에게는 읽기 전용.
  */
-export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
+export const IssueSidePanel = ({ issue, worklog, myId, onStatusClick, onOpenIssue }) => {
   const { detail, assigneeCandidates, memberCandidates, parentOptions, parentLevel, isSaving } = issue;
   const permissions = detail.permissions || {};
   const canEdit = Boolean(permissions.canEdit);
@@ -242,6 +243,7 @@ export const IssueSidePanel = ({ issue, myId, onStatusClick, onOpenIssue }) => {
         {detail.sprintEnabled && <SprintFields issue={issue} canEdit={canEdit} />}
         {detail.releaseEnabled && issue.level === ISSUE_LEVEL.STANDARD && <VersionFields issue={issue} />}
         <TagFields issue={issue} canEdit={canEdit} />
+        {detail.timeTrackingEnabled && worklog && <TimeTrackingField issue={issue} worklog={worklog} />}
       </WiniBox>
 
       <WiniTypography variant="span" className="text-xs text-text-sub">

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { userStore } from '@/shared/model';
 import { normalizeIssueKey } from '@/entities/work-issue';
-import { useIssueActivity, useIssueDetail } from '@/features/work-issue/detail';
+import { useIssueActivity, useIssueDetail, useIssueWorklog } from '@/features/work-issue/detail';
 import { useIssueLinks } from '@/features/work-issue/link';
 import { useIssueTransition } from '@/features/work-issue/transition';
 import { useIssueCreate } from '@/features/work-issue/create';
@@ -65,6 +65,21 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
       reloadRef.current.activity?.();
     },
   });
+  // 작업 로그를 바꾸면 기록 합계·남은 예상(이슈 상세)과 이력(활동)이 바뀐다
+  const worklog = useIssueWorklog({
+    issueKey,
+    enabled: Boolean(issue.detail?.timeTrackingEnabled),
+    tracking: issue.detail ? {
+      original: issue.detail.originalEstimateMinutes ?? null,
+      remaining: issue.detail.remainingEstimateMinutes ?? null,
+      spent: issue.detail.timeSpentMinutes ?? 0,
+    } : null,
+    onChanged: () => {
+      markChanged();
+      reloadRef.current.issue?.();
+      reloadRef.current.activity?.();
+    },
+  });
   reloadRef.current = { issue: issue.reload, activity: activity.reload };
 
   const open = useCallback((key) => {
@@ -111,6 +126,7 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     issue,
     activity,
     links,
+    worklog,
     transition,
     create,
     open,
