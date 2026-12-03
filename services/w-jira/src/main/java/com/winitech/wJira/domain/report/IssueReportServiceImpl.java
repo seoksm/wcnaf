@@ -216,7 +216,10 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
         ReportInfo.DistributionScope range = scope == null ? ReportInfo.DistributionScope.UNRESOLVED : scope;
         List<ReportData.DistributionRow> rows = reportQueryReader.countByField(project.getId(), target,
                 range == ReportInfo.DistributionScope.UNRESOLVED);
-        int total = rows.stream().mapToInt(ReportData.DistributionRow::count).sum();
+        // 레이블·구성요소는 이슈가 값마다 세지므로 비율은 대상 이슈 수로 낸다(합이 100%를 넘을 수 있다)
+        boolean multiValued = target == ReportInfo.DistributionField.LABEL || target == ReportInfo.DistributionField.COMPONENT;
+        int total = multiValued ? reportQueryReader.countIssues(project.getId(), range == ReportInfo.DistributionScope.UNRESOLVED)
+                : rows.stream().mapToInt(ReportData.DistributionRow::count).sum();
         Comparator<ReportData.DistributionRow> order = target == ReportInfo.DistributionField.STATUS
                 ? Comparator.comparing(ReportData.DistributionRow::sortSeq, Comparator.nullsLast(Comparator.naturalOrder()))
                 : Comparator.comparingInt(ReportData.DistributionRow::count).reversed()
@@ -240,6 +243,7 @@ public class IssueReportServiceImpl extends EgovAbstractServiceImpl implements I
                     + (row.deactivated() ? " (사용 중지)" : "");
             case ISSUE_TYPE -> workCodeCatalog.displayName(WorkCodeGroup.WORK_ISSUE_TYPE, row.key());
             case PRIORITY -> workCodeCatalog.displayName(WorkCodeGroup.WORK_PRIORITY, row.key());
+            case LABEL, COMPONENT -> row.key() == null ? "없음" : row.label();
             default -> row.label();
         };
     }

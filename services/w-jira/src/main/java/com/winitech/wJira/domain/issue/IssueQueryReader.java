@@ -28,6 +28,15 @@ public interface IssueQueryReader {
     /** 하위 이슈(삭제 제외) - 상태·담당자와 함께 */
     List<IssueInfo.Child> findChildren(UUID parentIssueId);
 
+    /** 이슈의 레이블(지정 순서) */
+    List<String> findLabels(UUID issueId);
+
+    /** 이슈의 구성요소(지정 순서) */
+    List<UUID> findComponentIds(UUID issueId);
+
+    /** 레이블 자동 완성 - 프로젝트에서 쓰는 레이블(대소문자 무시 묶음) 중 keyword 포함, 많이 쓴 순 최대 limit개 */
+    List<String> findProjectLabels(UUID projectId, String keyword, int limit);
+
     /** 상위 경로용 요약 */
     IssueInfo.Summary findSummary(UUID issueId);
 

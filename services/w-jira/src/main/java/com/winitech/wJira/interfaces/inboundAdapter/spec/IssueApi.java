@@ -267,6 +267,36 @@ public interface IssueApi {
 
 
     /**
+     * GET /project/{projectKey}/label : 레이블 자동 완성
+     * 프로젝트에서 쓰는 레이블(대소문자 무시 묶음) 중 keyword 포함, 많이 쓴 순 최대 20개. 프로젝트 역할 전원. (SCR-ISS-01·03, PAD-04 빠른 필터)
+     *
+     * @param projectKey 프로젝트 키(예 WW) (required)
+     * @param keyword  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "레이블 자동 완성",
+        nickname = "searchAllLabel",
+        notes = "프로젝트에서 쓰는 레이블(대소문자 무시 묶음) 중 keyword 포함, 많이 쓴 순 최대 20개. 프로젝트 역할 전원. (SCR-ISS-01·03, PAD-04 빠른 필터)",
+        response = String.class,
+        responseContainer = "List"
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = String.class, responseContainer = "List")
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/project/{projectKey}/label",
+        produces = { "application/json" }
+    )
+    CommonResponse<List<String>> searchAllLabel(
+        @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
+        @ApiParam(value = "") @Valid @RequestParam(value = "keyword", required = false) String keyword
+    );
+
+
+    /**
      * GET /issue/{issueKey} : 이슈 상세 조회
      * 프로젝트 역할이 있어야 한다. 삭제·권한 없음은 같은 오류(\&quot;이슈가 없거나 볼 권한이 없습니다.\&quot;). 상위 경로·하위 이슈·진행률·가능한 동작을 함께 준다. 조회 시 열람 기록(사용자·이슈별 최신 1건)을 남긴다. (SCR-ISS-03 화면 A·B, 단독 라우트 /issue/:issueKey)
      *

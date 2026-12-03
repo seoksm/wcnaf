@@ -29,10 +29,10 @@ import lombok.NoArgsConstructor;
 import lombok.Builder;
 
 /**
- * 빠른 필터 — 조건끼리 AND(레이블 조건은 레이블 기능, JQL은 3차)
+ * 빠른 필터 — 조건끼리 AND(JQL은 3차)
  */
 
-@ApiModel(description = "빠른 필터 — 조건끼리 AND(레이블 조건은 레이블 기능, JQL은 3차)")
+@ApiModel(description = "빠른 필터 — 조건끼리 AND(JQL은 3차)")
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
 @AllArgsConstructor
 @NoArgsConstructor
@@ -52,6 +52,9 @@ public class BoardQuickFilterDto {
   private List<String> priorities;
 
   private Integer updatedWithinDays;
+
+  @Valid
+  private List<String> labels;
 
   public BoardQuickFilterDto filterId(UUID filterId) {
     this.filterId = filterId;
@@ -189,6 +192,34 @@ public class BoardQuickFilterDto {
     this.updatedWithinDays = updatedWithinDays;
   }
 
+  public BoardQuickFilterDto labels(List<String> labels) {
+    this.labels = labels;
+    return this;
+  }
+
+  public BoardQuickFilterDto addLabelsItem(String labelsItem) {
+    if (this.labels == null) {
+      this.labels = new ArrayList<>();
+    }
+    this.labels.add(labelsItem);
+    return this;
+  }
+
+  /**
+   * 레이블 중 하나라도 가진 이슈(대소문자 무시)
+   * @return labels
+  */
+  
+  @ApiModelProperty(value = "레이블 중 하나라도 가진 이슈(대소문자 무시)")
+  @JsonProperty("labels")
+  public List<String> getLabels() {
+    return labels;
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -203,12 +234,13 @@ public class BoardQuickFilterDto {
         Objects.equals(this.assignee, boardQuickFilterDto.assignee) &&
         Objects.equals(this.issueTypes, boardQuickFilterDto.issueTypes) &&
         Objects.equals(this.priorities, boardQuickFilterDto.priorities) &&
-        Objects.equals(this.updatedWithinDays, boardQuickFilterDto.updatedWithinDays);
+        Objects.equals(this.updatedWithinDays, boardQuickFilterDto.updatedWithinDays) &&
+        Objects.equals(this.labels, boardQuickFilterDto.labels);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(filterId, name, assignee, issueTypes, priorities, updatedWithinDays);
+    return Objects.hash(filterId, name, assignee, issueTypes, priorities, updatedWithinDays, labels);
   }
 
   @Override
@@ -221,6 +253,7 @@ public class BoardQuickFilterDto {
     sb.append("    issueTypes: ").append(toIndentedString(issueTypes)).append("\n");
     sb.append("    priorities: ").append(toIndentedString(priorities)).append("\n");
     sb.append("    updatedWithinDays: ").append(toIndentedString(updatedWithinDays)).append("\n");
+    sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("}");
     return sb.toString();
   }

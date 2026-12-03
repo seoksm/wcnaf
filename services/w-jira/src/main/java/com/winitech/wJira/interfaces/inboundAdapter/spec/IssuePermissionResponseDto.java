@@ -52,6 +52,8 @@ public class IssuePermissionResponseDto {
 
   private Boolean canChangeVersion;
 
+  private Boolean canChangeComponent;
+
   public IssuePermissionResponseDto canEdit(Boolean canEdit) {
     this.canEdit = canEdit;
     return this;
@@ -232,6 +234,26 @@ public class IssuePermissionResponseDto {
     this.canChangeVersion = canChangeVersion;
   }
 
+  public IssuePermissionResponseDto canChangeComponent(Boolean canChangeComponent) {
+    this.canChangeComponent = canChangeComponent;
+    return this;
+  }
+
+  /**
+   * 구성요소 칸 변경 — 관리자·멤버, 구성요소가 켜진 프로젝트
+   * @return canChangeComponent
+  */
+  
+  @ApiModelProperty(value = "구성요소 칸 변경 — 관리자·멤버, 구성요소가 켜진 프로젝트")
+  @JsonProperty("canChangeComponent")
+  public Boolean getCanChangeComponent() {
+    return canChangeComponent;
+  }
+
+  public void setCanChangeComponent(Boolean canChangeComponent) {
+    this.canChangeComponent = canChangeComponent;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -249,12 +271,13 @@ public class IssuePermissionResponseDto {
         Objects.equals(this.canDeleteOthersComment, issuePermissionResponseDto.canDeleteOthersComment) &&
         Objects.equals(this.canDelete, issuePermissionResponseDto.canDelete) &&
         Objects.equals(this.canChangeSprint, issuePermissionResponseDto.canChangeSprint) &&
-        Objects.equals(this.canChangeVersion, issuePermissionResponseDto.canChangeVersion);
+        Objects.equals(this.canChangeVersion, issuePermissionResponseDto.canChangeVersion) &&
+        Objects.equals(this.canChangeComponent, issuePermissionResponseDto.canChangeComponent);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canChangeSprint, canChangeVersion);
+    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canChangeSprint, canChangeVersion, canChangeComponent);
   }
 
   @Override
@@ -270,6 +293,7 @@ public class IssuePermissionResponseDto {
     sb.append("    canDelete: ").append(toIndentedString(canDelete)).append("\n");
     sb.append("    canChangeSprint: ").append(toIndentedString(canChangeSprint)).append("\n");
     sb.append("    canChangeVersion: ").append(toIndentedString(canChangeVersion)).append("\n");
+    sb.append("    canChangeComponent: ").append(toIndentedString(canChangeComponent)).append("\n");
     sb.append("}");
     return sb.toString();
   }

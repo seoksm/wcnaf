@@ -202,7 +202,9 @@ public class ReportInfo {
     // ───────────────────────── 필드별 분포(USR-RPT-009) ─────────────────────────
 
     public enum DistributionField {
-        STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY
+        STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY,
+        /** 여러 값 필드 - 이슈가 값마다 한 번씩 세진다. 값이 없는 이슈는 "없음" */
+        LABEL, COMPONENT
     }
 
     public enum DistributionScope {

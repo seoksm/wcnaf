@@ -25,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * 카드 표시 필드 — 우선순위·기한·스토리 포인트
+ * 카드 표시 필드 — 우선순위·기한·스토리 포인트·레이블
  */
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
@@ -35,7 +35,9 @@ public enum BoardCardField {
   
   DUE_DATE("DUE_DATE"),
   
-  STORY_POINTS("STORY_POINTS");
+  STORY_POINTS("STORY_POINTS"),
+  
+  LABELS("LABELS");
 
   private String value;
 

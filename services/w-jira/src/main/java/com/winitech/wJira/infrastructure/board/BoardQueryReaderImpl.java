@@ -37,7 +37,8 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
                        i.assignee_id, u.full_name, u.department_name, u.status as user_status,
                        i.due_date, pi.issue_key as parent_key, pi.summary as parent_summary, i.resolved_at, i.version,
                        i.story_points, i.issue_rank, pi.issue_rank as parent_rank, i.update_at,
-                       pi.issue_type as parent_type, gp.issue_key as grand_key, gp.summary as grand_summary
+                       pi.issue_type as parent_type, gp.issue_key as grand_key, gp.summary as grand_summary,
+                       (select string_agg(l.label, ' ' order by l.seq) from issue_label l where l.issue_id = i.issue_id) as labels
                 from issue i
                 left join common_user u on u.id = i.assignee_id
                 left join issue pi on pi.issue_id = i.parent_issue_id
@@ -81,6 +82,7 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
                     .parentType(rs.getString("parent_type"))
                     .grandParentKey(rs.getString("grand_key"))
                     .grandParentSummary(rs.getString("grand_summary"))
+                    .labels(labels(rs.getString("labels")))
                     .build();
         });
     }
@@ -114,5 +116,10 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
             sql.append(" and i.issue_type not in (:excludedTypes)");
             params.addValue("excludedTypes", excludedTypes);
         }
+    }
+
+    /** 레이블은 공백이 없으므로 공백으로 이어 받는다 */
+    private static List<String> labels(String joined) {
+        return joined == null || joined.isBlank() ? List.of() : List.of(joined.trim().split(" "));
     }
 }

@@ -5,6 +5,9 @@ import com.winitech.common.exception.EntityNotFoundException;
 import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
+import com.winitech.wJira.domain.component.ComponentFields;
+import com.winitech.wJira.domain.component.ComponentInfo;
+import com.winitech.wJira.domain.component.ProjectComponent;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
 import com.winitech.wJira.domain.project.ProjectFeature;
@@ -61,6 +64,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     private static final int DEFAULT_PAGE_SIZE = 50;
     private static final int MAX_PAGE_SIZE = 100;
     private static final int ACTIVITY_PAGE_SIZE = 20;
+    private static final int LABEL_SUGGESTIONS = 20;
 
     private final ProjectAccess projectAccess;
     private final IssueReader issueReader;
@@ -77,6 +81,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     private final ProjectFeatureReader projectFeatureReader;
     private final SprintScope sprintScope;
     private final ReleaseFields releaseFields;
+    private final ComponentFields componentFields;
 
     /** 한 요청 안에서 읽은 이슈와 그 프로젝트·내 역할 */
     private record Context(Issue issue, Project project, ProjectMember member) {
@@ -110,9 +115,15 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         String priority = codeOrDefault(WorkCodeGroup.WORK_PRIORITY, command.getPriority());
         IssueHierarchy.Level level = issueHierarchy.levelOf(issueType);
         Issue parent = resolveParent(project, level, command.getParentIssueKey(), null);
+        List<String> labels = IssueLabels.normalize(command.getLabels());
+        List<ProjectComponent> components = List.of();
+        if (command.getComponentIds() != null && !command.getComponentIds().isEmpty()) {
+            componentFields.requireEnabled(project.getId());
+            components = componentFields.resolve(project.getId(), command.getComponentIds());
+        }
         UUID assigneeId = command.getAssigneeId() != null
                 ? requireAssignable(project.getId(), command.getAssigneeId()).getUserId()
-                : defaultAssignee(project);
+                : defaultAssignee(project, components);
         if (command.getSprintId() != null || command.getStoryPoints() != null) {
             requireSprintFeature(project);
         }
@@ -152,6 +163,12 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .build());
         issueStore.storeHistory(IssueHistory.builder().issueId(issue.getId()).actorId(me).changeType(IssueHistory.Type.CREATE).build());
         sprintScope.recordCreated(issue, me);
+        if (!labels.isEmpty()) {
+            issueStore.replaceLabels(issue.getId(), labels);
+        }
+        if (!components.isEmpty()) {
+            issueStore.replaceComponents(issue.getId(), components.stream().map(ProjectComponent::getId).collect(Collectors.toList()));
+        }
         eventPublisher.publishEvent(new IssueEvents.IssueChanged(issue.getId(), issue.getIssueKey(), project.getId(),
                 IssueEvents.IssueChangeType.CREATED, List.of(), null, initial.getId(), initial.getCategory().name(), assigneeId, me));
         return new IssueInfo.Key(issue.getId(), issue.getIssueKey());
@@ -164,6 +181,19 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     }
 
     /** 프로젝트 기본 담당자 - 리드면서 리드가 사용 중이고 관리자·멤버일 때만, 아니면 미배정(PAD-01, C-10) */
+    /** 담당자를 비우면 첫 구성요소의 규칙(구성요소 리드)을 먼저 보고, 리드가 담당할 수 없거나 프로젝트 기본 규칙이면 프로젝트 기본(PAD-05) */
+    private UUID defaultAssignee(Project project, List<ProjectComponent> components) {
+        return ComponentFields.leadRuleOf(components)
+                .filter(lead -> isAssignable(project.getId(), lead))
+                .orElseGet(() -> defaultAssignee(project));
+    }
+
+    private boolean isAssignable(UUID projectId, UUID userId) {
+        boolean editable = projectMemberReader.findByProjectIdAndUserId(projectId, userId)
+                .map(member -> member.getRole().canEditIssues()).orElse(false);
+        return editable && projectQueryReader.findUser(userId).map(user -> !user.isDeactivated()).orElse(false);
+    }
+
     private UUID defaultAssignee(Project project) {
         if (project.getDefaultAssigneeType() != Project.DefaultAssigneeType.LEAD) {
             return null;
@@ -248,6 +278,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         IssueHierarchy.Level level = issueHierarchy.levelOf(issue.getIssueType());
         boolean sprintEnabled = projectFeatureReader.isEnabled(ctx.project().getId(), ProjectFeature.SPRINT);
         boolean releaseEnabled = releaseFields.isEnabled(ctx.project().getId());
+        boolean componentEnabled = componentFields.isEnabled(ctx.project().getId());
 
         return IssueInfo.Detail.builder()
                 .issueId(issue.getId())
@@ -276,6 +307,9 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .releaseEnabled(releaseEnabled)
                 .fixVersion(releaseFields.describe(issue.getFixVersionId()))
                 .affectsVersion(releaseFields.describe(issue.getAffectsVersionId()))
+                .labels(issueQueryReader.findLabels(issue.getId()))
+                .componentEnabled(componentEnabled)
+                .components(componentFields.describe(issueQueryReader.findComponentIds(issue.getId())))
                 .myRole(ctx.member().getRole())
                 .permissions(IssueInfo.Permissions.builder()
                         .canEdit(ctx.canEdit())
@@ -287,6 +321,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                         .canDelete(ctx.isAdmin())
                         .canChangeSprint(ctx.canEdit() && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
                         .canChangeVersion(ctx.canEdit() && releaseEnabled && level == IssueHierarchy.Level.STANDARD)
+                        .canChangeComponent(ctx.canEdit() && componentEnabled)
                         .build())
                 .version(issue.getVersion())
                 .createdAt(issue.getCreateAt())
@@ -332,6 +367,12 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<String> loadLabels(String projectKey, String keyword) {
+        Project project = projectAccess.requireMember(projectKey, loginUserContext.getUserId()).project();
+        return issueQueryReader.findProjectLabels(project.getId(), keyword, LABEL_SUGGESTIONS);
     }
 
     @Override
@@ -440,6 +481,27 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         }
         if (command.clears(IssueCommand.ClearField.SPRINT) || command.getSprintId() != null) {
             changeSprint(ctx, command.clears(IssueCommand.ClearField.SPRINT) ? null : command.getSprintId(), me);
+        }
+        if (command.getLabels() != null) {
+            List<String> labels = IssueLabels.normalize(command.getLabels());
+            List<String> current = issueQueryReader.findLabels(issue.getId());
+            if (!labels.equals(current)) {
+                histories.add(IssueLabels.history(issue.getId(), me, current, labels));
+                issueStore.replaceLabels(issue.getId(), labels);
+            }
+        }
+        if (command.getComponentIds() != null) {
+            componentFields.requireEnabled(issue.getProjectId());
+            List<ProjectComponent> components = componentFields.resolve(issue.getProjectId(), command.getComponentIds());
+            List<UUID> ids = components.stream().map(ProjectComponent::getId).collect(Collectors.toList());
+            List<UUID> current = issueQueryReader.findComponentIds(issue.getId());
+            if (!ids.equals(current)) {
+                List<String> before = componentFields.describe(current).stream()
+                        .map(ComponentInfo.IssueComponent::getName).collect(Collectors.toList());
+                histories.add(ComponentFields.history(issue.getId(), me, before,
+                        components.stream().map(ProjectComponent::getName).collect(Collectors.toList())));
+                issueStore.replaceComponents(issue.getId(), ids);
+            }
         }
         if (command.clears(IssueCommand.ClearField.FIX_VERSION) || command.getFixVersionId() != null) {
             changeVersion(issue, me, histories, true,

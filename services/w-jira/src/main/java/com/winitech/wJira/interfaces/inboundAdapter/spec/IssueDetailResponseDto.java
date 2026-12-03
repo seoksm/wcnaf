@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueChildResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueComponentResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssuePermissionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSprintResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueSummaryResponseDto;
@@ -101,6 +102,14 @@ public class IssueDetailResponseDto {
   private IssueVersionResponseDto fixVersion;
 
   private IssueVersionResponseDto affectsVersion;
+
+  @Valid
+  private List<String> labels;
+
+  private Boolean componentEnabled;
+
+  @Valid
+  private List<@Valid IssueComponentResponseDto> components;
 
   private ProjectRole myRole;
 
@@ -648,6 +657,82 @@ public class IssueDetailResponseDto {
     this.affectsVersion = affectsVersion;
   }
 
+  public IssueDetailResponseDto labels(List<String> labels) {
+    this.labels = labels;
+    return this;
+  }
+
+  public IssueDetailResponseDto addLabelsItem(String labelsItem) {
+    if (this.labels == null) {
+      this.labels = new ArrayList<>();
+    }
+    this.labels.add(labelsItem);
+    return this;
+  }
+
+  /**
+   * Get labels
+   * @return labels
+  */
+  
+  @ApiModelProperty(value = "")
+  @JsonProperty("labels")
+  public List<String> getLabels() {
+    return labels;
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels;
+  }
+
+  public IssueDetailResponseDto componentEnabled(Boolean componentEnabled) {
+    this.componentEnabled = componentEnabled;
+    return this;
+  }
+
+  /**
+   * 구성요소가 켜진 프로젝트면 구성요소 칸을 보인다(PAD-07)
+   * @return componentEnabled
+  */
+  
+  @ApiModelProperty(value = "구성요소가 켜진 프로젝트면 구성요소 칸을 보인다(PAD-07)")
+  @JsonProperty("componentEnabled")
+  public Boolean getComponentEnabled() {
+    return componentEnabled;
+  }
+
+  public void setComponentEnabled(Boolean componentEnabled) {
+    this.componentEnabled = componentEnabled;
+  }
+
+  public IssueDetailResponseDto components(List<@Valid IssueComponentResponseDto> components) {
+    this.components = components;
+    return this;
+  }
+
+  public IssueDetailResponseDto addComponentsItem(IssueComponentResponseDto componentsItem) {
+    if (this.components == null) {
+      this.components = new ArrayList<>();
+    }
+    this.components.add(componentsItem);
+    return this;
+  }
+
+  /**
+   * Get components
+   * @return components
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("components")
+  public List<@Valid IssueComponentResponseDto> getComponents() {
+    return components;
+  }
+
+  public void setComponents(List<@Valid IssueComponentResponseDto> components) {
+    this.components = components;
+  }
+
   public IssueDetailResponseDto myRole(ProjectRole myRole) {
     this.myRole = myRole;
     return this;
@@ -783,6 +868,9 @@ public class IssueDetailResponseDto {
         Objects.equals(this.releaseEnabled, issueDetailResponseDto.releaseEnabled) &&
         Objects.equals(this.fixVersion, issueDetailResponseDto.fixVersion) &&
         Objects.equals(this.affectsVersion, issueDetailResponseDto.affectsVersion) &&
+        Objects.equals(this.labels, issueDetailResponseDto.labels) &&
+        Objects.equals(this.componentEnabled, issueDetailResponseDto.componentEnabled) &&
+        Objects.equals(this.components, issueDetailResponseDto.components) &&
         Objects.equals(this.myRole, issueDetailResponseDto.myRole) &&
         Objects.equals(this.permissions, issueDetailResponseDto.permissions) &&
         Objects.equals(this.version, issueDetailResponseDto.version) &&
@@ -792,7 +880,7 @@ public class IssueDetailResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, myRole, permissions, version, createdAt, updatedAt);
+    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, labels, componentEnabled, components, myRole, permissions, version, createdAt, updatedAt);
   }
 
   @Override
@@ -825,6 +913,9 @@ public class IssueDetailResponseDto {
     sb.append("    releaseEnabled: ").append(toIndentedString(releaseEnabled)).append("\n");
     sb.append("    fixVersion: ").append(toIndentedString(fixVersion)).append("\n");
     sb.append("    affectsVersion: ").append(toIndentedString(affectsVersion)).append("\n");
+    sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
+    sb.append("    componentEnabled: ").append(toIndentedString(componentEnabled)).append("\n");
+    sb.append("    components: ").append(toIndentedString(components)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");

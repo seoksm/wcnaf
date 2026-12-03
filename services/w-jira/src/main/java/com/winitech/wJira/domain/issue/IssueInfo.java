@@ -1,5 +1,6 @@
 package com.winitech.wJira.domain.issue;
 
+import com.winitech.wJira.domain.component.ComponentInfo;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.release.ReleaseInfo;
@@ -97,6 +98,8 @@ public class IssueInfo {
         private final boolean canChangeSprint;
         /** 수정·영향 버전 칸 변경 - 관리자·멤버, 표준 계층 이슈, 릴리스가 켜진 프로젝트 */
         private final boolean canChangeVersion;
+        /** 구성요소 칸 변경 - 관리자·멤버, 구성요소가 켜진 프로젝트 */
+        private final boolean canChangeComponent;
     }
 
     @Getter
@@ -130,6 +133,10 @@ public class IssueInfo {
         private final boolean releaseEnabled;
         private final ReleaseInfo.IssueVersion fixVersion;
         private final ReleaseInfo.IssueVersion affectsVersion;
+        /** 2차 - 레이블(늘 보인다)·구성요소(구성요소 기능이 켜졌을 때만 칸을 보인다) */
+        private final List<String> labels;
+        private final boolean componentEnabled;
+        private final List<ComponentInfo.IssueComponent> components;
         private final ProjectMember.Role myRole;
         private final Permissions permissions;
         private final Long version;

@@ -195,6 +195,7 @@ public class ReportQueryReaderImpl implements ReportQueryReader {
     public List<ReportData.DistributionRow> countByField(UUID projectId, ReportInfo.DistributionField field, boolean unresolvedOnly) {
         String select;
         String group;
+        String join = "";
         switch (field) {
             case STATUS -> {
                 select = "ws.status_id::text as key, ws.name as label, ws.sort_seq as sort_seq, false as deactivated";
@@ -209,6 +210,17 @@ public class ReportQueryReaderImpl implements ReportQueryReader {
                 select = "i.issue_type as key, null as label, null::integer as sort_seq, false as deactivated";
                 group = "i.issue_type";
             }
+            case LABEL -> {
+                select = "lower(l.label) as key, min(l.label) as label, null::integer as sort_seq, false as deactivated";
+                group = "lower(l.label)";
+                join = " left join issue_label l on l.issue_id = i.issue_id";
+            }
+            case COMPONENT -> {
+                select = "pc.component_id::text as key, pc.name as label, null::integer as sort_seq, false as deactivated";
+                group = "pc.component_id, pc.name";
+                join = " left join issue_component ic on ic.issue_id = i.issue_id"
+                        + " left join project_component pc on pc.component_id = ic.component_id";
+            }
             default -> {
                 select = "i.priority as key, null as label, null::integer as sort_seq, false as deactivated";
                 group = "i.priority";
@@ -216,13 +228,21 @@ public class ReportQueryReaderImpl implements ReportQueryReader {
         }
         String sql = "select " + select + ", count(*) as cnt"
                 + " from issue i join workflow_status ws on ws.status_id = i.status_id"
-                + " left join common_user u on u.id = i.assignee_id"
+                + " left join common_user u on u.id = i.assignee_id" + join
                 + " where i.project_id = :projectId and not i.deleted"
                 + (unresolvedOnly ? " and ws.category <> 'DONE'" : "")
                 + " group by " + group;
         return jdbcTemplate.query(sql, new MapSqlParameterSource("projectId", projectId), (rs, rowNum) -> new ReportData.DistributionRow(
                 rs.getString("key"), rs.getString("label"), rs.getInt("cnt"), rs.getObject("sort_seq", Integer.class),
                 rs.getBoolean("deactivated")));
+    }
+
+    @Override
+    public int countIssues(UUID projectId, boolean unresolvedOnly) {
+        Integer count = jdbcTemplate.queryForObject("select count(*) from issue i join workflow_status ws on ws.status_id = i.status_id"
+                + " where i.project_id = :projectId and not i.deleted" + (unresolvedOnly ? " and ws.category <> DONE" : ""),
+                new MapSqlParameterSource("projectId", projectId), Integer.class);
+        return count == null ? 0 : count;
     }
 
     @Override

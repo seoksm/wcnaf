@@ -49,6 +49,7 @@ public class BoardCommand {
         private final BoardQuickFilter.Assignee assignee;
         private final List<String> issueTypes;
         private final List<String> priorities;
+        private final List<String> labels;
         private final Integer updatedWithinDays;
     }
 

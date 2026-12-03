@@ -28,6 +28,8 @@ tags:
     description: 백로그·스프린트 — 만들기·시작·완료·이동 (SCR-AGL-02~04, 2차)
   - name: Report
     description: 보고서 — 번다운·스프린트 보고서·속도·누적 흐름도·이슈 분석·에픽·버전 (SCR-RPT-01, 2차)
+  - name: Component
+    description: 구성요소 — 만들기·편집·삭제, 리드·기본 담당자 규칙 (SCR-PAD-05, 2차)
   - name: Release
     description: 버전(릴리스) — 만들기·편집·릴리스·보관·병합·삭제, 릴리스 현황 (SCR-PAD-06, AGL-05, 2차)
   - name: Issue
@@ -1607,6 +1609,117 @@ paths:
               schema:
                 $ref: '#/components/schemas/VersionReportResponseDto'
 
+  # ───────────────────────── Component ─────────────────────────
+  /project/{projectKey}/component:
+    get:
+      tags:
+        - Component
+      summary: 구성요소 목록
+      operationId: searchAllComponent
+      description: >-
+        이름순 목록(리드·기본 담당자 규칙·이슈 수)과 구성요소 없는 이슈 수(에픽 수). 이슈 구성요소 칸의 선택지로도 쓴다.
+        프로젝트 역할 전원. (SCR-PAD-05 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentOverviewResponseDto'
+    post:
+      tags:
+        - Component
+      summary: 구성요소 만들기
+      operationId: registerComponent
+      description: >-
+        이름 1~30자(프로젝트 안 유일, 앞뒤 공백·대소문자 무시), 설명 200자, 리드는 관리자·멤버 중 사용 중인 계정(비워도 됨),
+        기본 담당자 COMPONENT_LEAD는 리드가 있을 때만. 프로젝트 관리자, 구성요소 기능을 켠 프로젝트. (SCR-PAD-05 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentIdResponseDto'
+  /project/{projectKey}/component/{componentId}:
+    patch:
+      tags:
+        - Component
+      summary: 구성요소 편집
+      operationId: modifyComponent
+      description: 폼 전체를 저장한다. 이미 만든 이슈의 담당자는 바꾸지 않는다. version 불일치면 거부. 프로젝트 관리자. (SCR-PAD-05 화면 B)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/ComponentId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentFormRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponseDto'
+    delete:
+      tags:
+        - Component
+      summary: 구성요소 삭제
+      operationId: removeComponent
+      description: 지정된 이슈를 replaceWith 구성요소로 바꾸거나(이미 가진 이슈는 빼기만) 비우고 이슈마다 이력을 남긴 뒤 지운다. 프로젝트 관리자. (SCR-PAD-05 화면 C)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - $ref: '#/components/parameters/ComponentId'
+        - name: replaceWith
+          in: query
+          required: false
+          description: 바꿀 구성요소. 비우면 이슈 구성요소 비우기
+          schema:
+            type: string
+            format: UUID
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: OK
+  /project/{projectKey}/label:
+    get:
+      tags:
+        - Issue
+      summary: 레이블 자동 완성
+      operationId: searchAllLabel
+      description: 프로젝트에서 쓰는 레이블(대소문자 무시 묶음) 중 keyword 포함, 많이 쓴 순 최대 20개. 프로젝트 역할 전원. (SCR-ISS-01·03, PAD-04 빠른 필터)
+      parameters:
+        - $ref: '#/components/parameters/ProjectKey'
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
   # ───────────────────────── Issue ─────────────────────────
   /issue:
     get:
@@ -2130,6 +2243,14 @@ components:
       schema:
         type: string
         format: UUID
+    ComponentId:
+      name: componentId
+      in: path
+      required: true
+      description: 구성요소 ID
+      schema:
+        type: string
+        format: UUID
     VersionId:
       name: versionId
       in: path
@@ -2208,8 +2329,8 @@ components:
       enum: [ALL, ADMIN_MEMBER, ADMIN]
     ProjectFeature:
       type: string
-      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스
-      enum: [SPRINT, RELEASE]
+      description: 프로젝트별로 켜고 끄는 2차 기능(PAD-07) — SPRINT = 백로그·스프린트, RELEASE = 릴리스, COMPONENT = 구성요소
+      enum: [SPRINT, RELEASE, COMPONENT]
     SprintStatus:
       type: string
       description: 계획됨·진행 중·완료
@@ -2228,8 +2349,8 @@ components:
       enum: [DAY, WEEK, MONTH]
     DistributionField:
       type: string
-      description: 필드별 분포 필드 — 상태·담당자·유형·우선순위
-      enum: [STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY]
+      description: 필드별 분포 필드 — 상태·담당자·유형·우선순위·레이블·구성요소(레이블·구성요소는 이슈가 값마다 세진다)
+      enum: [STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY, LABEL, COMPONENT]
     DistributionScope:
       type: string
       description: 필드별 분포 대상 — 프로젝트 전체·미해결
@@ -2244,8 +2365,8 @@ components:
       enum: [NONE, ASSIGNEE, EPIC]
     BoardCardField:
       type: string
-      description: 카드 표시 필드 — 우선순위·기한·스토리 포인트
-      enum: [PRIORITY, DUE_DATE, STORY_POINTS]
+      description: 카드 표시 필드 — 우선순위·기한·스토리 포인트·레이블
+      enum: [PRIORITY, DUE_DATE, STORY_POINTS, LABELS]
     BoardCardColor:
       type: string
       description: 카드 왼쪽 띠 색 기준 — 없음·우선순위·유형
@@ -3062,6 +3183,11 @@ components:
           type: string
           format: date-time
           description: 빠른 필터 "최근 n일 안에 수정"
+        labels:
+          type: array
+          description: 레이블(지정 순서) - 카드 표시 필드·빠른 필터
+          items:
+            type: string
     BoardSettingResponseDto:
       type: object
       properties:
@@ -3161,7 +3287,7 @@ components:
           description: 1~50자
     BoardQuickFilterDto:
       type: object
-      description: 빠른 필터 — 조건끼리 AND(레이블 조건은 레이블 기능, JQL은 3차)
+      description: 빠른 필터 — 조건끼리 AND(JQL은 3차)
       properties:
         filterId:
           type: string
@@ -3182,6 +3308,11 @@ components:
         updatedWithinDays:
           type: integer
           description: 최근 n일(1~365) 안에 수정
+        labels:
+          type: array
+          description: 레이블 중 하나라도 가진 이슈(대소문자 무시)
+          items:
+            type: string
     WorkCalendarDto:
       type: object
       description: 보드 근무일 — 스프린트 기간·남은 근무일·번다운 축 계산
@@ -4026,6 +4157,77 @@ components:
           type: string
           description: 예상이 없을 때 이유
 
+    # ───── Component ─────
+    ComponentDefaultAssignee:
+      type: string
+      description: 기본 담당자 규칙 — 구성요소 리드·프로젝트 기본(정보 탭의 기본 담당자)
+      enum: [COMPONENT_LEAD, PROJECT_DEFAULT]
+    ComponentResponseDto:
+      type: object
+      properties:
+        componentId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        description:
+          type: string
+        lead:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
+        defaultAssignee:
+          $ref: '#/components/schemas/ComponentDefaultAssignee'
+        issueCount:
+          type: integer
+          description: 지정된 이슈 수(삭제 제외)
+        version:
+          type: integer
+          format: int64
+    ComponentOverviewResponseDto:
+      type: object
+      properties:
+        components:
+          type: array
+          description: 이름순
+          items:
+            $ref: '#/components/schemas/ComponentResponseDto'
+        noComponentIssueCount:
+          type: integer
+          description: 구성요소가 없는 이슈 수
+        noComponentEpicCount:
+          type: integer
+          description: 그중 에픽 수
+    ComponentFormRequestDto:
+      type: object
+      description: 만들기·편집 다이얼로그 폼 전체(PAD-05 화면 B)
+      properties:
+        version:
+          type: integer
+          format: int64
+          description: 편집에서 필수
+        name:
+          type: string
+        description:
+          type: string
+        leadUserId:
+          type: string
+          format: UUID
+        defaultAssignee:
+          $ref: '#/components/schemas/ComponentDefaultAssignee'
+    ComponentIdResponseDto:
+      type: object
+      properties:
+        componentId:
+          type: string
+          format: UUID
+    IssueComponentResponseDto:
+      type: object
+      properties:
+        componentId:
+          type: string
+          format: UUID
+        name:
+          type: string
+
     # ───── Issue ─────
     IssueSummaryResponseDto:
       type: object
@@ -4159,6 +4361,17 @@ components:
           type: string
           format: UUID
           description: 2차 — 수정 버전(미릴리스·미보관, 표준 계층, 릴리스 기능을 켠 프로젝트)
+        labels:
+          type: array
+          description: 2차 — 레이블(공백 없이 50자, 20개)
+          items:
+            type: string
+        componentIds:
+          type: array
+          description: 2차 — 구성요소(지정 순서, 10개). 담당자를 비우면 첫 구성요소 규칙으로 채운다
+          items:
+            type: string
+            format: UUID
     IssueKeyResponseDto:
       type: object
       properties:
@@ -4234,6 +4447,17 @@ components:
           $ref: '#/components/schemas/IssueVersionResponseDto'
         affectsVersion:
           $ref: '#/components/schemas/IssueVersionResponseDto'
+        labels:
+          type: array
+          items:
+            type: string
+        componentEnabled:
+          type: boolean
+          description: 구성요소가 켜진 프로젝트면 구성요소 칸을 보인다(PAD-07)
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueComponentResponseDto'
         myRole:
           $ref: '#/components/schemas/ProjectRole'
         permissions:
@@ -4304,6 +4528,9 @@ components:
         canChangeVersion:
           type: boolean
           description: 수정·영향 버전 칸 변경 — 관리자·멤버, 표준 계층, 릴리스가 켜진 프로젝트
+        canChangeComponent:
+          type: boolean
+          description: 구성요소 칸 변경 — 관리자·멤버, 구성요소가 켜진 프로젝트
     IssueModifyRequestDto:
       required:
         - version
@@ -4345,6 +4572,17 @@ components:
           type: string
           format: UUID
           description: 2차 — 영향 버전(보관 제외, 릴리스된 버전 가능). 비우려면 clearFields AFFECTS_VERSION
+        labels:
+          type: array
+          description: 2차 — 보내면 통째로 바꾼다(빈 목록 = 비우기)
+          items:
+            type: string
+        componentIds:
+          type: array
+          description: 2차 — 보내면 통째로 바꾼다(빈 목록 = 비우기)
+          items:
+            type: string
+            format: UUID
         clearFields:
           type: array
           description: 값을 비울 필드

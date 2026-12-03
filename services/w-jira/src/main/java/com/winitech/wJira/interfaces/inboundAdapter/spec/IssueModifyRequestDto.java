@@ -64,6 +64,12 @@ public class IssueModifyRequestDto {
 
   private UUID affectsVersionId;
 
+  @Valid
+  private List<String> labels;
+
+  @Valid
+  private List<UUID> componentIds;
+
   /**
    * Gets or Sets clearFields
    */
@@ -355,6 +361,62 @@ public class IssueModifyRequestDto {
     this.affectsVersionId = affectsVersionId;
   }
 
+  public IssueModifyRequestDto labels(List<String> labels) {
+    this.labels = labels;
+    return this;
+  }
+
+  public IssueModifyRequestDto addLabelsItem(String labelsItem) {
+    if (this.labels == null) {
+      this.labels = new ArrayList<>();
+    }
+    this.labels.add(labelsItem);
+    return this;
+  }
+
+  /**
+   * 2차 — 보내면 통째로 바꾼다(빈 목록 = 비우기)
+   * @return labels
+  */
+  
+  @ApiModelProperty(value = "2차 — 보내면 통째로 바꾼다(빈 목록 = 비우기)")
+  @JsonProperty("labels")
+  public List<String> getLabels() {
+    return labels;
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels;
+  }
+
+  public IssueModifyRequestDto componentIds(List<UUID> componentIds) {
+    this.componentIds = componentIds;
+    return this;
+  }
+
+  public IssueModifyRequestDto addComponentIdsItem(UUID componentIdsItem) {
+    if (this.componentIds == null) {
+      this.componentIds = new ArrayList<>();
+    }
+    this.componentIds.add(componentIdsItem);
+    return this;
+  }
+
+  /**
+   * 2차 — 보내면 통째로 바꾼다(빈 목록 = 비우기)
+   * @return componentIds
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 보내면 통째로 바꾼다(빈 목록 = 비우기)")
+  @JsonProperty("componentIds")
+  public List<UUID> getComponentIds() {
+    return componentIds;
+  }
+
+  public void setComponentIds(List<UUID> componentIds) {
+    this.componentIds = componentIds;
+  }
+
   public IssueModifyRequestDto clearFields(List<ClearFieldsEnum> clearFields) {
     this.clearFields = clearFields;
     return this;
@@ -404,12 +466,14 @@ public class IssueModifyRequestDto {
         Objects.equals(this.sprintId, issueModifyRequestDto.sprintId) &&
         Objects.equals(this.fixVersionId, issueModifyRequestDto.fixVersionId) &&
         Objects.equals(this.affectsVersionId, issueModifyRequestDto.affectsVersionId) &&
+        Objects.equals(this.labels, issueModifyRequestDto.labels) &&
+        Objects.equals(this.componentIds, issueModifyRequestDto.componentIds) &&
         Objects.equals(this.clearFields, issueModifyRequestDto.clearFields);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, fixVersionId, affectsVersionId, clearFields);
+    return Objects.hash(version, summary, description, assigneeId, reporterId, priority, dueDate, parentIssueKey, storyPoints, sprintId, fixVersionId, affectsVersionId, labels, componentIds, clearFields);
   }
 
   @Override
@@ -428,6 +492,8 @@ public class IssueModifyRequestDto {
     sb.append("    sprintId: ").append(toIndentedString(sprintId)).append("\n");
     sb.append("    fixVersionId: ").append(toIndentedString(fixVersionId)).append("\n");
     sb.append("    affectsVersionId: ").append(toIndentedString(affectsVersionId)).append("\n");
+    sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
+    sb.append("    componentIds: ").append(toIndentedString(componentIds)).append("\n");
     sb.append("    clearFields: ").append(toIndentedString(clearFields)).append("\n");
     sb.append("}");
     return sb.toString();

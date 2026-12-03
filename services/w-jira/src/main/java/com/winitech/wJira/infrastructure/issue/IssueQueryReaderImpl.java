@@ -386,4 +386,33 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
     private static String likeContains(String keyword) {
         return "%" + escapeLike(keyword.trim()) + "%";
     }
+
+    @Override
+    public List<String> findLabels(UUID issueId) {
+        return jdbcTemplate.queryForList("select label from issue_label where issue_id = :issueId order by seq",
+                new MapSqlParameterSource("issueId", issueId), String.class);
+    }
+
+    @Override
+    public List<UUID> findComponentIds(UUID issueId) {
+        return jdbcTemplate.queryForList("select component_id from issue_component where issue_id = :issueId order by seq",
+                new MapSqlParameterSource("issueId", issueId), UUID.class);
+    }
+
+    @Override
+    public List<String> findProjectLabels(UUID projectId, String keyword, int limit) {
+        String text = keyword == null ? "" : keyword.trim();
+        return jdbcTemplate.queryForList("""
+                select min(l.label) as label
+                from issue_label l
+                join issue i on i.issue_id = l.issue_id
+                where i.project_id = :projectId and not i.deleted
+                  and l.label ilike :pattern escape '\\'
+                group by lower(l.label)
+                order by count(*) desc, lower(l.label)
+                limit :limit
+                """, new MapSqlParameterSource("projectId", projectId)
+                .addValue("pattern", likeContains(text))
+                .addValue("limit", limit), String.class);
+    }
 }

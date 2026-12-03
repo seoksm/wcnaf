@@ -41,6 +41,9 @@ public class IssueCommand {
         private final BigDecimal storyPoints;
         /** 2차 - 수정 버전(ISS-01 추가 정보, 릴리스 기능을 켠 프로젝트의 표준 계층) */
         private final UUID fixVersionId;
+        /** 2차 - 레이블·구성요소(지정 순서). 담당자를 비우면 첫 구성요소 규칙으로 채운다(PAD-05) */
+        private final List<String> labels;
+        private final List<UUID> componentIds;
     }
 
     /** null인 칸은 바꾸지 않는다. 비우려면 clearFields에 넣는다 */
@@ -60,6 +63,9 @@ public class IssueCommand {
         private final UUID sprintId;
         private final UUID fixVersionId;
         private final UUID affectsVersionId;
+        /** 보내면 통째로 바꾼다(빈 목록 = 비우기) */
+        private final List<String> labels;
+        private final List<UUID> componentIds;
         private final Set<ClearField> clearFields;
 
         public boolean clears(ClearField field) {

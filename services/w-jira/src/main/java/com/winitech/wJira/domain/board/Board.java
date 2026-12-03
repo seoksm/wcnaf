@@ -84,7 +84,7 @@ public class Board extends AbstractEntity {
 
     /** 카드에 붙이는 필드. 키·요약·유형·담당자는 늘 보인다 */
     public enum CardField {
-        PRIORITY, DUE_DATE, STORY_POINTS
+        PRIORITY, DUE_DATE, STORY_POINTS, LABELS
     }
 
     /** 카드 왼쪽 띠 색 기준 */

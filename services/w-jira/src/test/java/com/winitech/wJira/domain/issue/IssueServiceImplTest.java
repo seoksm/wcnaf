@@ -8,6 +8,8 @@ import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
 import com.winitech.wJira.domain.project.ProjectFeature;
 import com.winitech.wJira.domain.project.ProjectFeatureReader;
+import com.winitech.wJira.domain.component.ComponentFields;
+import com.winitech.wJira.domain.component.ProjectComponent;
 import com.winitech.wJira.domain.release.ReleaseFields;
 import com.winitech.wJira.domain.release.ReleaseVersion;
 import com.winitech.wJira.domain.project.ProjectInfo;
@@ -75,6 +77,7 @@ class IssueServiceImplTest {
     @Mock private ProjectFeatureReader projectFeatureReader;
     @Mock private SprintScope sprintScope;
     @Mock private ReleaseFields releaseFields;
+    @Mock private ComponentFields componentFields;
 
     private final List<IssueHistory> histories = new ArrayList<>();
     private final Set<UUID> deactivated = new java.util.HashSet<>();
@@ -107,7 +110,7 @@ class IssueServiceImplTest {
         });
         service = new IssueServiceImpl(projectAccess, issueReader, issueStore, issueQueryReader, new IssueHierarchy(catalog),
                 catalog, new RichTextSanitizer(), workflowReader, projectMemberReader, projectQueryReader, eventPublisher,
-                loginUserContext, projectFeatureReader, sprintScope, releaseFields);
+                loginUserContext, projectFeatureReader, sprintScope, releaseFields, componentFields);
         when(loginUserContext.getUserId()).thenReturn(ME);
 
         project = withId(Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN)
@@ -226,6 +229,50 @@ class IssueServiceImplTest {
     void 사용하지_않는_우선순위로는_만들_수_없다() {
         assertThatThrownBy(() -> service.createIssue(register("TASK").priority("OLD").build()))
                 .isInstanceOf(InvalidParamException.class);
+    }
+
+    @Test
+    void 담당자를_비우면_첫_구성요소가_구성요소_리드_규칙일_때_그_리드를_넣고_레이블을_저장한다() {
+        ProjectComponent board = ProjectComponent.builder().projectId(project.getId()).name("보드").leadUserId(KIM)
+                .defaultAssignee(ProjectComponent.DefaultAssignee.COMPONENT_LEAD).createdBy(ME).build();
+        ProjectComponent admin = ProjectComponent.builder().projectId(project.getId()).name("관리").createdBy(ME).build();
+        ReflectionTestUtils.setField(board, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(admin, "id", UUID.randomUUID());
+        when(componentFields.resolve(project.getId(), List.of(board.getId(), admin.getId()))).thenReturn(List.of(board, admin));
+        when(componentFields.resolve(project.getId(), List.of(admin.getId(), board.getId()))).thenReturn(List.of(admin, board));
+
+        service.createIssue(register("TASK").componentIds(List.of(board.getId(), admin.getId()))
+                .labels(List.of(" frontend ", "MVP", "mvp")).build());
+        Issue issue = storedIssue();
+        assertThat(issue.getAssigneeId()).isEqualTo(KIM);
+        verify(issueStore).replaceLabels(issue.getId(), List.of("frontend", "MVP"));
+        verify(issueStore).replaceComponents(issue.getId(), List.of(board.getId(), admin.getId()));
+
+        // 첫 구성요소가 프로젝트 기본 규칙이면 프로젝트 리드
+        org.mockito.Mockito.clearInvocations(issueStore);
+        service.createIssue(register("TASK").componentIds(List.of(admin.getId(), board.getId())).build());
+        assertThat(storedIssue().getAssigneeId()).isEqualTo(LEAD);
+    }
+
+    @Test
+    void 레이블은_공백_없이_넣고_바뀌면_이력을_남긴다() {
+        Issue task = issue(project, 3, "TASK", todo, null);
+        when(issueQueryReader.findLabels(task.getId())).thenReturn(List.of("frontend"));
+
+        assertThatThrownBy(() -> service.modifyIssue(task.getIssueKey(), modify().labels(List.of("front end")).build()))
+                .isInstanceOf(InvalidParamException.class).hasMessageContaining("공백");
+
+        service.modifyIssue(task.getIssueKey(), modify().labels(List.of("frontend", "mvp")).build());
+        verify(issueStore).replaceLabels(task.getId(), List.of("frontend", "mvp"));
+        assertThat(histories).singleElement().satisfies(history -> {
+            assertThat(history.getField()).isEqualTo(IssueLabels.FIELD);
+            assertThat(history.getBeforeDisplay()).isEqualTo("frontend");
+            assertThat(history.getAfterDisplay()).isEqualTo("frontend, mvp");
+        });
+
+        histories.clear();
+        service.modifyIssue(task.getIssueKey(), modify().labels(List.of("frontend")).build());
+        assertThat(histories).isEmpty();
     }
 
     @Test

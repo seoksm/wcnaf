@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -72,6 +73,22 @@ public class IssueStoreImpl implements IssueStore {
     @Override
     public void touch(UUID issueId) {
         jdbcTemplate.update("update issue set update_at = ? where issue_id = ?", LocalDateTime.now(), issueId);
+    }
+
+    @Override
+    public void replaceLabels(UUID issueId, List<String> labels) {
+        jdbcTemplate.update("delete from issue_label where issue_id = ?", issueId);
+        for (int i = 0; i < labels.size(); i++) {
+            jdbcTemplate.update("insert into issue_label (issue_id, label, seq) values (?, ?, ?)", issueId, labels.get(i), i + 1);
+        }
+    }
+
+    @Override
+    public void replaceComponents(UUID issueId, List<UUID> componentIds) {
+        jdbcTemplate.update("delete from issue_component where issue_id = ?", issueId);
+        for (int i = 0; i < componentIds.size(); i++) {
+            jdbcTemplate.update("insert into issue_component (issue_id, component_id, seq) values (?, ?, ?)", issueId, componentIds.get(i), i + 1);
+        }
     }
 
     @Override

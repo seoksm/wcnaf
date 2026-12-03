@@ -25,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * 필드별 분포 필드 — 상태·담당자·유형·우선순위
+ * 필드별 분포 필드 — 상태·담당자·유형·우선순위·레이블·구성요소(레이블·구성요소는 이슈가 값마다 세진다)
  */
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen")
@@ -37,7 +37,11 @@ public enum DistributionField {
   
   ISSUE_TYPE("ISSUE_TYPE"),
   
-  PRIORITY("PRIORITY");
+  PRIORITY("PRIORITY"),
+  
+  LABEL("LABEL"),
+  
+  COMPONENT("COMPONENT");
 
   private String value;
 

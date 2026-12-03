@@ -80,6 +80,11 @@ public class IssueApiController implements IssueApi {
     }
 
     @Override
+    public CommonResponse<List<String>> searchAllLabel(String projectKey, String keyword) {
+        return CommonResponse.success(issueFacade.getLabels(projectKey, keyword));
+    }
+
+    @Override
     public CommonResponse<List<IssueStatusOptionResponseDto>> searchAllIssueStatusOption(List<String> projectKeys) {
         return CommonResponse.success(issueFacade.getStatusOptions(projectKeys).stream()
                 .map(MAPPER::toStatusOptionResponseDto)

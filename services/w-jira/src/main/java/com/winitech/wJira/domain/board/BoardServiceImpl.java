@@ -198,6 +198,7 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
                     .assignee(filter.getAssignee())
                     .issueTypes(filter.getIssueTypes())
                     .priorities(filter.getPriorities())
+                    .labels(filter.getLabels())
                     .updatedWithinDays(filter.getUpdatedWithinDays())
                     .createdBy(actor)
                     .build());

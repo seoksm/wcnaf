@@ -62,6 +62,10 @@ public class IssueFacade {
         return issueService.loadParentCandidates(projectKey, childIssueType, keyword, excludeIssueKey);
     }
 
+    public List<String> getLabels(String projectKey, String keyword) {
+        return issueService.loadLabels(projectKey, keyword);
+    }
+
     public UUID postComment(String issueKey, String content, IssueComment.Visibility visibility) {
         return issueService.addComment(issueKey, content, visibility);
     }

@@ -15,6 +15,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.OffsetDateTime;
@@ -67,6 +69,9 @@ public class BoardCardResponseDto {
   private String epicSummary;
 
   private OffsetDateTime updatedAt;
+
+  @Valid
+  private List<String> labels;
 
   public BoardCardResponseDto issueKey(String issueKey) {
     this.issueKey = issueKey;
@@ -368,6 +373,34 @@ public class BoardCardResponseDto {
     this.updatedAt = updatedAt;
   }
 
+  public BoardCardResponseDto labels(List<String> labels) {
+    this.labels = labels;
+    return this;
+  }
+
+  public BoardCardResponseDto addLabelsItem(String labelsItem) {
+    if (this.labels == null) {
+      this.labels = new ArrayList<>();
+    }
+    this.labels.add(labelsItem);
+    return this;
+  }
+
+  /**
+   * 레이블(지정 순서) - 카드 표시 필드·빠른 필터
+   * @return labels
+  */
+  
+  @ApiModelProperty(value = "레이블(지정 순서) - 카드 표시 필드·빠른 필터")
+  @JsonProperty("labels")
+  public List<String> getLabels() {
+    return labels;
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -391,12 +424,13 @@ public class BoardCardResponseDto {
         Objects.equals(this.storyPoints, boardCardResponseDto.storyPoints) &&
         Objects.equals(this.epicKey, boardCardResponseDto.epicKey) &&
         Objects.equals(this.epicSummary, boardCardResponseDto.epicSummary) &&
-        Objects.equals(this.updatedAt, boardCardResponseDto.updatedAt);
+        Objects.equals(this.updatedAt, boardCardResponseDto.updatedAt) &&
+        Objects.equals(this.labels, boardCardResponseDto.labels);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueKey, summary, issueType, priority, statusId, assignee, dueDate, parentIssueKey, parentSummary, resolvedAt, version, storyPoints, epicKey, epicSummary, updatedAt);
+    return Objects.hash(issueKey, summary, issueType, priority, statusId, assignee, dueDate, parentIssueKey, parentSummary, resolvedAt, version, storyPoints, epicKey, epicSummary, updatedAt, labels);
   }
 
   @Override
@@ -418,6 +452,7 @@ public class BoardCardResponseDto {
     sb.append("    epicKey: ").append(toIndentedString(epicKey)).append("\n");
     sb.append("    epicSummary: ").append(toIndentedString(epicSummary)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
+    sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("}");
     return sb.toString();
   }

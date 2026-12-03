@@ -104,6 +104,7 @@ public class BoardInfo {
         private final BoardQuickFilter.Assignee assignee;
         private final List<String> issueTypes;
         private final List<String> priorities;
+        private final List<String> labels;
         private final Integer updatedWithinDays;
 
         public static QuickFilter of(BoardQuickFilter filter) {
@@ -113,6 +114,7 @@ public class BoardInfo {
                     .assignee(filter.getAssignee())
                     .issueTypes(filter.getIssueTypeList())
                     .priorities(filter.getPriorityList())
+                    .labels(filter.getLabelList())
                     .updatedWithinDays(filter.getUpdatedWithinDays())
                     .build();
         }
@@ -159,5 +161,7 @@ public class BoardInfo {
         private final String parentType;
         private final String grandParentKey;
         private final String grandParentSummary;
+        /** 레이블(지정 순서) - 카드 표시 필드·빠른 필터 레이블 조건(2차) */
+        private final List<String> labels;
     }
 }

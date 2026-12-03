@@ -1,5 +1,6 @@
 package com.winitech.wJira.domain.issue;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface IssueStore {
@@ -21,6 +22,12 @@ public interface IssueStore {
 
     /** 댓글을 달면 이슈 수정 시각을 갱신한다(버전은 올리지 않아 다른 사람의 필드 편집과 충돌하지 않게) */
     void touch(UUID issueId);
+
+    /** 레이블을 통째로 바꾼다(지정 순서) */
+    void replaceLabels(UUID issueId, List<String> labels);
+
+    /** 구성요소를 통째로 바꾼다(지정 순서) */
+    void replaceComponents(UUID issueId, List<UUID> componentIds);
 
     /** 열람 기록 - 사용자·이슈별 최신 1건(내 이슈 "최근 본 이슈") */
     void recordView(UUID userId, UUID issueId);

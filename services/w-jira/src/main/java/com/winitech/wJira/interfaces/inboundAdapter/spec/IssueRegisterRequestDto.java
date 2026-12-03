@@ -14,6 +14,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.OffsetDateTime;
@@ -58,6 +60,12 @@ public class IssueRegisterRequestDto {
   private BigDecimal storyPoints;
 
   private UUID fixVersionId;
+
+  @Valid
+  private List<String> labels;
+
+  @Valid
+  private List<UUID> componentIds;
 
 
   public IssueRegisterRequestDto projectKey(String projectKey) {
@@ -280,6 +288,62 @@ public class IssueRegisterRequestDto {
     this.fixVersionId = fixVersionId;
   }
 
+  public IssueRegisterRequestDto labels(List<String> labels) {
+    this.labels = labels;
+    return this;
+  }
+
+  public IssueRegisterRequestDto addLabelsItem(String labelsItem) {
+    if (this.labels == null) {
+      this.labels = new ArrayList<>();
+    }
+    this.labels.add(labelsItem);
+    return this;
+  }
+
+  /**
+   * 2차 — 레이블(공백 없이 50자, 20개)
+   * @return labels
+  */
+  
+  @ApiModelProperty(value = "2차 — 레이블(공백 없이 50자, 20개)")
+  @JsonProperty("labels")
+  public List<String> getLabels() {
+    return labels;
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels;
+  }
+
+  public IssueRegisterRequestDto componentIds(List<UUID> componentIds) {
+    this.componentIds = componentIds;
+    return this;
+  }
+
+  public IssueRegisterRequestDto addComponentIdsItem(UUID componentIdsItem) {
+    if (this.componentIds == null) {
+      this.componentIds = new ArrayList<>();
+    }
+    this.componentIds.add(componentIdsItem);
+    return this;
+  }
+
+  /**
+   * 2차 — 구성요소(지정 순서, 10개). 담당자를 비우면 첫 구성요소 규칙으로 채운다
+   * @return componentIds
+  */
+  @Valid 
+  @ApiModelProperty(value = "2차 — 구성요소(지정 순서, 10개). 담당자를 비우면 첫 구성요소 규칙으로 채운다")
+  @JsonProperty("componentIds")
+  public List<UUID> getComponentIds() {
+    return componentIds;
+  }
+
+  public void setComponentIds(List<UUID> componentIds) {
+    this.componentIds = componentIds;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -299,12 +363,14 @@ public class IssueRegisterRequestDto {
         Objects.equals(this.parentIssueKey, issueRegisterRequestDto.parentIssueKey) &&
         Objects.equals(this.sprintId, issueRegisterRequestDto.sprintId) &&
         Objects.equals(this.storyPoints, issueRegisterRequestDto.storyPoints) &&
-        Objects.equals(this.fixVersionId, issueRegisterRequestDto.fixVersionId);
+        Objects.equals(this.fixVersionId, issueRegisterRequestDto.fixVersionId) &&
+        Objects.equals(this.labels, issueRegisterRequestDto.labels) &&
+        Objects.equals(this.componentIds, issueRegisterRequestDto.componentIds);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints, fixVersionId);
+    return Objects.hash(projectKey, issueType, summary, description, assigneeId, priority, dueDate, parentIssueKey, sprintId, storyPoints, fixVersionId, labels, componentIds);
   }
 
   @Override
@@ -322,6 +388,8 @@ public class IssueRegisterRequestDto {
     sb.append("    sprintId: ").append(toIndentedString(sprintId)).append("\n");
     sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
     sb.append("    fixVersionId: ").append(toIndentedString(fixVersionId)).append("\n");
+    sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
+    sb.append("    componentIds: ").append(toIndentedString(componentIds)).append("\n");
     sb.append("}");
     return sb.toString();
   }

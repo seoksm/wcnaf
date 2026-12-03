@@ -192,7 +192,7 @@ public interface ReportApi {
     )
     CommonResponse<DistributionResponseDto> searchDistributionReport(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
-        @ApiParam(value = "", allowableValues = "STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY") @Valid @RequestParam(value = "field", required = false) DistributionField field,
+        @ApiParam(value = "", allowableValues = "STATUS, ASSIGNEE, ISSUE_TYPE, PRIORITY, LABEL, COMPONENT") @Valid @RequestParam(value = "field", required = false) DistributionField field,
         @ApiParam(value = "", allowableValues = "ALL, UNRESOLVED") @Valid @RequestParam(value = "scope", required = false) DistributionScope scope
     );
 
