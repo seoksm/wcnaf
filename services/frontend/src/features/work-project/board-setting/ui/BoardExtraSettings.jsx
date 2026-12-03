@@ -67,7 +67,7 @@ const QuickFilterTable = ({ setting }) => {
   );
 };
 
-/** 빠른 필터 추가·편집 - 조건끼리는 AND. 레이블 조건은 레이블 기능과 함께, JQL은 3차 */
+/** 빠른 필터 추가·편집 - 조건끼리는 AND. 레이블은 하나라도 가진 이슈, JQL은 3차 */
 export const QuickFilterDialog = ({ setting }) => {
   const dialog = setting.quickFilterDialog;
   const form = dialog?.form;

@@ -65,11 +65,14 @@ export const IssueCreateDialog = ({ create }) => {
           <WiniGridItem size={{ xs: 12 }}>
             <WiniText ui="column" label="요약" name="summary" required className="w-full" autoFocus
               value={form.summary} onChange={create.onChange}
-              helperText={`${form.summary.length} / ${ISSUE_SUMMARY_MAX}`}
               slotProps={{ inputLabel: { shrink: true }, htmlInput: { maxLength: ISSUE_SUMMARY_MAX } }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.nativeEvent.isComposing) create.submit();
               }} />
+            {/* WiniText(ui)는 helperText를 받지 않아 글자 수를 따로 보인다 */}
+            <WiniTypography variant="span" className="mt-0.5 block text-right text-xs text-text-sub">
+              {form.summary.length} / {ISSUE_SUMMARY_MAX}
+            </WiniTypography>
             <FieldError message={errors.summary} />
           </WiniGridItem>
 
