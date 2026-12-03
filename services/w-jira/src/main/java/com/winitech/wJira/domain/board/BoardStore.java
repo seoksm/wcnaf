@@ -17,4 +17,10 @@ public interface BoardStore {
     void deleteColumnStatuses(UUID boardId);
 
     void deleteColumns(List<BoardColumn> columns);
+
+    /** 빠른 필터를 통째로 바꾼다 */
+    void replaceQuickFilters(UUID boardId, List<BoardQuickFilter> filters);
+
+    /** 휴일을 통째로 바꾼다 */
+    void replaceHolidays(UUID boardId, List<BoardInfo.Holiday> holidays);
 }

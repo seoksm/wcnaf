@@ -14,7 +14,9 @@ import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +41,9 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
     private final WorkflowReader workflowReader;
     private final WorkflowIssueStore workflowIssueStore;
     private final LoginUserContext loginUserContext;
+
+    static final int HOLIDAY_MAX = 100;
+    static final int HOLIDAY_NAME_MAX = 50;
 
     @Override
     public BoardInfo.Setting loadSetting(String projectKey) {
@@ -70,6 +75,14 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
                 .name(board.getName())
                 .doneDisplayDays(board.getDoneDisplayDays())
                 .showSubtasks(board.isShowSubtasks())
+                .swimlane(board.getSwimlane())
+                .cardFields(board.getCardFieldList())
+                .cardColor(board.getCardColor())
+                .estimateField(board.getEstimateField())
+                .workingDays(board.getWorkingDayNumbers())
+                .holidays(boardReader.findHolidays(board.getId()))
+                .quickFilters(boardReader.findQuickFilters(board.getId()).stream()
+                        .map(BoardInfo.QuickFilter::of).collect(Collectors.toList()))
                 .columns(columns)
                 .unmappedStatuses(statuses.stream().filter(status -> !mapped.contains(status.getId()))
                         .map(status -> toColumnStatus(status, counts)).collect(Collectors.toList()))
@@ -111,7 +124,13 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
             }
         }
 
+        List<BoardInfo.Holiday> holidays = command.getHolidays() == null ? null : validateHolidays(command.getHolidays());
+        List<BoardQuickFilter> quickFilters = command.getQuickFilters() == null ? null
+                : quickFilters(board.getId(), command.getQuickFilters(), me);
+
         board.changeSettings(command.getName(), command.getDoneDisplayDays(), command.getShowSubtasks(), me);
+        board.changeExtra(command.getSwimlane(), command.getCardFields(), command.getCardColor(), command.getEstimateField(),
+                command.getWorkingDays(), me);
         boardStore.deleteColumnStatuses(board.getId());
 
         List<BoardColumnStatus> mappings = new ArrayList<>();
@@ -132,6 +151,58 @@ public class BoardServiceImpl extends EgovAbstractServiceImpl implements BoardSe
                 .filter(column -> !keptColumnIds.contains(column.getId()))
                 .collect(Collectors.toList()));
         boardStore.storeColumnStatuses(mappings);
+        if (quickFilters != null) {
+            boardStore.replaceQuickFilters(board.getId(), quickFilters);
+        }
+        if (holidays != null) {
+            boardStore.replaceHolidays(board.getId(), holidays);
+        }
+    }
+
+    /** 휴일 - 날짜 필수·중복 없음, 이름 1~50자, 최대 100개 */
+    private static List<BoardInfo.Holiday> validateHolidays(List<BoardCommand.HolidayCommand> requested) {
+        if (requested.size() > HOLIDAY_MAX) {
+            throw new InvalidParamException("휴일은 " + HOLIDAY_MAX + "개까지 넣을 수 있습니다.");
+        }
+        Set<LocalDate> dates = new HashSet<>();
+        List<BoardInfo.Holiday> holidays = new ArrayList<>();
+        for (BoardCommand.HolidayCommand holiday : requested) {
+            if (holiday.getDate() == null) {
+                throw new InvalidParamException("휴일 날짜를 입력하세요.");
+            }
+            String name = holiday.getName() == null ? "" : holiday.getName().trim();
+            if (name.isEmpty() || name.length() > HOLIDAY_NAME_MAX) {
+                throw new InvalidParamException("휴일 이름은 1~" + HOLIDAY_NAME_MAX + "자로 입력하세요(" + holiday.getDate() + ").");
+            }
+            if (!dates.add(holiday.getDate())) {
+                throw new InvalidParamException("같은 날짜의 휴일이 두 번 있습니다(" + holiday.getDate() + ").");
+            }
+            holidays.add(BoardInfo.Holiday.builder().date(holiday.getDate()).name(name).build());
+        }
+        holidays.sort(Comparator.comparing(BoardInfo.Holiday::getDate));
+        return holidays;
+    }
+
+    /** 빠른 필터 - 순서대로, 최대 10개. 이름·조건 검사는 엔티티가 한다 */
+    private static List<BoardQuickFilter> quickFilters(UUID boardId, List<BoardCommand.QuickFilterCommand> requested, UUID actor) {
+        if (requested.size() > BoardQuickFilter.MAX_PER_BOARD) {
+            throw new InvalidParamException("빠른 필터는 " + BoardQuickFilter.MAX_PER_BOARD + "개까지 만들 수 있습니다.");
+        }
+        List<BoardQuickFilter> filters = new ArrayList<>();
+        for (int i = 0; i < requested.size(); i++) {
+            BoardCommand.QuickFilterCommand filter = requested.get(i);
+            filters.add(BoardQuickFilter.builder()
+                    .boardId(boardId)
+                    .name(filter.getName())
+                    .sortSeq(i + 1)
+                    .assignee(filter.getAssignee())
+                    .issueTypes(filter.getIssueTypes())
+                    .priorities(filter.getPriorities())
+                    .updatedWithinDays(filter.getUpdatedWithinDays())
+                    .createdBy(actor)
+                    .build());
+        }
+        return filters;
     }
 
     private Board requireBoard(Project project) {

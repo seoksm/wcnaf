@@ -2,6 +2,7 @@ package com.winitech.wJira.domain.report;
 
 import com.winitech.common.bean.LoginUserContext;
 import com.winitech.common.exception.InvalidParamException;
+import com.winitech.wJira.domain.board.BoardSettings;
 import com.winitech.wJira.domain.issue.IssueHierarchy;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
@@ -54,6 +55,7 @@ public class ReportServiceImpl extends EgovAbstractServiceImpl implements Report
     private final ReportQueryReader reportQueryReader;
     private final IssueHierarchy issueHierarchy;
     private final LoginUserContext loginUserContext;
+    private final BoardSettings boardSettings;
     private Clock clock = Clock.systemDefaultZone();
 
     void useClock(Clock clock) {
@@ -81,7 +83,7 @@ public class ReportServiceImpl extends EgovAbstractServiceImpl implements Report
         if (sprint.isPlanned()) {
             throw new InvalidParamException("시작하지 않은 스프린트에는 보고서가 없습니다.");
         }
-        ReportEstimate basis = estimate == null ? ReportEstimate.STORY_POINTS : estimate;
+        ReportEstimate basis = estimate == null ? boardEstimate(project) : estimate;
         OffsetDateTime start = sprint.getStartedAt() != null ? sprint.getStartedAt() : sprint.getStartAt();
         OffsetDateTime end = sprint.isActive() ? OffsetDateTime.now(clock) : sprint.getCompletedAt();
 
@@ -134,6 +136,7 @@ public class ReportServiceImpl extends EgovAbstractServiceImpl implements Report
                 .goal(sprint.getGoal())
                 .startedAt(sprint.getStartedAt())
                 .estimate(basis)
+                .calendar(boardSettings.calendar(project.getId()))
                 .hasHistory(!commits.isEmpty())
                 .committedCount(commits.size())
                 .committedValue(sum(commits.stream().map(log -> BurndownCalculator.valueOf(log.points(), basis))))
@@ -159,7 +162,7 @@ public class ReportServiceImpl extends EgovAbstractServiceImpl implements Report
     @Override
     public ReportInfo.Velocity loadVelocity(String projectKey, Integer count, ReportEstimate estimate) {
         Project project = projectAccess.requireMember(projectKey, loginUserContext.getUserId()).project();
-        ReportEstimate basis = estimate == null ? ReportEstimate.STORY_POINTS : estimate;
+        ReportEstimate basis = estimate == null ? boardEstimate(project) : estimate;
         int limit = count == null ? DEFAULT_VELOCITY_COUNT : Math.max(1, Math.min(count, MAX_VELOCITY_COUNT));
         List<ReportData.SprintTotals> totals = new ArrayList<>(reportQueryReader.findClosedSprintTotals(project.getId(), limit));
         Collections.reverse(totals);
@@ -181,6 +184,11 @@ public class ReportServiceImpl extends EgovAbstractServiceImpl implements Report
     }
 
     // ───────────────────────── 공통 ─────────────────────────
+
+    /** 추정 기준을 고르지 않으면 보드의 추정 통계 필드(PAD-04 화면 B 4번) */
+    private ReportEstimate boardEstimate(Project project) {
+        return ReportEstimate.valueOf(boardSettings.estimateField(project.getId()).name());
+    }
 
     private static ReportInfo.SprintOption option(Sprint sprint) {
         return ReportInfo.SprintOption.builder()

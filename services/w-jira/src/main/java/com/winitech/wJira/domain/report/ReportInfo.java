@@ -1,5 +1,6 @@
 package com.winitech.wJira.domain.report;
 
+import com.winitech.wJira.domain.board.BoardInfo;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.sprint.Sprint;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
@@ -103,6 +104,8 @@ public class ReportInfo {
         private final String goal;
         private final OffsetDateTime startedAt;
         private final ReportEstimate estimate;
+        /** 보드 근무일(번다운 축·이상선) */
+        private final BoardInfo.Calendar calendar;
         /** 약정 기록이 있는지(없으면 "이력 없음") */
         private final boolean hasHistory;
         private final int committedCount;

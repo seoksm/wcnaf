@@ -16,6 +16,7 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportEstimate;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportIssueResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ReportSprintResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ScopeChangeResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkCalendarDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.math.BigDecimal;
@@ -51,6 +52,8 @@ public class SprintReportResponseDto {
   private OffsetDateTime startedAt;
 
   private ReportEstimate estimate;
+
+  private WorkCalendarDto calendar;
 
   private Boolean hasHistory;
 
@@ -159,6 +162,26 @@ public class SprintReportResponseDto {
 
   public void setEstimate(ReportEstimate estimate) {
     this.estimate = estimate;
+  }
+
+  public SprintReportResponseDto calendar(WorkCalendarDto calendar) {
+    this.calendar = calendar;
+    return this;
+  }
+
+  /**
+   * Get calendar
+   * @return calendar
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("calendar")
+  public WorkCalendarDto getCalendar() {
+    return calendar;
+  }
+
+  public void setCalendar(WorkCalendarDto calendar) {
+    this.calendar = calendar;
   }
 
   public SprintReportResponseDto hasHistory(Boolean hasHistory) {
@@ -458,6 +481,7 @@ public class SprintReportResponseDto {
         Objects.equals(this.goal, sprintReportResponseDto.goal) &&
         Objects.equals(this.startedAt, sprintReportResponseDto.startedAt) &&
         Objects.equals(this.estimate, sprintReportResponseDto.estimate) &&
+        Objects.equals(this.calendar, sprintReportResponseDto.calendar) &&
         Objects.equals(this.hasHistory, sprintReportResponseDto.hasHistory) &&
         Objects.equals(this.committedCount, sprintReportResponseDto.committedCount) &&
         Objects.equals(this.committedValue, sprintReportResponseDto.committedValue) &&
@@ -475,7 +499,7 @@ public class SprintReportResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(sprint, goal, startedAt, estimate, hasHistory, committedCount, committedValue, doneCount, doneValue, incompleteCount, incompleteValue, addedCount, removedCount, burndown, completedIssues, incompleteIssues, scopeChanges);
+    return Objects.hash(sprint, goal, startedAt, estimate, calendar, hasHistory, committedCount, committedValue, doneCount, doneValue, incompleteCount, incompleteValue, addedCount, removedCount, burndown, completedIssues, incompleteIssues, scopeChanges);
   }
 
   @Override
@@ -486,6 +510,7 @@ public class SprintReportResponseDto {
     sb.append("    goal: ").append(toIndentedString(goal)).append("\n");
     sb.append("    startedAt: ").append(toIndentedString(startedAt)).append("\n");
     sb.append("    estimate: ").append(toIndentedString(estimate)).append("\n");
+    sb.append("    calendar: ").append(toIndentedString(calendar)).append("\n");
     sb.append("    hasHistory: ").append(toIndentedString(hasHistory)).append("\n");
     sb.append("    committedCount: ").append(toIndentedString(committedCount)).append("\n");
     sb.append("    committedValue: ").append(toIndentedString(committedValue)).append("\n");

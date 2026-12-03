@@ -1179,7 +1179,7 @@ paths:
         - name: estimate
           in: query
           required: false
-          description: 추정 기준. 비우면 스토리 포인트
+          description: 추정 기준. 비우면 보드의 추정 통계 필드
           schema:
             $ref: '#/components/schemas/ReportEstimate'
       responses:
@@ -1207,7 +1207,7 @@ paths:
         - name: estimate
           in: query
           required: false
-          description: 추정 기준. 비우면 스토리 포인트
+          description: 추정 기준. 비우면 보드의 추정 통계 필드
           schema:
             $ref: '#/components/schemas/ReportEstimate'
       responses:
@@ -1829,6 +1829,26 @@ components:
       type: string
       description: 번다운 변화 — 완료·다시 열림·추가·제거·추정 변경
       enum: [DONE, REOPEN, ADD, REMOVE, ESTIMATE]
+    BoardSwimlane:
+      type: string
+      description: 보드 기본 그룹(스윔레인) — 없음·담당자·에픽
+      enum: [NONE, ASSIGNEE, EPIC]
+    BoardCardField:
+      type: string
+      description: 카드 표시 필드 — 우선순위·기한·스토리 포인트
+      enum: [PRIORITY, DUE_DATE, STORY_POINTS]
+    BoardCardColor:
+      type: string
+      description: 카드 왼쪽 띠 색 기준 — 없음·우선순위·유형
+      enum: [NONE, PRIORITY, ISSUE_TYPE]
+    BoardEstimateField:
+      type: string
+      description: 추정 통계 필드 — 스토리 포인트·이슈 수(백로그·스크럼 합계, 보고서 기본 추정 기준)
+      enum: [STORY_POINTS, ISSUE_COUNT]
+    QuickFilterAssignee:
+      type: string
+      description: 빠른 필터 담당자 조건 — 조건 없음·나·미배정
+      enum: [ANY, ME, UNASSIGNED]
     SprintCompleteTarget:
       type: string
       description: 미완료 이슈 이동 대상 — 계획 스프린트·새 스프린트·백로그
@@ -2541,6 +2561,23 @@ components:
           $ref: '#/components/schemas/BoardType'
         sprint:
           $ref: '#/components/schemas/SprintResponseDto'
+        swimlane:
+          $ref: '#/components/schemas/BoardSwimlane'
+        cardFields:
+          type: array
+          description: 카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시
+          items:
+            $ref: '#/components/schemas/BoardCardField'
+        cardColor:
+          $ref: '#/components/schemas/BoardCardColor'
+        estimateField:
+          $ref: '#/components/schemas/BoardEstimateField'
+        calendar:
+          $ref: '#/components/schemas/WorkCalendarDto'
+        quickFilters:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardQuickFilterDto'
     BoardColumnResponseDto:
       type: object
       properties:
@@ -2607,6 +2644,15 @@ components:
         storyPoints:
           type: number
           description: 스크럼 보드 카드 배지(2차). 추정이 없으면 비운다
+        epicKey:
+          type: string
+          description: 에픽 스윔레인 - 표준 계층은 상위 에픽, 하위 작업은 상위 이슈의 에픽
+        epicSummary:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+          description: 빠른 필터 "최근 n일 안에 수정"
     BoardSettingResponseDto:
       type: object
       properties:
@@ -2628,6 +2674,30 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BoardColumnStatusResponseDto'
+        swimlane:
+          $ref: '#/components/schemas/BoardSwimlane'
+        cardFields:
+          type: array
+          description: 카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시
+          items:
+            $ref: '#/components/schemas/BoardCardField'
+        cardColor:
+          $ref: '#/components/schemas/BoardCardColor'
+        estimateField:
+          $ref: '#/components/schemas/BoardEstimateField'
+        workingDays:
+          type: array
+          description: 근무 요일(1 = 월 … 7 = 일)
+          items:
+            type: integer
+        holidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardHolidayDto'
+        quickFilters:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardQuickFilterDto'
     BoardSettingModifyRequestDto:
       required:
         - columns
@@ -2645,6 +2715,76 @@ components:
           description: 순서대로. 목록에 없는 기존 열은 삭제
           items:
             $ref: '#/components/schemas/BoardColumnRequestDto'
+        swimlane:
+          $ref: '#/components/schemas/BoardSwimlane'
+        cardFields:
+          type: array
+          description: 카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시
+          items:
+            $ref: '#/components/schemas/BoardCardField'
+        cardColor:
+          $ref: '#/components/schemas/BoardCardColor'
+        estimateField:
+          $ref: '#/components/schemas/BoardEstimateField'
+        workingDays:
+          type: array
+          description: 근무 요일(1 = 월 … 7 = 일). 비우면 바꾸지 않는다
+          items:
+            type: integer
+        holidays:
+          type: array
+          description: 보내면 통째로 바꾼다(최대 100)
+          items:
+            $ref: '#/components/schemas/BoardHolidayDto'
+        quickFilters:
+          type: array
+          description: 순서대로. 보내면 통째로 바꾼다(최대 10)
+          items:
+            $ref: '#/components/schemas/BoardQuickFilterDto'
+    BoardHolidayDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          description: 1~50자
+    BoardQuickFilterDto:
+      type: object
+      description: 빠른 필터 — 조건끼리 AND(레이블 조건은 레이블 기능, JQL은 3차)
+      properties:
+        filterId:
+          type: string
+          format: UUID
+        name:
+          type: string
+          description: 1~30자
+        assignee:
+          $ref: '#/components/schemas/QuickFilterAssignee'
+        issueTypes:
+          type: array
+          items:
+            type: string
+        priorities:
+          type: array
+          items:
+            type: string
+        updatedWithinDays:
+          type: integer
+          description: 최근 n일(1~365) 안에 수정
+    WorkCalendarDto:
+      type: object
+      description: 보드 근무일 — 스프린트 기간·남은 근무일·번다운 축 계산
+      properties:
+        workingDays:
+          type: array
+          items:
+            type: integer
+        holidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardHolidayDto'
     BoardColumnRequestDto:
       required:
         - name
@@ -2747,6 +2887,10 @@ components:
           type: string
           format: date-time
           description: 계획·진행 중 스프린트의 가장 늦은 종료 일시(새 스프린트 기본 시작일 계산용)
+        calendar:
+          $ref: '#/components/schemas/WorkCalendarDto'
+        estimateField:
+          $ref: '#/components/schemas/BoardEstimateField'
     BacklogIssueResponseDto:
       type: object
       properties:
@@ -3027,6 +3171,8 @@ components:
           format: date-time
         estimate:
           $ref: '#/components/schemas/ReportEstimate'
+        calendar:
+          $ref: '#/components/schemas/WorkCalendarDto'
         hasHistory:
           type: boolean
           description: 약정 기록이 없으면 false("이력 없음")

@@ -3,6 +3,7 @@ package com.winitech.wJira.domain.project;
 import com.winitech.wJira.domain.board.Board;
 import com.winitech.wJira.domain.board.BoardColumn;
 import com.winitech.wJira.domain.board.BoardColumnStatus;
+import com.winitech.wJira.domain.board.BoardSettings;
 import com.winitech.wJira.domain.board.BoardStore;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.projectMember.ProjectMemberHistory;
@@ -105,6 +106,7 @@ public class ProjectProvisioner {
                 .collect(Collectors.toList()));
         Map<Integer, UUID> columnIdBySeq = columns.stream()
                 .collect(Collectors.toMap(BoardColumn::getSortSeq, BoardColumn::getId, (a, b) -> a));
+        boardStore.replaceQuickFilters(board.getId(), BoardSettings.defaultQuickFilters(board.getId(), actor));
         boardStore.storeColumnStatuses(statuses.stream()
                 .map(status -> new BoardColumnStatus(columnIdBySeq.get(status.getSortSeq()), status.getId(), board.getId()))
                 .collect(Collectors.toList()));

@@ -69,7 +69,7 @@ public interface ReportApi {
      *
      * @param projectKey 프로젝트 키(예 WW) (required)
      * @param sprintId  (required)
-     * @param estimate 추정 기준. 비우면 스토리 포인트 (optional)
+     * @param estimate 추정 기준. 비우면 보드의 추정 통계 필드 (optional)
      * @return OK (status code 200)
      */
     @ApiOperation(
@@ -90,7 +90,7 @@ public interface ReportApi {
     CommonResponse<SprintReportResponseDto> searchSprintReport(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
         @ApiParam(value = "", required = true) @PathVariable("sprintId") UUID sprintId,
-        @ApiParam(value = "추정 기준. 비우면 스토리 포인트", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
+        @ApiParam(value = "추정 기준. 비우면 보드의 추정 통계 필드", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
     );
 
 
@@ -100,7 +100,7 @@ public interface ReportApi {
      *
      * @param projectKey 프로젝트 키(예 WW) (required)
      * @param count 최근 완료 스프린트 수(1~20, 기본 7) (optional)
-     * @param estimate 추정 기준. 비우면 스토리 포인트 (optional)
+     * @param estimate 추정 기준. 비우면 보드의 추정 통계 필드 (optional)
      * @return OK (status code 200)
      */
     @ApiOperation(
@@ -121,7 +121,7 @@ public interface ReportApi {
     CommonResponse<VelocityResponseDto> searchVelocityReport(
         @ApiParam(value = "프로젝트 키(예 WW)", required = true) @PathVariable("projectKey") String projectKey,
         @ApiParam(value = "최근 완료 스프린트 수(1~20, 기본 7)") @Valid @RequestParam(value = "count", required = false) Integer count,
-        @ApiParam(value = "추정 기준. 비우면 스토리 포인트", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
+        @ApiParam(value = "추정 기준. 비우면 보드의 추정 통계 필드", allowableValues = "STORY_POINTS, ISSUE_COUNT") @Valid @RequestParam(value = "estimate", required = false) ReportEstimate estimate
     );
 
 }

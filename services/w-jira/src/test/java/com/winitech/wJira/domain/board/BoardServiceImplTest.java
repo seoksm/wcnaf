@@ -27,6 +27,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -152,5 +153,83 @@ class BoardServiceImplTest {
     private static <T> T withId(T entity) {
         ReflectionTestUtils.setField(entity, "id", UUID.randomUUID());
         return entity;
+    }
+
+    // ───── 2차 추가 설정(화면 B) ─────
+
+    private BoardCommand.SettingModifyCommand.SettingModifyCommandBuilder keepColumns() {
+        return BoardCommand.SettingModifyCommand.builder()
+                .columns(List.of(column(todoColumn.getId(), "할 일", null, todo.getId()), column(doneColumn.getId(), "완료", null, done.getId())));
+    }
+
+    @Test
+    void 추가_설정을_저장하고_빠른_필터와_휴일은_통째로_바꾼다() {
+        service.modifySetting("WW", keepColumns()
+                .swimlane(Board.Swimlane.EPIC)
+                .cardFields(List.of(Board.CardField.DUE_DATE, Board.CardField.STORY_POINTS))
+                .cardColor(Board.CardColor.PRIORITY)
+                .estimateField(Board.EstimateField.ISSUE_COUNT)
+                .workingDays(List.of(1, 2, 3, 4, 5, 6))
+                .holidays(List.of(
+                        BoardCommand.HolidayCommand.builder().date(java.time.LocalDate.of(2027, 1, 1)).name(" 신정 ").build(),
+                        BoardCommand.HolidayCommand.builder().date(java.time.LocalDate.of(2026, 12, 25)).name("성탄절").build()))
+                .quickFilters(List.of(
+                        BoardCommand.QuickFilterCommand.builder().name("버그만").issueTypes(List.of("BUG")).build(),
+                        BoardCommand.QuickFilterCommand.builder().name("내 이슈").assignee(BoardQuickFilter.Assignee.ME).build()))
+                .build());
+
+        assertThat(board.getSwimlane()).isEqualTo(Board.Swimlane.EPIC);
+        assertThat(board.getCardFieldList()).containsExactly(Board.CardField.DUE_DATE, Board.CardField.STORY_POINTS);
+        assertThat(board.getEstimateField()).isEqualTo(Board.EstimateField.ISSUE_COUNT);
+        assertThat(board.getWorkingDays()).isEqualTo("1111110");
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<List<BoardInfo.Holiday>> holidays = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(boardStore).replaceHolidays(eq(board.getId()), holidays.capture());
+        assertThat(holidays.getValue()).extracting(BoardInfo.Holiday::getName).containsExactly("성탄절", "신정");
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<List<BoardQuickFilter>> filters = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(boardStore).replaceQuickFilters(eq(board.getId()), filters.capture());
+        assertThat(filters.getValue()).extracting(BoardQuickFilter::getName, BoardQuickFilter::getSortSeq)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("버그만", 1), org.assertj.core.groups.Tuple.tuple("내 이슈", 2));
+    }
+
+    @Test
+    void 추가_설정을_보내지_않으면_빠른_필터와_휴일을_건드리지_않는다() {
+        service.modifySetting("WW", keepColumns().build());
+
+        assertThat(board.getSwimlane()).isEqualTo(Board.Swimlane.NONE);
+        verify(boardStore, never()).replaceQuickFilters(any(), any());
+        verify(boardStore, never()).replaceHolidays(any(), any());
+    }
+
+    @Test
+    void 추가_설정_규칙을_어기면_저장하지_않는다() {
+        assertThatThrownBy(() -> service.modifySetting("WW", keepColumns()
+                .cardFields(List.of(Board.CardField.PRIORITY, Board.CardField.DUE_DATE, Board.CardField.STORY_POINTS, Board.CardField.PRIORITY))
+                .workingDays(List.of()).build()))
+                .hasMessageContaining("근무 요일");
+        assertThatThrownBy(() -> service.modifySetting("WW", keepColumns()
+                .quickFilters(List.of(BoardCommand.QuickFilterCommand.builder().name("빈 조건").build())).build()))
+                .hasMessageContaining("조건을 하나 이상");
+        assertThatThrownBy(() -> service.modifySetting("WW", keepColumns()
+                .holidays(List.of(
+                        BoardCommand.HolidayCommand.builder().date(java.time.LocalDate.of(2026, 12, 25)).name("성탄절").build(),
+                        BoardCommand.HolidayCommand.builder().date(java.time.LocalDate.of(2026, 12, 25)).name("또").build())).build()))
+                .hasMessageContaining("두 번");
+        verify(boardStore, never()).deleteColumnStatuses(any());
+    }
+
+    @Test
+    void 설정에_추가_설정이_함께_나온다() {
+        when(boardReader.findHolidays(board.getId())).thenReturn(List.of(
+                BoardInfo.Holiday.builder().date(java.time.LocalDate.of(2026, 12, 25)).name("성탄절").build()));
+        when(boardReader.findQuickFilters(board.getId())).thenReturn(BoardSettings.defaultQuickFilters(board.getId(), ME));
+
+        BoardInfo.Setting setting = service.loadSetting("WW");
+
+        assertThat(setting.getWorkingDays()).containsExactly(1, 2, 3, 4, 5);
+        assertThat(setting.getCardFields()).containsExactly(Board.CardField.PRIORITY, Board.CardField.DUE_DATE, Board.CardField.STORY_POINTS);
+        assertThat(setting.getHolidays()).hasSize(1);
+        assertThat(setting.getQuickFilters()).extracting(BoardInfo.QuickFilter::getName).containsExactly("내 이슈", "최근 업데이트");
     }
 }

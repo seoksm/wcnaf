@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
@@ -35,10 +36,12 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
                 select i.issue_key, i.issue_number, i.summary, i.issue_type, i.priority, i.status_id,
                        i.assignee_id, u.full_name, u.department_name, u.status as user_status,
                        i.due_date, pi.issue_key as parent_key, pi.summary as parent_summary, i.resolved_at, i.version,
-                       i.story_points, i.issue_rank, pi.issue_rank as parent_rank
+                       i.story_points, i.issue_rank, pi.issue_rank as parent_rank, i.update_at,
+                       pi.issue_type as parent_type, gp.issue_key as grand_key, gp.summary as grand_summary
                 from issue i
                 left join common_user u on u.id = i.assignee_id
                 left join issue pi on pi.issue_id = i.parent_issue_id
+                left join issue gp on gp.issue_id = pi.parent_issue_id and not gp.deleted
                 where i.project_id = :projectId and not i.deleted and i.status_id in (:statusIds)
                 """);
         appendExcludedTypes(sql, params, excludedTypes);
@@ -74,6 +77,10 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
                     .storyPoints(rs.getBigDecimal("story_points"))
                     .rank(rs.getLong("issue_rank"))
                     .parentRank(rs.getObject("parent_rank", Long.class))
+                    .updatedAt(offset(rs.getObject("update_at", LocalDateTime.class)))
+                    .parentType(rs.getString("parent_type"))
+                    .grandParentKey(rs.getString("grand_key"))
+                    .grandParentSummary(rs.getString("grand_summary"))
                     .build();
         });
     }
@@ -96,6 +103,10 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
         appendExcludedTypes(sql, params, excludedTypes);
         sql.append(")");
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql.toString(), params, Boolean.class));
+    }
+
+    private static OffsetDateTime offset(LocalDateTime value) {
+        return value == null ? null : value.atZone(ZoneId.systemDefault()).toOffsetDateTime();
     }
 
     private static void appendExcludedTypes(StringBuilder sql, MapSqlParameterSource params, Collection<String> excludedTypes) {

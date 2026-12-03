@@ -1,5 +1,7 @@
 package com.winitech.wJira.domain.sprint;
 
+import com.winitech.wJira.domain.board.Board;
+import com.winitech.wJira.domain.board.BoardInfo;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.domain.projectMember.ProjectMember;
 import com.winitech.wJira.domain.workflow.WorkflowStatus;
@@ -96,6 +98,10 @@ public class SprintInfo {
         private final int defaultDurationWeeks;
         /** 계획·진행 중 스프린트 중 가장 늦은 종료 일시(새 스프린트 기본 시작일 계산용) */
         private final OffsetDateTime lastEndAt;
+        /** 보드 근무일(기본 기간·종료일 계산) */
+        private final BoardInfo.Calendar calendar;
+        /** 보드 추정 통계 필드 - 섹션 합계를 점수로 볼지 건수로 볼지 */
+        private final Board.EstimateField estimateField;
     }
 
     public record RankedIssue(UUID issueId, long rank) {

@@ -4,6 +4,7 @@ import com.winitech.common.bean.LoginUserContext;
 import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
+import com.winitech.wJira.domain.board.BoardSettings;
 import com.winitech.wJira.domain.issue.Issue;
 import com.winitech.wJira.domain.issue.IssueHierarchy;
 import com.winitech.wJira.domain.issue.IssueReader;
@@ -59,6 +60,7 @@ public class SprintServiceImpl extends EgovAbstractServiceImpl implements Sprint
     private final IssueReader issueReader;
     private final IssueHierarchy issueHierarchy;
     private final LoginUserContext loginUserContext;
+    private final BoardSettings boardSettings;
 
     /** 진행 중 먼저, 계획됨은 만든 순서 */
     private static final Comparator<Sprint> OPEN_ORDER = Comparator
@@ -83,6 +85,8 @@ public class SprintServiceImpl extends EgovAbstractServiceImpl implements Sprint
                 .nextSprintName(nextSprintName(project, sprints))
                 .defaultDurationWeeks(defaultDurationWeeks(sprints))
                 .lastEndAt(open.stream().map(Sprint::getEndAt).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null))
+                .calendar(boardSettings.calendar(project.getId()))
+                .estimateField(boardSettings.estimateField(project.getId()))
                 .build();
     }
 

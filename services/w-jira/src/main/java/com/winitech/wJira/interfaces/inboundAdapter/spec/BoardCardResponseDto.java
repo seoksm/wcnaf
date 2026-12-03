@@ -62,6 +62,12 @@ public class BoardCardResponseDto {
 
   private BigDecimal storyPoints;
 
+  private String epicKey;
+
+  private String epicSummary;
+
+  private OffsetDateTime updatedAt;
+
   public BoardCardResponseDto issueKey(String issueKey) {
     this.issueKey = issueKey;
     return this;
@@ -302,6 +308,66 @@ public class BoardCardResponseDto {
     this.storyPoints = storyPoints;
   }
 
+  public BoardCardResponseDto epicKey(String epicKey) {
+    this.epicKey = epicKey;
+    return this;
+  }
+
+  /**
+   * 에픽 스윔레인 - 표준 계층은 상위 에픽, 하위 작업은 상위 이슈의 에픽
+   * @return epicKey
+  */
+  
+  @ApiModelProperty(value = "에픽 스윔레인 - 표준 계층은 상위 에픽, 하위 작업은 상위 이슈의 에픽")
+  @JsonProperty("epicKey")
+  public String getEpicKey() {
+    return epicKey;
+  }
+
+  public void setEpicKey(String epicKey) {
+    this.epicKey = epicKey;
+  }
+
+  public BoardCardResponseDto epicSummary(String epicSummary) {
+    this.epicSummary = epicSummary;
+    return this;
+  }
+
+  /**
+   * Get epicSummary
+   * @return epicSummary
+  */
+  
+  @ApiModelProperty(value = "")
+  @JsonProperty("epicSummary")
+  public String getEpicSummary() {
+    return epicSummary;
+  }
+
+  public void setEpicSummary(String epicSummary) {
+    this.epicSummary = epicSummary;
+  }
+
+  public BoardCardResponseDto updatedAt(OffsetDateTime updatedAt) {
+    this.updatedAt = updatedAt;
+    return this;
+  }
+
+  /**
+   * 빠른 필터 \"최근 n일 안에 수정\"
+   * @return updatedAt
+  */
+  @Valid 
+  @ApiModelProperty(value = "빠른 필터 \"최근 n일 안에 수정\"")
+  @JsonProperty("updatedAt")
+  public OffsetDateTime getUpdatedAt() {
+    return updatedAt;
+  }
+
+  public void setUpdatedAt(OffsetDateTime updatedAt) {
+    this.updatedAt = updatedAt;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -322,12 +388,15 @@ public class BoardCardResponseDto {
         Objects.equals(this.parentSummary, boardCardResponseDto.parentSummary) &&
         Objects.equals(this.resolvedAt, boardCardResponseDto.resolvedAt) &&
         Objects.equals(this.version, boardCardResponseDto.version) &&
-        Objects.equals(this.storyPoints, boardCardResponseDto.storyPoints);
+        Objects.equals(this.storyPoints, boardCardResponseDto.storyPoints) &&
+        Objects.equals(this.epicKey, boardCardResponseDto.epicKey) &&
+        Objects.equals(this.epicSummary, boardCardResponseDto.epicSummary) &&
+        Objects.equals(this.updatedAt, boardCardResponseDto.updatedAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueKey, summary, issueType, priority, statusId, assignee, dueDate, parentIssueKey, parentSummary, resolvedAt, version, storyPoints);
+    return Objects.hash(issueKey, summary, issueType, priority, statusId, assignee, dueDate, parentIssueKey, parentSummary, resolvedAt, version, storyPoints, epicKey, epicSummary, updatedAt);
   }
 
   @Override
@@ -346,6 +415,9 @@ public class BoardCardResponseDto {
     sb.append("    resolvedAt: ").append(toIndentedString(resolvedAt)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
     sb.append("    storyPoints: ").append(toIndentedString(storyPoints)).append("\n");
+    sb.append("    epicKey: ").append(toIndentedString(epicKey)).append("\n");
+    sb.append("    epicSummary: ").append(toIndentedString(epicSummary)).append("\n");
+    sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
     sb.append("}");
     return sb.toString();
   }

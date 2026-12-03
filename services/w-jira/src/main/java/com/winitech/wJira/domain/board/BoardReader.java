@@ -12,4 +12,10 @@ public interface BoardReader {
     List<BoardColumn> findColumns(UUID boardId);
 
     List<BoardColumnStatus> findColumnStatuses(UUID boardId);
+
+    /** 빠른 필터(순서대로) */
+    List<BoardQuickFilter> findQuickFilters(UUID boardId);
+
+    /** 휴일(날짜 순) */
+    List<BoardInfo.Holiday> findHolidays(UUID boardId);
 }

@@ -13,8 +13,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BacklogEpicResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BacklogIssueResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardEstimateField;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRole;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.SprintResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkCalendarDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.time.OffsetDateTime;
@@ -60,6 +62,10 @@ public class BacklogResponseDto {
   private Integer defaultDurationWeeks;
 
   private OffsetDateTime lastEndAt;
+
+  private WorkCalendarDto calendar;
+
+  private BoardEstimateField estimateField;
 
   public BacklogResponseDto sprintEnabled(Boolean sprintEnabled) {
     this.sprintEnabled = sprintEnabled;
@@ -245,6 +251,46 @@ public class BacklogResponseDto {
     this.lastEndAt = lastEndAt;
   }
 
+  public BacklogResponseDto calendar(WorkCalendarDto calendar) {
+    this.calendar = calendar;
+    return this;
+  }
+
+  /**
+   * Get calendar
+   * @return calendar
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("calendar")
+  public WorkCalendarDto getCalendar() {
+    return calendar;
+  }
+
+  public void setCalendar(WorkCalendarDto calendar) {
+    this.calendar = calendar;
+  }
+
+  public BacklogResponseDto estimateField(BoardEstimateField estimateField) {
+    this.estimateField = estimateField;
+    return this;
+  }
+
+  /**
+   * Get estimateField
+   * @return estimateField
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("estimateField")
+  public BoardEstimateField getEstimateField() {
+    return estimateField;
+  }
+
+  public void setEstimateField(BoardEstimateField estimateField) {
+    this.estimateField = estimateField;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -261,12 +307,14 @@ public class BacklogResponseDto {
         Objects.equals(this.epics, backlogResponseDto.epics) &&
         Objects.equals(this.nextSprintName, backlogResponseDto.nextSprintName) &&
         Objects.equals(this.defaultDurationWeeks, backlogResponseDto.defaultDurationWeeks) &&
-        Objects.equals(this.lastEndAt, backlogResponseDto.lastEndAt);
+        Objects.equals(this.lastEndAt, backlogResponseDto.lastEndAt) &&
+        Objects.equals(this.calendar, backlogResponseDto.calendar) &&
+        Objects.equals(this.estimateField, backlogResponseDto.estimateField);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(sprintEnabled, myRole, sprints, issues, epics, nextSprintName, defaultDurationWeeks, lastEndAt);
+    return Objects.hash(sprintEnabled, myRole, sprints, issues, epics, nextSprintName, defaultDurationWeeks, lastEndAt, calendar, estimateField);
   }
 
   @Override
@@ -281,6 +329,8 @@ public class BacklogResponseDto {
     sb.append("    nextSprintName: ").append(toIndentedString(nextSprintName)).append("\n");
     sb.append("    defaultDurationWeeks: ").append(toIndentedString(defaultDurationWeeks)).append("\n");
     sb.append("    lastEndAt: ").append(toIndentedString(lastEndAt)).append("\n");
+    sb.append("    calendar: ").append(toIndentedString(calendar)).append("\n");
+    sb.append("    estimateField: ").append(toIndentedString(estimateField)).append("\n");
     sb.append("}");
     return sb.toString();
   }

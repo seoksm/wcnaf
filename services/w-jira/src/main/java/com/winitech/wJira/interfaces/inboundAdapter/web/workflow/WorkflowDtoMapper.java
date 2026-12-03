@@ -22,6 +22,10 @@ import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
 /** 워크플로(PAD-03)·보드 설정(PAD-04) DTO 변환 */
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface WorkflowDtoMapper {
@@ -58,5 +62,13 @@ public interface WorkflowDtoMapper {
 
     default boolean map(Boolean value) {
         return Boolean.TRUE.equals(value);
+    }
+
+    default OffsetDateTime map(LocalDate value) {
+        return value == null ? null : value.atTime(12, 0).atOffset(ZoneOffset.UTC);
+    }
+
+    default LocalDate map(OffsetDateTime value) {
+        return value == null ? null : value.toLocalDate();
     }
 }

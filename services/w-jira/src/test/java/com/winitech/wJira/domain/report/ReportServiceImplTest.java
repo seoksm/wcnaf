@@ -2,6 +2,8 @@ package com.winitech.wJira.domain.report;
 
 import com.winitech.common.bean.LoginUserContext;
 import com.winitech.common.exception.InvalidParamException;
+import com.winitech.wJira.domain.board.Board;
+import com.winitech.wJira.domain.board.BoardSettings;
 import com.winitech.wJira.domain.issue.IssueHierarchy;
 import com.winitech.wJira.domain.project.Project;
 import com.winitech.wJira.domain.project.ProjectAccess;
@@ -53,6 +55,7 @@ class ReportServiceImplTest {
     @Mock private SprintQueryReader sprintQueryReader;
     @Mock private ReportQueryReader reportQueryReader;
     @Mock private LoginUserContext loginUserContext;
+    @Mock private BoardSettings boardSettings;
 
     private ReportServiceImpl service;
     private Project project;
@@ -69,7 +72,8 @@ class ReportServiceImplTest {
             default -> List.of();
         });
         service = new ReportServiceImpl(projectAccess, sprintReader, sprintQueryReader, reportQueryReader,
-                new IssueHierarchy(catalog), loginUserContext);
+                new IssueHierarchy(catalog), loginUserContext, boardSettings);
+        when(boardSettings.estimateField(any())).thenReturn(Board.EstimateField.STORY_POINTS);
         service.useClock(Clock.fixed(COMPLETED.plusDays(1).toInstant(), ZoneOffset.ofHours(9)));
         when(loginUserContext.getUserId()).thenReturn(ME);
         project = Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN).leadUserId(ME).createdBy(ME).build();

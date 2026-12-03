@@ -15,6 +15,10 @@ import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
 /** 보고서(RPT-01) DTO 변환 */
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ReportDtoMapper {
@@ -38,4 +42,8 @@ public interface ReportDtoMapper {
     VelocitySprintResponseDto toVelocitySprintResponseDto(ReportInfo.VelocitySprint sprint);
 
     UserSummaryResponseDto toUserSummaryResponseDto(ProjectInfo.User user);
+
+    default OffsetDateTime map(LocalDate value) {
+        return value == null ? null : value.atTime(12, 0).atOffset(ZoneOffset.UTC);
+    }
 }

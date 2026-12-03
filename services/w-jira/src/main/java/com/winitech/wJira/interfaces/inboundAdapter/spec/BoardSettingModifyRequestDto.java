@@ -10,7 +10,14 @@ import java.net.URI;
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardCardColor;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardCardField;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardColumnRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardEstimateField;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardHolidayDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardQuickFilterDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardSwimlane;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.util.ArrayList;
@@ -44,6 +51,24 @@ public class BoardSettingModifyRequestDto {
 
   @Valid
   private List<@Valid BoardColumnRequestDto> columns = new ArrayList<>();
+
+  private BoardSwimlane swimlane;
+
+  @Valid
+  private List<BoardCardField> cardFields;
+
+  private BoardCardColor cardColor;
+
+  private BoardEstimateField estimateField;
+
+  @Valid
+  private List<Integer> workingDays;
+
+  @Valid
+  private List<@Valid BoardHolidayDto> holidays;
+
+  @Valid
+  private List<@Valid BoardQuickFilterDto> quickFilters;
 
 
   public BoardSettingModifyRequestDto name(String name) {
@@ -134,6 +159,178 @@ public class BoardSettingModifyRequestDto {
     this.columns = columns;
   }
 
+  public BoardSettingModifyRequestDto swimlane(BoardSwimlane swimlane) {
+    this.swimlane = swimlane;
+    return this;
+  }
+
+  /**
+   * Get swimlane
+   * @return swimlane
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("swimlane")
+  public BoardSwimlane getSwimlane() {
+    return swimlane;
+  }
+
+  public void setSwimlane(BoardSwimlane swimlane) {
+    this.swimlane = swimlane;
+  }
+
+  public BoardSettingModifyRequestDto cardFields(List<BoardCardField> cardFields) {
+    this.cardFields = cardFields;
+    return this;
+  }
+
+  public BoardSettingModifyRequestDto addCardFieldsItem(BoardCardField cardFieldsItem) {
+    if (this.cardFields == null) {
+      this.cardFields = new ArrayList<>();
+    }
+    this.cardFields.add(cardFieldsItem);
+    return this;
+  }
+
+  /**
+   * 카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시
+   * @return cardFields
+  */
+  @Valid 
+  @ApiModelProperty(value = "카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시")
+  @JsonProperty("cardFields")
+  public List<BoardCardField> getCardFields() {
+    return cardFields;
+  }
+
+  public void setCardFields(List<BoardCardField> cardFields) {
+    this.cardFields = cardFields;
+  }
+
+  public BoardSettingModifyRequestDto cardColor(BoardCardColor cardColor) {
+    this.cardColor = cardColor;
+    return this;
+  }
+
+  /**
+   * Get cardColor
+   * @return cardColor
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("cardColor")
+  public BoardCardColor getCardColor() {
+    return cardColor;
+  }
+
+  public void setCardColor(BoardCardColor cardColor) {
+    this.cardColor = cardColor;
+  }
+
+  public BoardSettingModifyRequestDto estimateField(BoardEstimateField estimateField) {
+    this.estimateField = estimateField;
+    return this;
+  }
+
+  /**
+   * Get estimateField
+   * @return estimateField
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("estimateField")
+  public BoardEstimateField getEstimateField() {
+    return estimateField;
+  }
+
+  public void setEstimateField(BoardEstimateField estimateField) {
+    this.estimateField = estimateField;
+  }
+
+  public BoardSettingModifyRequestDto workingDays(List<Integer> workingDays) {
+    this.workingDays = workingDays;
+    return this;
+  }
+
+  public BoardSettingModifyRequestDto addWorkingDaysItem(Integer workingDaysItem) {
+    if (this.workingDays == null) {
+      this.workingDays = new ArrayList<>();
+    }
+    this.workingDays.add(workingDaysItem);
+    return this;
+  }
+
+  /**
+   * 근무 요일(1 = 월 … 7 = 일). 비우면 바꾸지 않는다
+   * @return workingDays
+  */
+  
+  @ApiModelProperty(value = "근무 요일(1 = 월 … 7 = 일). 비우면 바꾸지 않는다")
+  @JsonProperty("workingDays")
+  public List<Integer> getWorkingDays() {
+    return workingDays;
+  }
+
+  public void setWorkingDays(List<Integer> workingDays) {
+    this.workingDays = workingDays;
+  }
+
+  public BoardSettingModifyRequestDto holidays(List<@Valid BoardHolidayDto> holidays) {
+    this.holidays = holidays;
+    return this;
+  }
+
+  public BoardSettingModifyRequestDto addHolidaysItem(BoardHolidayDto holidaysItem) {
+    if (this.holidays == null) {
+      this.holidays = new ArrayList<>();
+    }
+    this.holidays.add(holidaysItem);
+    return this;
+  }
+
+  /**
+   * 보내면 통째로 바꾼다(최대 100)
+   * @return holidays
+  */
+  @Valid 
+  @ApiModelProperty(value = "보내면 통째로 바꾼다(최대 100)")
+  @JsonProperty("holidays")
+  public List<@Valid BoardHolidayDto> getHolidays() {
+    return holidays;
+  }
+
+  public void setHolidays(List<@Valid BoardHolidayDto> holidays) {
+    this.holidays = holidays;
+  }
+
+  public BoardSettingModifyRequestDto quickFilters(List<@Valid BoardQuickFilterDto> quickFilters) {
+    this.quickFilters = quickFilters;
+    return this;
+  }
+
+  public BoardSettingModifyRequestDto addQuickFiltersItem(BoardQuickFilterDto quickFiltersItem) {
+    if (this.quickFilters == null) {
+      this.quickFilters = new ArrayList<>();
+    }
+    this.quickFilters.add(quickFiltersItem);
+    return this;
+  }
+
+  /**
+   * 순서대로. 보내면 통째로 바꾼다(최대 10)
+   * @return quickFilters
+  */
+  @Valid 
+  @ApiModelProperty(value = "순서대로. 보내면 통째로 바꾼다(최대 10)")
+  @JsonProperty("quickFilters")
+  public List<@Valid BoardQuickFilterDto> getQuickFilters() {
+    return quickFilters;
+  }
+
+  public void setQuickFilters(List<@Valid BoardQuickFilterDto> quickFilters) {
+    this.quickFilters = quickFilters;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -146,12 +343,19 @@ public class BoardSettingModifyRequestDto {
     return Objects.equals(this.name, boardSettingModifyRequestDto.name) &&
         Objects.equals(this.doneDisplayDays, boardSettingModifyRequestDto.doneDisplayDays) &&
         Objects.equals(this.showSubtasks, boardSettingModifyRequestDto.showSubtasks) &&
-        Objects.equals(this.columns, boardSettingModifyRequestDto.columns);
+        Objects.equals(this.columns, boardSettingModifyRequestDto.columns) &&
+        Objects.equals(this.swimlane, boardSettingModifyRequestDto.swimlane) &&
+        Objects.equals(this.cardFields, boardSettingModifyRequestDto.cardFields) &&
+        Objects.equals(this.cardColor, boardSettingModifyRequestDto.cardColor) &&
+        Objects.equals(this.estimateField, boardSettingModifyRequestDto.estimateField) &&
+        Objects.equals(this.workingDays, boardSettingModifyRequestDto.workingDays) &&
+        Objects.equals(this.holidays, boardSettingModifyRequestDto.holidays) &&
+        Objects.equals(this.quickFilters, boardSettingModifyRequestDto.quickFilters);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, doneDisplayDays, showSubtasks, columns);
+    return Objects.hash(name, doneDisplayDays, showSubtasks, columns, swimlane, cardFields, cardColor, estimateField, workingDays, holidays, quickFilters);
   }
 
   @Override
@@ -162,6 +366,13 @@ public class BoardSettingModifyRequestDto {
     sb.append("    doneDisplayDays: ").append(toIndentedString(doneDisplayDays)).append("\n");
     sb.append("    showSubtasks: ").append(toIndentedString(showSubtasks)).append("\n");
     sb.append("    columns: ").append(toIndentedString(columns)).append("\n");
+    sb.append("    swimlane: ").append(toIndentedString(swimlane)).append("\n");
+    sb.append("    cardFields: ").append(toIndentedString(cardFields)).append("\n");
+    sb.append("    cardColor: ").append(toIndentedString(cardColor)).append("\n");
+    sb.append("    estimateField: ").append(toIndentedString(estimateField)).append("\n");
+    sb.append("    workingDays: ").append(toIndentedString(workingDays)).append("\n");
+    sb.append("    holidays: ").append(toIndentedString(holidays)).append("\n");
+    sb.append("    quickFilters: ").append(toIndentedString(quickFilters)).append("\n");
     sb.append("}");
     return sb.toString();
   }

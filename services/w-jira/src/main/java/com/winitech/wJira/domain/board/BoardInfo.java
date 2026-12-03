@@ -26,6 +26,13 @@ public class BoardInfo {
         private final String name;
         private final int doneDisplayDays;
         private final boolean showSubtasks;
+        private final Board.Swimlane swimlane;
+        private final List<Board.CardField> cardFields;
+        private final Board.CardColor cardColor;
+        private final Board.EstimateField estimateField;
+        private final List<Integer> workingDays;
+        private final List<Holiday> holidays;
+        private final List<QuickFilter> quickFilters;
         private final List<Column> columns;
         private final List<ColumnStatus> unmappedStatuses;
     }
@@ -71,12 +78,61 @@ public class BoardInfo {
         private final List<WorkflowInfo.Transition> transitions;
         private final boolean hasOlderDoneIssue;
         private final BoardType boardType;
+        private final Board.Swimlane swimlane;
+        private final List<Board.CardField> cardFields;
+        private final Board.CardColor cardColor;
+        private final Board.EstimateField estimateField;
+        private final Calendar calendar;
+        private final List<QuickFilter> quickFilters;
         /** 스크럼 보드의 진행 중 스프린트. 없으면 null(AGL-02 화면 B 빈 상태) */
         private final SprintInfo.Summary sprint;
     }
 
+    /** 보드 휴일 */
     @Getter
     @Builder
+    public static class Holiday {
+        private final LocalDate date;
+        private final String name;
+    }
+
+    @Getter
+    @Builder
+    public static class QuickFilter {
+        private final UUID filterId;
+        private final String name;
+        private final BoardQuickFilter.Assignee assignee;
+        private final List<String> issueTypes;
+        private final List<String> priorities;
+        private final Integer updatedWithinDays;
+
+        public static QuickFilter of(BoardQuickFilter filter) {
+            return QuickFilter.builder()
+                    .filterId(filter.getId())
+                    .name(filter.getName())
+                    .assignee(filter.getAssignee())
+                    .issueTypes(filter.getIssueTypeList())
+                    .priorities(filter.getPriorityList())
+                    .updatedWithinDays(filter.getUpdatedWithinDays())
+                    .build();
+        }
+    }
+
+    /**
+     * 근무일 달력(PAD-04 화면 B 5번) - 근무 요일(1 = 월 … 7 = 일)과 휴일.
+     * 스프린트 기간·남은 근무일·번다운 축은 화면이 이 값으로 계산한다.
+     */
+    @Getter
+    @Builder
+    public static class Calendar {
+        public static final Calendar DEFAULT = Calendar.builder().workingDays(List.of(1, 2, 3, 4, 5)).holidays(List.of()).build();
+
+        private final List<Integer> workingDays;
+        private final List<Holiday> holidays;
+    }
+
+    @Getter
+    @Builder(toBuilder = true)
     public static class Card {
         private final String issueKey;
         private final int issueNumber;
@@ -94,5 +150,14 @@ public class BoardInfo {
         /** 스크럼 보드 카드 순서(순위). 하위 작업은 상위 순위(parentRank) 바로 뒤 */
         private final long rank;
         private final Long parentRank;
+        /** 에픽 스윔레인 - 표준 계층은 상위 에픽, 하위 작업은 상위 이슈의 에픽 */
+        private final String epicKey;
+        private final String epicSummary;
+        /** 빠른 필터 "최근 n일 안에 수정" */
+        private final OffsetDateTime updatedAt;
+        /** 아래는 에픽 계산용(쿼리 결과) */
+        private final String parentType;
+        private final String grandParentKey;
+        private final String grandParentSummary;
     }
 }

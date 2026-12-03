@@ -11,10 +11,16 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardCardColor;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardCardField;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardColumnResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardEstimateField;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardQuickFilterDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardSwimlane;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.BoardType;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.ProjectRole;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.SprintResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkCalendarDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.WorkflowTransitionResponseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -65,6 +71,20 @@ public class BoardResponseDto {
   private BoardType boardType;
 
   private SprintResponseDto sprint;
+
+  private BoardSwimlane swimlane;
+
+  @Valid
+  private List<BoardCardField> cardFields;
+
+  private BoardCardColor cardColor;
+
+  private BoardEstimateField estimateField;
+
+  private WorkCalendarDto calendar;
+
+  @Valid
+  private List<@Valid BoardQuickFilterDto> quickFilters;
 
   public BoardResponseDto boardId(UUID boardId) {
     this.boardId = boardId;
@@ -302,6 +322,142 @@ public class BoardResponseDto {
     this.sprint = sprint;
   }
 
+  public BoardResponseDto swimlane(BoardSwimlane swimlane) {
+    this.swimlane = swimlane;
+    return this;
+  }
+
+  /**
+   * Get swimlane
+   * @return swimlane
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("swimlane")
+  public BoardSwimlane getSwimlane() {
+    return swimlane;
+  }
+
+  public void setSwimlane(BoardSwimlane swimlane) {
+    this.swimlane = swimlane;
+  }
+
+  public BoardResponseDto cardFields(List<BoardCardField> cardFields) {
+    this.cardFields = cardFields;
+    return this;
+  }
+
+  public BoardResponseDto addCardFieldsItem(BoardCardField cardFieldsItem) {
+    if (this.cardFields == null) {
+      this.cardFields = new ArrayList<>();
+    }
+    this.cardFields.add(cardFieldsItem);
+    return this;
+  }
+
+  /**
+   * 카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시
+   * @return cardFields
+  */
+  @Valid 
+  @ApiModelProperty(value = "카드에 붙일 필드(최대 3). 키·요약·유형·담당자는 늘 표시")
+  @JsonProperty("cardFields")
+  public List<BoardCardField> getCardFields() {
+    return cardFields;
+  }
+
+  public void setCardFields(List<BoardCardField> cardFields) {
+    this.cardFields = cardFields;
+  }
+
+  public BoardResponseDto cardColor(BoardCardColor cardColor) {
+    this.cardColor = cardColor;
+    return this;
+  }
+
+  /**
+   * Get cardColor
+   * @return cardColor
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("cardColor")
+  public BoardCardColor getCardColor() {
+    return cardColor;
+  }
+
+  public void setCardColor(BoardCardColor cardColor) {
+    this.cardColor = cardColor;
+  }
+
+  public BoardResponseDto estimateField(BoardEstimateField estimateField) {
+    this.estimateField = estimateField;
+    return this;
+  }
+
+  /**
+   * Get estimateField
+   * @return estimateField
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("estimateField")
+  public BoardEstimateField getEstimateField() {
+    return estimateField;
+  }
+
+  public void setEstimateField(BoardEstimateField estimateField) {
+    this.estimateField = estimateField;
+  }
+
+  public BoardResponseDto calendar(WorkCalendarDto calendar) {
+    this.calendar = calendar;
+    return this;
+  }
+
+  /**
+   * Get calendar
+   * @return calendar
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("calendar")
+  public WorkCalendarDto getCalendar() {
+    return calendar;
+  }
+
+  public void setCalendar(WorkCalendarDto calendar) {
+    this.calendar = calendar;
+  }
+
+  public BoardResponseDto quickFilters(List<@Valid BoardQuickFilterDto> quickFilters) {
+    this.quickFilters = quickFilters;
+    return this;
+  }
+
+  public BoardResponseDto addQuickFiltersItem(BoardQuickFilterDto quickFiltersItem) {
+    if (this.quickFilters == null) {
+      this.quickFilters = new ArrayList<>();
+    }
+    this.quickFilters.add(quickFiltersItem);
+    return this;
+  }
+
+  /**
+   * Get quickFilters
+   * @return quickFilters
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("quickFilters")
+  public List<@Valid BoardQuickFilterDto> getQuickFilters() {
+    return quickFilters;
+  }
+
+  public void setQuickFilters(List<@Valid BoardQuickFilterDto> quickFilters) {
+    this.quickFilters = quickFilters;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -321,12 +477,18 @@ public class BoardResponseDto {
         Objects.equals(this.transitions, boardResponseDto.transitions) &&
         Objects.equals(this.hasOlderDoneIssue, boardResponseDto.hasOlderDoneIssue) &&
         Objects.equals(this.boardType, boardResponseDto.boardType) &&
-        Objects.equals(this.sprint, boardResponseDto.sprint);
+        Objects.equals(this.sprint, boardResponseDto.sprint) &&
+        Objects.equals(this.swimlane, boardResponseDto.swimlane) &&
+        Objects.equals(this.cardFields, boardResponseDto.cardFields) &&
+        Objects.equals(this.cardColor, boardResponseDto.cardColor) &&
+        Objects.equals(this.estimateField, boardResponseDto.estimateField) &&
+        Objects.equals(this.calendar, boardResponseDto.calendar) &&
+        Objects.equals(this.quickFilters, boardResponseDto.quickFilters);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(boardId, name, doneDisplayDays, showSubtasks, initialStatusId, myRole, columns, transitions, hasOlderDoneIssue, boardType, sprint);
+    return Objects.hash(boardId, name, doneDisplayDays, showSubtasks, initialStatusId, myRole, columns, transitions, hasOlderDoneIssue, boardType, sprint, swimlane, cardFields, cardColor, estimateField, calendar, quickFilters);
   }
 
   @Override
@@ -344,6 +506,12 @@ public class BoardResponseDto {
     sb.append("    hasOlderDoneIssue: ").append(toIndentedString(hasOlderDoneIssue)).append("\n");
     sb.append("    boardType: ").append(toIndentedString(boardType)).append("\n");
     sb.append("    sprint: ").append(toIndentedString(sprint)).append("\n");
+    sb.append("    swimlane: ").append(toIndentedString(swimlane)).append("\n");
+    sb.append("    cardFields: ").append(toIndentedString(cardFields)).append("\n");
+    sb.append("    cardColor: ").append(toIndentedString(cardColor)).append("\n");
+    sb.append("    estimateField: ").append(toIndentedString(estimateField)).append("\n");
+    sb.append("    calendar: ").append(toIndentedString(calendar)).append("\n");
+    sb.append("    quickFilters: ").append(toIndentedString(quickFilters)).append("\n");
     sb.append("}");
     return sb.toString();
   }

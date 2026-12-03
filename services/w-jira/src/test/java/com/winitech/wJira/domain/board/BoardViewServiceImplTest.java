@@ -273,4 +273,26 @@ class BoardViewServiceImplTest {
         verify(boardQueryReader).findCards(eq(project.getId()), anyCollection(), anyCollection(), anyCollection(), any(), org.mockito.ArgumentMatchers.isNull());
         verify(sprintReader, never()).findActive(any());
     }
+
+    // ───── 2차 스윔레인·보드 표시 설정 ─────
+
+    @Test
+    void 에픽_레인은_표준_계층은_상위_에픽_하위_작업은_상위의_에픽이다() {
+        cards.add(BoardInfo.Card.builder().issueKey("WW-2").issueNumber(2).issueType("TASK").priority("MEDIUM").statusId(todo.getId())
+                .parentIssueKey("WW-1").parentSummary("에픽").parentType("EPIC").version(0L).build());
+        cards.add(BoardInfo.Card.builder().issueKey("WW-3").issueNumber(3).issueType("SUBTASK").priority("MEDIUM").statusId(todo.getId())
+                .parentIssueKey("WW-2").parentSummary("작업").parentType("TASK").grandParentKey("WW-1").grandParentSummary("에픽")
+                .version(0L).build());
+        cards.add(BoardInfo.Card.builder().issueKey("WW-4").issueNumber(4).issueType("TASK").priority("MEDIUM").statusId(todo.getId())
+                .version(0L).build());
+
+        BoardInfo.View view = service.loadBoard("WW");
+
+        assertThat(view.getColumns().get(0).getCards()).extracting(BoardInfo.Card::getIssueKey, BoardInfo.Card::getEpicKey)
+                .containsExactlyInAnyOrder(org.assertj.core.groups.Tuple.tuple("WW-2", "WW-1"),
+                        org.assertj.core.groups.Tuple.tuple("WW-3", "WW-1"), org.assertj.core.groups.Tuple.tuple("WW-4", null));
+        assertThat(view.getSwimlane()).isEqualTo(Board.Swimlane.NONE);
+        assertThat(view.getCalendar().getWorkingDays()).containsExactly(1, 2, 3, 4, 5);
+        assertThat(view.getCardFields()).contains(Board.CardField.STORY_POINTS);
+    }
 }

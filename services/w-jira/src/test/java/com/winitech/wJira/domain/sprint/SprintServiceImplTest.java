@@ -4,6 +4,7 @@ import com.winitech.common.bean.LoginUserContext;
 import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import com.winitech.common.exception.UnauthorizedException;
+import com.winitech.wJira.domain.board.BoardSettings;
 import com.winitech.wJira.domain.issue.Issue;
 import com.winitech.wJira.domain.issue.IssueHierarchy;
 import com.winitech.wJira.domain.issue.IssueReader;
@@ -62,6 +63,7 @@ class SprintServiceImplTest {
     @Mock private SprintScope sprintScope;
     @Mock private IssueReader issueReader;
     @Mock private LoginUserContext loginUserContext;
+    @Mock private BoardSettings boardSettings;
 
     private SprintServiceImpl service;
     private Project project;
@@ -79,7 +81,7 @@ class SprintServiceImplTest {
             default -> List.of();
         });
         service = new SprintServiceImpl(projectAccess, projectFeatureReader, sprintReader, sprintStore, sprintQueryReader, sprintScope,
-                issueReader, new IssueHierarchy(catalog), loginUserContext);
+                issueReader, new IssueHierarchy(catalog), loginUserContext, boardSettings);
         when(loginUserContext.getUserId()).thenReturn(ME);
         project = withId(Project.builder().projectKey("WW").name("wini-work").template(Project.Template.KANBAN)
                 .leadUserId(ME).createdBy(ME).build());

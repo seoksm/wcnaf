@@ -90,6 +90,8 @@ public class BoardViewServiceImpl extends EgovAbstractServiceImpl implements Boa
         boolean scrum = projectFeatureReader.isEnabled(project.getId(), ProjectFeature.SPRINT);
         Sprint activeSprint = scrum ? sprintReader.findActive(project.getId()).orElse(null) : null;
         List<BoardInfo.Card> cards;
+        Set<String> epicTypes = Set.copyOf(issueHierarchy.typesOf(IssueHierarchy.Level.EPIC));
+        Set<String> subTypes = Set.copyOf(issueHierarchy.typesOf(IssueHierarchy.Level.SUB));
         if (mapped.isEmpty() || (scrum && activeSprint == null)) {
             cards = List.of();
         } else if (scrum) {
@@ -97,9 +99,10 @@ public class BoardViewServiceImpl extends EgovAbstractServiceImpl implements Boa
         } else {
             cards = boardQueryReader.findCards(project.getId(), mapped, doneMapped, excludedTypes, doneSince, null);
         }
+        cards = cards.stream().map(card -> withEpic(card, epicTypes, subTypes)).collect(Collectors.toList());
         Map<UUID, List<BoardInfo.Card>> cardsByStatus = cards.stream().collect(Collectors.groupingBy(BoardInfo.Card::getStatusId));
         Comparator<BoardInfo.Card> order = scrum
-                ? rankOrder(Set.copyOf(issueHierarchy.typesOf(IssueHierarchy.Level.SUB)))
+                ? rankOrder(subTypes)
                 : cardOrder(workCodeCatalog.sortOrders(WorkCodeGroup.WORK_PRIORITY));
 
         List<BoardInfo.Column> columns = boardReader.findColumns(board.getId()).stream()
@@ -153,8 +156,26 @@ public class BoardViewServiceImpl extends EgovAbstractServiceImpl implements Boa
                 .hasOlderDoneIssue(!scrum && !doneMapped.isEmpty()
                         && boardQueryReader.existsDoneBefore(project.getId(), doneMapped, excludedTypes, doneSince))
                 .boardType(scrum ? BoardInfo.BoardType.SCRUM : BoardInfo.BoardType.KANBAN)
+                .swimlane(board.getSwimlane())
+                .cardFields(board.getCardFieldList())
+                .cardColor(board.getCardColor())
+                .estimateField(board.getEstimateField())
+                .calendar(BoardSettings.calendarOf(board, boardReader.findHolidays(board.getId())))
+                .quickFilters(boardReader.findQuickFilters(board.getId()).stream()
+                        .map(BoardInfo.QuickFilter::of).collect(Collectors.toList()))
                 .sprint(activeSprint == null ? null : SprintInfo.Summary.of(activeSprint))
                 .build();
+    }
+
+    /** 에픽 스윔레인 - 표준 계층은 상위가 에픽이면 그 에픽, 하위 작업은 상위 이슈의 상위(에픽) */
+    static BoardInfo.Card withEpic(BoardInfo.Card card, Set<String> epicTypes, Set<String> subTypes) {
+        if (subTypes.contains(card.getIssueType())) {
+            return card.toBuilder().epicKey(card.getGrandParentKey()).epicSummary(card.getGrandParentSummary()).build();
+        }
+        if (card.getParentIssueKey() != null && epicTypes.contains(card.getParentType())) {
+            return card.toBuilder().epicKey(card.getParentIssueKey()).epicSummary(card.getParentSummary()).build();
+        }
+        return card;
     }
 
     /** 스크럼 - 순위 순. 하위 작업은 상위 이슈 순위 바로 뒤(같은 열에 있을 때 상위 아래에 모인다) */
