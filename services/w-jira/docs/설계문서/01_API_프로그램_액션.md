@@ -172,16 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 23 (V8 +1) |
-| WINIWORK_PROJECT_LIST | 15 |
-| WINIWORK_ISSUE_LIST | 24 (V8 +1) |
-| WINIWORK_ISSUE_BOARD | 25 (V8 +4) |
-| WINIWORK_PROJECT_MANAGEMENT | 33 (V7 +2, V8 +1) |
+| WINIWORK_MY_ISSUE | 24 (V8 +1, V11 +1) |
+| WINIWORK_PROJECT_LIST | 16 (V11 +1) |
+| WINIWORK_ISSUE_LIST | 25 (V8 +1, V11 +1) |
+| WINIWORK_ISSUE_BOARD | 26 (V8 +4, V11 +1) |
+| WINIWORK_PROJECT_MANAGEMENT | 40 (V7 +2, V8 +1, V11 +7) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 29 (V8) |
-| WINIWORK_REPORT | 29 (V9 24, V10 +5) |
-| 합계 | 191 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5) |
+| WINIWORK_SPRINT_MANAGEMENT | 30 (V8 29, V11 +1) |
+| WINIWORK_REPORT | 31 (V9 24, V10 +5, V11 +2) |
+| WINIWORK_RELEASE | 23 (V11) |
+| 합계 | 228 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -263,3 +264,32 @@
 | SELECT | `w-jira/project/*/report/epic/*` | 에픽 보고서(V10) | RPT-01 USR-RPT-006 |
 
 보드 추가 설정(PAD-04 화면 B)은 기존 `w-jira/project/*/board/setting`·`w-jira/project/*/board` 응답·요청을 넓혀 새 액션이 없다.
+
+## 8. 2차 버전·릴리스 (V11, 2026-12-03)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V11__wini_work_release.sql`이다. 릴리스 메뉴(program: release)를 wini-work 그룹 8번 자리(보고서 앞)에 둔다.
+메뉴 권한은 V9와 같다(ADMIN·WINIWORK_ADMIN 전체, WINIWORK_USER 조회·등록·수정·삭제). 프로젝트 안에서는 서버가 다시 막는다(관리는 프로젝트 관리자, 조회는 역할 전원).
+
+### WINIWORK_RELEASE — 릴리스 (SCR-AGL-05) · 23건
+
+[CODE] 1 + [CTX] 10 + [DETAIL] 9 + 아래 3
+
+| authType | URI 패턴 | 용도 | 근거 화면 |
+|---|---|---|---|
+| SELECT | `w-jira/project/*/sprint` | 이슈 상세 스프린트 칸 | ISS-03 2차 |
+| SELECT | `w-jira/project/*/version` | 버전 목록(이슈 상세 버전 칸 선택지 겸) | AGL-05 화면 A |
+| SELECT | `w-jira/project/*/version/*` | 버전 상세(이슈·릴리스 노트) | AGL-05 화면 B·C |
+
+### 다른 프로그램에 더한 액션 (V11)
+
+| 프로그램 | authType | URI 패턴 | 용도 |
+|---|---|---|---|
+| 내 이슈·프로젝트·이슈 목록·이슈 보드·백로그·보고서 (6) | SELECT | `w-jira/project/*/version` | 이슈 만들기 수정 버전 칸, 이슈 상세 수정·영향 버전 칸 |
+| 프로젝트 관리 | SELECT | `w-jira/project/*/version` | 버전 탭 목록 |
+| 프로젝트 관리 | INSERT | `w-jira/project/*/version` | 버전 만들기 |
+| 프로젝트 관리 | UPDATE | `w-jira/project/*/version/*` | 편집, 순서(`version/order`), 병합(`version/merge`) |
+| 프로젝트 관리 | DELETE | `w-jira/project/*/version/*` | 삭제(`?replaceWith=`) |
+| 프로젝트 관리 | UPDATE | `w-jira/project/*/version/*/release` | 릴리스(미완료 이슈 이동) |
+| 프로젝트 관리 | UPDATE | `w-jira/project/*/version/*/unrelease` | 릴리스 취소 |
+| 프로젝트 관리 | UPDATE | `w-jira/project/*/version/*/archive` | 보관·보관 해제 |
+| 보고서 | SELECT | `w-jira/project/*/report/version/*` | 버전 보고서(RPT-01) |
