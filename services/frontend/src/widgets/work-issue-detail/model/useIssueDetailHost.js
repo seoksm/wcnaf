@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { userStore } from '@/shared/model';
 import { normalizeIssueKey } from '@/entities/work-issue';
 import { useIssueActivity, useIssueDetail } from '@/features/work-issue/detail';
+import { useIssueLinks } from '@/features/work-issue/link';
 import { useIssueTransition } from '@/features/work-issue/transition';
 import { useIssueCreate } from '@/features/work-issue/create';
 
@@ -56,6 +57,14 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
       reloadRef.current.issue?.();
     },
   });
+  // 링크를 바꾸면 양쪽 이슈 이력이 남으므로 활동을 다시 읽고, 목록 갱신을 위해 바뀐 것으로 표시한다
+  const links = useIssueLinks({
+    issueKey,
+    onChanged: () => {
+      markChanged();
+      reloadRef.current.activity?.();
+    },
+  });
   reloadRef.current = { issue: issue.reload, activity: activity.reload };
 
   const open = useCallback((key) => {
@@ -101,6 +110,7 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     myId,
     issue,
     activity,
+    links,
     transition,
     create,
     open,

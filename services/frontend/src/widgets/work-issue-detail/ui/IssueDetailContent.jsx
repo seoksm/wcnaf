@@ -9,8 +9,9 @@ import {
 } from '@/features/work-issue/detail';
 import { TransitionDialog, TransitionMenu } from '@/features/work-issue/transition';
 import { IssueCreateDialog } from '@/features/work-issue/create';
+import { IssueLinkPanel } from '@/features/work-issue/link';
 
-/** ISS-03 화면 A·B 공통 본문 - 왼쪽 본문(요약·설명·하위 이슈·활동), 오른쪽 상태·세부 정보 */
+/** ISS-03 화면 A·B 공통 본문 - 왼쪽 본문(요약·설명·하위 이슈·연결된 이슈·활동), 오른쪽 상태·세부 정보 */
 export const IssueDetailContent = ({ host }) => {
   const { issue, activity } = host;
   const { detail } = issue;
@@ -61,6 +62,7 @@ export const IssueDetailContent = ({ host }) => {
                 onQuickCreate={issue.quickCreateChild}
               />
             )}
+            <IssueLinkPanel links={host.links} onOpenIssue={host.openIssue} />
             <IssueActivity activity={activity} canComment={permissions.canComment} mentionCandidates={issue.memberCandidates} />
           </WiniBox>
         </WiniGridItem>

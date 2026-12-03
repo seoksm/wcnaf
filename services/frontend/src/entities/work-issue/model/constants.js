@@ -116,6 +116,7 @@ const HISTORY_FIELD_LABEL = {
   fixVersion: '수정 버전',
   affectsVersion: '영향 버전',
   labels: '레이블',
+  links: '링크',
   components: '구성요소',
 };
 
