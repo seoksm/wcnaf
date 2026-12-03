@@ -3,7 +3,7 @@
 > 작성 2026-12-01 · 기준: `src/main/resources/apiSpec.yaml`(MVP API 52개), 화면설계서 MVP 15개, 설계문서 D-7·D-8, 화면설계서 C-3·index 4.2
 >
 > 이 문서를 바탕으로 시스템서비스 V6 마이그레이션 SQL(메뉴·프로그램·프로그램 액션·메뉴 권한)을 작성한다.
-> 2차 백로그·스프린트는 6장과 V8(`V8__wini_work_sprint.sql`, 2026-12-02), 보고서는 7장과 V9(`V9__wini_work_report.sql`, 2026-12-03)이다.
+> 2차 백로그·스프린트는 6장과 V8(`V8__wini_work_sprint.sql`, 2026-12-02), 보고서는 7장과 V9·V10(2026-12-03)이다.
 
 ## 1. 등록 규칙
 
@@ -180,8 +180,8 @@
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
 | WINIWORK_SPRINT_MANAGEMENT | 29 (V8) |
-| WINIWORK_REPORT | 24 (V9) |
-| 합계 | 186 (V6 124 + V7 2 + V8 36 + V9 24) |
+| WINIWORK_REPORT | 29 (V9 24, V10 +5) |
+| 합계 | 191 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -246,9 +246,9 @@
 등록 SQL은 `services/system/src/main/resources/db/migration/V9__wini_work_report.sql`이다. 보고서 메뉴를 wini-work 그룹 9번 자리에 추가했고, 메뉴 권한은 V6와 같다.
 스프린트 완료 다이얼로그·스크럼 보드는 이 메뉴 주소로 옮겨 가므로 그 프로그램에는 액션을 더하지 않았다.
 
-### WINIWORK_REPORT — 보고서 (SCR-RPT-01) · 24건
+### WINIWORK_REPORT — 보고서 (SCR-RPT-01) · 29건
 
-[CODE] 1 + [CTX] 10 + [DETAIL] 9 + 아래 4
+[CODE] 1 + [CTX] 10 + [DETAIL] 9 + 아래 9(V9 4 + V10 5)
 
 | authType | URI 패턴 | 용도 | 근거 화면 |
 |---|---|---|---|
@@ -256,3 +256,10 @@
 | SELECT | `w-jira/project/*/report/sprint` | 보고서 스프린트 목록(진행 중·완료) | RPT-01 4번 |
 | SELECT | `w-jira/project/*/report/sprint/*` | 스프린트 보고서·번다운 | RPT-01 화면 A |
 | SELECT | `w-jira/project/*/report/velocity` | 속도 차트 | RPT-01 화면 B 1번 |
+| SELECT | `w-jira/project/*/report/cumulative-flow` | 누적 흐름도(V10) | RPT-01 USR-RPT-004 |
+| SELECT | `w-jira/project/*/report/created-resolved` | 생성 대비 해결(V10) | RPT-01 USR-RPT-007 |
+| SELECT | `w-jira/project/*/report/distribution` | 필드별 분포(V10) | RPT-01 USR-RPT-009 |
+| SELECT | `w-jira/project/*/report/epic` | 에픽 보고서 에픽 목록(V10) | RPT-01 USR-RPT-006 |
+| SELECT | `w-jira/project/*/report/epic/*` | 에픽 보고서(V10) | RPT-01 USR-RPT-006 |
+
+보드 추가 설정(PAD-04 화면 B)은 기존 `w-jira/project/*/board/setting`·`w-jira/project/*/board` 응답·요청을 넓혀 새 액션이 없다.
