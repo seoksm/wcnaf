@@ -342,6 +342,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                         .canDelete(ctx.isAdmin())
                         .canArchive(ctx.isAdmin() && !archived)
                         .canRestore(ctx.isAdmin() && archived && !parentArchived(issue))
+                        .canClone(canEdit)
                         .canChangeSprint(canEdit && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
                         .canChangeVersion(canEdit && releaseEnabled && level == IssueHierarchy.Level.STANDARD)
                         .canChangeComponent(canEdit && componentEnabled)

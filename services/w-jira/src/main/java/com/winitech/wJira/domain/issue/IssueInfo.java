@@ -35,6 +35,15 @@ public class IssueInfo {
         private final OffsetDateTime updatedAt;
     }
 
+    /** 복제 결과 - 새 이슈 키와 만든 건수(하위 작업 사본 포함) */
+    @Getter
+    @Builder
+    public static class Cloned {
+        private final UUID issueId;
+        private final String issueKey;
+        private final int count;
+    }
+
     /** 이슈 목록 한 행(ISS-02) */
     @Getter
     @Builder
@@ -99,6 +108,8 @@ public class IssueInfo {
         /** 2차 - 보관(관리자, 보관되지 않은 이슈)·복원(관리자, 상위가 보관되지 않은 보관 이슈) */
         private final boolean canArchive;
         private final boolean canRestore;
+        /** 2차 - 복제(관리자·멤버, 보관되지 않은 이슈) */
+        private final boolean canClone;
         /** 스프린트 칸 변경 - 관리자·멤버, 표준 계층 이슈, 백로그·스프린트가 켜진 프로젝트(하위 작업은 상위를 따른다) */
         private final boolean canChangeSprint;
         /** 수정·영향 버전 칸 변경 - 관리자·멤버, 표준 계층 이슈, 릴리스가 켜진 프로젝트 */

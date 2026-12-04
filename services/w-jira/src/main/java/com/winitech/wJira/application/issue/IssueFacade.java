@@ -1,6 +1,7 @@
 package com.winitech.wJira.application.issue;
 
 import com.winitech.common.exception.InvalidParamException;
+import com.winitech.wJira.domain.issue.IssueCloneService;
 import com.winitech.wJira.domain.issue.IssueCommand;
 import com.winitech.wJira.domain.issue.IssueComment;
 import com.winitech.wJira.domain.issue.IssueInfo;
@@ -25,6 +26,7 @@ public class IssueFacade {
     static final String CONFLICT_MESSAGE = "다른 사용자가 이 이슈를 수정했습니다. 새로 고친 뒤 다시 시도하세요.";
 
     private final IssueService issueService;
+    private final IssueCloneService issueCloneService;
 
     public IssueInfo.Key postIssue(IssueCommand.RegisterCommand command) {
         return translate(() -> issueService.createIssue(command));
@@ -56,6 +58,10 @@ public class IssueFacade {
 
     public int removeIssue(String issueKey) {
         return translate(() -> issueService.deleteIssue(issueKey));
+    }
+
+    public IssueInfo.Cloned cloneIssue(String issueKey, IssueCommand.CloneCommand command) {
+        return translate(() -> issueCloneService.cloneIssue(issueKey, command));
     }
 
     public int archiveIssue(String issueKey) {

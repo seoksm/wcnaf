@@ -46,6 +46,16 @@ public class IssueLinkStoreImpl implements IssueLinkReader, IssueLinkStore {
     }
 
     @Override
+    public List<IssueLink> findLinksOf(UUID issueId) {
+        return linkRepository.findBySourceIssueIdOrTargetIssueId(issueId, issueId);
+    }
+
+    @Override
+    public List<IssueWebLink> findWebLinksOf(UUID issueId) {
+        return webLinkRepository.findByIssueIdOrderByCreateAtAsc(issueId);
+    }
+
+    @Override
     public IssueLink storeLink(IssueLink link) {
         return linkRepository.saveAndFlush(link);
     }

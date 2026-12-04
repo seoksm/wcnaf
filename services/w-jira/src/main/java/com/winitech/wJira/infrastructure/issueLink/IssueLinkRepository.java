@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface IssueLinkRepository extends JpaRepository<IssueLink, UUID> {
@@ -13,4 +14,6 @@ public interface IssueLinkRepository extends JpaRepository<IssueLink, UUID> {
     @Query("select count(l) > 0 from IssueLink l where l.linkTypeId = :typeId"
             + " and ((l.sourceIssueId = :a and l.targetIssueId = :b) or (l.sourceIssueId = :b and l.targetIssueId = :a))")
     boolean existsBetween(@Param("a") UUID a, @Param("b") UUID b, @Param("typeId") UUID typeId);
+
+    List<IssueLink> findBySourceIssueIdOrTargetIssueId(UUID sourceIssueId, UUID targetIssueId);
 }

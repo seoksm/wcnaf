@@ -9,6 +9,8 @@ package com.winitech.wJira.interfaces.inboundAdapter.spec;
 import com.winitech.common.response.CommonResponse;
 
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyResponseDto;
@@ -155,6 +157,36 @@ public interface IssueApi {
     )
     CommonResponse<IssueArchiveResponseDto> registerIssueArchive(
         @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey
+    );
+
+
+    /**
+     * POST /issue/{issueKey}/clone : 이슈 복제
+     * 같은 프로젝트에 사본을 만들고 원본과 \&quot;복제\&quot; 링크로 잇는다(USR-ISS-014). 유형·설명·담당자(지금도 맡을 수 있을 때)·우선순위·기한·상위·레이블· 구성요소·버전·스토리 포인트·최초 예상은 그대로, 보고자는 복제한 사람, 상태는 초기 상태, 스프린트는 비운다. 댓글·작업 로그·이력은 복사하지 않는다. 선택: 하위 작업(각각 사본)·이슈 링크(웹 링크 포함)·첨부(파일 사본). 관리자·멤버, 보관된 이슈는 안 된다. (SCR-ISS-06 화면 A)
+     *
+     * @param issueKey 이슈 키(예 WW-110) (required)
+     * @param issueCloneRequestDto  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "이슈 복제",
+        nickname = "registerIssueClone",
+        notes = "같은 프로젝트에 사본을 만들고 원본과 \"복제\" 링크로 잇는다(USR-ISS-014). 유형·설명·담당자(지금도 맡을 수 있을 때)·우선순위·기한·상위·레이블· 구성요소·버전·스토리 포인트·최초 예상은 그대로, 보고자는 복제한 사람, 상태는 초기 상태, 스프린트는 비운다. 댓글·작업 로그·이력은 복사하지 않는다. 선택: 하위 작업(각각 사본)·이슈 링크(웹 링크 포함)·첨부(파일 사본). 관리자·멤버, 보관된 이슈는 안 된다. (SCR-ISS-06 화면 A)",
+        response = IssueCloneResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueCloneResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.POST,
+        value = "/issue/{issueKey}/clone",
+        produces = { "application/json" },
+        consumes = { "application/json" }
+    )
+    CommonResponse<IssueCloneResponseDto> registerIssueClone(
+        @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey,
+        @ApiParam(value = "") @Valid @RequestBody(required = false) IssueCloneRequestDto issueCloneRequestDto
     );
 
 

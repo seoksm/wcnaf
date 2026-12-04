@@ -78,6 +78,24 @@ public class AttachmentFields {
         return saved;
     }
 
+    /** 이슈 복제(ISS-06) - 첨부를 파일 사본으로 옮겨 붙인다. 이력은 남기지 않는다(만들기에 포함). 붙인 건수 */
+    public int copyAll(UUID fromIssueId, UUID toIssueId, UUID actor) {
+        int count = 0;
+        for (AttachmentInfo.Row row : attachmentRepository.findRows(fromIssueId)) {
+            AttachmentFilePort.StoredFile copy = filePort.copy(row.fileId(), toIssueId, actor);
+            attachmentRepository.store(IssueAttachment.builder()
+                    .issueId(toIssueId)
+                    .fileId(copy.fileId())
+                    .uploaderId(actor)
+                    .fileName(row.fileName())
+                    .fileSize(row.fileSize())
+                    .mimeType(row.mimeType())
+                    .build());
+            count++;
+        }
+        return count;
+    }
+
     private AttachmentFilePort.StoredFile requireAttachable(AttachmentFilePort.StoredFile file, UUID actor) {
         if (file == null) {
             throw new InvalidParamException("올린 파일을 찾을 수 없습니다. 다시 올려 주세요.");

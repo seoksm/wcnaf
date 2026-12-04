@@ -1947,6 +1947,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IssueDeleteResponseDto'
+  /issue/{issueKey}/clone:
+    post:
+      tags:
+        - Issue
+      summary: 이슈 복제
+      operationId: registerIssueClone
+      description: >-
+        같은 프로젝트에 사본을 만들고 원본과 "복제" 링크로 잇는다(USR-ISS-014). 유형·설명·담당자(지금도 맡을 수 있을 때)·우선순위·기한·상위·레이블·
+        구성요소·버전·스토리 포인트·최초 예상은 그대로, 보고자는 복제한 사람, 상태는 초기 상태, 스프린트는 비운다. 댓글·작업 로그·이력은 복사하지 않는다.
+        선택: 하위 작업(각각 사본)·이슈 링크(웹 링크 포함)·첨부(파일 사본). 관리자·멤버, 보관된 이슈는 안 된다. (SCR-ISS-06 화면 A)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueCloneRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueCloneResponseDto'
   /issue/{issueKey}/archive:
     post:
       tags:
@@ -4907,6 +4931,9 @@ components:
         canRestore:
           type: boolean
           description: 2차 — 복원(관리자, 상위가 보관되지 않은 보관 이슈)
+        canClone:
+          type: boolean
+          description: 2차 — 복제(관리자·멤버, 보관되지 않은 이슈)
         canChangeSprint:
           type: boolean
           description: 스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트
@@ -4983,6 +5010,31 @@ components:
           items:
             type: string
             enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION, ORIGINAL_ESTIMATE, REMAINING_ESTIMATE]
+    IssueCloneRequestDto:
+      type: object
+      properties:
+        summary:
+          type: string
+          description: 필수, 255자. 화면 기본값 "복제 - 원본 요약"
+        includeSubTasks:
+          type: boolean
+        includeLinks:
+          type: boolean
+          description: 이슈 링크(같은 상대·같은 유형·같은 방향)와 웹 링크
+        includeAttachments:
+          type: boolean
+          description: 첨부 파일 사본(저장소 객체 복사)
+    IssueCloneResponseDto:
+      type: object
+      properties:
+        issueId:
+          type: string
+          format: UUID
+        issueKey:
+          type: string
+        count:
+          type: integer
+          description: 만든 건수(하위 작업 사본 포함)
     IssueArchiveResponseDto:
       type: object
       properties:

@@ -123,6 +123,17 @@ public class IssueCommand {
         private final boolean includeArchived;
     }
 
+    /** 이슈 복제(ISS-06 화면 A) - 함께 복제할 항목 */
+    @Getter
+    @Builder
+    @ToString
+    public static class CloneCommand {
+        private final String summary;
+        private final boolean includeSubTasks;
+        private final boolean includeLinks;
+        private final boolean includeAttachments;
+    }
+
     public enum ActivityType {
         ALL, COMMENT, HISTORY
     }

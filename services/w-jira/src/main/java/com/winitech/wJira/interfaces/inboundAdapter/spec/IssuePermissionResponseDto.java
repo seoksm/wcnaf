@@ -52,6 +52,8 @@ public class IssuePermissionResponseDto {
 
   private Boolean canRestore;
 
+  private Boolean canClone;
+
   private Boolean canChangeSprint;
 
   private Boolean canChangeVersion;
@@ -240,6 +242,26 @@ public class IssuePermissionResponseDto {
     this.canRestore = canRestore;
   }
 
+  public IssuePermissionResponseDto canClone(Boolean canClone) {
+    this.canClone = canClone;
+    return this;
+  }
+
+  /**
+   * 2차 — 복제(관리자·멤버, 보관되지 않은 이슈)
+   * @return canClone
+  */
+  
+  @ApiModelProperty(value = "2차 — 복제(관리자·멤버, 보관되지 않은 이슈)")
+  @JsonProperty("canClone")
+  public Boolean getCanClone() {
+    return canClone;
+  }
+
+  public void setCanClone(Boolean canClone) {
+    this.canClone = canClone;
+  }
+
   public IssuePermissionResponseDto canChangeSprint(Boolean canChangeSprint) {
     this.canChangeSprint = canChangeSprint;
     return this;
@@ -338,6 +360,7 @@ public class IssuePermissionResponseDto {
         Objects.equals(this.canDelete, issuePermissionResponseDto.canDelete) &&
         Objects.equals(this.canArchive, issuePermissionResponseDto.canArchive) &&
         Objects.equals(this.canRestore, issuePermissionResponseDto.canRestore) &&
+        Objects.equals(this.canClone, issuePermissionResponseDto.canClone) &&
         Objects.equals(this.canChangeSprint, issuePermissionResponseDto.canChangeSprint) &&
         Objects.equals(this.canChangeVersion, issuePermissionResponseDto.canChangeVersion) &&
         Objects.equals(this.canChangeComponent, issuePermissionResponseDto.canChangeComponent) &&
@@ -346,7 +369,7 @@ public class IssuePermissionResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canArchive, canRestore, canChangeSprint, canChangeVersion, canChangeComponent, canLogWork);
+    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canArchive, canRestore, canClone, canChangeSprint, canChangeVersion, canChangeComponent, canLogWork);
   }
 
   @Override
@@ -362,6 +385,7 @@ public class IssuePermissionResponseDto {
     sb.append("    canDelete: ").append(toIndentedString(canDelete)).append("\n");
     sb.append("    canArchive: ").append(toIndentedString(canArchive)).append("\n");
     sb.append("    canRestore: ").append(toIndentedString(canRestore)).append("\n");
+    sb.append("    canClone: ").append(toIndentedString(canClone)).append("\n");
     sb.append("    canChangeSprint: ").append(toIndentedString(canChangeSprint)).append("\n");
     sb.append("    canChangeVersion: ").append(toIndentedString(canChangeVersion)).append("\n");
     sb.append("    canChangeComponent: ").append(toIndentedString(canChangeComponent)).append("\n");

@@ -17,4 +17,9 @@ public interface IssueLinkReader {
     boolean existsLink(UUID issueA, UUID issueB, UUID linkTypeId);
 
     Optional<IssueWebLink> findWebLink(UUID webLinkId);
+
+    /** 이 이슈가 링크를 건 쪽이거나 상대인 링크(이슈 복제가 쓴다) */
+    List<IssueLink> findLinksOf(UUID issueId);
+
+    List<IssueWebLink> findWebLinksOf(UUID issueId);
 }

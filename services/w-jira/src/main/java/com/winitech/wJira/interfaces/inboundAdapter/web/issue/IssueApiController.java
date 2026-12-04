@@ -8,6 +8,8 @@ import com.winitech.wJira.domain.issue.IssueCommand;
 import com.winitech.wJira.domain.issue.IssueInfo;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueApi;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyResponseDto;
@@ -127,6 +129,19 @@ public class IssueApiController implements IssueApi {
     @Override
     public CommonResponse<IssueDeleteResponseDto> removeIssue(String issueKey) {
         return CommonResponse.success(IssueDeleteResponseDto.builder().deletedCount(issueFacade.removeIssue(issueKey)).build());
+    }
+
+    @Override
+    public CommonResponse<IssueCloneResponseDto> registerIssueClone(String issueKey, IssueCloneRequestDto dto) {
+        IssueCommand.CloneCommand command = IssueCommand.CloneCommand.builder()
+                .summary(dto == null ? null : dto.getSummary())
+                .includeSubTasks(dto != null && Boolean.TRUE.equals(dto.getIncludeSubTasks()))
+                .includeLinks(dto != null && Boolean.TRUE.equals(dto.getIncludeLinks()))
+                .includeAttachments(dto != null && Boolean.TRUE.equals(dto.getIncludeAttachments()))
+                .build();
+        IssueInfo.Cloned cloned = issueFacade.cloneIssue(issueKey, command);
+        return CommonResponse.success(IssueCloneResponseDto.builder()
+                .issueId(cloned.getIssueId()).issueKey(cloned.getIssueKey()).count(cloned.getCount()).build());
     }
 
     @Override
