@@ -23,7 +23,7 @@ const isEditable = ({ data }) => Boolean(data?.editable);
  * ISS-02 6~9번 이슈 그리드. 키·상위를 누르면 상세, 상태를 누르면 전환 메뉴,
  * 요약·우선순위·기한은 더블클릭으로 고치고 담당자는 눌러서 고른다(뷰어 프로젝트 행은 자물쇠).
  */
-export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCellEdit, onSortChange }) => {
+export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCellEdit, onSortChange, selectable = false, onSelectionChange }) => {
   const { codeName, selectablePriorities, sort, hiddenColumns } = list;
   const today = todayText();
 
@@ -165,6 +165,8 @@ export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCell
         rowData={list.list}
         columnDefs={columnDefs}
         getRowId={(params) => params.data.issueKey}
+        rowSelection={selectable ? { mode: 'multiRow', checkboxes: true, headerCheckbox: true, enableClickSelection: false } : undefined}
+        onSelectionChanged={selectable ? (event) => onSelectionChange?.(event.api.getSelectedRows()) : undefined}
         getRowClass={(params) => (params.data?.archived ? 'opacity-60' : undefined)}
         loading={list.isLoading}
         stopEditingWhenCellsLoseFocus

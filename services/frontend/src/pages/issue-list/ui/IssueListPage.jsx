@@ -15,6 +15,7 @@ import {
 import { TransitionDialog, TransitionMenu, useIssueTransition } from '@/features/work-issue/transition';
 import { IssueCreateDialog, useIssueCreate } from '@/features/work-issue/create';
 import { IssueDetailDialog, useIssueDetailHost } from '@/widgets/work-issue-detail';
+import { BulkChangeDialog, useBulkChange } from '@/features/work-issue/bulk';
 
 /** SCR-ISS-02 이슈 목록 (wini-work › 이슈 목록, program: issue-list) */
 export const IssueListPage = () => {
@@ -27,6 +28,10 @@ export const IssueListPage = () => {
     if (changed) reload();
   }, [reload]);
   const detail = useIssueDetailHost({ onClosed: onDetailClosed });
+  // 일괄 변경(ISS-07) - 이슈 목록 메뉴 기타1 권한일 때만 행 선택·버튼을 보인다
+  const bulk = useBulkChange({ onDone: reload });
+  const canBulk = winiCom.getFormAut()?.custom1 === 'ALLOW';
+  const selectedCount = list.selectedRows.length;
 
   return (
     <WiniFormNormal>
@@ -45,6 +50,11 @@ export const IssueListPage = () => {
         </WiniTypography>
         <WiniBox ui="noAutoGap" className="flex items-center gap-2">
           <IssueColumnToggle hiddenColumns={list.hiddenColumns} onToggle={list.toggleColumn} />
+          {canBulk && (
+            <WiniButton ui="lineGray" disabled={!selectedCount} onClick={() => bulk.open(list.selectedRows)}>
+              일괄 변경{selectedCount ? ` (${selectedCount})` : ''}
+            </WiniButton>
+          )}
           {winiCom.checkMenuAut('insert', <WiniButton onClick={() => create.openDialog()}>+ 이슈 만들기</WiniButton>)}
         </WiniBox>
       </WiniBox>
@@ -56,6 +66,8 @@ export const IssueListPage = () => {
         onAssigneeClick={list.openAssigneePicker}
         onCellEdit={list.onCellEdit}
         onSortChange={list.onSortChange}
+        selectable={canBulk}
+        onSelectionChange={list.onSelectionChange}
       />
       {winiCom.checkMenuAut('insert', (
         <IssueQuickCreate list={list} onChange={list.onQuickCreateChange} onSubmit={list.submitQuickCreate} />
@@ -72,6 +84,7 @@ export const IssueListPage = () => {
       <TransitionDialog transition={transition} />
       <IssueCreateDialog create={create} />
       <IssueDetailDialog host={detail} />
+      <BulkChangeDialog bulk={bulk} />
     </WiniFormNormal>
   );
 };

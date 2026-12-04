@@ -81,6 +81,8 @@ export const useIssueList = ({ userHelpElement } = {}) => {
   const [sort, setSort] = useState(INITIAL_SORT);
   const [hiddenColumns, setHiddenColumns] = useState(() => readHiddenColumns(userId));
   const [list, setList] = useState([]);
+  /** 2차 - 일괄 변경(ISS-07)에 넘길 선택 행 */
+  const [selectedRows, setSelectedRows] = useState([]);
   const [pageInfo, setPageInfo] = useState({ currentPage: 0, pageSize: ISSUE_PAGE_SIZES[0], totalElements: 0, totalPages: 0 });
   const [isLoading, setIsLoading] = useState(false);
   const [projects, setProjects] = useState([]);
@@ -115,6 +117,7 @@ export const useIssueList = ({ userHelpElement } = {}) => {
       if (data?.result === 'SUCCESS') {
         const pageData = data.data || {};
         setList(pageData.content ?? []);
+        setSelectedRows([]);
         setPageInfo({
           currentPage: pageData.currentPage ?? page,
           pageSize: pageData.pageSize ?? size,
@@ -345,6 +348,8 @@ export const useIssueList = ({ userHelpElement } = {}) => {
     hiddenColumns,
     toggleColumn,
     list,
+    selectedRows,
+    onSelectionChange: setSelectedRows,
     pageInfo,
     isLoading,
     projects,
