@@ -58,20 +58,22 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
       reloadRef.current.issue?.();
     },
   });
-  // 링크를 바꾸면 양쪽 이슈 이력이 남으므로 활동을 다시 읽고, 목록 갱신을 위해 바뀐 것으로 표시한다
+  // 링크를 바꾸면 양쪽 이슈 이력·수정 시각이 바뀌므로 상세·활동을 다시 읽고, 목록 갱신을 위해 바뀐 것으로 표시한다
   const links = useIssueLinks({
     issueKey,
     onChanged: () => {
       markChanged();
       reloadRef.current.activity?.();
+      reloadRef.current.issue?.();
     },
   });
-  // 첨부를 붙이거나 지우면 "첨부" 이력이 남는다
+  // 첨부를 붙이거나 지우면 "첨부" 이력이 남고 수정 시각이 바뀐다
   const attachments = useIssueAttachments({
     issueKey,
     onChanged: () => {
       markChanged();
       reloadRef.current.activity?.();
+      reloadRef.current.issue?.();
     },
   });
   // 작업 로그를 바꾸면 기록 합계·남은 예상(이슈 상세)과 이력(활동)이 바뀐다

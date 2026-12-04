@@ -75,6 +75,7 @@ const HistoryItem = ({ item }) => {
       <WiniTypography variant="span" className="leading-7">
         <WiniTypography variant="span" className="font-semibold">{userLabel(item.actor, '(알 수 없음)')}</WiniTypography>
         {' '}{line.text}
+        {line.value && <WiniTypography variant="span" className="ml-1 text-text-default">{line.value}</WiniTypography>}
         {line.before !== undefined && (
           <WiniTypography variant="span" className="ml-1 text-text-sub">
             {line.before} → <WiniTypography variant="span" className="text-text-default">{line.after}</WiniTypography>

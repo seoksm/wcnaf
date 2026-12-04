@@ -131,6 +131,8 @@ const objectParticle = (word) => {
 };
 
 /** 이력 한 줄 문장(ISS-03 11번). 설명은 값이 길어 바뀐 사실만 적는다 */
+const ITEM_HISTORY_FIELDS = ['attachment', 'links'];
+
 export const describeHistory = (activity) => {
   const { historyType, field, beforeDisplay, afterDisplay, transitionName } = activity;
   if (historyType === 'CREATE') return { text: '이슈를 만들었습니다' };
@@ -142,6 +144,10 @@ export const describeHistory = (activity) => {
     return { text: '워크플로 변경으로 상태가 바뀌었습니다', before: beforeDisplay || '없음', after: afterDisplay || '없음' };
   }
   const label = HISTORY_FIELD_LABEL[field] || field || '값';
+  // 붙이고 떼는 필드(첨부·링크)는 한쪽 값만 있다 - "첨부를 추가했습니다 화면초안.png"
+  if (ITEM_HISTORY_FIELDS.includes(field) && Boolean(beforeDisplay) !== Boolean(afterDisplay)) {
+    return { text: `${label}${objectParticle(label)} ${afterDisplay ? '추가했습니다' : '삭제했습니다'}`, value: afterDisplay || beforeDisplay };
+  }
   const text = `${label}${objectParticle(label)} 바꿨습니다`;
   if (field === 'description') return { text };
   return {
