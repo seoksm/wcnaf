@@ -149,6 +149,37 @@ public class IssueCommand {
         private final UUID replacementAssigneeId;
     }
 
+    /** 일괄 변경 작업(ISS-07 1단계) - 이동은 이슈별 이동(ISS-06)을 쓴다, 워치는 3차 */
+    public enum BulkOperation {
+        EDIT, TRANSITION, DELETE
+    }
+
+    /** 일괄 편집 레이블 - 추가·교체·제거 */
+    public enum LabelMode {
+        ADD, REPLACE, REMOVE
+    }
+
+    /** 일괄 변경(ISS-07). change*가 true인 필드만 바꾼다(값이 null이면 비우기) */
+    @Getter
+    @Builder
+    @ToString
+    public static class BulkCommand {
+        private final BulkOperation operation;
+        private final List<String> issueKeys;
+        private final boolean changeAssignee;
+        private final UUID assigneeId;
+        private final boolean changePriority;
+        private final String priority;
+        private final boolean changeDueDate;
+        private final LocalDate dueDate;
+        /** null이면 레이블은 바꾸지 않는다 */
+        private final LabelMode labelMode;
+        private final List<String> labels;
+        /** 상태 전환 - 전환 이름(선택 이슈의 공통 전환), 완료 범주로 가면 해결 상태 */
+        private final String transitionName;
+        private final String resolution;
+    }
+
     public enum ActivityType {
         ALL, COMMENT, HISTORY
     }

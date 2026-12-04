@@ -11,6 +11,9 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMovePreviewResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkTransitionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
@@ -134,6 +137,34 @@ public class IssueApiController implements IssueApi {
     @Override
     public CommonResponse<IssueDeleteResponseDto> removeIssue(String issueKey) {
         return CommonResponse.success(IssueDeleteResponseDto.builder().deletedCount(issueFacade.removeIssue(issueKey)).build());
+    }
+
+    @Override
+    public CommonResponse<List<IssueBulkTransitionResponseDto>> searchAllIssueBulkTransition(List<String> issueKeys) {
+        return CommonResponse.success(issueFacade.getBulkTransitions(issueKeys).stream()
+                .map(MAPPER::toBulkTransitionResponseDto).collect(Collectors.toList()));
+    }
+
+    @Override
+    public CommonResponse<IssueBulkResponseDto> registerIssueBulk(IssueBulkRequestDto dto) {
+        if (dto == null || dto.getOperation() == null) {
+            throw new InvalidParamException("할 작업을 고르세요(편집·상태 전환·삭제).");
+        }
+        IssueCommand.BulkCommand command = IssueCommand.BulkCommand.builder()
+                .operation(IssueCommand.BulkOperation.valueOf(dto.getOperation().name()))
+                .issueKeys(dto.getIssueKeys())
+                .changeAssignee(Boolean.TRUE.equals(dto.getChangeAssignee()))
+                .assigneeId(dto.getAssigneeId())
+                .changePriority(Boolean.TRUE.equals(dto.getChangePriority()))
+                .priority(dto.getPriority())
+                .changeDueDate(Boolean.TRUE.equals(dto.getChangeDueDate()))
+                .dueDate(MAPPER.map(dto.getDueDate()))
+                .labelMode(dto.getLabelMode() == null ? null : IssueCommand.LabelMode.valueOf(dto.getLabelMode().name()))
+                .labels(dto.getLabels())
+                .transitionName(dto.getTransitionName())
+                .resolution(dto.getResolution())
+                .build();
+        return CommonResponse.success(MAPPER.toBulkResponseDto(issueFacade.runBulk(command)));
     }
 
     @Override

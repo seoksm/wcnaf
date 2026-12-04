@@ -1947,6 +1947,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IssueDeleteResponseDto'
+  /issue/bulk/transition:
+    get:
+      tags:
+        - Issue
+      summary: 일괄 전환 - 공통 전환
+      operationId: searchAllIssueBulkTransition
+      description: 선택 이슈가 모두 지금 상태에서 할 수 있는 전환(이름 기준). 같은 프로젝트가 아니거나 관리자·멤버가 아니면 빈 목록. (SCR-ISS-07 1단계)
+      parameters:
+        - name: issueKeys
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueBulkTransitionResponseDto'
+  /issue/bulk:
+    post:
+      tags:
+        - Issue
+      summary: 일괄 변경 실행
+      operationId: registerIssueBulk
+      description: >-
+        편집(담당자·우선순위·기한·레이블 추가/교체/제거)·상태 전환(같은 프로젝트, 공통 전환)·삭제(관리자). 한 번에 200건.
+        이슈마다 단건 수정·전환·삭제와 같은 검사를 따로 하고 각자 저장한다 - 실패해도 나머지는 계속하고 건별 결과(성공·실패·건너뜀, 사유)를 준다.
+        진입은 이슈 목록 메뉴 기타1(일괄 변경) 권한. (SCR-ISS-07)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueBulkRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueBulkResponseDto'
   /issue/{issueKey}/move:
     get:
       tags:
@@ -5059,6 +5105,89 @@ components:
           items:
             type: string
             enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION, ORIGINAL_ESTIMATE, REMAINING_ESTIMATE]
+    IssueBulkOperation:
+      type: string
+      description: 일괄 변경 작업 - 편집·상태 전환·삭제
+      enum: [EDIT, TRANSITION, DELETE]
+    IssueLabelMode:
+      type: string
+      description: 일괄 편집 레이블 - 추가·교체·제거
+      enum: [ADD, REPLACE, REMOVE]
+    IssueBulkResultType:
+      type: string
+      enum: [SUCCESS, FAILED, SKIPPED]
+    IssueBulkRequestDto:
+      type: object
+      properties:
+        operation:
+          $ref: '#/components/schemas/IssueBulkOperation'
+        issueKeys:
+          type: array
+          description: 200건까지
+          items:
+            type: string
+        changeAssignee:
+          type: boolean
+        assigneeId:
+          type: string
+          format: UUID
+          description: changeAssignee일 때 비우면 미배정
+        changePriority:
+          type: boolean
+        priority:
+          type: string
+        changeDueDate:
+          type: boolean
+        dueDate:
+          type: string
+          format: date
+          description: changeDueDate일 때 비우면 기한 비우기
+        labelMode:
+          $ref: '#/components/schemas/IssueLabelMode'
+        labels:
+          type: array
+          items:
+            type: string
+        transitionName:
+          type: string
+        resolution:
+          type: string
+          description: 완료 범주로 가는 전환이면 해결 상태(비우면 기본)
+    IssueBulkResultResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        summary:
+          type: string
+        result:
+          $ref: '#/components/schemas/IssueBulkResultType'
+        reason:
+          type: string
+    IssueBulkResponseDto:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueBulkResultResponseDto'
+        successCount:
+          type: integer
+        failCount:
+          type: integer
+        skipCount:
+          type: integer
+    IssueBulkTransitionResponseDto:
+      type: object
+      properties:
+        name:
+          type: string
+        toStatusName:
+          type: string
+        toCategory:
+          $ref: '#/components/schemas/StatusCategory'
+        requiresResolution:
+          type: boolean
     IssueMovePreviewResponseDto:
       type: object
       properties:

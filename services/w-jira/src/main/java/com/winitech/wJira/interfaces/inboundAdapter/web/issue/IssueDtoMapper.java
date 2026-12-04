@@ -5,6 +5,9 @@ import com.winitech.wJira.domain.issue.IssueInfo;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueActivityResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueChildResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkResultResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkTransitionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyChangeResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveImpactResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveIssueResponseDto;
@@ -59,6 +62,12 @@ public interface IssueDtoMapper {
     IssueCommand.RegisterCommand toRegisterCommand(IssueRegisterRequestDto dto);
 
     IssueMovePreviewResponseDto toMovePreviewResponseDto(IssueInfo.MovePreview preview);
+
+    IssueBulkTransitionResponseDto toBulkTransitionResponseDto(IssueInfo.BulkTransition transition);
+
+    IssueBulkResponseDto toBulkResponseDto(IssueInfo.BulkOutcome outcome);
+
+    IssueBulkResultResponseDto toBulkResultResponseDto(IssueInfo.BulkResult result);
 
     IssueMoveIssueResponseDto toMoveIssueResponseDto(IssueInfo.MoveIssue issue);
 

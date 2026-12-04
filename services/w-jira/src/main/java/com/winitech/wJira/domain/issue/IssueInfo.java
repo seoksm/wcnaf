@@ -111,6 +111,40 @@ public class IssueInfo {
         private final String newKey;
     }
 
+    /** 일괄 변경 건별 결과(ISS-07 화면 C) */
+    public enum BulkResultType {
+        SUCCESS, FAILED, SKIPPED
+    }
+
+    @Getter
+    @Builder
+    public static class BulkResult {
+        private final String issueKey;
+        private final String summary;
+        private final BulkResultType result;
+        private final String reason;
+    }
+
+    @Getter
+    @Builder
+    public static class BulkOutcome {
+        private final List<BulkResult> results;
+        private final int successCount;
+        private final int failCount;
+        private final int skipCount;
+    }
+
+    /** 선택 이슈가 모두 할 수 있는 전환(같은 프로젝트일 때만) */
+    @Getter
+    @Builder
+    public static class BulkTransition {
+        private final String name;
+        private final String toStatusName;
+        private final WorkflowStatus.Category toCategory;
+        /** 완료 범주로 가면 해결 상태를 고른다 */
+        private final boolean requiresResolution;
+    }
+
     /** 복제 결과 - 새 이슈 키와 만든 건수(하위 작업 사본 포함) */
     @Getter
     @Builder

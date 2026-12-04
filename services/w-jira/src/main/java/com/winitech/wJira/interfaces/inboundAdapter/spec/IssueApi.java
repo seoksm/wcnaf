@@ -9,6 +9,9 @@ package com.winitech.wJira.interfaces.inboundAdapter.spec;
 import com.winitech.common.response.CommonResponse;
 
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueBulkTransitionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
@@ -160,6 +163,34 @@ public interface IssueApi {
     )
     CommonResponse<IssueArchiveResponseDto> registerIssueArchive(
         @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey
+    );
+
+
+    /**
+     * POST /issue/bulk : 일괄 변경 실행
+     * 편집(담당자·우선순위·기한·레이블 추가/교체/제거)·상태 전환(같은 프로젝트, 공통 전환)·삭제(관리자). 한 번에 200건. 이슈마다 단건 수정·전환·삭제와 같은 검사를 따로 하고 각자 저장한다 - 실패해도 나머지는 계속하고 건별 결과(성공·실패·건너뜀, 사유)를 준다. 진입은 이슈 목록 메뉴 기타1(일괄 변경) 권한. (SCR-ISS-07)
+     *
+     * @param issueBulkRequestDto  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "일괄 변경 실행",
+        nickname = "registerIssueBulk",
+        notes = "편집(담당자·우선순위·기한·레이블 추가/교체/제거)·상태 전환(같은 프로젝트, 공통 전환)·삭제(관리자). 한 번에 200건. 이슈마다 단건 수정·전환·삭제와 같은 검사를 따로 하고 각자 저장한다 - 실패해도 나머지는 계속하고 건별 결과(성공·실패·건너뜀, 사유)를 준다. 진입은 이슈 목록 메뉴 기타1(일괄 변경) 권한. (SCR-ISS-07)",
+        response = IssueBulkResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueBulkResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.POST,
+        value = "/issue/bulk",
+        produces = { "application/json" },
+        consumes = { "application/json" }
+    )
+    CommonResponse<IssueBulkResponseDto> registerIssueBulk(
+        @ApiParam(value = "") @Valid @RequestBody(required = false) IssueBulkRequestDto issueBulkRequestDto
     );
 
 
@@ -329,6 +360,34 @@ public interface IssueApi {
         @ApiParam(value = "2차 — 보관된 이슈도 함께(ISS-02 5번). 기본 false") @Valid @RequestParam(value = "includeArchived", required = false) Boolean includeArchived,
         @ApiParam(value = "0부터") @Valid @RequestParam(value = "page", required = false) Integer page,
         @ApiParam(value = "기본 20 (20·50·100)") @Valid @RequestParam(value = "size", required = false) Integer size
+    );
+
+
+    /**
+     * GET /issue/bulk/transition : 일괄 전환 - 공통 전환
+     * 선택 이슈가 모두 지금 상태에서 할 수 있는 전환(이름 기준). 같은 프로젝트가 아니거나 관리자·멤버가 아니면 빈 목록. (SCR-ISS-07 1단계)
+     *
+     * @param issueKeys  (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "일괄 전환 - 공통 전환",
+        nickname = "searchAllIssueBulkTransition",
+        notes = "선택 이슈가 모두 지금 상태에서 할 수 있는 전환(이름 기준). 같은 프로젝트가 아니거나 관리자·멤버가 아니면 빈 목록. (SCR-ISS-07 1단계)",
+        response = IssueBulkTransitionResponseDto.class,
+        responseContainer = "List"
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueBulkTransitionResponseDto.class, responseContainer = "List")
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/issue/bulk/transition",
+        produces = { "application/json" }
+    )
+    CommonResponse<List<IssueBulkTransitionResponseDto>> searchAllIssueBulkTransition(
+        @NotNull @ApiParam(value = "", required = true) @Valid @RequestParam(value = "issueKeys", required = true) List<String> issueKeys
     );
 
 

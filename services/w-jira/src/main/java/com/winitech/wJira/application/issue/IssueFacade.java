@@ -6,6 +6,7 @@ import com.winitech.wJira.domain.issue.IssueCommand;
 import com.winitech.wJira.domain.issue.IssueComment;
 import com.winitech.wJira.domain.issue.IssueInfo;
 import com.winitech.wJira.domain.issue.IssueMoveService;
+import com.winitech.wJira.domain.issue.IssueBulkService;
 import com.winitech.wJira.domain.issue.IssueService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class IssueFacade {
     private final IssueService issueService;
     private final IssueCloneService issueCloneService;
     private final IssueMoveService issueMoveService;
+    private final IssueBulkService issueBulkService;
 
     public IssueInfo.Key postIssue(IssueCommand.RegisterCommand command) {
         return translate(() -> issueService.createIssue(command));
@@ -60,6 +62,15 @@ public class IssueFacade {
 
     public int removeIssue(String issueKey) {
         return translate(() -> issueService.deleteIssue(issueKey));
+    }
+
+    public List<IssueInfo.BulkTransition> getBulkTransitions(List<String> issueKeys) {
+        return issueBulkService.loadBulkTransitions(issueKeys);
+    }
+
+    /** 건마다 따로 저장한다 - 낙관적 잠금 충돌도 건별 결과로 돌려준다 */
+    public IssueInfo.BulkOutcome runBulk(IssueCommand.BulkCommand command) {
+        return issueBulkService.runBulk(command);
     }
 
     public IssueInfo.MovePreview getMovePreview(String issueKey, String targetProjectKey) {
