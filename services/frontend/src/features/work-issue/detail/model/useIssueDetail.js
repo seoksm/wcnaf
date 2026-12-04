@@ -76,6 +76,8 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
   onDeletedRef.current = onDeleted;
   const detailRef = useRef(detail);
   detailRef.current = detail;
+  // 지금 detail을 어떤 키로 읽었는지 - 이동한 이슈는 이전 키로 읽어도 새 키 detail이 온다(ISS-06)
+  const [loadedKey, setLoadedKey] = useState(null);
 
   const load = useCallback(async (key = issueKey, { silent = false } = {}) => {
     if (!key || !connectorRef.current) return null;
@@ -84,6 +86,7 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
       const data = await fetchIssue(connectorRef.current, key);
       if (data?.result === 'SUCCESS') {
         setDetail(data.data);
+        setLoadedKey(key);
         setError('');
         return data.data;
       }
@@ -99,6 +102,7 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
 
   useEffect(() => {
     setDetail(null);
+    setLoadedKey(null);
     setError('');
     setParentKeyword('');
     if (hasConnector && issueKey) load(issueKey);
@@ -373,6 +377,7 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
 
   return {
     detail,
+    loadedKey,
     isLoading,
     error,
     isSaving,

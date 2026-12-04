@@ -7,6 +7,7 @@ import { useIssueAttachments } from '@/features/work-issue/attachment';
 import { useIssueTransition } from '@/features/work-issue/transition';
 import { useIssueCreate } from '@/features/work-issue/create';
 import { useIssueClone } from '@/features/work-issue/clone';
+import { useIssueMove } from '@/features/work-issue/move';
 
 /**
  * SCR-ISS-03 이슈 상세를 여는 화면(이슈 목록·보드·내 이슈, 단독 라우트)이 함께 쓰는 조합.
@@ -116,6 +117,14 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     },
   });
 
+  // 옮기면 키가 바뀌므로 새 키로 연다(ISS-06 화면 C)
+  const move = useIssueMove({
+    onMoved: ({ issueKey: movedKey }) => {
+      markChanged();
+      openIssue(movedKey);
+    },
+  });
+
   /** 함께 복제할 수 있는 건수 - 하위 작업은 표준 계층 이슈의 하위만(에픽의 이슈는 복제하지 않는다) */
   const openClone = () => {
     const detail = issue.detail;
@@ -181,5 +190,7 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     restore: () => changeArchive(false),
     clone,
     openClone,
+    move,
+    openMove: () => issue.detail && move.open(issue.detail),
   };
 };

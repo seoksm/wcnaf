@@ -13,6 +13,7 @@ import { IssueCreateDialog } from '@/features/work-issue/create';
 import { IssueLinkPanel } from '@/features/work-issue/link';
 import { IssueAttachmentPanel } from '@/features/work-issue/attachment';
 import { IssueCloneDialog } from '@/features/work-issue/clone';
+import { IssueMoveDialog } from '@/features/work-issue/move';
 
 /** ISS-03 화면 A·B 공통 본문 - 왼쪽 본문(요약·설명·하위 이슈·연결된 이슈·활동), 오른쪽 상태·세부 정보 */
 export const IssueDetailContent = ({ host }) => {
@@ -48,6 +49,7 @@ export const IssueDetailContent = ({ host }) => {
               onArchive={host.archive}
               onRestore={host.restore}
               onClone={host.openClone}
+              onMove={host.openMove}
               onLogWork={host.worklog.enabled ? host.worklog.openCreate : undefined}
               toolbarExtra={(host.links.canEdit || host.attachments.canAttach) ? (
                 <>
@@ -93,6 +95,7 @@ export const IssueDetailContent = ({ host }) => {
       <IssueCreateDialog create={host.create} />
       <WorklogDialog worklog={host.worklog} />
       <IssueCloneDialog clone={host.clone} />
+      <IssueMoveDialog move={host.move} />
     </>
   );
 };

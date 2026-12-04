@@ -38,6 +38,15 @@ const IssueViewContent = ({ issueKey }) => {
 
   const detail = host.issue.detail;
 
+  // 이동한 이슈를 이전 키로 열면 서버가 새 키 이슈를 준다 - 주소도 새 키로 바꾼다(ISS-06).
+  // 이 주소의 키로 읽은 detail일 때만(다른 이슈로 넘어가는 사이의 이전 detail로는 되돌리지 않는다)
+  const { loadedKey } = host.issue;
+  useEffect(() => {
+    if (loadedKey === issueKey && detail?.issueKey && detail.issueKey !== issueKey) {
+      navigate(`/issue/${detail.issueKey}`, { replace: true });
+    }
+  }, [detail?.issueKey, issueKey, loadedKey, navigate]);
+
   return (
     <WiniBox ui="noAutoGap" className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 p-4">
       <WiniBox ui="noAutoGap" className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">

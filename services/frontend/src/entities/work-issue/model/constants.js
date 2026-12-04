@@ -145,6 +145,7 @@ export const describeHistory = (activity) => {
     return { text: '워크플로 변경으로 상태가 바뀌었습니다', before: beforeDisplay || '없음', after: afterDisplay || '없음' };
   }
   if (field === 'archived') return { text: afterDisplay ? '이슈를 보관했습니다' : '이슈를 복원했습니다' };
+  if (field === 'project') return { text: '이슈를 다른 프로젝트로 옮겼습니다', before: beforeDisplay || '없음', after: afterDisplay || '없음' };
   const label = HISTORY_FIELD_LABEL[field] || field || '값';
   // 붙이고 떼는 필드(첨부·링크)는 한쪽 값만 있다 - "첨부를 추가했습니다 화면초안.png"
   if (ITEM_HISTORY_FIELDS.includes(field) && Boolean(beforeDisplay) !== Boolean(afterDisplay)) {
