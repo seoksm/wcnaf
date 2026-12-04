@@ -13,7 +13,7 @@ import { ISSUE_SUMMARY_MAX } from '@/entities/work-issue';
 
 const OPTIONS = [
   { name: 'includeSubTasks', countKey: 'subTasks', label: '하위 작업' },
-  { name: 'includeLinks', countKey: 'links', label: '이슈 링크' },
+  { name: 'includeLinks', countKey: 'links', label: '링크(이슈·웹 링크)' },
   { name: 'includeAttachments', countKey: 'attachments', label: '첨부 파일' },
 ];
 
