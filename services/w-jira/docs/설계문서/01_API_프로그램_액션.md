@@ -172,17 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 41 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4) |
+| WINIWORK_MY_ISSUE | 43 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
 | WINIWORK_PROJECT_LIST | 19 (V11 +1, V12 +2, V15 +1) |
-| WINIWORK_ISSUE_LIST | 42 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4) |
-| WINIWORK_ISSUE_BOARD | 43 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4) |
+| WINIWORK_ISSUE_LIST | 44 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
+| WINIWORK_ISSUE_BOARD | 45 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
 | WINIWORK_PROJECT_MANAGEMENT | 46 (V7 +2, V8 +1, V11 +7, V12 +5, V15 +1) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 47 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4) |
-| WINIWORK_REPORT | 48 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4) |
-| WINIWORK_RELEASE | 40 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4) |
-| 합계 | 339 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26) |
+| WINIWORK_SPRINT_MANAGEMENT | 49 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
+| WINIWORK_REPORT | 50 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
+| WINIWORK_RELEASE | 42 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
+| 합계 | 351 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -354,3 +354,13 @@
 | INSERT | `w-jira/commonFile/prepareUpload` | 파일 올리기 준비(presigned URL) - 이슈 만들기 9번·상세 첨부 |
 
 내려받기·미리 보기(`commonFile/download/*`·`preview/*`)는 게이트웨이가 서명 ID로 로그인 없이 통과시키므로 등록하지 않는다. 이슈 만들기의 첨부는 기존 `INSERT w-jira/issue`에 `attachmentFileIds`로 담는다.
+
+## 13. 2차 이슈 보관·복원 (V16, 2026-12-04)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V16__wini_work_issue_archive.sql`이다. 새 메뉴는 없다.
+이슈 상세를 여는 프로그램 6곳(내 이슈·이슈 목록·이슈 보드·백로그·보고서·릴리스)에 아래 2건씩(12건)을 넣는다. 목록의 "보관 이슈 포함"은 기존 `SELECT w-jira/issue`에 `includeArchived` 조건만 더한다.
+
+| authType | URI 패턴 | 용도 |
+|---|---|---|
+| INSERT | `w-jira/issue/*/archive` | 보관(관리자, 하위 작업 포함) |
+| DELETE | `w-jira/issue/*/archive` | 복원(관리자) |
