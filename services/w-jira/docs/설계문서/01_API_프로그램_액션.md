@@ -174,7 +174,7 @@
 |---|---|
 | WINIWORK_MY_ISSUE | 46 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_PROJECT_LIST | 19 (V11 +1, V12 +2, V15 +1) |
-| WINIWORK_ISSUE_LIST | 47 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
+| WINIWORK_ISSUE_LIST | 49 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2, V19 +2) |
 | WINIWORK_ISSUE_BOARD | 48 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_PROJECT_MANAGEMENT | 46 (V7 +2, V8 +1, V11 +7, V12 +5, V15 +1) |
 | WINIWORK_PROJECT_ROLE | 4 |
@@ -182,7 +182,7 @@
 | WINIWORK_SPRINT_MANAGEMENT | 52 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_REPORT | 53 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_RELEASE | 45 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
-| 합계 | 369 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6 + V18 12) |
+| 합계 | 371 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6 + V18 12 + V19 2) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -383,3 +383,13 @@
 |---|---|---|
 | SELECT | `w-jira/issue/*/move` | 이동 미리 보기(예상 새 키·상태 매핑 행·필드 영향) |
 | INSERT | `w-jira/issue/*/move` | 이동 실행 |
+
+## 16. 2차 일괄 변경 (V19, 2026-12-04)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V19__wini_work_issue_bulk.sql`이다. 새 메뉴는 없다.
+일괄 변경은 이슈 목록에서만 열므로 이슈 목록 프로그램에만 아래 2건을 넣는다. 버튼은 이슈 목록 메뉴 기타1(일괄 변경) 권한으로 보인다. 담당자 후보는 기존 [CTX] `w-jira/project/*/assignee-candidate`를 쓴다.
+
+| authType | URI 패턴 | 용도 |
+|---|---|---|
+| SELECT | `w-jira/issue/bulk/transition` | 선택 이슈의 공통 전환 |
+| INSERT | `w-jira/issue/bulk` | 일괄 편집·상태 전환·삭제 실행(200건) |
