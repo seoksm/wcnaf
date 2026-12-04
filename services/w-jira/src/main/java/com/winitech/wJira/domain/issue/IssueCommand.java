@@ -149,6 +149,23 @@ public class IssueCommand {
         private final UUID replacementAssigneeId;
     }
 
+    /** CSV 내보내기 열(ISS-02, SRH-006) - 화면 열 또는 전체 필드 */
+    public enum ExportColumn {
+        KEY("키"), PROJECT("프로젝트"), TYPE("유형"), SUMMARY("요약"), STATUS("상태"), ASSIGNEE("담당자"), REPORTER("보고자"),
+        PRIORITY("우선순위"), DUE_DATE("기한"), PARENT("상위"), RESOLUTION("해결 상태"), LABELS("레이블"),
+        CREATED_AT("생성 일시"), UPDATED_AT("수정 일시"), ARCHIVED("보관");
+
+        private final String label;
+
+        ExportColumn(String label) {
+            this.label = label;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+    }
+
     /** 일괄 변경 작업(ISS-07 1단계) - 이동은 이슈별 이동(ISS-06)을 쓴다, 워치는 3차 */
     public enum BulkOperation {
         EDIT, TRANSITION, DELETE

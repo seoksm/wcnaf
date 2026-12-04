@@ -58,21 +58,8 @@ public class IssueApiController implements IssueApi {
                                                                List<String> priorities, String dueFrom, String dueTo, String keyword,
                                                                String sort, String direction, Boolean includeArchived,
                                                                Integer page, Integer size) {
-        IssueCommand.SearchCondition condition = IssueCommand.SearchCondition.builder()
-                .projectKeys(projectKeys)
-                .issueTypes(issueTypes)
-                .statusFilter(toEnum(IssueCommand.StatusFilter.class, statusFilter, IssueCommand.StatusFilter.ALL, "상태 조건"))
-                .statusNames(statusNames)
-                .assigneeFilter(toEnum(IssueCommand.AssigneeFilter.class, assigneeFilter, IssueCommand.AssigneeFilter.ALL, "담당자 조건"))
-                .assigneeIds(assigneeIds)
-                .priorities(priorities)
-                .dueFrom(parseDate(dueFrom))
-                .dueTo(parseDate(dueTo))
-                .keyword(keyword)
-                .sort(toEnum(IssueCommand.SortField.class, sort, IssueCommand.SortField.KEY, "정렬"))
-                .ascending("ASC".equalsIgnoreCase(direction))
-                .includeArchived(Boolean.TRUE.equals(includeArchived))
-                .build();
+        IssueCommand.SearchCondition condition = searchCondition(projectKeys, issueTypes, statusFilter, statusNames, assigneeFilter,
+                assigneeIds, priorities, dueFrom, dueTo, keyword, sort, direction, includeArchived);
         Page<IssueInfo.ListItem> result = issueFacade.getIssues(condition, page, size);
         return CommonResponse.success(IssuePageResponseDto.builder()
                 .content(result.getContent().stream().map(MAPPER::toResponseDto).collect(Collectors.toList()))
@@ -228,6 +215,28 @@ public class IssueApiController implements IssueApi {
             throw new InvalidParamException("전환 정보를 입력하세요.");
         }
         return CommonResponse.success(MAPPER.toStatusChangeResponseDto(issueFacade.reviseStatus(issueKey, MAPPER.toStatusChangeCommand(dto))));
+    }
+
+    /** 이슈 목록 조건(ISS-02) - 목록 조회와 CSV 내보내기가 같은 조건을 쓴다 */
+    static IssueCommand.SearchCondition searchCondition(List<String> projectKeys, List<String> issueTypes, String statusFilter,
+                                                        List<String> statusNames, String assigneeFilter, List<UUID> assigneeIds,
+                                                        List<String> priorities, String dueFrom, String dueTo, String keyword,
+                                                        String sort, String direction, Boolean includeArchived) {
+        return IssueCommand.SearchCondition.builder()
+                .projectKeys(projectKeys)
+                .issueTypes(issueTypes)
+                .statusFilter(toEnum(IssueCommand.StatusFilter.class, statusFilter, IssueCommand.StatusFilter.ALL, "상태 조건"))
+                .statusNames(statusNames)
+                .assigneeFilter(toEnum(IssueCommand.AssigneeFilter.class, assigneeFilter, IssueCommand.AssigneeFilter.ALL, "담당자 조건"))
+                .assigneeIds(assigneeIds)
+                .priorities(priorities)
+                .dueFrom(parseDate(dueFrom))
+                .dueTo(parseDate(dueTo))
+                .keyword(keyword)
+                .sort(toEnum(IssueCommand.SortField.class, sort, IssueCommand.SortField.KEY, "정렬"))
+                .ascending("ASC".equalsIgnoreCase(direction))
+                .includeArchived(Boolean.TRUE.equals(includeArchived))
+                .build();
     }
 
     static <E extends Enum<E>> E toEnum(Class<E> type, String value, E defaultValue, String label) {

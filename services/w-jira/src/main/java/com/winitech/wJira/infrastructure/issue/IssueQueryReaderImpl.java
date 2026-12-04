@@ -28,6 +28,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -110,8 +111,14 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
             where.append(" and not i.archived");
         }
         if (StringUtils.hasText(condition.getKeyword())) {
-            // 키는 정확히 일치, 요약은 포함 검색(ISS-02)
+            // 키(이동 전 키 포함)는 정확히 일치, 요약·설명·댓글은 포함 검색(ISS-02, 2차 전체 텍스트 SRH-003).
+            // 설명·댓글은 HTML 태그를 빼고 보며, 댓글은 내가 볼 수 있는 것만(활동 탭과 같은 공개 범위)
             where.append(" and (i.issue_key = upper(:keywordExact) or i.summary ilike :keyword escape '\\'"
+                    + " or regexp_replace(coalesce(i.description, ''), '<[^>]*>', ' ', 'g') ilike :keyword escape '\\'"
+                    + " or exists (select 1 from issue_comment c where c.issue_id = i.issue_id and c.deleted_at is null"
+                    + " and regexp_replace(c.content, '<[^>]*>', ' ', 'g') ilike :keyword escape '\\'"
+                    + " and (c.author_id = :userId or c.visibility = 'ALL'"
+                    + " or (c.visibility = 'ADMIN_MEMBER' and m.role in ('ADMIN', 'MEMBER')) or (c.visibility = 'ADMIN' and m.role = 'ADMIN')))"
                     + " or exists (select 1 from issue_key_history kh where kh.issue_id = i.issue_id and kh.old_key = upper(:keywordExact)))");
             params.addValue("keywordExact", condition.getKeyword().trim());
             params.addValue("keyword", likeContains(condition.getKeyword()));
@@ -404,6 +411,19 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
     public List<String> findLabels(UUID issueId) {
         return jdbcTemplate.queryForList("select label from issue_label where issue_id = :issueId order by seq",
                 new MapSqlParameterSource("issueId", issueId), String.class);
+    }
+
+    @Override
+    public Map<UUID, List<String>> findLabelsOf(Collection<UUID> issueIds) {
+        Map<UUID, List<String>> labels = new HashMap<>();
+        if (issueIds == null || issueIds.isEmpty()) {
+            return labels;
+        }
+        jdbcTemplate.query("select issue_id, label from issue_label where issue_id in (:issueIds) order by issue_id, seq",
+                new MapSqlParameterSource("issueIds", issueIds), (rs) -> {
+                    labels.computeIfAbsent(rs.getObject("issue_id", UUID.class), id -> new ArrayList<>()).add(rs.getString("label"));
+                });
+        return labels;
     }
 
     @Override

@@ -111,6 +111,14 @@ public class IssueInfo {
         private final String newKey;
     }
 
+    /** 내려받을 파일 */
+    @Getter
+    @Builder
+    public static class ExportFile {
+        private final String fileName;
+        private final byte[] content;
+    }
+
     /** 일괄 변경 건별 결과(ISS-07 화면 C) */
     public enum BulkResultType {
         SUCCESS, FAILED, SKIPPED

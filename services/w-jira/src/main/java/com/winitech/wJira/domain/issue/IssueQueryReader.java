@@ -32,6 +32,9 @@ public interface IssueQueryReader {
     /** 프로젝트가 마지막으로 발급한 이슈 번호(발급하지 않고 본다 - 이동 미리 보기의 새 키) */
     int lastIssueNumber(UUID projectId);
 
+    /** 여러 이슈의 레이블(지정 순서) - 내보내기 */
+    Map<UUID, List<String>> findLabelsOf(Collection<UUID> issueIds);
+
     /** 이슈의 레이블(지정 순서) */
     List<String> findLabels(UUID issueId);
 
