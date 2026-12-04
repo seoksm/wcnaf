@@ -8,6 +8,7 @@ package com.winitech.wJira.interfaces.inboundAdapter.spec;
 
 import com.winitech.common.response.CommonResponse;
 
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyResponseDto;
@@ -131,6 +132,33 @@ public interface IssueApi {
 
 
     /**
+     * POST /issue/{issueKey}/archive : 이슈 보관
+     * 관리자 전용(USR-ISS-018). 하위 작업도 함께 보관한다(에픽의 이슈는 그대로). 보관한 이슈는 목록(기본)·보드·백로그·내 이슈·후보 목록에서 빠지고 읽기 전용이 된다(편집·전환·댓글·링크·첨부·작업 로그 불가). 보고서·집계에는 남는다. 이력 \&quot;archived\&quot;를 남긴다. (SCR-ISS-03 ⋯ 더보기)
+     *
+     * @param issueKey 이슈 키(예 WW-110) (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "이슈 보관",
+        nickname = "registerIssueArchive",
+        notes = "관리자 전용(USR-ISS-018). 하위 작업도 함께 보관한다(에픽의 이슈는 그대로). 보관한 이슈는 목록(기본)·보드·백로그·내 이슈·후보 목록에서 빠지고 읽기 전용이 된다(편집·전환·댓글·링크·첨부·작업 로그 불가). 보고서·집계에는 남는다. 이력 \"archived\"를 남긴다. (SCR-ISS-03 ⋯ 더보기)",
+        response = IssueArchiveResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueArchiveResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.POST,
+        value = "/issue/{issueKey}/archive",
+        produces = { "application/json" }
+    )
+    CommonResponse<IssueArchiveResponseDto> registerIssueArchive(
+        @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey
+    );
+
+
+    /**
      * DELETE /issue/{issueKey} : 이슈 삭제
      * 관리자 전용 소프트 삭제(C-14). 하위 작업도 함께 삭제하고 목록·보드·검색·집계에서 뺀다. 키는 재사용하지 않는다. 이력 DELETE를 남긴다. (SCR-ISS-03 3번)
      *
@@ -158,6 +186,33 @@ public interface IssueApi {
 
 
     /**
+     * DELETE /issue/{issueKey}/archive : 이슈 복원
+     * 관리자 전용. 함께 보관된 하위 작업도 복원한다. 하위 작업의 상위가 보관돼 있으면 상위부터 복원해야 한다. (SCR-ISS-03 보관 안내)
+     *
+     * @param issueKey 이슈 키(예 WW-110) (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "이슈 복원",
+        nickname = "removeIssueArchive",
+        notes = "관리자 전용. 함께 보관된 하위 작업도 복원한다. 하위 작업의 상위가 보관돼 있으면 상위부터 복원해야 한다. (SCR-ISS-03 보관 안내)",
+        response = IssueArchiveResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueArchiveResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.DELETE,
+        value = "/issue/{issueKey}/archive",
+        produces = { "application/json" }
+    )
+    CommonResponse<IssueArchiveResponseDto> removeIssueArchive(
+        @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey
+    );
+
+
+    /**
      * GET /issue : 이슈 검색
      * 본인이 역할을 가진 프로젝트의 이슈만. 삭제된 이슈 제외. 키워드는 이슈 키 정확히 일치 또는 요약 포함. 상태는 statusFilter(미해결·완료 범주)와 statusNames(개별 상태 이름, 프로젝트 공통 이름)로 거른다. 기본 정렬 키 내림차순. 우선순위 정렬은 공통코드 정렬순서 기준(C-13). (SCR-ISS-02)
      *
@@ -173,6 +228,7 @@ public interface IssueApi {
      * @param keyword  (optional)
      * @param sort 기본 KEY (optional)
      * @param direction 기본 DESC (optional)
+     * @param includeArchived 2차 — 보관된 이슈도 함께(ISS-02 5번). 기본 false (optional)
      * @param page 0부터 (optional)
      * @param size 기본 20 (20·50·100) (optional)
      * @return OK (status code 200)
@@ -205,6 +261,7 @@ public interface IssueApi {
         @ApiParam(value = "") @Valid @RequestParam(value = "keyword", required = false) String keyword,
         @ApiParam(value = "기본 KEY", allowableValues = "KEY, SUMMARY, STATUS, ASSIGNEE, REPORTER, PRIORITY, DUE_DATE, PARENT, UPDATED_AT") @Valid @RequestParam(value = "sort", required = false) String sort,
         @ApiParam(value = "기본 DESC", allowableValues = "ASC, DESC") @Valid @RequestParam(value = "direction", required = false) String direction,
+        @ApiParam(value = "2차 — 보관된 이슈도 함께(ISS-02 5번). 기본 false") @Valid @RequestParam(value = "includeArchived", required = false) Boolean includeArchived,
         @ApiParam(value = "0부터") @Valid @RequestParam(value = "page", required = false) Integer page,
         @ApiParam(value = "기본 20 (20·50·100)") @Valid @RequestParam(value = "size", required = false) Integer size
     );

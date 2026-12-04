@@ -52,7 +52,7 @@ public class MyIssueQueryReaderImpl implements MyIssueQueryReader {
             params.addValue("doneSince", doneSince);
         }
         String sql = COLUMNS + ", cast(null as timestamp) as viewed_at " + FROM
-                + " where not i.deleted and " + owner + " = :userId and (s.category <> 'DONE'" + done + ")";
+                + " where not i.deleted and not i.archived and " + owner + " = :userId and (s.category <> 'DONE'" + done + ")";
         return jdbcTemplate.query(sql, params, ITEM_MAPPER);
     }
 
@@ -60,7 +60,7 @@ public class MyIssueQueryReaderImpl implements MyIssueQueryReader {
     public List<MyIssueInfo.Item> findRecent(UUID userId, LocalDateTime viewedSince, int limit) {
         String sql = COLUMNS + ", v.viewed_at " + FROM + """
                 join issue_view v on v.issue_id = i.issue_id and v.user_id = :userId
-                where not i.deleted and v.viewed_at >= :viewedSince
+                where not i.deleted and not i.archived and v.viewed_at >= :viewedSince
                 order by v.viewed_at desc
                 limit :limit
                 """;
@@ -75,7 +75,7 @@ public class MyIssueQueryReaderImpl implements MyIssueQueryReader {
                 select count(*) from issue i
                 join project_member m on m.project_id = i.project_id and m.user_id = :userId
                 join workflow_status s on s.status_id = i.status_id
-                where not i.deleted and s.category <> 'DONE' and
+                where not i.deleted and not i.archived and s.category <> 'DONE' and
                 """;
         String sql = "select (" + unresolved + " i.assignee_id = :userId) as assigned_count, "
                 + "(" + unresolved + " i.reporter_id = :userId) as reported_count, "
@@ -84,7 +84,7 @@ public class MyIssueQueryReaderImpl implements MyIssueQueryReader {
                     select 1 from issue_view v
                     join issue i on i.issue_id = v.issue_id
                     join project_member m on m.project_id = i.project_id and m.user_id = :userId
-                    where v.user_id = :userId and v.viewed_at >= :viewedSince and not i.deleted
+                    where v.user_id = :userId and v.viewed_at >= :viewedSince and not i.deleted and not i.archived
                     limit :limit) r) as recent_count
                 """;
         return jdbcTemplate.queryForObject(sql, new MapSqlParameterSource("userId", userId)

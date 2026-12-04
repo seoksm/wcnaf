@@ -23,6 +23,12 @@ public interface IssueService {
 
     int deleteIssue(String issueKey);
 
+    /** 보관한 건수(하위 작업 포함) */
+    int archiveIssue(String issueKey);
+
+    /** 복원한 건수(하위 작업 포함) */
+    int restoreIssue(String issueKey);
+
     List<IssueInfo.Summary> loadParentCandidates(String projectKey, String childIssueType, String keyword, String excludeIssueKey);
 
     /** 레이블 자동 완성(ISS-01·03) - 프로젝트에서 쓰는 레이블 중 keyword 포함, 많이 쓴 순 최대 20개. 프로젝트 역할 전원 */

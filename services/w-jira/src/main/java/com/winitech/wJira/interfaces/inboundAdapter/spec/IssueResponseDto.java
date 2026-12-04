@@ -73,6 +73,8 @@ public class IssueResponseDto {
 
   private Boolean editable;
 
+  private Boolean archived;
+
   private Long version;
 
   private OffsetDateTime createdAt;
@@ -405,11 +407,11 @@ public class IssueResponseDto {
   }
 
   /**
-   * 관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠)
+   * 관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠). 보관된 이슈는 false
    * @return editable
   */
   
-  @ApiModelProperty(value = "관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠)")
+  @ApiModelProperty(value = "관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠). 보관된 이슈는 false")
   @JsonProperty("editable")
   public Boolean getEditable() {
     return editable;
@@ -417,6 +419,26 @@ public class IssueResponseDto {
 
   public void setEditable(Boolean editable) {
     this.editable = editable;
+  }
+
+  public IssueResponseDto archived(Boolean archived) {
+    this.archived = archived;
+    return this;
+  }
+
+  /**
+   * 2차 — 보관된 이슈(includeArchived일 때만 온다). 흐린 행
+   * @return archived
+  */
+  
+  @ApiModelProperty(value = "2차 — 보관된 이슈(includeArchived일 때만 온다). 흐린 행")
+  @JsonProperty("archived")
+  public Boolean getArchived() {
+    return archived;
+  }
+
+  public void setArchived(Boolean archived) {
+    this.archived = archived;
   }
 
   public IssueResponseDto version(Long version) {
@@ -505,6 +527,7 @@ public class IssueResponseDto {
         Objects.equals(this.parentIssueKey, issueResponseDto.parentIssueKey) &&
         Objects.equals(this.parentSummary, issueResponseDto.parentSummary) &&
         Objects.equals(this.editable, issueResponseDto.editable) &&
+        Objects.equals(this.archived, issueResponseDto.archived) &&
         Objects.equals(this.version, issueResponseDto.version) &&
         Objects.equals(this.createdAt, issueResponseDto.createdAt) &&
         Objects.equals(this.updatedAt, issueResponseDto.updatedAt);
@@ -512,7 +535,7 @@ public class IssueResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, statusId, statusName, statusCategory, assignee, reporter, priority, resolution, dueDate, parentIssueKey, parentSummary, editable, version, createdAt, updatedAt);
+    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, statusId, statusName, statusCategory, assignee, reporter, priority, resolution, dueDate, parentIssueKey, parentSummary, editable, archived, version, createdAt, updatedAt);
   }
 
   @Override
@@ -536,6 +559,7 @@ public class IssueResponseDto {
     sb.append("    parentIssueKey: ").append(toIndentedString(parentIssueKey)).append("\n");
     sb.append("    parentSummary: ").append(toIndentedString(parentSummary)).append("\n");
     sb.append("    editable: ").append(toIndentedString(editable)).append("\n");
+    sb.append("    archived: ").append(toIndentedString(archived)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");

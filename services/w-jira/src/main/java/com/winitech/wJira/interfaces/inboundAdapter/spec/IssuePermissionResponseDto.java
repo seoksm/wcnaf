@@ -48,6 +48,10 @@ public class IssuePermissionResponseDto {
 
   private Boolean canDelete;
 
+  private Boolean canArchive;
+
+  private Boolean canRestore;
+
   private Boolean canChangeSprint;
 
   private Boolean canChangeVersion;
@@ -196,6 +200,46 @@ public class IssuePermissionResponseDto {
     this.canDelete = canDelete;
   }
 
+  public IssuePermissionResponseDto canArchive(Boolean canArchive) {
+    this.canArchive = canArchive;
+    return this;
+  }
+
+  /**
+   * 2차 — 보관(관리자, 보관되지 않은 이슈)
+   * @return canArchive
+  */
+  
+  @ApiModelProperty(value = "2차 — 보관(관리자, 보관되지 않은 이슈)")
+  @JsonProperty("canArchive")
+  public Boolean getCanArchive() {
+    return canArchive;
+  }
+
+  public void setCanArchive(Boolean canArchive) {
+    this.canArchive = canArchive;
+  }
+
+  public IssuePermissionResponseDto canRestore(Boolean canRestore) {
+    this.canRestore = canRestore;
+    return this;
+  }
+
+  /**
+   * 2차 — 복원(관리자, 상위가 보관되지 않은 보관 이슈)
+   * @return canRestore
+  */
+  
+  @ApiModelProperty(value = "2차 — 복원(관리자, 상위가 보관되지 않은 보관 이슈)")
+  @JsonProperty("canRestore")
+  public Boolean getCanRestore() {
+    return canRestore;
+  }
+
+  public void setCanRestore(Boolean canRestore) {
+    this.canRestore = canRestore;
+  }
+
   public IssuePermissionResponseDto canChangeSprint(Boolean canChangeSprint) {
     this.canChangeSprint = canChangeSprint;
     return this;
@@ -292,6 +336,8 @@ public class IssuePermissionResponseDto {
         Objects.equals(this.canComment, issuePermissionResponseDto.canComment) &&
         Objects.equals(this.canDeleteOthersComment, issuePermissionResponseDto.canDeleteOthersComment) &&
         Objects.equals(this.canDelete, issuePermissionResponseDto.canDelete) &&
+        Objects.equals(this.canArchive, issuePermissionResponseDto.canArchive) &&
+        Objects.equals(this.canRestore, issuePermissionResponseDto.canRestore) &&
         Objects.equals(this.canChangeSprint, issuePermissionResponseDto.canChangeSprint) &&
         Objects.equals(this.canChangeVersion, issuePermissionResponseDto.canChangeVersion) &&
         Objects.equals(this.canChangeComponent, issuePermissionResponseDto.canChangeComponent) &&
@@ -300,7 +346,7 @@ public class IssuePermissionResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canChangeSprint, canChangeVersion, canChangeComponent, canLogWork);
+    return Objects.hash(canEdit, canTransition, canChangeReporter, canAddChild, canComment, canDeleteOthersComment, canDelete, canArchive, canRestore, canChangeSprint, canChangeVersion, canChangeComponent, canLogWork);
   }
 
   @Override
@@ -314,6 +360,8 @@ public class IssuePermissionResponseDto {
     sb.append("    canComment: ").append(toIndentedString(canComment)).append("\n");
     sb.append("    canDeleteOthersComment: ").append(toIndentedString(canDeleteOthersComment)).append("\n");
     sb.append("    canDelete: ").append(toIndentedString(canDelete)).append("\n");
+    sb.append("    canArchive: ").append(toIndentedString(canArchive)).append("\n");
+    sb.append("    canRestore: ").append(toIndentedString(canRestore)).append("\n");
     sb.append("    canChangeSprint: ").append(toIndentedString(canChangeSprint)).append("\n");
     sb.append("    canChangeVersion: ").append(toIndentedString(canChangeVersion)).append("\n");
     sb.append("    canChangeComponent: ").append(toIndentedString(canChangeComponent)).append("\n");

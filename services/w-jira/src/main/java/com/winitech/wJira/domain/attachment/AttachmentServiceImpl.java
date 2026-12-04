@@ -93,11 +93,12 @@ public class AttachmentServiceImpl extends EgovAbstractServiceImpl implements At
     private Context requireIssue(String issueKey, UUID me) {
         Issue issue = issueReader.findByKey(issueKey).orElseThrow(() -> new EntityNotFoundException(NOT_FOUND_MESSAGE));
         ProjectMember member = projectAccess.requireMemberOfProject(issue.getProjectId(), me, NOT_FOUND_MESSAGE).member();
-        return new Context(issue, member.getRole().canEditIssues(), member.isAdmin());
+        return new Context(issue, member.getRole().canEditIssues() && !issue.isArchived(), member.isAdmin());
     }
 
     private Context requireEditable(String issueKey, UUID me) {
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         if (!ctx.canEdit()) {
             throw new UnauthorizedException("이 프로젝트에서 첨부를 올리거나 지울 권한이 없습니다(뷰어).");
         }

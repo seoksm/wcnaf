@@ -58,6 +58,14 @@ public class IssueFacade {
         return translate(() -> issueService.deleteIssue(issueKey));
     }
 
+    public int archiveIssue(String issueKey) {
+        return translate(() -> issueService.archiveIssue(issueKey));
+    }
+
+    public int restoreIssue(String issueKey) {
+        return translate(() -> issueService.restoreIssue(issueKey));
+    }
+
     public List<IssueInfo.Summary> getParentCandidates(String projectKey, String childIssueType, String keyword, String excludeIssueKey) {
         return issueService.loadParentCandidates(projectKey, childIssueType, keyword, excludeIssueKey);
     }

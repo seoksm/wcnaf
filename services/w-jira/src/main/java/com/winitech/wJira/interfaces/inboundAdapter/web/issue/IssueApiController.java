@@ -7,6 +7,7 @@ import com.winitech.wJira.application.issue.IssueFacade;
 import com.winitech.wJira.domain.issue.IssueCommand;
 import com.winitech.wJira.domain.issue.IssueInfo;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueApi;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyResponseDto;
@@ -45,7 +46,8 @@ public class IssueApiController implements IssueApi {
     public CommonResponse<IssuePageResponseDto> searchAllIssue(List<String> projectKeys, List<String> issueTypes, String statusFilter,
                                                                List<String> statusNames, String assigneeFilter, List<UUID> assigneeIds,
                                                                List<String> priorities, String dueFrom, String dueTo, String keyword,
-                                                               String sort, String direction, Integer page, Integer size) {
+                                                               String sort, String direction, Boolean includeArchived,
+                                                               Integer page, Integer size) {
         IssueCommand.SearchCondition condition = IssueCommand.SearchCondition.builder()
                 .projectKeys(projectKeys)
                 .issueTypes(issueTypes)
@@ -59,6 +61,7 @@ public class IssueApiController implements IssueApi {
                 .keyword(keyword)
                 .sort(toEnum(IssueCommand.SortField.class, sort, IssueCommand.SortField.KEY, "정렬"))
                 .ascending("ASC".equalsIgnoreCase(direction))
+                .includeArchived(Boolean.TRUE.equals(includeArchived))
                 .build();
         Page<IssueInfo.ListItem> result = issueFacade.getIssues(condition, page, size);
         return CommonResponse.success(IssuePageResponseDto.builder()
@@ -124,6 +127,16 @@ public class IssueApiController implements IssueApi {
     @Override
     public CommonResponse<IssueDeleteResponseDto> removeIssue(String issueKey) {
         return CommonResponse.success(IssueDeleteResponseDto.builder().deletedCount(issueFacade.removeIssue(issueKey)).build());
+    }
+
+    @Override
+    public CommonResponse<IssueArchiveResponseDto> registerIssueArchive(String issueKey) {
+        return CommonResponse.success(IssueArchiveResponseDto.builder().count(issueFacade.archiveIssue(issueKey)).build());
+    }
+
+    @Override
+    public CommonResponse<IssueArchiveResponseDto> removeIssueArchive(String issueKey) {
+        return CommonResponse.success(IssueArchiveResponseDto.builder().count(issueFacade.restoreIssue(issueKey)).build());
     }
 
     @Override

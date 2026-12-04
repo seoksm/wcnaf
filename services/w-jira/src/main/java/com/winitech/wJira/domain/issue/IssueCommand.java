@@ -119,6 +119,8 @@ public class IssueCommand {
         private final String keyword;
         private final SortField sort;
         private final boolean ascending;
+        /** 2차 - 보관된 이슈도 함께(ISS-02 5번). 기본은 뺀다 */
+        private final boolean includeArchived;
     }
 
     public enum ActivityType {

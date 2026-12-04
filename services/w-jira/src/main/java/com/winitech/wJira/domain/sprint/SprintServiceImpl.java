@@ -371,7 +371,7 @@ public class SprintServiceImpl extends EgovAbstractServiceImpl implements Sprint
 
     private Issue requireProjectIssue(Project project, String issueKey) {
         return issueReader.findByKey(issueKey)
-                .filter(issue -> issue.getProjectId().equals(project.getId()))
+                .filter(issue -> issue.getProjectId().equals(project.getId()) && !issue.isArchived())
                 .orElseThrow(() -> new InvalidParamException("이슈를 찾을 수 없습니다(" + issueKey.trim() + "). 새로 고친 뒤 다시 시도하세요."));
     }
 

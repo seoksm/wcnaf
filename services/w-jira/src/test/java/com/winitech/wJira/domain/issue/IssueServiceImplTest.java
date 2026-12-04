@@ -509,6 +509,70 @@ class IssueServiceImplTest {
                         org.assertj.core.groups.Tuple.tuple(epic.getId(), IssueHistory.Type.DELETE));
     }
 
+    // ───── 보관·복원 ─────
+
+    @Test
+    void 보관은_관리자만_하고_하위_작업도_함께_보관되며_읽기_전용이_된다() {
+        Issue story = issue(project, 3, "STORY", todo, null);
+        Issue sub = issue(project, 4, "SUBTASK", todo, story);
+        when(issueReader.findChildren(story.getId())).thenReturn(List.of(sub));
+
+        assertThatThrownBy(() -> service.archiveIssue(story.getIssueKey())).isInstanceOf(UnauthorizedException.class);
+
+        member(ME, ProjectMember.Role.ADMIN);
+        assertThat(service.archiveIssue(story.getIssueKey())).isEqualTo(2);
+        assertThat(story.isArchived()).isTrue();
+        assertThat(sub.isArchived()).isTrue();
+        assertThat(story.getArchivedBy()).isEqualTo(ME);
+        assertThat(histories).extracting(IssueHistory::getField, IssueHistory::getAfterDisplay)
+                .containsOnly(org.assertj.core.groups.Tuple.tuple(IssueServiceImpl.ARCHIVED_FIELD, "보관됨"));
+        assertThat(events(IssueEvents.IssueChanged.class)).extracting(IssueEvents.IssueChanged::changedFields)
+                .containsOnly(List.of(IssueServiceImpl.ARCHIVED_FIELD));
+
+        // 보관된 이슈는 고칠 수 없고, 상세 권한도 모두 꺼진다(삭제·복원만)
+        assertThatThrownBy(() -> service.modifyIssue(story.getIssueKey(), IssueCommand.ModifyCommand.builder().version(0L).summary("바꿈").build()))
+                .isInstanceOf(IllegalStatusException.class).hasMessageContaining("보관된 이슈");
+        assertThatThrownBy(() -> service.addComment(story.getIssueKey(), "<p>댓글</p>", null)).isInstanceOf(IllegalStatusException.class);
+        assertThat(service.loadTransitions(story.getIssueKey())).isEmpty();
+        IssueInfo.Detail detail = service.loadIssue(story.getIssueKey());
+        assertThat(detail.isArchived()).isTrue();
+        assertThat(detail.getPermissions().isCanEdit()).isFalse();
+        assertThat(detail.getPermissions().isCanComment()).isFalse();
+        assertThat(detail.getPermissions().isCanArchive()).isFalse();
+        assertThat(detail.getPermissions().isCanRestore()).isTrue();
+        assertThat(detail.getPermissions().isCanDelete()).isTrue();
+        assertThatThrownBy(() -> service.archiveIssue(story.getIssueKey())).isInstanceOf(IllegalStatusException.class);
+    }
+
+    @Test
+    void 복원하면_함께_보관된_하위_작업도_돌아오고_상위가_보관된_하위는_따로_복원할_수_없다() {
+        member(ME, ProjectMember.Role.ADMIN);
+        Issue story = issue(project, 3, "STORY", todo, null);
+        Issue sub = issue(project, 4, "SUBTASK", todo, story);
+        when(issueReader.findChildren(story.getId())).thenReturn(List.of(sub));
+        service.archiveIssue(story.getIssueKey());
+
+        assertThatThrownBy(() -> service.restoreIssue(sub.getIssueKey()))
+                .isInstanceOf(IllegalStatusException.class).hasMessageContaining("상위 이슈를 먼저");
+        assertThat(service.loadIssue(sub.getIssueKey()).getPermissions().isCanRestore()).isFalse();
+
+        assertThat(service.restoreIssue(story.getIssueKey())).isEqualTo(2);
+        assertThat(story.isArchived()).isFalse();
+        assertThat(sub.isArchived()).isFalse();
+        assertThat(story.getArchivedAt()).isNull();
+        assertThatThrownBy(() -> service.restoreIssue(story.getIssueKey())).isInstanceOf(IllegalStatusException.class);
+    }
+
+    @Test
+    void 보관된_이슈는_상위로_고를_수_없다() {
+        member(ME, ProjectMember.Role.ADMIN);
+        Issue story = issue(project, 3, "STORY", todo, null);
+        service.archiveIssue(story.getIssueKey());
+
+        assertThatThrownBy(() -> service.createIssue(register("SUBTASK").parentIssueKey(story.getIssueKey()).build()))
+                .isInstanceOf(InvalidParamException.class).hasMessageContaining("보관된 이슈는 상위로");
+    }
+
     // ───── 댓글 ─────
 
     @Test

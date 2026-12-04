@@ -43,7 +43,7 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
                 left join common_user u on u.id = i.assignee_id
                 left join issue pi on pi.issue_id = i.parent_issue_id
                 left join issue gp on gp.issue_id = pi.parent_issue_id and not gp.deleted
-                where i.project_id = :projectId and not i.deleted and i.status_id in (:statusIds)
+                where i.project_id = :projectId and not i.deleted and not i.archived and i.status_id in (:statusIds)
                 """);
         appendExcludedTypes(sql, params, excludedTypes);
         if (sprintId != null) {
@@ -99,7 +99,7 @@ public class BoardQueryReaderImpl implements BoardQueryReader {
         StringBuilder sql = new StringBuilder("""
                 select exists (
                     select 1 from issue i
-                    where i.project_id = :projectId and not i.deleted and i.status_id in (:doneStatusIds)
+                    where i.project_id = :projectId and not i.deleted and not i.archived and i.status_id in (:doneStatusIds)
                       and coalesce(i.resolved_at, i.update_at) < :doneSince
                 """);
         appendExcludedTypes(sql, params, excludedTypes);

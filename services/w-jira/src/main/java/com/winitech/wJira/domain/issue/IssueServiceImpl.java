@@ -63,6 +63,9 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
 
     static final String NOT_FOUND_MESSAGE = "이슈가 없거나 볼 권한이 없습니다.";
     static final String EDIT_DENIED_MESSAGE = "이 프로젝트에서 이슈를 고칠 권한이 없습니다(뷰어).";
+    /** 보관 이력 필드 - 화면은 "이슈를 보관했습니다/복원했습니다"로 보인다 */
+    public static final String ARCHIVED_FIELD = "archived";
+    static final String ARCHIVED_DISPLAY = "보관됨";
     private static final int DEFAULT_PAGE_SIZE = 50;
     private static final int MAX_PAGE_SIZE = 100;
     private static final int ACTIVITY_PAGE_SIZE = 20;
@@ -242,6 +245,9 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         if (self != null && parent.getId().equals(self.getId())) {
             throw new InvalidParamException("자기 자신을 상위 이슈로 고를 수 없습니다.");
         }
+        if (parent.isArchived()) {
+            throw new InvalidParamException("보관된 이슈는 상위로 고를 수 없습니다(" + parent.getIssueKey() + "). 복원한 뒤 고르세요.");
+        }
         if (issueHierarchy.levelOf(parent.getIssueType()) != parentLevel) {
             throw new InvalidParamException(parentLevel == IssueHierarchy.Level.EPIC
                     ? "스토리·작업·버그의 상위는 에픽만 고를 수 있습니다."
@@ -279,12 +285,14 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         Map<UUID, WorkflowStatus> statusById = statuses(ctx.project()).stream()
                 .collect(Collectors.toMap(WorkflowStatus::getId, Function.identity()));
         WorkflowStatus status = statusById.get(issue.getStatusId());
-        List<IssueInfo.Child> children = issueQueryReader.findChildren(issue.getId());
+        List<IssueInfo.Child> children = issueQueryReader.findChildren(issue.getId(), issue.isArchived());
         IssueHierarchy.Level level = issueHierarchy.levelOf(issue.getIssueType());
         boolean sprintEnabled = projectFeatureReader.isEnabled(ctx.project().getId(), ProjectFeature.SPRINT);
         boolean releaseEnabled = releaseFields.isEnabled(ctx.project().getId());
         boolean componentEnabled = componentFields.isEnabled(ctx.project().getId());
         boolean timeTrackingEnabled = worklogFields.isEnabled(ctx.project().getId());
+        boolean archived = issue.isArchived();
+        boolean canEdit = ctx.canEdit() && !archived;
 
         return IssueInfo.Detail.builder()
                 .issueId(issue.getId())
@@ -320,19 +328,24 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
                 .originalEstimateMinutes(issue.getOriginalEstimateMinutes())
                 .remainingEstimateMinutes(issue.getRemainingEstimateMinutes())
                 .timeSpentMinutes(worklogFields.spentMinutes(issue.getId()))
+                .archived(archived)
+                .archivedAt(issue.getArchivedAt())
+                .archivedBy(archived ? user(issue.getArchivedBy()) : null)
                 .myRole(ctx.member().getRole())
                 .permissions(IssueInfo.Permissions.builder()
-                        .canEdit(ctx.canEdit())
-                        .canTransition(ctx.canEdit())
-                        .canChangeReporter(ctx.isAdmin())
-                        .canAddChild(ctx.canEdit() && level != IssueHierarchy.Level.SUB)
-                        .canComment(true)
-                        .canDeleteOthersComment(ctx.isAdmin())
+                        .canEdit(canEdit)
+                        .canTransition(canEdit)
+                        .canChangeReporter(ctx.isAdmin() && !archived)
+                        .canAddChild(canEdit && level != IssueHierarchy.Level.SUB)
+                        .canComment(!archived)
+                        .canDeleteOthersComment(ctx.isAdmin() && !archived)
                         .canDelete(ctx.isAdmin())
-                        .canChangeSprint(ctx.canEdit() && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
-                        .canChangeVersion(ctx.canEdit() && releaseEnabled && level == IssueHierarchy.Level.STANDARD)
-                        .canChangeComponent(ctx.canEdit() && componentEnabled)
-                        .canLogWork(ctx.canEdit() && timeTrackingEnabled)
+                        .canArchive(ctx.isAdmin() && !archived)
+                        .canRestore(ctx.isAdmin() && archived && !parentArchived(issue))
+                        .canChangeSprint(canEdit && sprintEnabled && level == IssueHierarchy.Level.STANDARD)
+                        .canChangeVersion(canEdit && releaseEnabled && level == IssueHierarchy.Level.STANDARD)
+                        .canChangeComponent(canEdit && componentEnabled)
+                        .canLogWork(canEdit && timeTrackingEnabled)
                         .build())
                 .version(issue.getVersion())
                 .createdAt(issue.getCreateAt())
@@ -359,7 +372,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     @Override
     public List<IssueInfo.Transition> loadTransitions(String issueKey) {
         Context ctx = requireIssue(issueKey, loginUserContext.getUserId());
-        if (!ctx.canEdit()) {
+        if (!ctx.canEdit() || ctx.issue().isArchived()) {
             return List.of();
         }
         Map<UUID, WorkflowStatus> statusById = statuses(ctx.project()).stream()
@@ -407,6 +420,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     public IssueInfo.Version modifyIssue(String issueKey, IssueCommand.ModifyCommand command) {
         UUID me = loginUserContext.getUserId();
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         if (!ctx.canEdit()) {
             throw new UnauthorizedException(EDIT_DENIED_MESSAGE);
         }
@@ -639,6 +653,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     public IssueInfo.StatusChanged changeStatus(String issueKey, IssueCommand.StatusChangeCommand command) {
         UUID me = loginUserContext.getUserId();
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         if (!ctx.canEdit()) {
             throw new UnauthorizedException(EDIT_DENIED_MESSAGE);
         }
@@ -732,6 +747,82 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
         return deleted.size();
     }
 
+    // ───────────────────────── 보관·복원 ─────────────────────────
+
+    /**
+     * 관리자 보관(USR-ISS-018). 하위 작업도 함께 보관한다. 에픽의 이슈는 그대로 둔다.
+     * 보관한 이슈는 작업 화면에서 빠지고 읽기 전용이다. 보관한 건수(하위 작업 포함)를 돌려준다.
+     */
+    @Override
+    @Transactional
+    public int archiveIssue(String issueKey) {
+        UUID me = loginUserContext.getUserId();
+        Context ctx = requireIssue(issueKey, me);
+        if (!ctx.isAdmin()) {
+            throw new UnauthorizedException("이슈 보관은 프로젝트 관리자만 할 수 있습니다.");
+        }
+        Issue issue = ctx.issue();
+        if (issue.isArchived()) {
+            throw new IllegalStatusException("이미 보관된 이슈입니다.");
+        }
+        List<Issue> targets = new ArrayList<>();
+        targets.add(issue);
+        issueReader.findChildren(issue.getId()).stream()
+                .filter(child -> !child.isArchived() && issueHierarchy.levelOf(child.getIssueType()) == IssueHierarchy.Level.SUB)
+                .forEach(targets::add);
+        for (Issue target : targets) {
+            target.archive(me);
+            recordArchive(target, me, true);
+        }
+        return targets.size();
+    }
+
+    /** 관리자 복원. 함께 보관된 하위 작업도 복원한다. 상위가 보관돼 있으면 상위부터 복원해야 한다 */
+    @Override
+    @Transactional
+    public int restoreIssue(String issueKey) {
+        UUID me = loginUserContext.getUserId();
+        Context ctx = requireIssue(issueKey, me);
+        if (!ctx.isAdmin()) {
+            throw new UnauthorizedException("이슈 복원은 프로젝트 관리자만 할 수 있습니다.");
+        }
+        Issue issue = ctx.issue();
+        if (!issue.isArchived()) {
+            throw new IllegalStatusException("보관된 이슈가 아닙니다.");
+        }
+        if (parentArchived(issue)) {
+            throw new IllegalStatusException("상위 이슈가 보관돼 있습니다. 상위 이슈를 먼저 복원하세요.");
+        }
+        List<Issue> targets = new ArrayList<>();
+        targets.add(issue);
+        issueReader.findChildren(issue.getId()).stream()
+                .filter(child -> child.isArchived() && issueHierarchy.levelOf(child.getIssueType()) == IssueHierarchy.Level.SUB)
+                .forEach(targets::add);
+        for (Issue target : targets) {
+            target.restore(me);
+            recordArchive(target, me, false);
+        }
+        return targets.size();
+    }
+
+    /** 하위 작업의 상위가 보관돼 있으면 하위만 따로 복원할 수 없다 */
+    private boolean parentArchived(Issue issue) {
+        return issue.getParentIssueId() != null
+                && issueHierarchy.levelOf(issue.getIssueType()) == IssueHierarchy.Level.SUB
+                && issueReader.findById(issue.getParentIssueId()).map(Issue::isArchived).orElse(false);
+    }
+
+    /** "보관: 없음 → 보관됨" 이력과 이벤트(바뀐 필드 archived) */
+    private void recordArchive(Issue issue, UUID actor, boolean archived) {
+        issueStore.storeHistory(IssueHistory.builder().issueId(issue.getId()).actorId(actor).changeType(IssueHistory.Type.FIELD)
+                .field(ARCHIVED_FIELD)
+                .beforeValue(archived ? null : "true").afterValue(archived ? "true" : null)
+                .beforeDisplay(archived ? null : ARCHIVED_DISPLAY).afterDisplay(archived ? ARCHIVED_DISPLAY : null)
+                .build());
+        eventPublisher.publishEvent(new IssueEvents.IssueChanged(issue.getId(), issue.getIssueKey(), issue.getProjectId(),
+                IssueEvents.IssueChangeType.UPDATED, List.of(ARCHIVED_FIELD), null, null, null, issue.getAssigneeId(), actor));
+    }
+
     // ───────────────────────── 댓글·활동 ─────────────────────────
 
     /** 뷰어 포함 역할 보유자. 댓글을 달면 이슈 수정 시각을 갱신한다 */
@@ -740,6 +831,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     public UUID addComment(String issueKey, String content, IssueComment.Visibility visibility) {
         UUID me = loginUserContext.getUserId();
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         return writeComment(ctx, content, visibility, me, true).getId();
     }
 
@@ -763,6 +855,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     public void modifyComment(String issueKey, UUID commentId, String content, IssueComment.Visibility visibility) {
         UUID me = loginUserContext.getUserId();
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         IssueComment comment = requireComment(ctx, commentId);
         if (!comment.isAuthor(me)) {
             throw new UnauthorizedException("본인 댓글만 고칠 수 있습니다.");
@@ -782,6 +875,7 @@ public class IssueServiceImpl extends EgovAbstractServiceImpl implements IssueSe
     public void deleteComment(String issueKey, UUID commentId) {
         UUID me = loginUserContext.getUserId();
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         IssueComment comment = requireComment(ctx, commentId);
         if (!comment.isAuthor(me) && !ctx.isAdmin()) {
             throw new UnauthorizedException("본인 댓글이나 프로젝트 관리자만 삭제할 수 있습니다.");

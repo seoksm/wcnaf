@@ -1,6 +1,7 @@
 package com.winitech.wJira.domain.issue;
 
 import com.winitech.common.domain.AbstractEntity;
+import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.common.exception.InvalidParamException;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -35,6 +36,7 @@ import java.util.UUID;
 public class Issue extends AbstractEntity {
 
     public static final int SUMMARY_MAX = 255;
+    public static final String ARCHIVED_MESSAGE = "보관된 이슈입니다. 복원한 뒤 고치세요.";
     /** 순위 간격(2^20). 끌어 놓을 때 두 이슈 사이 값을 쓰고, 바닥나면 프로젝트 순위를 이 간격으로 다시 매긴다 */
     public static final long RANK_STEP = 1L << 20;
 
@@ -112,6 +114,13 @@ public class Issue extends AbstractEntity {
     private OffsetDateTime deletedAt;
 
     private UUID deletedBy;
+
+    /** 보관(2차, ISS-03) - 작업 화면에서 빠지고 읽기 전용이다. 복원하면 다시 고칠 수 있다 */
+    private boolean archived;
+
+    private OffsetDateTime archivedAt;
+
+    private UUID archivedBy;
 
     @Version
     private Long version;
@@ -242,6 +251,27 @@ public class Issue extends AbstractEntity {
         this.deletedAt = OffsetDateTime.now();
         this.deletedBy = actor;
         this.updatedBy = actor;
+    }
+
+    void archive(UUID actor) {
+        this.archived = true;
+        this.archivedAt = OffsetDateTime.now();
+        this.archivedBy = actor;
+        this.updatedBy = actor;
+    }
+
+    void restore(UUID actor) {
+        this.archived = false;
+        this.archivedAt = null;
+        this.archivedBy = null;
+        this.updatedBy = actor;
+    }
+
+    /** 보관된 이슈는 고칠 수 없다(편집·전환·댓글·링크·첨부·작업 로그). 복원한 뒤 고친다 */
+    public void requireActive() {
+        if (this.archived) {
+            throw new IllegalStatusException(ARCHIVED_MESSAGE);
+        }
     }
 
     public boolean isResolved() {

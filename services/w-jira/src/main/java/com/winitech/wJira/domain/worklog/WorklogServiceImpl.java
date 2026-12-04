@@ -185,11 +185,12 @@ public class WorklogServiceImpl extends EgovAbstractServiceImpl implements Workl
     private Context requireIssue(String issueKey, UUID me) {
         Issue issue = issueReader.findByKey(issueKey).orElseThrow(() -> new EntityNotFoundException(NOT_FOUND_MESSAGE));
         ProjectMember member = projectAccess.requireMemberOfProject(issue.getProjectId(), me, NOT_FOUND_MESSAGE).member();
-        return new Context(issue, member.getRole().canEditIssues(), member.isAdmin());
+        return new Context(issue, member.getRole().canEditIssues() && !issue.isArchived(), member.isAdmin());
     }
 
     private Context requireLoggable(String issueKey, UUID me) {
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         worklogFields.requireEnabled(ctx.issue().getProjectId());
         if (!ctx.canEdit()) {
             throw new UnauthorizedException("이 프로젝트에서 작업 로그를 기록할 권한이 없습니다(뷰어).");

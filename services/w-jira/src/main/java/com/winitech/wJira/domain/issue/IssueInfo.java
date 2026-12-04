@@ -56,6 +56,8 @@ public class IssueInfo {
         private final String parentIssueKey;
         private final String parentSummary;
         private final boolean editable;
+        /** 2차 - 보관된 이슈("보관 이슈 포함"으로 조회했을 때만 온다). 흐린 행으로 보인다 */
+        private final boolean archived;
         private final Long version;
         private final OffsetDateTime createdAt;
         private final OffsetDateTime updatedAt;
@@ -94,6 +96,9 @@ public class IssueInfo {
         private final boolean canComment;
         private final boolean canDeleteOthersComment;
         private final boolean canDelete;
+        /** 2차 - 보관(관리자, 보관되지 않은 이슈)·복원(관리자, 상위가 보관되지 않은 보관 이슈) */
+        private final boolean canArchive;
+        private final boolean canRestore;
         /** 스프린트 칸 변경 - 관리자·멤버, 표준 계층 이슈, 백로그·스프린트가 켜진 프로젝트(하위 작업은 상위를 따른다) */
         private final boolean canChangeSprint;
         /** 수정·영향 버전 칸 변경 - 관리자·멤버, 표준 계층 이슈, 릴리스가 켜진 프로젝트 */
@@ -144,6 +149,10 @@ public class IssueInfo {
         private final Integer originalEstimateMinutes;
         private final Integer remainingEstimateMinutes;
         private final int timeSpentMinutes;
+        /** 2차 - 보관(읽기 전용). 보관하면 고치는 권한이 모두 꺼진다 */
+        private final boolean archived;
+        private final OffsetDateTime archivedAt;
+        private final ProjectInfo.User archivedBy;
         private final ProjectMember.Role myRole;
         private final Permissions permissions;
         private final Long version;

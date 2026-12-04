@@ -119,6 +119,12 @@ public class IssueDetailResponseDto {
 
   private Integer timeSpentMinutes;
 
+  private Boolean archived;
+
+  private OffsetDateTime archivedAt;
+
+  private UserSummaryResponseDto archivedBy;
+
   private ProjectRole myRole;
 
   private IssuePermissionResponseDto permissions;
@@ -821,6 +827,66 @@ public class IssueDetailResponseDto {
     this.timeSpentMinutes = timeSpentMinutes;
   }
 
+  public IssueDetailResponseDto archived(Boolean archived) {
+    this.archived = archived;
+    return this;
+  }
+
+  /**
+   * 2차 — 보관(읽기 전용)
+   * @return archived
+  */
+  
+  @ApiModelProperty(value = "2차 — 보관(읽기 전용)")
+  @JsonProperty("archived")
+  public Boolean getArchived() {
+    return archived;
+  }
+
+  public void setArchived(Boolean archived) {
+    this.archived = archived;
+  }
+
+  public IssueDetailResponseDto archivedAt(OffsetDateTime archivedAt) {
+    this.archivedAt = archivedAt;
+    return this;
+  }
+
+  /**
+   * Get archivedAt
+   * @return archivedAt
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("archivedAt")
+  public OffsetDateTime getArchivedAt() {
+    return archivedAt;
+  }
+
+  public void setArchivedAt(OffsetDateTime archivedAt) {
+    this.archivedAt = archivedAt;
+  }
+
+  public IssueDetailResponseDto archivedBy(UserSummaryResponseDto archivedBy) {
+    this.archivedBy = archivedBy;
+    return this;
+  }
+
+  /**
+   * Get archivedBy
+   * @return archivedBy
+  */
+  @Valid 
+  @ApiModelProperty(value = "")
+  @JsonProperty("archivedBy")
+  public UserSummaryResponseDto getArchivedBy() {
+    return archivedBy;
+  }
+
+  public void setArchivedBy(UserSummaryResponseDto archivedBy) {
+    this.archivedBy = archivedBy;
+  }
+
   public IssueDetailResponseDto myRole(ProjectRole myRole) {
     this.myRole = myRole;
     return this;
@@ -963,6 +1029,9 @@ public class IssueDetailResponseDto {
         Objects.equals(this.originalEstimateMinutes, issueDetailResponseDto.originalEstimateMinutes) &&
         Objects.equals(this.remainingEstimateMinutes, issueDetailResponseDto.remainingEstimateMinutes) &&
         Objects.equals(this.timeSpentMinutes, issueDetailResponseDto.timeSpentMinutes) &&
+        Objects.equals(this.archived, issueDetailResponseDto.archived) &&
+        Objects.equals(this.archivedAt, issueDetailResponseDto.archivedAt) &&
+        Objects.equals(this.archivedBy, issueDetailResponseDto.archivedBy) &&
         Objects.equals(this.myRole, issueDetailResponseDto.myRole) &&
         Objects.equals(this.permissions, issueDetailResponseDto.permissions) &&
         Objects.equals(this.version, issueDetailResponseDto.version) &&
@@ -972,7 +1041,7 @@ public class IssueDetailResponseDto {
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, labels, componentEnabled, components, timeTrackingEnabled, originalEstimateMinutes, remainingEstimateMinutes, timeSpentMinutes, myRole, permissions, version, createdAt, updatedAt);
+    return Objects.hash(issueId, issueKey, projectKey, projectName, issueType, summary, description, statusId, statusName, statusCategory, resolution, resolvedAt, assignee, reporter, priority, dueDate, parentPath, children, childDoneCount, childTotalCount, sprintEnabled, storyPoints, sprint, releaseEnabled, fixVersion, affectsVersion, labels, componentEnabled, components, timeTrackingEnabled, originalEstimateMinutes, remainingEstimateMinutes, timeSpentMinutes, archived, archivedAt, archivedBy, myRole, permissions, version, createdAt, updatedAt);
   }
 
   @Override
@@ -1012,6 +1081,9 @@ public class IssueDetailResponseDto {
     sb.append("    originalEstimateMinutes: ").append(toIndentedString(originalEstimateMinutes)).append("\n");
     sb.append("    remainingEstimateMinutes: ").append(toIndentedString(remainingEstimateMinutes)).append("\n");
     sb.append("    timeSpentMinutes: ").append(toIndentedString(timeSpentMinutes)).append("\n");
+    sb.append("    archived: ").append(toIndentedString(archived)).append("\n");
+    sb.append("    archivedAt: ").append(toIndentedString(archivedAt)).append("\n");
+    sb.append("    archivedBy: ").append(toIndentedString(archivedBy)).append("\n");
     sb.append("    myRole: ").append(toIndentedString(myRole)).append("\n");
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");

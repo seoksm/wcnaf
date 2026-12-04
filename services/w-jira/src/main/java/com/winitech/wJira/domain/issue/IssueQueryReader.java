@@ -26,7 +26,8 @@ public interface IssueQueryReader {
     List<IssueInfo.Summary> findParentCandidates(UUID projectId, Collection<String> issueTypes, String keyword, String excludeIssueKey);
 
     /** 하위 이슈(삭제 제외) - 상태·담당자와 함께 */
-    List<IssueInfo.Child> findChildren(UUID parentIssueId);
+    /** includeArchived - 상위가 보관됐을 때 함께 보관된 하위를 보인다. 아니면 보관된 하위는 뺀다 */
+    List<IssueInfo.Child> findChildren(UUID parentIssueId, boolean includeArchived);
 
     /** 이슈의 레이블(지정 순서) */
     List<String> findLabels(UUID issueId);

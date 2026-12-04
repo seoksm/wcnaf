@@ -46,7 +46,7 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
                    i.assignee_id, au.full_name as assignee_name, au.department_name as assignee_department, au.status as assignee_status,
                    i.reporter_id, ru.full_name as reporter_name, ru.department_name as reporter_department, ru.status as reporter_status,
                    i.priority, i.resolution, i.due_date, pi.issue_key as parent_key, pi.summary as parent_summary,
-                   m.role as my_role, i.version, i.create_at, i.update_at
+                   m.role as my_role, i.archived, i.version, i.create_at, i.update_at
             """;
 
     private static final String LIST_FROM = """
@@ -105,6 +105,9 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
         if (condition.getDueTo() != null) {
             where.append(" and i.due_date <= :dueTo");
             params.addValue("dueTo", condition.getDueTo());
+        }
+        if (!condition.isIncludeArchived()) {
+            where.append(" and not i.archived");
         }
         if (StringUtils.hasText(condition.getKeyword())) {
             // 키는 정확히 일치, 요약은 포함 검색(ISS-02)
@@ -190,7 +193,7 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
                 select i.issue_id, i.issue_key, i.summary, i.issue_type, s.name as status_name, s.category as status_category
                 from issue i
                 join workflow_status s on s.status_id = i.status_id
-                where i.project_id = :projectId and not i.deleted and i.issue_type in (:issueTypes)
+                where i.project_id = :projectId and not i.deleted and not i.archived and i.issue_type in (:issueTypes)
                 """);
         if (StringUtils.hasText(keyword)) {
             sql.append(" and (i.issue_key like upper(:keyPrefix) escape '\\' or i.summary ilike :keyword escape '\\')");
@@ -206,16 +209,17 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
     }
 
     @Override
-    public List<IssueInfo.Child> findChildren(UUID parentIssueId) {
+    public List<IssueInfo.Child> findChildren(UUID parentIssueId, boolean includeArchived) {
         return jdbcTemplate.query("""
                 select i.issue_key, i.summary, i.issue_type, i.status_id, s.name as status_name, s.category as status_category,
                        i.assignee_id, u.full_name, u.department_name, u.status as user_status
                 from issue i
                 join workflow_status s on s.status_id = i.status_id
                 left join common_user u on u.id = i.assignee_id
-                where i.parent_issue_id = :parentIssueId and not i.deleted
+                where i.parent_issue_id = :parentIssueId and not i.deleted and (not i.archived or :includeArchived)
                 order by i.issue_number
-                """, new MapSqlParameterSource("parentIssueId", parentIssueId), (rs, rowNum) -> IssueInfo.Child.builder()
+                """, new MapSqlParameterSource("parentIssueId", parentIssueId).addValue("includeArchived", includeArchived),
+                (rs, rowNum) -> IssueInfo.Child.builder()
                 .issueKey(rs.getString("issue_key"))
                 .summary(rs.getString("summary"))
                 .issueType(rs.getString("issue_type"))
@@ -341,7 +345,8 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
             .dueDate(rs.getObject("due_date", LocalDate.class))
             .parentIssueKey(rs.getString("parent_key"))
             .parentSummary(rs.getString("parent_summary"))
-            .editable(ProjectMember.Role.valueOf(rs.getString("my_role")).canEditIssues())
+            .editable(ProjectMember.Role.valueOf(rs.getString("my_role")).canEditIssues() && !rs.getBoolean("archived"))
+            .archived(rs.getBoolean("archived"))
             .version(rs.getLong("version"))
             .createdAt(toOffsetDateTime(rs, "create_at"))
             .updatedAt(toOffsetDateTime(rs, "update_at"))

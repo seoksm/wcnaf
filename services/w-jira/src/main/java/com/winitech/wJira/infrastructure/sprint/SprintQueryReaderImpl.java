@@ -28,7 +28,7 @@ public class SprintQueryReaderImpl implements SprintQueryReader {
     /** 하위 작업 수 - subTypes가 비면 0 */
     private static final String SUBTASK_COUNT = """
             (select count(*) from issue c
-             where c.parent_issue_id = i.issue_id and not c.deleted and c.issue_type in (:subTypes)) as subtask_count""";
+             where c.parent_issue_id = i.issue_id and not c.deleted and not c.archived and c.issue_type in (:subTypes)) as subtask_count""";
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
@@ -54,7 +54,7 @@ public class SprintQueryReaderImpl implements SprintQueryReader {
                 left join sprint s on s.sprint_id = i.sprint_id
                 left join common_user u on u.id = i.assignee_id
                 left join issue pi on pi.issue_id = i.parent_issue_id and not pi.deleted
-                where i.project_id = :projectId and not i.deleted and i.issue_type in (:standardTypes)
+                where i.project_id = :projectId and not i.deleted and not i.archived and i.issue_type in (:standardTypes)
                   and (s.status in ('PLANNED', 'ACTIVE') or ws.category <> 'DONE')
                 order by i.issue_rank, i.issue_number
                 """;
@@ -94,9 +94,9 @@ public class SprintQueryReaderImpl implements SprintQueryReader {
                        coalesce(sum(c.story_points) filter (where cws.category = 'DONE'), 0) as done_points
                 from issue e
                 join workflow_status ews on ews.status_id = e.status_id
-                left join issue c on c.parent_issue_id = e.issue_id and not c.deleted and c.issue_type in (:standardTypes)
+                left join issue c on c.parent_issue_id = e.issue_id and not c.deleted and not c.archived and c.issue_type in (:standardTypes)
                 left join workflow_status cws on cws.status_id = c.status_id
-                where e.project_id = :projectId and not e.deleted and e.issue_type in (:epicTypes) and ews.category <> 'DONE'
+                where e.project_id = :projectId and not e.deleted and not e.archived and e.issue_type in (:epicTypes) and ews.category <> 'DONE'
                 group by e.issue_id, e.issue_key, e.summary, e.due_date, e.issue_rank, e.issue_number
                 order by e.issue_rank, e.issue_number
                 """, params, (rs, rowNum) -> SprintInfo.EpicProgress.builder()
@@ -129,7 +129,7 @@ public class SprintQueryReaderImpl implements SprintQueryReader {
                 select i.issue_id, i.issue_rank
                 from issue i
                 left join sprint s on s.sprint_id = i.sprint_id
-                where i.project_id = :projectId and not i.deleted and i.issue_type in (:standardTypes) and """ + " " + section + """
+                where i.project_id = :projectId and not i.deleted and not i.archived and i.issue_type in (:standardTypes) and """ + " " + section + """
 
                 order by i.issue_rank, i.issue_number
                 """, params, (rs, rowNum) -> new SprintInfo.RankedIssue(rs.getObject("issue_id", UUID.class), rs.getLong("issue_rank")));
@@ -149,7 +149,7 @@ public class SprintQueryReaderImpl implements SprintQueryReader {
 
                 from issue i
                 join workflow_status ws on ws.status_id = i.status_id
-                where i.sprint_id = :sprintId and not i.deleted and i.issue_type in (:standardTypes)
+                where i.sprint_id = :sprintId and not i.deleted and not i.archived and i.issue_type in (:standardTypes)
                 order by i.issue_rank, i.issue_number
                 """;
         return jdbcTemplate.query(sql, params, (rs, rowNum) -> SprintInfo.SprintIssue.builder()

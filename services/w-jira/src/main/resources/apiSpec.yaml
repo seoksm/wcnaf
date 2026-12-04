@@ -1828,6 +1828,12 @@ paths:
           schema:
             type: string
             enum: [ASC, DESC]
+        - name: includeArchived
+          in: query
+          required: false
+          description: 2차 — 보관된 이슈도 함께(ISS-02 5번). 기본 false
+          schema:
+            type: boolean
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
       responses:
@@ -1941,6 +1947,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IssueDeleteResponseDto'
+  /issue/{issueKey}/archive:
+    post:
+      tags:
+        - Issue
+      summary: 이슈 보관
+      operationId: registerIssueArchive
+      description: >-
+        관리자 전용(USR-ISS-018). 하위 작업도 함께 보관한다(에픽의 이슈는 그대로). 보관한 이슈는 목록(기본)·보드·백로그·내 이슈·후보 목록에서 빠지고
+        읽기 전용이 된다(편집·전환·댓글·링크·첨부·작업 로그 불가). 보고서·집계에는 남는다. 이력 "archived"를 남긴다. (SCR-ISS-03 ⋯ 더보기)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueArchiveResponseDto'
+    delete:
+      tags:
+        - Issue
+      summary: 이슈 복원
+      operationId: removeIssueArchive
+      description: 관리자 전용. 함께 보관된 하위 작업도 복원한다. 하위 작업의 상위가 보관돼 있으면 상위부터 복원해야 한다. (SCR-ISS-03 보관 안내)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueArchiveResponseDto'
   /issue/{issueKey}/transition:
     get:
       tags:
@@ -4596,7 +4635,10 @@ components:
           type: string
         editable:
           type: boolean
-          description: 관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠)
+          description: 관리자·멤버면 true(뷰어 프로젝트 행은 자물쇠). 보관된 이슈는 false
+        archived:
+          type: boolean
+          description: 2차 — 보관된 이슈(includeArchived일 때만 온다). 흐린 행
         version:
           type: integer
           format: int64
@@ -4787,6 +4829,14 @@ components:
         timeSpentMinutes:
           type: integer
           description: 작업 로그 합계(분)
+        archived:
+          type: boolean
+          description: 2차 — 보관(읽기 전용)
+        archivedAt:
+          type: string
+          format: date-time
+        archivedBy:
+          $ref: '#/components/schemas/UserSummaryResponseDto'
         myRole:
           $ref: '#/components/schemas/ProjectRole'
         permissions:
@@ -4851,6 +4901,12 @@ components:
         canDelete:
           type: boolean
           description: 관리자 소프트 삭제(C-14)
+        canArchive:
+          type: boolean
+          description: 2차 — 보관(관리자, 보관되지 않은 이슈)
+        canRestore:
+          type: boolean
+          description: 2차 — 복원(관리자, 상위가 보관되지 않은 보관 이슈)
         canChangeSprint:
           type: boolean
           description: 스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트
@@ -4927,6 +4983,12 @@ components:
           items:
             type: string
             enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION, ORIGINAL_ESTIMATE, REMAINING_ESTIMATE]
+    IssueArchiveResponseDto:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: 보관(복원)한 건수 - 하위 작업 포함
     IssueDeleteResponseDto:
       type: object
       properties:

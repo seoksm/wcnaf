@@ -110,6 +110,9 @@ public class IssueLinkServiceImpl extends EgovAbstractServiceImpl implements Iss
         if (other.getId().equals(issue.getId())) {
             throw new InvalidParamException("이슈 자신에게는 링크를 걸 수 없습니다.");
         }
+        if (other.isArchived()) {
+            throw new InvalidParamException("보관된 이슈와는 연결할 수 없습니다(" + other.getIssueKey() + ").");
+        }
         if (issueLinkReader.existsLink(issue.getId(), other.getId(), type.getId())) {
             throw new InvalidParamException("이미 " + type.getName() + " 링크로 연결된 이슈입니다(" + other.getIssueKey() + ").");
         }
@@ -198,11 +201,12 @@ public class IssueLinkServiceImpl extends EgovAbstractServiceImpl implements Iss
     private Context requireIssue(String issueKey, UUID me) {
         Issue issue = issueReader.findByKey(issueKey).orElseThrow(() -> new EntityNotFoundException(NOT_FOUND_MESSAGE));
         ProjectAccess.Membership membership = projectAccess.requireMemberOfProject(issue.getProjectId(), me, NOT_FOUND_MESSAGE);
-        return new Context(issue, membership.member().getRole().canEditIssues());
+        return new Context(issue, membership.member().getRole().canEditIssues() && !issue.isArchived());
     }
 
     private Context requireEditable(String issueKey, UUID me) {
         Context ctx = requireIssue(issueKey, me);
+        ctx.issue().requireActive();
         if (!ctx.canEdit()) {
             throw new UnauthorizedException(EDIT_DENIED_MESSAGE);
         }

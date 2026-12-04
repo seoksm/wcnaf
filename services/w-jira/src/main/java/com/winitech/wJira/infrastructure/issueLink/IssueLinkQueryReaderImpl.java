@@ -70,7 +70,7 @@ public class IssueLinkQueryReaderImpl implements IssueLinkQueryReader {
                 select i.issue_key, i.summary, i.issue_type
                 from issue i
                 join project_member m on m.project_id = i.project_id and m.user_id = :userId
-                where not i.deleted and i.issue_id <> :excludeId
+                where not i.deleted and not i.archived and i.issue_id <> :excludeId
                 """ + condition + " order by i.update_at desc limit :limit",
                 params, (rs, rowNum) -> IssueLinkInfo.Candidate.builder()
                         .issueKey(rs.getString("issue_key"))
