@@ -61,7 +61,7 @@ const MappingStep = ({ move }) => {
     {
       key: 'to', label: `${preview.targetProjectKey} 상태`, width: '200px',
       render: (row) => (row.issueKeys.length ? (
-        <WiniSelect ui="column" label="" aria-label={`${row.name} → 대상 상태`} className="w-full" displayEmpty
+        <WiniSelect ui="column" label="" SelectDisplayProps={{ 'aria-label': `${row.name} → 대상 상태` }} className="w-full" displayEmpty
           value={form.mappings[row.statusId] || ''} onChange={move.onMappingChange(row.statusId)}>
           <WiniMenuItem value="">(선택)</WiniMenuItem>
           {preview.targetStatuses.map((status) => <WiniMenuItem key={status.statusId} value={status.statusId}>{status.name}</WiniMenuItem>)}

@@ -64,7 +64,7 @@ const EditValues = ({ bulk }) => {
     <WiniBox ui="noAutoGap" className="flex flex-col gap-3">
       <WiniBox ui="noAutoGap" className="grid grid-cols-[140px_1fr] items-center gap-2">
         <WiniCheckbox label="담당자" checked={edit.changeAssignee} onChange={bulk.onEditCheck('changeAssignee')} />
-        <WiniSelect ui="column" label="" aria-label="새 담당자" name="assigneeId" className="w-full" displayEmpty disabled={!edit.changeAssignee}
+        <WiniSelect ui="column" label="" SelectDisplayProps={{ 'aria-label': '새 담당자' }} name="assigneeId" className="w-full" displayEmpty disabled={!edit.changeAssignee}
           value={edit.assigneeId} onChange={bulk.onEditChange}>
           <WiniMenuItem value="">미배정</WiniMenuItem>
           {bulk.assignees.map((user) => (
@@ -72,7 +72,7 @@ const EditValues = ({ bulk }) => {
           ))}
         </WiniSelect>
         <WiniCheckbox label="우선순위" checked={edit.changePriority} onChange={bulk.onEditCheck('changePriority')} />
-        <WiniSelect ui="column" label="" aria-label="새 우선순위" name="priority" className="w-full" displayEmpty disabled={!edit.changePriority}
+        <WiniSelect ui="column" label="" SelectDisplayProps={{ 'aria-label': '새 우선순위' }} name="priority" className="w-full" displayEmpty disabled={!edit.changePriority}
           value={edit.priority} onChange={bulk.onEditChange}>
           <WiniMenuItem value="">(선택)</WiniMenuItem>
           {bulk.priorities.map((priority) => (
