@@ -1,5 +1,5 @@
-import { WiniBox, WiniGridItem, WiniGridLayout, WiniTypography } from '@/shared/ui/wini';
-import { ISSUE_LEVEL } from '@/entities/work-issue';
+import { WiniBox, WiniButton, WiniGridItem, WiniGridLayout, WiniTypography } from '@/shared/ui/wini';
+import { AttachmentPickButton, ISSUE_LEVEL } from '@/entities/work-issue';
 import {
   ChildIssueList,
   WorklogDialog,
@@ -44,6 +44,17 @@ export const IssueDetailContent = ({ host }) => {
               onSaveSummary={(value) => issue.saveField('summary', value)}
               onAddChild={host.addChild}
               onDelete={issue.remove}
+              onArchive={host.archive}
+              onRestore={host.restore}
+              onLogWork={host.worklog.enabled ? host.worklog.openCreate : undefined}
+              toolbarExtra={(host.links.canEdit || host.attachments.canAttach) ? (
+                <>
+                  {host.links.canEdit && <WiniButton ui="lineGray" onClick={() => host.links.openAdd()}>🔗 링크</WiniButton>}
+                  {host.attachments.canAttach && (
+                    <AttachmentPickButton onFiles={host.attachments.addFiles} disabled={host.attachments.isUploading || host.attachments.isSaving} />
+                  )}
+                </>
+              ) : null}
             />
             <IssueDescription
               key={`${detail.issueKey}-${detail.version}`}

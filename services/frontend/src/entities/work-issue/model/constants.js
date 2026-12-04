@@ -118,6 +118,7 @@ const HISTORY_FIELD_LABEL = {
   labels: '레이블',
   links: '링크',
   attachment: '첨부',
+  archived: '보관',
   originalEstimate: '최초 예상',
   remainingEstimate: '남은 예상',
   timeSpent: '시간 추적',
@@ -143,6 +144,7 @@ export const describeHistory = (activity) => {
   if (historyType === 'WORKFLOW_CHANGE') {
     return { text: '워크플로 변경으로 상태가 바뀌었습니다', before: beforeDisplay || '없음', after: afterDisplay || '없음' };
   }
+  if (field === 'archived') return { text: afterDisplay ? '이슈를 보관했습니다' : '이슈를 복원했습니다' };
   const label = HISTORY_FIELD_LABEL[field] || field || '값';
   // 붙이고 떼는 필드(첨부·링크)는 한쪽 값만 있다 - "첨부를 추가했습니다 화면초안.png"
   if (ITEM_HISTORY_FIELDS.includes(field) && Boolean(beforeDisplay) !== Boolean(afterDisplay)) {

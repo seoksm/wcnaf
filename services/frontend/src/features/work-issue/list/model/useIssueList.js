@@ -31,6 +31,8 @@ const INITIAL_SEARCH = {
   dueFrom: '',
   dueTo: '',
   keyword: '',
+  /** 2차 - 보관된 이슈도 함께(흐린 행) */
+  includeArchived: false,
 };
 
 const INITIAL_SORT = { field: 'KEY', direction: 'DESC' };
@@ -46,6 +48,7 @@ const toParams = (search, sort, page, size) => ({
   dueFrom: search.dueFrom || undefined,
   dueTo: search.dueTo || undefined,
   keyword: search.keyword.trim() || undefined,
+  includeArchived: search.includeArchived || undefined,
   sort: sort.field,
   direction: sort.direction,
   page,

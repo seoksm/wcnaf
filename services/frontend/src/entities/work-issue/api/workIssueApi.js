@@ -53,6 +53,18 @@ export const deleteIssue = async (connector, issueKey) => {
   return response.data;
 };
 
+/** 2차 보관(관리자) - data: { count } 하위 작업 포함 건수 */
+export const archiveIssue = async (connector, issueKey) => {
+  const response = await connector.client.post(`${ISSUE_URL}/${issueKey}/archive`);
+  return response.data;
+};
+
+/** 2차 복원(관리자) - data: { count } */
+export const restoreIssue = async (connector, issueKey) => {
+  const response = await connector.client.delete(`${ISSUE_URL}/${issueKey}/archive`);
+  return response.data;
+};
+
 export const fetchIssueTransitions = async (connector, issueKey) => {
   const response = await connector.client.get(`${ISSUE_URL}/${issueKey}/transition`);
   return response.data;

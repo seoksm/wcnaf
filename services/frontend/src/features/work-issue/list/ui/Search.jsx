@@ -1,6 +1,7 @@
 import {
   WiniBox,
   WiniButton,
+  WiniCheckbox,
   WiniDatePicker,
   WiniGridItem,
   WiniGridLayout,
@@ -99,7 +100,10 @@ export const Search = ({ list, onSearchChange, onSearchDateChange, onPickAssigne
         </WiniGridItem>
       </WiniGridLayout>
       <WiniBox ui="btnbox">
-        <WiniBox ui="btnitem" />
+        <WiniBox ui="btnitem">
+          <WiniCheckbox label="보관 이슈 포함" checked={Boolean(searchForm.includeArchived)}
+            onChange={(event) => onSearchChange({ target: { name: 'includeArchived', value: event.target.checked } })} />
+        </WiniBox>
         <WiniBox ui="btnitem">
           <WiniButton ui="lineGray" onClick={onReset} disabled={isLoading}>초기화</WiniButton>
           {winiCom.checkMenuAut('select', <WiniButton onClick={onSearch} loading={isLoading} disabled={isLoading}>조회</WiniButton>)}

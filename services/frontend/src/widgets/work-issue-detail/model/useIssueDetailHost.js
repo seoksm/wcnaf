@@ -120,6 +120,17 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     });
   }, [create, issue.childIssueType, issue.detail]);
 
+  /** 보관·복원하면 링크·첨부·작업 로그·활동도 고칠 수 있는지가 바뀌므로 함께 다시 읽는다 */
+  const changeArchive = async (archived) => {
+    const ok = archived ? await issue.archive() : await issue.restore();
+    if (!ok) return;
+    markChanged();
+    reloadRef.current.activity?.();
+    links.reload();
+    attachments.reload();
+    worklog.reload();
+  };
+
   /** 상태 버튼 → 전환 메뉴. 전환 대상은 이 이슈 또는 하위 이슈 행 */
   const openTransition = useCallback((event, target) => {
     transition.openMenu(event, {
@@ -146,5 +157,7 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     openIssue,
     addChild,
     openTransition,
+    archive: () => changeArchive(true),
+    restore: () => changeArchive(false),
   };
 };

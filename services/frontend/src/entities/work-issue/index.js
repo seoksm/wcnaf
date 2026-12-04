@@ -9,6 +9,8 @@ export {
   fetchIssue,
   updateIssue,
   deleteIssue,
+  archiveIssue,
+  restoreIssue,
   fetchIssueTransitions,
   changeIssueStatus,
   fetchIssueActivities,
@@ -60,7 +62,7 @@ export {
 } from './model/attachment';
 export { attachmentPreviewUrl, downloadAttachmentFile } from './api/attachmentFileApi';
 export { useAttachmentUpload } from './model/useAttachmentUpload';
-export { AttachmentDropZone, AttachmentThumb } from './ui/AttachmentParts';
+export { AttachmentDropZone, AttachmentPickButton, AttachmentThumb } from './ui/AttachmentParts';
 export { useLabelSuggestions } from './model/useLabelSuggestions';
 export { LabelChips, LabelInput } from './ui/LabelInput';
 export { IssueTypeIcon, StatusLozenge, PriorityLabel, UserAvatar } from './ui/IssueBadges';

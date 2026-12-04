@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import { WiniAgGridReact, WiniBox, WiniTooltip } from '@/shared/ui/wini';
+import { WiniAgGridReact, WiniBox, WiniTooltip, WiniTypography } from '@/shared/ui/wini';
 import {
   ISSUE_SUMMARY_MAX,
   IssueTypeIcon,
@@ -50,12 +50,15 @@ export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCell
       initialSort: sort.field === 'KEY' ? sort.direction.toLowerCase() : undefined,
       cellRenderer: ({ data }) => (
         <WiniBox ui="noAutoGap" className="flex h-full items-center gap-1">
-          {!data.editable && (
+          {!data.editable && !data.archived && (
             <WiniTooltip title="뷰어 - 읽기 전용">
               <LockOutlinedIcon fontSize="inherit" className="text-text-sub" aria-label="읽기 전용" />
             </WiniTooltip>
           )}
           <LinkButton onClick={() => onOpenIssue(data.issueKey)}>{data.issueKey}</LinkButton>
+          {data.archived && (
+            <WiniTypography variant="span" className="rounded bg-gray-200 px-1 text-xxs text-text-sub">보관</WiniTypography>
+          )}
         </WiniBox>
       ),
     },
@@ -162,6 +165,7 @@ export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCell
         rowData={list.list}
         columnDefs={columnDefs}
         getRowId={(params) => params.data.issueKey}
+        getRowClass={(params) => (params.data?.archived ? 'opacity-60' : undefined)}
         loading={list.isLoading}
         stopEditingWhenCellsLoseFocus
         onCellValueChanged={onCellEdit}

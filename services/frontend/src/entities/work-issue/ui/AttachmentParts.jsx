@@ -55,6 +55,19 @@ export const AttachmentDropZone = ({ onFiles, disabled = false, isUploading = fa
   );
 };
 
+/** 도구 모음 "📎 첨부" - 누르면 파일을 고른다(ISS-03 도구 모음). onFiles(File[]) */
+export const AttachmentPickButton = ({ onFiles, disabled = false }) => (
+  <WiniBox ui="noAutoGap" component="label" aria-disabled={disabled}
+    className={`inline-flex h-[32px] items-center rounded border border-gray-300 bg-white px-3 text-sm ${disabled ? 'cursor-default opacity-60' : 'cursor-pointer hover:bg-gray-50'}`}>
+    📎 첨부
+    <input type="file" multiple accept={ACCEPT} className="hidden" disabled={disabled}
+      onChange={(event) => {
+        if (event.target.files?.length) onFiles(Array.from(event.target.files));
+        event.target.value = '';
+      }} />
+  </WiniBox>
+);
+
 /** 첨부 미리 보기 칸 - 이미지는 작은 그림, 나머지는 확장자 */
 export const AttachmentThumb = ({ fileName, mimeType, signedFileId }) => (isImageFile(mimeType) && signedFileId ? (
   <WiniBox ui="noAutoGap" component="img" src={attachmentPreviewUrl(signedFileId)} alt="" loading="lazy"

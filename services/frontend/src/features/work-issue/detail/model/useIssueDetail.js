@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectUserCandidates } from '@/entities/work-project';
 import {
+  archiveIssue,
   createIssue,
   DEFAULT_ISSUE_TYPE,
   deleteIssue,
@@ -12,6 +13,7 @@ import {
   parseDuration,
   ISSUE_SUMMARY_MAX,
   parentLevelOf,
+  restoreIssue,
   updateIssue,
   useWorkCodes,
   WORK_CODE_GROUP,
@@ -307,6 +309,38 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     }
   }, [codes]);
 
+  /**
+   * 보관·복원(USR-ISS-018, 관리자). 하위 작업도 함께. 성공하면 true(연 화면이 링크·첨부 등도 다시 읽는다).
+   * 보관하면 작업 화면에서 빠지고 읽기 전용이 된다.
+   */
+  const changeArchive = useCallback(async (archived) => {
+    const current = detailRef.current;
+    if (!current || !connectorRef.current) return false;
+    const subTasks = (current.children || []).filter((child) => codes.levelOf(child.issueType) === ISSUE_LEVEL.SUB).length;
+    const message = archived
+      ? `${current.issueKey} 이슈를 보관할까요? 목록·보드·백로그에서 빠지고 고칠 수 없게 됩니다.${subTasks ? ` 하위 작업 ${subTasks}건도 함께 보관합니다.` : ''}`
+      : `${current.issueKey} 이슈를 복원할까요?`;
+    if ((await winiMsg.showConfirm(message)) !== 'Y') return false;
+    try {
+      const data = archived
+        ? await archiveIssue(connectorRef.current, current.issueKey)
+        : await restoreIssue(connectorRef.current, current.issueKey);
+      if (data?.result !== 'SUCCESS') {
+        winiMsg.showSnackbar(data?.message || (archived ? '보관하지 못했습니다.' : '복원하지 못했습니다.'));
+        return false;
+      }
+      const count = data.data?.count ?? 1;
+      const verb = archived ? '보관했습니다' : '복원했습니다';
+      winiMsg.showSnackbar(count > 1 ? `${current.issueKey} 이슈를 ${verb}(하위 작업 포함 ${count}건).` : `${current.issueKey} 이슈를 ${verb}.`);
+      await load(current.issueKey, { silent: true });
+      onChangedRef.current?.(current.issueKey);
+      return true;
+    } catch {
+      // 오류 안내는 공통 통신 모듈이 띄운다
+      return false;
+    }
+  }, [codes, load]);
+
   /** 하위 이슈 바로 만들기(ISS-03 5번) - 에픽이면 기본 유형(작업), 그 밖에는 하위 작업 */
   const childIssueType = useMemo(() => {
     if (level === ISSUE_LEVEL.EPIC) return DEFAULT_ISSUE_TYPE;
@@ -398,6 +432,8 @@ export const useIssueDetail = ({ issueKey, onChanged, onDeleted } = {}) => {
     reload: () => load(detailRef.current?.issueKey || issueKey, { silent: true }),
     saveField,
     remove,
+    archive: () => changeArchive(true),
+    restore: () => changeArchive(false),
     quickCreateChild,
     onParentKeywordChange: (event) => setParentKeyword(event.target.value),
   };
