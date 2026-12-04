@@ -172,17 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 43 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
+| WINIWORK_MY_ISSUE | 44 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
 | WINIWORK_PROJECT_LIST | 19 (V11 +1, V12 +2, V15 +1) |
-| WINIWORK_ISSUE_LIST | 44 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
-| WINIWORK_ISSUE_BOARD | 45 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
+| WINIWORK_ISSUE_LIST | 45 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
+| WINIWORK_ISSUE_BOARD | 46 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
 | WINIWORK_PROJECT_MANAGEMENT | 46 (V7 +2, V8 +1, V11 +7, V12 +5, V15 +1) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 49 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
-| WINIWORK_REPORT | 50 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
-| WINIWORK_RELEASE | 42 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2) |
-| 합계 | 351 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12) |
+| WINIWORK_SPRINT_MANAGEMENT | 50 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
+| WINIWORK_REPORT | 51 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
+| WINIWORK_RELEASE | 43 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
+| 합계 | 357 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -364,3 +364,12 @@
 |---|---|---|
 | INSERT | `w-jira/issue/*/archive` | 보관(관리자, 하위 작업 포함) |
 | DELETE | `w-jira/issue/*/archive` | 복원(관리자) |
+
+## 14. 2차 이슈 복제 (V17, 2026-12-04)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V17__wini_work_issue_clone.sql`이다. 새 메뉴는 없다.
+이슈 상세를 여는 프로그램 6곳(내 이슈·이슈 목록·이슈 보드·백로그·보고서·릴리스)에 아래 1건씩(6건)을 넣는다.
+
+| authType | URI 패턴 | 용도 |
+|---|---|---|
+| INSERT | `w-jira/issue/*/clone` | 이슈 복제(하위 작업·링크·첨부 선택) |
