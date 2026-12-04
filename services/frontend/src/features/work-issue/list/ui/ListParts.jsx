@@ -103,6 +103,45 @@ const TOGGLE_COLUMNS = [
   { colId: 'parentIssueKey', label: '상위' },
 ];
 
+/** 2차 CSV 내보내기 - 화면에 보이는 열 / 전체 필드 */
+export const ExportMenu = ({ isExporting, onExport }) => {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const pick = (scope) => () => {
+    setAnchorEl(null);
+    onExport(scope);
+  };
+  return (
+    <>
+      <WiniButton ui="lineGray" onClick={(event) => setAnchorEl(event.currentTarget)} aria-haspopup="menu" loading={isExporting}>
+        CSV 내보내기
+      </WiniButton>
+      <WiniPopover open={Boolean(anchorEl)} anchorEl={anchorEl} onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+        <WiniBox ui="noAutoGap" role="menu" aria-label="CSV 내보내기" className="flex min-w-44 flex-col p-1">
+          {[['VISIBLE', '화면에 보이는 열'], ['ALL', '전체 필드']].map(([scope, label]) => (
+            <WiniBox key={scope} ui="noAutoGap" role="menuitem" tabIndex={0} className="cursor-pointer rounded px-3 py-1.5 text-sm hover:bg-gray-100"
+              onClick={pick(scope)} onKeyDown={(event) => event.key === 'Enter' && pick(scope)()}>
+              {label}
+            </WiniBox>
+          ))}
+        </WiniBox>
+      </WiniPopover>
+    </>
+  );
+};
+
+/** 2차 보기 방식 - 목록형 / 상세형(왼쪽 목록 + 오른쪽 상세) */
+export const ViewModeToggle = ({ viewMode, onChange }) => (
+  <WiniBox ui="noAutoGap" role="group" aria-label="보기 방식" className="flex">
+    {[['LIST', '목록형'], ['DETAIL', '상세형']].map(([mode, label]) => (
+      <WiniButton key={mode} ui={viewMode === mode ? 'default' : 'lineGray'} aria-pressed={viewMode === mode}
+        className="min-w-0 rounded-none px-3 first:rounded-l last:rounded-r" onClick={() => onChange(mode)}>
+        {label}
+      </WiniButton>
+    ))}
+  </WiniBox>
+);
+
 /** ISS-02 6번 "열 표시" - 체크로 보이기·숨기기(사용자별 기억) */
 export const ColumnToggle = ({ hiddenColumns, onToggle }) => {
   const [anchorEl, setAnchorEl] = useState(null);

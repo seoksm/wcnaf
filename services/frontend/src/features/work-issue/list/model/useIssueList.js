@@ -4,6 +4,7 @@ import { fetchWorkProjectAssigneeCandidates, fetchWorkProjects } from '@/entitie
 import {
   createIssue,
   DEFAULT_ISSUE_TYPE,
+  exportIssues,
   fetchIssues,
   fetchIssueStatusOptions,
   ISSUE_PAGE_SIZES,
@@ -13,9 +14,19 @@ import {
   updateIssue,
   useWorkCodes,
 } from '@/entities/work-issue';
-import { winiCom, winiDate } from '@/shared/lib';
+import { downloadBlob, winiCom, winiDate } from '@/shared/lib';
 import { menuStore, useInitialFetch, userStore, winiHelp, winiMsg } from '@/shared/model';
-import { readHiddenColumns, readSearchMemory, writeHiddenColumns, writeSearchMemory } from './searchMemory';
+import {
+  readColumnOrder,
+  readHiddenColumns,
+  readSearchMemory,
+  readViewMode,
+  writeColumnOrder,
+  writeHiddenColumns,
+  writeSearchMemory,
+  writeViewMode,
+} from './searchMemory';
+import { visibleExportColumns } from './columns';
 
 const PROJECT_PAGE_SIZE = 100;
 
@@ -36,6 +47,7 @@ const INITIAL_SEARCH = {
 };
 
 const INITIAL_SORT = { field: 'KEY', direction: 'DESC' };
+const EXPORT_MAX = 5000;
 
 const toParams = (search, sort, page, size) => ({
   projectKeys: search.projectKeys.length ? search.projectKeys : undefined,
@@ -80,6 +92,9 @@ export const useIssueList = ({ userHelpElement } = {}) => {
   });
   const [sort, setSort] = useState(INITIAL_SORT);
   const [hiddenColumns, setHiddenColumns] = useState(() => readHiddenColumns(userId));
+  const [columnOrder, setColumnOrder] = useState(() => readColumnOrder(userId));
+  const [viewMode, setViewMode] = useState(() => readViewMode(userId));
+  const [isExporting, setIsExporting] = useState(false);
   const [list, setList] = useState([]);
   /** 2차 - 일괄 변경(ISS-07)에 넘길 선택 행 */
   const [selectedRows, setSelectedRows] = useState([]);
@@ -209,6 +224,30 @@ export const useIssueList = ({ userHelpElement } = {}) => {
 
   const onPageChange = useCallback((page) => fetchList(page), [fetchList]);
   const onPageSizeChange = useCallback((event) => fetchList(0, Number(event.target.value)), [fetchList]);
+
+  /**
+   * 2차 CSV 내보내기(SRH-006) - 지금 조회 조건 그대로. scope: VISIBLE(화면에 보이는 열, 순서 그대로)·ALL(전체 필드).
+   * 5,000건이 넘으면 서버가 거부하므로 먼저 안내한다.
+   */
+  const exportCsv = useCallback(async (scope) => {
+    const currentConnector = connectorRef.current;
+    if (!currentConnector || isExporting) return;
+    if (pageInfoRef.current.totalElements > EXPORT_MAX) {
+      winiMsg.showAlert(`내보내기는 ${EXPORT_MAX.toLocaleString()}건까지 할 수 있습니다(지금 ${pageInfoRef.current.totalElements.toLocaleString()}건). 조건을 좁혀 주세요.`);
+      return;
+    }
+    setIsExporting(true);
+    try {
+      // 페이지 정보는 빼고(undefined는 보내지 않는다) 조건·정렬만 보낸다
+      const columns = scope === 'VISIBLE' ? visibleExportColumns(columnOrder, hiddenColumns) : undefined;
+      const blob = await exportIssues(currentConnector, { ...toParams(searchRef.current, sortRef.current), page: undefined, size: undefined, columns });
+      downloadBlob(blob, `이슈목록_${winiDate.dateFormat(winiDate(), 'YYYYMMDD_HHmm')}.csv`);
+    } catch {
+      // 오류 안내는 공통 통신 모듈이 띄운다
+    } finally {
+      setIsExporting(false);
+    }
+  }, [columnOrder, hiddenColumns, isExporting]);
 
   const toggleColumn = useCallback((colId) => {
     setHiddenColumns((prev) => {
@@ -347,6 +386,18 @@ export const useIssueList = ({ userHelpElement } = {}) => {
     sort,
     hiddenColumns,
     toggleColumn,
+    columnOrder,
+    onColumnOrderChange: (order) => {
+      setColumnOrder(order);
+      writeColumnOrder(userId, order);
+    },
+    viewMode,
+    onViewModeChange: (mode) => {
+      setViewMode(mode);
+      writeViewMode(userId, mode);
+    },
+    isExporting,
+    exportCsv,
     list,
     selectedRows,
     onSelectionChange: setSelectedRows,

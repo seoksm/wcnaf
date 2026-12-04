@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { WiniAgGridReact, WiniBox, WiniTooltip, WiniTypography } from '@/shared/ui/wini';
+import { DEFAULT_COLUMN_ORDER, orderedColumnIds } from '../model/columns';
 import {
   ISSUE_SUMMARY_MAX,
   IssueTypeIcon,
@@ -19,12 +20,24 @@ const CENTER = { headerClass: 'ag-header-center', cellClass: 'text-center' };
 const SERVER_SORT = { sortable: true, comparator: () => 0 };
 const isEditable = ({ data }) => Boolean(data?.editable);
 
+/** 상세형(2차)에서 보이는 열 - 나머지는 오른쪽 상세에서 본다 */
+const COMPACT_COLUMNS = ['issueType', 'issueKey', 'summary', 'statusName'];
+
+/** 저장한 순서(끌어서 바꾼 순서)대로. 순서에 없는 열은 기본 순서로 뒤에 */
+const ordered = (columns, order) => {
+  if (!order?.length) return columns;
+  const ids = orderedColumnIds(order);
+  return [...columns].sort((a, b) => ids.indexOf(a.colId) - ids.indexOf(b.colId));
+};
+
 /**
  * ISS-02 6~9번 이슈 그리드. 키·상위를 누르면 상세, 상태를 누르면 전환 메뉴,
  * 요약·우선순위·기한은 더블클릭으로 고치고 담당자는 눌러서 고른다(뷰어 프로젝트 행은 자물쇠).
  */
-export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCellEdit, onSortChange, selectable = false, onSelectionChange }) => {
-  const { codeName, selectablePriorities, sort, hiddenColumns } = list;
+export const Grid = ({
+  list, onOpenIssue, onStatusClick, onAssigneeClick, onCellEdit, onSortChange, selectable = false, onSelectionChange, compact = false,
+}) => {
+  const { codeName, selectablePriorities, sort, hiddenColumns, columnOrder } = list;
   const today = todayText();
 
   const columnDefs = useMemo(() => [
@@ -156,14 +169,23 @@ export const Grid = ({ list, onOpenIssue, onStatusClick, onAssigneeClick, onCell
         ? <LinkButton onClick={() => onOpenIssue(data.parentIssueKey)}>{data.parentIssueKey}</LinkButton>
         : '-'),
     },
-  ].map((column) => ({ ...column, hide: hiddenColumns.includes(column.colId) })),
-  [codeName, hiddenColumns, onAssigneeClick, onOpenIssue, onStatusClick, selectablePriorities, sort.direction, sort.field, today]);
+  ].map((column) => ({ ...column, hide: hiddenColumns.includes(column.colId) || (compact && !COMPACT_COLUMNS.includes(column.colId)) })),
+  [codeName, compact, hiddenColumns, onAssigneeClick, onOpenIssue, onStatusClick, selectablePriorities, sort.direction, sort.field, today]);
+
+  const orderedColumns = useMemo(() => ordered(columnDefs, columnOrder), [columnDefs, columnOrder]);
 
   return (
-    <WiniBox className="h-[560px]">
+    <WiniBox className={compact ? 'h-[720px]' : 'h-[560px]'}>
       <WiniAgGridReact
         rowData={list.list}
-        columnDefs={columnDefs}
+        columnDefs={orderedColumns}
+        maintainColumnOrder
+        onDragStopped={(event) => {
+          // 열을 끌어 옮기면 순서를 사용자별로 기억한다(ISS-02 2차 열 순서 저장)
+          const order = event.api.getColumnState().map((column) => column.colId).filter((colId) => DEFAULT_COLUMN_ORDER.includes(colId));
+          if (order.join() !== (columnOrder || []).join()) list.onColumnOrderChange(order);
+        }}
+        onRowClicked={compact ? (event) => event.data && onOpenIssue(event.data.issueKey) : undefined}
         getRowId={(params) => params.data.issueKey}
         rowSelection={selectable ? { mode: 'multiRow', checkboxes: true, headerCheckbox: true, enableClickSelection: false } : undefined}
         onSelectionChanged={selectable ? (event) => onSelectionChange?.(event.api.getSelectedRows()) : undefined}

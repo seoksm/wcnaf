@@ -7,6 +7,8 @@ export { Grid as IssueListGrid } from './ui/Grid';
 export {
   AssigneePicker as IssueAssigneePicker,
   ColumnToggle as IssueColumnToggle,
+  ExportMenu as IssueExportMenu,
+  ViewModeToggle as IssueViewModeToggle,
   QuickCreate as IssueQuickCreate,
   Pager as IssueListPager,
 } from './ui/ListParts';

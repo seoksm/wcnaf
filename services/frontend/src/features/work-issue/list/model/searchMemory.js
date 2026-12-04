@@ -24,6 +24,43 @@ export const writeSearchMemory = (userId, search) => {
 };
 
 const columnKeyOf = (userId) => `wini-work.issueList.hiddenColumns.${userId}`;
+const orderKeyOf = (userId) => `wini-work.issueList.columnOrder.${userId}`;
+const viewKeyOf = (userId) => `wini-work.issueList.viewMode.${userId}`;
+
+const readJson = (key, fallback) => {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(key) || 'null');
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const writeJson = (key, value) => {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // 저장소를 못 써도 현재 화면에서는 그대로 쓴다
+  }
+};
+
+/** 2차 - 열 순서(ISS-02 "열 순서 저장", 끌어서 바꾼 순서) */
+export const readColumnOrder = (userId) => {
+  if (!userId) return [];
+  const order = readJson(orderKeyOf(userId), []);
+  return Array.isArray(order) ? order : [];
+};
+
+export const writeColumnOrder = (userId, order) => {
+  if (userId) writeJson(orderKeyOf(userId), order);
+};
+
+/** 2차 - 보기 방식(목록형·상세형) */
+export const readViewMode = (userId) => (userId ? readJson(viewKeyOf(userId), 'LIST') : 'LIST');
+
+export const writeViewMode = (userId, mode) => {
+  if (userId) writeJson(viewKeyOf(userId), mode);
+};
 
 /** 숨긴 열(ISS-02 6번 "열 표시") */
 export const readHiddenColumns = (userId) => {

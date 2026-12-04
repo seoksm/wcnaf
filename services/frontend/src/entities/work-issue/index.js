@@ -4,6 +4,7 @@
 export {
   fetchWorkCodes,
   fetchIssues,
+  exportIssues,
   fetchIssueStatusOptions,
   createIssue,
   fetchIssue,

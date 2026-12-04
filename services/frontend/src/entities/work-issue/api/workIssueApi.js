@@ -18,6 +18,13 @@ export const fetchWorkCodes = async (connector, groupCode) => {
   return response.data;
 };
 
+/** 2차 CSV 내보내기(ISS-02) - 목록과 같은 조건 + columns(비면 전체 필드). Blob을 돌려준다 */
+export const exportIssues = async (connector, params = {}) => {
+  const response = await connector.client.get(`${ISSUE_URL}/export`, { params, paramsSerializer: REPEAT_ARRAY_PARAMS, responseType: 'blob' });
+  // 공통 응답 인터셉터가 JSON이 아닌 응답을 {result:null, data:<원본>}으로 감싸므로 한 겹 더 풀어준다
+  return response.data?.data ?? response.data;
+};
+
 export const fetchIssues = async (connector, params = {}) => {
   const response = await connector.client.get(ISSUE_URL, { params, paramsSerializer: REPEAT_ARRAY_PARAMS });
   return response.data;
