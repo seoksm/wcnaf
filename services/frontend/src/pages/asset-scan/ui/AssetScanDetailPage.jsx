@@ -4,6 +4,7 @@ import { WiniFormEmpty } from '@/shared/ui/blocks/form-layout';
 import { WiniBox } from '@/shared/ui/wini';
 import { userStore } from '@/shared/model';
 import { useStandaloneMenuContext } from '@/features/navigation/authenticated-layout';
+import { useUserInit } from '@/entities/user';
 import { AssignmentHistoryPanel } from '@/features/tangibleAsset/assignment';
 import { AssetScanInfo, AssetScanState, AssetScanSummary, useAssetScanDetail } from '@/features/tangibleAsset/scan-detail';
 
@@ -42,13 +43,16 @@ const AssetScanDetailContent = ({ canViewValue }) => {
  * QR 스캔 진입 - 유형자산 상세 (모바일웹 공용 진입점, S-217)
  */
 export const AssetScanDetailPage = () => {
-  const userId = userStore((state) => state.userId?.toString());
+  // 공통 프레임(AuthenticatedLayout) 밖이라 QR로 바로 열면 사용자 정보가 비어 있다 - 저장된 로그인 정보로 채운다
+  const { currentUserId } = useUserInit();
+  const storeUserId = userStore((state) => state.userId?.toString());
+  const userId = storeUserId || currentUserId || '';
   const { contextValue, isLoading, error } = useStandaloneMenuContext(
     userId,
     '/tangible-asset-management',
   );
 
-  if (isLoading) {
+  if (!userId || isLoading) {
     return (
       <WiniFormEmpty>
         <AssetScanState>권한 정보를 확인하는 중...</AssetScanState>
