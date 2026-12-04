@@ -7,6 +7,7 @@ import lombok.ToString;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -132,6 +133,20 @@ public class IssueCommand {
         private final boolean includeSubTasks;
         private final boolean includeLinks;
         private final boolean includeAttachments;
+    }
+
+    /** 이슈 이동(ISS-06 화면 B·C) */
+    @Getter
+    @Builder
+    @ToString
+    public static class MoveCommand {
+        private final String targetProjectKey;
+        /** 비우면 그대로. 같은 계층 유형만 */
+        private final String issueType;
+        /** 원본 상태 → 대상 상태(이동할 이슈가 있는 원본 상태는 모두 필요) */
+        private final Map<UUID, UUID> statusMappings;
+        /** 대상 프로젝트에서 맡을 수 없는 담당자 대신 맡을 사람(비우면 미배정) */
+        private final UUID replacementAssigneeId;
     }
 
     public enum ActivityType {

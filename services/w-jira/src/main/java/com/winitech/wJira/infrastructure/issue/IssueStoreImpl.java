@@ -4,6 +4,7 @@ import com.winitech.common.exception.IllegalStatusException;
 import com.winitech.wJira.domain.issue.Issue;
 import com.winitech.wJira.domain.issue.IssueComment;
 import com.winitech.wJira.domain.issue.IssueHistory;
+import com.winitech.wJira.domain.issue.IssueKeyHistory;
 import com.winitech.wJira.domain.issue.IssueStore;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,6 +33,7 @@ public class IssueStoreImpl implements IssueStore {
     private final IssueRepository issueRepository;
     private final IssueCommentRepository issueCommentRepository;
     private final IssueHistoryRepository issueHistoryRepository;
+    private final IssueKeyHistoryRepository issueKeyHistoryRepository;
     private final JdbcTemplate jdbcTemplate;
 
     @Override
@@ -68,6 +70,11 @@ public class IssueStoreImpl implements IssueStore {
     public long nextRank(UUID projectId) {
         Long max = jdbcTemplate.queryForObject("select max(issue_rank) from issue where project_id = ?", Long.class, projectId);
         return (max == null ? 0L : max) + Issue.RANK_STEP;
+    }
+
+    @Override
+    public void storeKeyHistory(IssueKeyHistory history) {
+        issueKeyHistoryRepository.save(history);
     }
 
     @Override

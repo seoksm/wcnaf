@@ -5,6 +5,13 @@ import com.winitech.wJira.domain.issue.IssueInfo;
 import com.winitech.wJira.domain.project.ProjectInfo;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueActivityResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueChildResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyChangeResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveImpactResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveIssueResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMovePreviewResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveStatusRowResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveTargetStatusResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssuePermissionResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueRegisterRequestDto;
@@ -50,6 +57,20 @@ public interface IssueDtoMapper {
     UserSummaryResponseDto toUserSummaryResponseDto(ProjectInfo.User user);
 
     IssueCommand.RegisterCommand toRegisterCommand(IssueRegisterRequestDto dto);
+
+    IssueMovePreviewResponseDto toMovePreviewResponseDto(IssueInfo.MovePreview preview);
+
+    IssueMoveIssueResponseDto toMoveIssueResponseDto(IssueInfo.MoveIssue issue);
+
+    IssueMoveStatusRowResponseDto toMoveStatusRowResponseDto(IssueInfo.MoveStatusRow row);
+
+    IssueMoveTargetStatusResponseDto toMoveTargetStatusResponseDto(IssueInfo.MoveTargetStatus status);
+
+    IssueMoveImpactResponseDto toMoveImpactResponseDto(IssueInfo.MoveImpact impact);
+
+    IssueMoveResponseDto toMoveResponseDto(IssueInfo.Moved moved);
+
+    IssueKeyChangeResponseDto toKeyChangeResponseDto(IssueInfo.KeyChange change);
 
     IssueCommand.StatusChangeCommand toStatusChangeCommand(IssueStatusChangeRequestDto dto);
 

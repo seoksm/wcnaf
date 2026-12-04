@@ -253,6 +253,20 @@ public class Issue extends AbstractEntity {
         this.updatedBy = actor;
     }
 
+    /**
+     * 다른 프로젝트로 옮긴다(ISS-06). 키·번호를 새로 받고 프로젝트별 값(수정·영향 버전)은 비운다.
+     * 스프린트·상태·상위·구성요소·담당자는 서비스가 먼저 정리한다.
+     */
+    void moveTo(@NonNull UUID targetProjectId, @NonNull String targetProjectKey, int number, @NonNull String newIssueType, UUID actor) {
+        this.projectId = targetProjectId;
+        this.issueNumber = number;
+        this.issueKey = targetProjectKey + "-" + number;
+        this.issueType = newIssueType;
+        this.fixVersionId = null;
+        this.affectsVersionId = null;
+        this.updatedBy = actor;
+    }
+
     void archive(UUID actor) {
         this.archived = true;
         this.archivedAt = OffsetDateTime.now();

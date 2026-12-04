@@ -5,6 +5,7 @@ import com.winitech.wJira.domain.issue.IssueCloneService;
 import com.winitech.wJira.domain.issue.IssueCommand;
 import com.winitech.wJira.domain.issue.IssueComment;
 import com.winitech.wJira.domain.issue.IssueInfo;
+import com.winitech.wJira.domain.issue.IssueMoveService;
 import com.winitech.wJira.domain.issue.IssueService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,7 @@ public class IssueFacade {
 
     private final IssueService issueService;
     private final IssueCloneService issueCloneService;
+    private final IssueMoveService issueMoveService;
 
     public IssueInfo.Key postIssue(IssueCommand.RegisterCommand command) {
         return translate(() -> issueService.createIssue(command));
@@ -58,6 +60,14 @@ public class IssueFacade {
 
     public int removeIssue(String issueKey) {
         return translate(() -> issueService.deleteIssue(issueKey));
+    }
+
+    public IssueInfo.MovePreview getMovePreview(String issueKey, String targetProjectKey) {
+        return issueMoveService.previewMove(issueKey, targetProjectKey);
+    }
+
+    public IssueInfo.Moved moveIssue(String issueKey, IssueCommand.MoveCommand command) {
+        return translate(() -> issueMoveService.moveIssue(issueKey, command));
     }
 
     public IssueInfo.Cloned cloneIssue(String issueKey, IssueCommand.CloneCommand command) {

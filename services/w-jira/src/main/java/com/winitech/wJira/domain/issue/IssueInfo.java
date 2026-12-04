@@ -35,6 +35,82 @@ public class IssueInfo {
         private final OffsetDateTime updatedAt;
     }
 
+    /** 이동 미리 보기(ISS-06 화면 B·C) - 이동할 이슈·새 키, 상태 매핑 행, 대상 상태, 필드 영향 */
+    @Getter
+    @Builder
+    public static class MovePreview {
+        private final String targetProjectKey;
+        private final String targetProjectName;
+        private final String issueType;
+        /** 같은 계층에서 고를 수 있는 유형 코드 */
+        private final List<String> issueTypeOptions;
+        private final List<MoveIssue> issues;
+        private final List<MoveStatusRow> statusRows;
+        private final List<MoveTargetStatus> targetStatuses;
+        private final List<MoveImpact> impacts;
+        /** 에픽을 옮길 때 남는(상위 연결만 끊기는) 에픽의 이슈 수 */
+        private final int epicChildCount;
+    }
+
+    @Getter
+    @Builder
+    public static class MoveIssue {
+        private final String issueKey;
+        /** 예상 새 키(실제 발급은 이동할 때) */
+        private final String newKey;
+        private final String summary;
+        private final String issueType;
+        private final UUID statusId;
+        private final String statusName;
+    }
+
+    /** 원본 워크플로 상태 한 행. issueKeys가 비면 매핑하지 않아도 된다(흐리게) */
+    @Getter
+    @Builder
+    public static class MoveStatusRow {
+        private final UUID statusId;
+        private final String name;
+        private final WorkflowStatus.Category category;
+        private final List<String> issueKeys;
+        /** 같은 이름 → 같은 범주의 첫 상태 → 초기 상태 */
+        private final UUID suggestedStatusId;
+    }
+
+    @Getter
+    @Builder
+    public static class MoveTargetStatus {
+        private final UUID statusId;
+        private final String name;
+        private final WorkflowStatus.Category category;
+    }
+
+    /** 유지할 수 없는 값(ISS-06 화면 C 1번) */
+    @Getter
+    @Builder
+    public static class MoveImpact {
+        private final String field;
+        private final String issueKey;
+        private final String current;
+        private final String after;
+        private final String reason;
+    }
+
+    /** 이동 결과 - 상위의 새 키, 키 변경 목록 */
+    @Getter
+    @Builder
+    public static class Moved {
+        private final String issueKey;
+        private final List<KeyChange> moves;
+        private final int unlinkedChildCount;
+    }
+
+    @Getter
+    @Builder
+    public static class KeyChange {
+        private final String oldKey;
+        private final String newKey;
+    }
+
     /** 복제 결과 - 새 이슈 키와 만든 건수(하위 작업 사본 포함) */
     @Getter
     @Builder
@@ -110,6 +186,8 @@ public class IssueInfo {
         private final boolean canRestore;
         /** 2차 - 복제(관리자·멤버, 보관되지 않은 이슈) */
         private final boolean canClone;
+        /** 2차 - 이동(원본 프로젝트 관리자, 보관되지 않은 이슈, 하위 작업은 상위와 함께) */
+        private final boolean canMove;
         /** 스프린트 칸 변경 - 관리자·멤버, 표준 계층 이슈, 백로그·스프린트가 켜진 프로젝트(하위 작업은 상위를 따른다) */
         private final boolean canChangeSprint;
         /** 수정·영향 버전 칸 변경 - 관리자·멤버, 표준 계층 이슈, 릴리스가 켜진 프로젝트 */

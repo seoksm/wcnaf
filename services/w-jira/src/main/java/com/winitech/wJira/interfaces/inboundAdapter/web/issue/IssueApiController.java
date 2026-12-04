@@ -10,6 +10,9 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueApi;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueArchiveResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueCloneResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMovePreviewResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyResponseDto;
@@ -29,7 +32,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -129,6 +134,31 @@ public class IssueApiController implements IssueApi {
     @Override
     public CommonResponse<IssueDeleteResponseDto> removeIssue(String issueKey) {
         return CommonResponse.success(IssueDeleteResponseDto.builder().deletedCount(issueFacade.removeIssue(issueKey)).build());
+    }
+
+    @Override
+    public CommonResponse<IssueMovePreviewResponseDto> searchIssueMovePreview(String issueKey, String targetProjectKey) {
+        return CommonResponse.success(MAPPER.toMovePreviewResponseDto(issueFacade.getMovePreview(issueKey, targetProjectKey)));
+    }
+
+    @Override
+    public CommonResponse<IssueMoveResponseDto> registerIssueMove(String issueKey, IssueMoveRequestDto dto) {
+        if (dto == null) {
+            throw new InvalidParamException("옮길 프로젝트를 고르세요.");
+        }
+        Map<UUID, UUID> mappings = new HashMap<>();
+        if (dto.getStatusMappings() != null) {
+            dto.getStatusMappings().stream()
+                    .filter(mapping -> mapping.getFromStatusId() != null && mapping.getToStatusId() != null)
+                    .forEach(mapping -> mappings.put(mapping.getFromStatusId(), mapping.getToStatusId()));
+        }
+        IssueInfo.Moved moved = issueFacade.moveIssue(issueKey, IssueCommand.MoveCommand.builder()
+                .targetProjectKey(dto.getTargetProjectKey())
+                .issueType(dto.getIssueType())
+                .statusMappings(mappings)
+                .replacementAssigneeId(dto.getReplacementAssigneeId())
+                .build());
+        return CommonResponse.success(MAPPER.toMoveResponseDto(moved));
     }
 
     @Override

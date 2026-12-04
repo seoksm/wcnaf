@@ -1947,6 +1947,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IssueDeleteResponseDto'
+  /issue/{issueKey}/move:
+    get:
+      tags:
+        - Issue
+      summary: 이슈 이동 미리 보기
+      operationId: searchIssueMovePreview
+      description: >-
+        대상 프로젝트로 옮길 이슈(하위 작업 포함)와 예상 새 키, 원본 상태별 매핑 행(같은 이름 → 같은 범주 → 초기 상태 제안), 대상 상태,
+        유지할 수 없는 값(상위·스프린트·구성요소·버전·맡을 수 없는 담당자)을 준다. 원본 관리자 + 대상 관리자·멤버. (SCR-ISS-06 화면 B·C)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+        - name: targetProjectKey
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueMovePreviewResponseDto'
+    post:
+      tags:
+        - Issue
+      summary: 이슈 이동
+      operationId: registerIssueMove
+      description: >-
+        한 트랜잭션으로 옮긴다. 키는 대상 프로젝트 번호로 새로 받고 이전 키는 보관해 새 키로 넘긴다. 하위 작업은 함께, 에픽의 이슈는 상위만 끊는다.
+        프로젝트별 값(스프린트·구성요소·버전)과 다른 프로젝트 상위는 비우고, 맡을 수 없는 담당자는 replacementAssigneeId(비우면 미배정)로 바꾼다.
+        이력 "project"(WW-110 → SA-46)를 남긴다. (SCR-ISS-06 화면 C 4단계)
+      parameters:
+        - $ref: '#/components/parameters/IssueKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueMoveRequestDto'
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueMoveResponseDto'
   /issue/{issueKey}/clone:
     post:
       tags:
@@ -4934,6 +4980,9 @@ components:
         canClone:
           type: boolean
           description: 2차 — 복제(관리자·멤버, 보관되지 않은 이슈)
+        canMove:
+          type: boolean
+          description: 2차 — 이동(원본 프로젝트 관리자, 보관되지 않은 이슈, 하위 작업은 상위와 함께)
         canChangeSprint:
           type: boolean
           description: 스프린트 칸 변경 — 관리자·멤버, 표준 계층, 백로그·스프린트가 켜진 프로젝트
@@ -5010,6 +5059,142 @@ components:
           items:
             type: string
             enum: [ASSIGNEE, DUE_DATE, PARENT, DESCRIPTION, STORY_POINTS, SPRINT, FIX_VERSION, AFFECTS_VERSION, ORIGINAL_ESTIMATE, REMAINING_ESTIMATE]
+    IssueMovePreviewResponseDto:
+      type: object
+      properties:
+        targetProjectKey:
+          type: string
+        targetProjectName:
+          type: string
+        issueType:
+          type: string
+          description: 원본 유형
+        issueTypeOptions:
+          type: array
+          description: 같은 계층에서 고를 수 있는 유형 코드
+          items:
+            type: string
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueMoveIssueResponseDto'
+        statusRows:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueMoveStatusRowResponseDto'
+        targetStatuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueMoveTargetStatusResponseDto'
+        impacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueMoveImpactResponseDto'
+        epicChildCount:
+          type: integer
+          description: 에픽을 옮길 때 남는(상위 연결만 끊기는) 에픽의 이슈 수
+    IssueMoveIssueResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+        newKey:
+          type: string
+          description: 예상 새 키(실제 발급은 이동할 때)
+        summary:
+          type: string
+        issueType:
+          type: string
+        statusId:
+          type: string
+          format: UUID
+        statusName:
+          type: string
+    IssueMoveStatusRowResponseDto:
+      type: object
+      properties:
+        statusId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+        issueKeys:
+          type: array
+          description: 이 상태의 이동 대상 이슈(비면 매핑하지 않아도 된다)
+          items:
+            type: string
+        suggestedStatusId:
+          type: string
+          format: UUID
+    IssueMoveTargetStatusResponseDto:
+      type: object
+      properties:
+        statusId:
+          type: string
+          format: UUID
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/StatusCategory'
+    IssueMoveImpactResponseDto:
+      type: object
+      properties:
+        field:
+          type: string
+        issueKey:
+          type: string
+        current:
+          type: string
+        after:
+          type: string
+        reason:
+          type: string
+    IssueMoveRequestDto:
+      type: object
+      properties:
+        targetProjectKey:
+          type: string
+        issueType:
+          type: string
+          description: 비우면 그대로(같은 계층 유형만)
+        statusMappings:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueMoveStatusMappingRequestDto'
+        replacementAssigneeId:
+          type: string
+          format: UUID
+          description: 대상 프로젝트에서 맡을 수 없는 담당자 대신(비우면 미배정)
+    IssueMoveStatusMappingRequestDto:
+      type: object
+      properties:
+        fromStatusId:
+          type: string
+          format: UUID
+        toStatusId:
+          type: string
+          format: UUID
+    IssueMoveResponseDto:
+      type: object
+      properties:
+        issueKey:
+          type: string
+          description: 옮긴 이슈의 새 키
+        moves:
+          type: array
+          items:
+            $ref: '#/components/schemas/IssueKeyChangeResponseDto'
+        unlinkedChildCount:
+          type: integer
+    IssueKeyChangeResponseDto:
+      type: object
+      properties:
+        oldKey:
+          type: string
+        newKey:
+          type: string
     IssueCloneRequestDto:
       type: object
       properties:

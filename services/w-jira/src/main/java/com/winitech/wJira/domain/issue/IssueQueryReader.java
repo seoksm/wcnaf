@@ -29,6 +29,9 @@ public interface IssueQueryReader {
     /** includeArchived - 상위가 보관됐을 때 함께 보관된 하위를 보인다. 아니면 보관된 하위는 뺀다 */
     List<IssueInfo.Child> findChildren(UUID parentIssueId, boolean includeArchived);
 
+    /** 프로젝트가 마지막으로 발급한 이슈 번호(발급하지 않고 본다 - 이동 미리 보기의 새 키) */
+    int lastIssueNumber(UUID projectId);
+
     /** 이슈의 레이블(지정 순서) */
     List<String> findLabels(UUID issueId);
 

@@ -16,10 +16,22 @@ public class IssueReaderImpl implements IssueReader {
 
     private final IssueRepository issueRepository;
     private final IssueCommentRepository issueCommentRepository;
+    private final IssueKeyHistoryRepository issueKeyHistoryRepository;
 
+    /** 지금 키가 없으면 이동 전 키(ISS-06)로 찾는다 - 이전 키 링크·주소가 새 키 이슈를 연다 */
     @Override
     public Optional<Issue> findByKey(String issueKey) {
-        return issueKey == null ? Optional.empty() : issueRepository.findByIssueKeyAndDeletedFalse(issueKey.trim().toUpperCase());
+        if (issueKey == null) {
+            return Optional.empty();
+        }
+        String key = issueKey.trim().toUpperCase();
+        Optional<Issue> current = issueRepository.findByIssueKeyAndDeletedFalse(key);
+        if (current.isPresent()) {
+            return current;
+        }
+        return issueKeyHistoryRepository.findById(key)
+                .flatMap(history -> issueRepository.findById(history.getIssueId()))
+                .filter(issue -> !issue.isDeleted());
     }
 
     @Override

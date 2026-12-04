@@ -111,7 +111,8 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
         }
         if (StringUtils.hasText(condition.getKeyword())) {
             // 키는 정확히 일치, 요약은 포함 검색(ISS-02)
-            where.append(" and (i.issue_key = upper(:keywordExact) or i.summary ilike :keyword escape '\\')");
+            where.append(" and (i.issue_key = upper(:keywordExact) or i.summary ilike :keyword escape '\\'"
+                    + " or exists (select 1 from issue_key_history kh where kh.issue_id = i.issue_id and kh.old_key = upper(:keywordExact)))");
             params.addValue("keywordExact", condition.getKeyword().trim());
             params.addValue("keyword", likeContains(condition.getKeyword()));
         }
@@ -228,6 +229,13 @@ public class IssueQueryReaderImpl implements IssueQueryReader {
                 .statusCategory(WorkflowStatus.Category.valueOf(rs.getString("status_category")))
                 .assignee(user(rs, "assignee_id", "full_name", "department_name", "user_status"))
                 .build());
+    }
+
+    @Override
+    public int lastIssueNumber(UUID projectId) {
+        List<Integer> rows = jdbcTemplate.query("select last_seq from issue_number_sequence where project_id = :projectId",
+                new MapSqlParameterSource("projectId", projectId), (rs, rowNum) -> rs.getInt("last_seq"));
+        return rows.isEmpty() ? 0 : rows.get(0);
     }
 
     @Override

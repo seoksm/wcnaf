@@ -15,6 +15,9 @@ import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDeleteResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueDetailResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueKeyResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueModifyRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMovePreviewResponseDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveRequestDto;
+import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueMoveResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssuePageResponseDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueRegisterRequestDto;
 import com.winitech.wJira.interfaces.inboundAdapter.spec.IssueStatusChangeRequestDto;
@@ -187,6 +190,36 @@ public interface IssueApi {
     CommonResponse<IssueCloneResponseDto> registerIssueClone(
         @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey,
         @ApiParam(value = "") @Valid @RequestBody(required = false) IssueCloneRequestDto issueCloneRequestDto
+    );
+
+
+    /**
+     * POST /issue/{issueKey}/move : 이슈 이동
+     * 한 트랜잭션으로 옮긴다. 키는 대상 프로젝트 번호로 새로 받고 이전 키는 보관해 새 키로 넘긴다. 하위 작업은 함께, 에픽의 이슈는 상위만 끊는다. 프로젝트별 값(스프린트·구성요소·버전)과 다른 프로젝트 상위는 비우고, 맡을 수 없는 담당자는 replacementAssigneeId(비우면 미배정)로 바꾼다. 이력 \&quot;project\&quot;(WW-110 → SA-46)를 남긴다. (SCR-ISS-06 화면 C 4단계)
+     *
+     * @param issueKey 이슈 키(예 WW-110) (required)
+     * @param issueMoveRequestDto  (optional)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "이슈 이동",
+        nickname = "registerIssueMove",
+        notes = "한 트랜잭션으로 옮긴다. 키는 대상 프로젝트 번호로 새로 받고 이전 키는 보관해 새 키로 넘긴다. 하위 작업은 함께, 에픽의 이슈는 상위만 끊는다. 프로젝트별 값(스프린트·구성요소·버전)과 다른 프로젝트 상위는 비우고, 맡을 수 없는 담당자는 replacementAssigneeId(비우면 미배정)로 바꾼다. 이력 \"project\"(WW-110 → SA-46)를 남긴다. (SCR-ISS-06 화면 C 4단계)",
+        response = IssueMoveResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueMoveResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.POST,
+        value = "/issue/{issueKey}/move",
+        produces = { "application/json" },
+        consumes = { "application/json" }
+    )
+    CommonResponse<IssueMoveResponseDto> registerIssueMove(
+        @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey,
+        @ApiParam(value = "") @Valid @RequestBody(required = false) IssueMoveRequestDto issueMoveRequestDto
     );
 
 
@@ -409,6 +442,35 @@ public interface IssueApi {
     )
     CommonResponse<IssueDetailResponseDto> searchIssue(
         @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey
+    );
+
+
+    /**
+     * GET /issue/{issueKey}/move : 이슈 이동 미리 보기
+     * 대상 프로젝트로 옮길 이슈(하위 작업 포함)와 예상 새 키, 원본 상태별 매핑 행(같은 이름 → 같은 범주 → 초기 상태 제안), 대상 상태, 유지할 수 없는 값(상위·스프린트·구성요소·버전·맡을 수 없는 담당자)을 준다. 원본 관리자 + 대상 관리자·멤버. (SCR-ISS-06 화면 B·C)
+     *
+     * @param issueKey 이슈 키(예 WW-110) (required)
+     * @param targetProjectKey  (required)
+     * @return OK (status code 200)
+     */
+    @ApiOperation(
+        tags = { "Issue" },
+        value = "이슈 이동 미리 보기",
+        nickname = "searchIssueMovePreview",
+        notes = "대상 프로젝트로 옮길 이슈(하위 작업 포함)와 예상 새 키, 원본 상태별 매핑 행(같은 이름 → 같은 범주 → 초기 상태 제안), 대상 상태, 유지할 수 없는 값(상위·스프린트·구성요소·버전·맡을 수 없는 담당자)을 준다. 원본 관리자 + 대상 관리자·멤버. (SCR-ISS-06 화면 B·C)",
+        response = IssueMovePreviewResponseDto.class
+    )
+    @ApiResponses({
+        @ApiResponse(code = 200, message = "OK", response = IssueMovePreviewResponseDto.class)
+    })
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/issue/{issueKey}/move",
+        produces = { "application/json" }
+    )
+    CommonResponse<IssueMovePreviewResponseDto> searchIssueMovePreview(
+        @ApiParam(value = "이슈 키(예 WW-110)", required = true) @PathVariable("issueKey") String issueKey,
+        @NotNull @ApiParam(value = "", required = true) @Valid @RequestParam(value = "targetProjectKey", required = true) String targetProjectKey
     );
 
 }
