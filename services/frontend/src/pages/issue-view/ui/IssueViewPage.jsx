@@ -7,6 +7,7 @@ import { userStore } from '@/shared/model';
 import { useStandaloneMenuContext } from '@/features/navigation/authenticated-layout';
 import { IssueDetailContent, useIssueDetailHost } from '@/widgets/work-issue-detail';
 import { normalizeIssueKey } from '@/entities/work-issue';
+import { useUserInit } from '@/entities/user';
 
 /** 단독 라우트는 이슈 목록 메뉴의 ID·권한을 빌려 쓴다(설계문서 C-3) */
 const ISSUE_LIST_PATH = '/issue-list';
@@ -59,13 +60,16 @@ const IssueViewContent = ({ issueKey }) => {
 export const IssueViewPage = () => {
   const { issueKey: rawIssueKey } = useParams();
   const issueKey = normalizeIssueKey(rawIssueKey);
-  const userId = userStore((state) => state.userId?.toString());
+  // 공통 프레임(AuthenticatedLayout) 밖이라 링크로 바로 열면 사용자 정보가 비어 있다 - 저장된 로그인 정보로 채운다
+  const { currentUserId } = useUserInit();
+  const storeUserId = userStore((state) => state.userId?.toString());
+  const userId = storeUserId || currentUserId || '';
   const { contextValue, isLoading, error } = useStandaloneMenuContext(userId, ISSUE_LIST_PATH, MENU_MESSAGES);
 
   if (!issueKey) {
     return <WiniFormEmpty><StateMessage>이슈를 찾을 수 없습니다. 주소의 이슈 키(예: ERP-12)를 확인하세요.</StateMessage></WiniFormEmpty>;
   }
-  if (isLoading) {
+  if (!userId || isLoading) {
     return <WiniFormEmpty><StateMessage>권한 정보를 확인하는 중...</StateMessage></WiniFormEmpty>;
   }
   if (error || !contextValue) {

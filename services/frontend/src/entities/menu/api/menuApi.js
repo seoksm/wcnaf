@@ -12,7 +12,7 @@ export const fetchMenuTree = async (connector, userId) => {
   connector.client.defaults.headers.common['X-Menu-Id'] = MENU_HEADER;
 
   const response = await connector.client.get(
-    `api/v1/system/user/${userId}/menu-permission/tree`
+    `/api/v1/system/user/${userId}/menu-permission/tree`
   );
 
   return response.data;
@@ -25,7 +25,7 @@ export const fetchMenuPermission = async (connector, userId, menuId) => {
   connector.client.defaults.headers.common['X-Menu-Id'] = MENU_HEADER;
 
   const response = await connector.client.get(
-    `api/v1/system/user/${userId}/menu/${menuId}/permission`
+    `/api/v1/system/user/${userId}/menu/${menuId}/permission`
   );
 
   return response.data?.data;
