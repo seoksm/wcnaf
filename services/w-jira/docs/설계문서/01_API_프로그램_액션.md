@@ -172,17 +172,17 @@
 
 | 프로그램 | 건수 |
 |---|---|
-| WINIWORK_MY_ISSUE | 44 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
+| WINIWORK_MY_ISSUE | 46 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_PROJECT_LIST | 19 (V11 +1, V12 +2, V15 +1) |
-| WINIWORK_ISSUE_LIST | 45 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
-| WINIWORK_ISSUE_BOARD | 46 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
+| WINIWORK_ISSUE_LIST | 47 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
+| WINIWORK_ISSUE_BOARD | 48 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_PROJECT_MANAGEMENT | 46 (V7 +2, V8 +1, V11 +7, V12 +5, V15 +1) |
 | WINIWORK_PROJECT_ROLE | 4 |
 | WINIWORK_DATA_ADMIN | 9 |
-| WINIWORK_SPRINT_MANAGEMENT | 50 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
-| WINIWORK_REPORT | 51 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
-| WINIWORK_RELEASE | 43 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1) |
-| 합계 | 357 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6) |
+| WINIWORK_SPRINT_MANAGEMENT | 52 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
+| WINIWORK_REPORT | 53 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
+| WINIWORK_RELEASE | 45 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
+| 합계 | 369 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6 + V18 12) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -373,3 +373,13 @@
 | authType | URI 패턴 | 용도 |
 |---|---|---|
 | INSERT | `w-jira/issue/*/clone` | 이슈 복제(하위 작업·링크·첨부 선택) |
+
+## 15. 2차 이슈 이동 (V18, 2026-12-04)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V18__wini_work_issue_move.sql`이다. 새 메뉴는 없다.
+이슈 상세를 여는 프로그램 6곳(내 이슈·이슈 목록·이슈 보드·백로그·보고서·릴리스)에 아래 2건씩(12건)을 넣는다. 대상 프로젝트 목록과 담당자 후보는 기존 [CTX] 액션(`w-jira/project`·`w-jira/project/*/assignee-candidate`)을 쓴다.
+
+| authType | URI 패턴 | 용도 |
+|---|---|---|
+| SELECT | `w-jira/issue/*/move` | 이동 미리 보기(예상 새 키·상태 매핑 행·필드 영향) |
+| INSERT | `w-jira/issue/*/move` | 이동 실행 |
