@@ -174,7 +174,7 @@
 |---|---|
 | WINIWORK_MY_ISSUE | 46 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_PROJECT_LIST | 19 (V11 +1, V12 +2, V15 +1) |
-| WINIWORK_ISSUE_LIST | 49 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2, V19 +2) |
+| WINIWORK_ISSUE_LIST | 50 (V8 +1, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2, V19 +2, V20 +1) |
 | WINIWORK_ISSUE_BOARD | 48 (V8 +4, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_PROJECT_MANAGEMENT | 46 (V7 +2, V8 +1, V11 +7, V12 +5, V15 +1) |
 | WINIWORK_PROJECT_ROLE | 4 |
@@ -182,7 +182,7 @@
 | WINIWORK_SPRINT_MANAGEMENT | 52 (V8 29, V11 +1, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_REPORT | 53 (V9 24, V10 +5, V11 +2, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
 | WINIWORK_RELEASE | 45 (V11 23, V12 +2, V13 +7, V14 +4, V15 +4, V16 +2, V17 +1, V18 +2) |
-| 합계 | 371 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6 + V18 12 + V19 2) |
+| 합계 | 372 (V6 124 + V7 2 + V8 36 + V9 24 + V10 5 + V11 37 + V12 19 + V13 42 + V14 24 + V15 26 + V16 12 + V17 6 + V18 12 + V19 2 + V20 1) |
 
 ## 5. 메뉴 권한 (V6 마이그레이션에 반영)
 
@@ -393,3 +393,12 @@
 |---|---|---|
 | SELECT | `w-jira/issue/bulk/transition` | 선택 이슈의 공통 전환 |
 | INSERT | `w-jira/issue/bulk` | 일괄 편집·상태 전환·삭제 실행(200건) |
+
+## 17. 2차 이슈 목록 CSV 내보내기 (V20, 2026-12-04)
+
+등록 SQL은 `services/system/src/main/resources/db/migration/V20__wini_work_issue_export.sql`이다. 새 메뉴는 없다.
+내보내기는 조회 권한을 그대로 쓰므로 이슈 목록 프로그램에 SELECT 1건을 넣는다. 파일 응답이라 명세 밖 컨트롤러다(`IssueExportFileApiController`).
+
+| authType | URI 패턴 | 용도 | 비고 |
+|---|---|---|---|
+| SELECT | `w-jira/issue/export` | 목록 조건 그대로 CSV(5,000건, 화면 열·전체 필드) | 명세 밖 컨트롤러 |
