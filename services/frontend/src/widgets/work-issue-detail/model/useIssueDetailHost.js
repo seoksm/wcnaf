@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import { userStore } from '@/shared/model';
-import { normalizeIssueKey } from '@/entities/work-issue';
+import { ISSUE_LEVEL, normalizeIssueKey } from '@/entities/work-issue';
 import { useIssueActivity, useIssueDetail, useIssueWorklog } from '@/features/work-issue/detail';
 import { useIssueLinks } from '@/features/work-issue/link';
 import { useIssueAttachments } from '@/features/work-issue/attachment';
 import { useIssueTransition } from '@/features/work-issue/transition';
 import { useIssueCreate } from '@/features/work-issue/create';
+import { useIssueClone } from '@/features/work-issue/clone';
 
 /**
  * SCR-ISS-03 이슈 상세를 여는 화면(이슈 목록·보드·내 이슈, 단독 라우트)이 함께 쓰는 조합.
@@ -107,6 +108,25 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     else setIssueKey(validKey);
   }, [onOpenIssue]);
 
+  // 복제하면 목록이 바뀌고 새 이슈를 연다(ISS-06)
+  const clone = useIssueClone({
+    onCloned: ({ issueKey: clonedKey }) => {
+      markChanged();
+      openIssue(clonedKey);
+    },
+  });
+
+  /** 함께 복제할 수 있는 건수 - 하위 작업은 표준 계층 이슈의 하위만(에픽의 이슈는 복제하지 않는다) */
+  const openClone = () => {
+    const detail = issue.detail;
+    if (!detail) return;
+    clone.open(detail, {
+      subTasks: issue.level === ISSUE_LEVEL.STANDARD ? (detail.children || []).length : 0,
+      links: links.count,
+      attachments: attachments.count,
+    });
+  };
+
   /** 하위 이슈 추가 - 프로젝트 잠금, 유형(에픽이면 작업·그 밖에는 하위 작업)·상위 채움(ISS-01 처리 규칙) */
   const addChild = useCallback(() => {
     const detail = issue.detail;
@@ -159,5 +179,7 @@ export const useIssueDetailHost = ({ initialIssueKey = null, onOpenIssue, onClos
     openTransition,
     archive: () => changeArchive(true),
     restore: () => changeArchive(false),
+    clone,
+    openClone,
   };
 };

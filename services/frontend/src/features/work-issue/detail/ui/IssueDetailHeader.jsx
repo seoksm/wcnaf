@@ -72,15 +72,16 @@ const MoreMenu = ({ items }) => {
 };
 
 /**
- * ISS-03 1~3번 - 상위 경로, 요약, 도구 모음(하위 이슈 추가·링크·첨부(toolbarExtra)·⋯ 더보기: 작업 로그·보관·삭제).
+ * ISS-03 1~3번 - 상위 경로, 요약, 도구 모음(하위 이슈 추가·링크·첨부(toolbarExtra)·⋯ 더보기: 작업 로그·복제·보관·삭제).
  * 보관된 이슈는 안내 줄과 복원(관리자)을 보인다.
  */
 export const IssueDetailHeader = ({
-  detail, typeName, onOpenIssue, onSaveSummary, onAddChild, onDelete, onArchive, onRestore, onLogWork, toolbarExtra = null,
+  detail, typeName, onOpenIssue, onSaveSummary, onAddChild, onDelete, onArchive, onRestore, onLogWork, onClone, toolbarExtra = null,
 }) => {
   const permissions = detail.permissions || {};
   const moreItems = [
     permissions.canLogWork && onLogWork && { label: '작업 로그 기록', action: onLogWork },
+    permissions.canClone && onClone && { label: '복제', action: onClone },
     permissions.canArchive && onArchive && { label: '보관', action: onArchive },
     permissions.canDelete && onDelete && { label: '삭제', action: onDelete, danger: true },
   ].filter(Boolean);
